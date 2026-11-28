@@ -285,7 +285,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 #productVideoForm label{display:block;margin:8px 0}
 </style>
 <style id="customer-reviews-admin-style">.review-admin-summary{margin:0 0 14px;padding:10px 13px;background:var(--cream);border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:700;color:var(--wine)}.review-admin-card .pcard-body{display:flex;flex-direction:column;gap:8px}.review-admin-stars{color:var(--gold);letter-spacing:2px}.review-admin-card p{font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.review-active{color:var(--green);font-weight:700}.review-hidden{color:var(--muted);font-weight:700}#adminLanguageSelect{min-width:112px;background:#fff}</style>
-<link rel="stylesheet" href="./admin-design.css?v=2">
+<link rel="stylesheet" href="./admin-design.css?v=3">
 </head>
 <body class="admin-editorial">
 
@@ -299,7 +299,10 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
     <nav class="nav" id="navList">
       <button class="nav-btn active" data-page="dashboard"><span class="ico">◆</span> نظرة عامة</button>
       <button class="nav-btn" data-page="carts"><span class="ico">◆</span> السلات المتروكة</button>
-      <button class="nav-btn" data-page="orders"><span class="ico">◆</span> الطلبات</button>
+      <button class="nav-btn" data-page="newOrders"><span class="ico">◆</span> الطلبات الجديدة</button>
+      <button class="nav-btn" data-page="orders"><span class="ico">◆</span> جميع الطلبات</button>
+      <button class="nav-btn" data-page="invoices"><span class="ico">◆</span> الفواتير</button>
+      <button class="nav-btn" data-page="tracking"><span class="ico">◆</span> تتبّع الطلبات</button>
       <button class="nav-btn" data-page="waitlist"><span class="ico">◆</span> انتظار التوفر</button>
       <button class="nav-btn" data-page="waitlist">انتظار التوفر</button>
       <button class="nav-btn" data-page="sources"><span class="ico">◆</span> مصادر الزبائن</button>
@@ -338,7 +341,10 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 
     <nav class="mobile-admin-nav" id="mobileAdminNav" aria-label="أقسام لوحة التحكم" style="display:flex">
       <button class="nav-btn active" data-page="dashboard">نظرة عامة</button>
-      <button class="nav-btn" data-page="orders">الطلبات</button>
+      <button class="nav-btn" data-page="orders">جميع الطلبات</button>
+      <button class="nav-btn" data-page="newOrders">الطلبات الجديدة</button>
+      <button class="nav-btn" data-page="invoices">الفواتير</button>
+      <button class="nav-btn" data-page="tracking">تتبّع الطلبات</button>
       <button class="nav-btn" data-page="sources">مصادر الزبائن</button>
       <button class="nav-btn" data-page="products">المنتجات</button>
       <button class="nav-btn" data-page="categories">الأقسام</button>
@@ -401,6 +407,9 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
             <label>إلى <input id="orderTo" type="date"></label>
             <label>المنطقة <select id="orderRegion" class="status-select"><option value="">الكل</option></select></label>
             <label>المصدر <select id="orderSource" class="status-select"><option value="">الكل</option></select></label>
+            <label>الترتيب <select id="orderSort" class="status-select">
+              <option value="latest">الأحدث أولًا</option><option value="oldest">الأقدم أولًا</option><option value="total">الأعلى إجماليًا</option>
+            </select></label>
             <button type="button" id="exportOrders" class="btn">تصدير CSV</button>
           </div>
           <div class="table-wrap"><table>
@@ -471,6 +480,8 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
           <label>ملاحظة تظهر في التتبع <textarea name="customer_note" maxlength="1000" class="search-input"></textarea></label>
           <div class="panel-head" id="adminOrderActions">
             <button type="submit" class="btn">حفظ التفاصيل</button>
+            <button class="btn" id="copyAdminOrderId" type="button">نسخ رقم الطلب</button>
+            <button class="btn" id="copyAdminTrackingCode" type="button" hidden>نسخ رمز التتبّع</button>
             <button id="printAdminOrder" type="button" class="btn">طباعة / حفظ PDF</button>
           </div>
         </form>
@@ -696,6 +707,32 @@ const PLACEHOLDER = "https://placehold.co/400x500?text=Espoza";
 
 /* ===================== Admin interface languages ===================== */
 const ADMIN_I18N={
+"الطلبات الجديدة":["New orders", "הזמנות חדשות"],
+"جميع الطلبات":["All orders", "כל ההזמנות"],
+"الفواتير":["Invoices", "חשבוניות"],
+"تتبّع الطلبات":["Order tracking", "מעקב הזמנות"],
+"الطلبات المحفوظة بانتظار المراجعة":["Saved orders awaiting review", "הזמנות שממתינות לבדיקה"],
+"البحث عن الفاتورة وعرضها وطباعتها":["Find, view and print invoices", "חיפוש, הצגה והדפסה של חשבוניות"],
+"تعديل الحالة ومتابعة الشحن والملاحظات":["Update status, shipping and notes", "עדכון סטטוס, משלוח והערות"],
+"تم استلام الطلب":["Order received", "ההזמנה התקבלה"],
+"قيد المراجعة":["Under review", "בבדיקה"],
+"تم تأكيد الطلب":["Order confirmed", "ההזמנה אושרה"],
+"تم تسليمه لشركة التوصيل":["Handed to carrier", "הועברה לחברת השילוח"],
+"الطلب في الطريق":["In transit", "בדרך"],
+"تم إلغاء الطلب":["Cancelled", "בוטלה"],
+"الترتيب":["Sort", "מיון"],
+"الأحدث أولًا":["Newest first", "החדש ביותר קודם"],
+"الأقدم أولًا":["Oldest first", "הישן ביותר קודם"],
+"الأعلى إجماليًا":["Highest total", "הסכום הגבוה ביותר"],
+"نسخ رقم الطلب":["Copy order number", "העתקת מספר ההזמנה"],
+"نسخ رمز التتبّع":["Copy tracking code", "העתקת קוד מעקב"],
+"عرض الفاتورة":["View invoice", "הצגת חשבונית"],
+"فتح الطلب":["Open order", "פתיחת הזמנה"],
+"طلبات قيد التجهيز":["Orders preparing", "הזמנות בהכנה"],
+"طلبات تم تسليمها":["Delivered orders", "הזמנות שנמסרו"],
+"تم نسخ الرمز.":["Code copied.", "הקוד הועתק."],
+"لم نجد الطلب المطلوب.":["The requested order was not found.", "ההזמנה המבוקשת לא נמצאה."],
+
 "الفيديوهات":["Videos", "סרטונים"],
 "إدارة فيديوهات المنتجات وترتيب عرضها":["Manage and order product videos", "ניהול וסידור סרטוני מוצרים"],
 "صور القماش والخياطة":["Fabric and stitching photos", "תמונות בד ותפירה"],
@@ -1029,7 +1066,10 @@ const PAGE_META = {
   sources:{title:"مصادر الزبائن",sub:"الزيارات والطلبات حسب آخر مصدر"},
   dashboard:{title:"نظرة عامة", sub:"ملخص أداء المتجر اليوم"},
   carts:{title:"السلات المتروكة",sub:"متابعة السلات المحفوظة وغير النشطة"},
-  orders:{title:"الطلبات", sub:"إدارة ومتابعة طلبات العملاء"},
+  orders:{title:"جميع الطلبات", sub:"إدارة ومتابعة طلبات العملاء"},
+  newOrders:{title:"الطلبات الجديدة", sub:"الطلبات المحفوظة بانتظار المراجعة"},
+  invoices:{title:"الفواتير", sub:"البحث عن الفاتورة وعرضها وطباعتها"},
+  tracking:{title:"تتبّع الطلبات", sub:"تعديل الحالة ومتابعة الشحن والملاحظات"},
   products:{title:"المنتجات", sub:"إضافة وتعديل منتجات المتجر"},
   categories:{title:"الأقسام والتصنيفات",sub:"إدارة الأقسام التي تظهر في واجهة المتجر"},
   coupons:{title:"كوبونات الخصم",sub:"العروض والأكواد وشروط الاستخدام"},
@@ -1043,7 +1083,8 @@ const PAGE_META = {
   settings:{title:"إعدادات المتجر", sub:"معلومات المتجر وحسابات التواصل"}
 };
 
-const STATUS_LABEL = {new:"جديد", confirmed:"تم التواصل", preparing:"قيد التجهيز", shipped:"تم الشحن", completed:"تم التسليم", cancelled:"ملغي"};
+const STATUS_LABEL = {new:"تم استلام الطلب",reviewing:"قيد المراجعة",confirmed:"تم تأكيد الطلب",preparing:"قيد التجهيز",shipped:"تم تسليمه لشركة التوصيل",in_transit:"الطلب في الطريق",completed:"تم التسليم",cancelled:"تم إلغاء الطلب"};
+const ORDER_PAGES=new Set(["newOrders","orders","invoices","tracking"]);
 
 /* ===================== Helpers ===================== */
 function $(id){return document.getElementById(id)}
@@ -1057,13 +1098,23 @@ function normalizeImage(value){
   if(s.startsWith("products/")||s.startsWith("hero/")) return sb.storage.from(STORAGE_BUCKET).getPublicUrl(s).data.publicUrl;
   return s;
 }
-function toast(msg,type="ok"){
+function toast(msg,type="ok",onOpen){
   const el=document.createElement("div");
   el.className="toast "+type;
-  el.textContent=msg;
+  const message=document.createElement("span");
+  message.textContent=msg;
+  el.append(message);
+  if(onOpen){
+    const link=document.createElement("button");
+    link.type="button";
+    link.className="btn sm order-notification-open";
+    link.textContent="فتح الطلب";
+    link.addEventListener("click",()=>{el.remove();onOpen();});
+    el.append(link);
+  }
   $("toastWrap").appendChild(el);
   requestAnimationFrame(()=>el.classList.add("show"));
-  setTimeout(()=>{el.classList.remove("show");setTimeout(()=>el.remove(),300)},3400);
+  setTimeout(()=>{el.classList.remove("show");setTimeout(()=>el.remove(),300)},onOpen?9000:3400);
 }
 function friendlyError(error){
   const msg=(error && (error.message||error.details||error.hint))||"حدث خطأ غير متوقع";
@@ -1086,12 +1137,17 @@ function goPage(page){
   currentPage=page;
   document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active", b.dataset.page===page));
   document.querySelectorAll("[id^=page-]").forEach(s=>s.classList.add("hidden"));
-  $("page-"+page).classList.remove("hidden");
+  const orderPage=ORDER_PAGES.has(page);
+  $("page-"+(orderPage?"orders":page)).classList.remove("hidden");
   $("pageTitle").textContent=PAGE_META[page].title;
   $("pageSub").textContent=PAGE_META[page].sub;
   $("sidebar").classList.remove("open");
   if(page==="carts")refreshCarts();
-  if(page==="orders")refreshOrders();
+  if(orderPage){
+    orderStatusFilter=page==="newOrders"?"new":"all";
+    renderOrders();
+    refreshOrders();
+  }
   if(page==="sources")openSourceReport();
   if(page==="waitlist")loadStockWaitlist();
   if(page==="videos")loadAdminVideos();
@@ -1194,11 +1250,14 @@ $("adminOrderNotifications").addEventListener("click",async()=>{
 async function notifyAdminOrder(order){
   if(!document.hidden||!orderNotificationsEnabled()||!("Notification" in window)||Notification.permission!=="granted")return;
   const title=adminLanguage==="en"?"Espoza Fashion · New order":adminLanguage==="he"?"Espoza Fashion · הזמנה חדשה":"Espoza Fashion · طلب جديد";
-  const options={body:"#"+String(order.id).slice(0,8),tag:"espoza-admin-"+order.id};
+  const options={body:"#"+String(order.id).slice(0,8),tag:"espoza-admin-"+order.id,data:{orderId:order.id}};
   try{
     const registration=await navigator.serviceWorker?.getRegistration(location.href);
     if(registration&&new URL(registration.scope).pathname.includes("/admin/"))await registration.showNotification(title,options);
-    else new Notification(title,options);
+    else {
+      const notification=new Notification(title,options);
+      notification.onclick=()=>{window.focus();openAdminOrder(order.id);notification.close();};
+    }
   }catch(_){}
 }
 
@@ -1263,7 +1322,7 @@ async function readAdminOrders(){
   if(knownOrderIds!==null){
     const newOrders=incoming.filter(o=>!knownOrderIds.has(String(o.id)));
     newOrders.forEach(o=>{
-      toast("طلب جديد #"+String(o.id||"").slice(0,8)+" من "+(o.customer_name||"زبونة")+" — ₪"+money(o.total));
+      toast("طلب جديد #"+String(o.id||"").slice(0,8)+" من "+(o.customer_name||"زبونة")+" — ₪"+money(o.total),"ok",()=>openAdminOrder(o.id));
       notifyAdminOrder(o);
     });
   }
@@ -1327,6 +1386,7 @@ function renderDashboard(){
   const totalOrders = orders.length;
   const newOrders = orders.filter(o=>(o.status||"new")==="new").length;
   const completed = orders.filter(o=>o.status==="completed");
+  const preparing = orders.filter(o=>o.status==="preparing"||o.status==="processing").length;
   const revenue = completed.reduce((s,o)=>s+Number(o.total||0),0);
   const startToday = new Date(); startToday.setHours(0,0,0,0);
   const startMonth = new Date(startToday.getFullYear(),startToday.getMonth(),1);
@@ -1340,6 +1400,8 @@ function renderDashboard(){
   $("statCards").innerHTML = `
     <div class="stat-card"><div class="stat-label">إجمالي الطلبات</div><div class="stat-value">${totalOrders}</div><div class="stat-note">منذ إنشاء المتجر</div></div>
     <div class="stat-card"><div class="stat-label">طلبات جديدة</div><div class="stat-value">${newOrders}</div><div class="stat-note">بانتظار المتابعة</div></div>
+    <div class="stat-card"><div class="stat-label">طلبات قيد التجهيز</div><div class="stat-value">${preparing}</div></div>
+    <div class="stat-card"><div class="stat-label">طلبات تم تسليمها</div><div class="stat-value">${completed.length}</div></div>
     <div class="stat-card"><div class="stat-label">إجمالي المبيعات</div><div class="stat-value">₪${money(revenue)}</div><div class="stat-note">الطلبات المكتملة فقط</div></div>
     <div class="stat-card"><div class="stat-label">مبيعات اليوم</div><div class="stat-value">₪${money(todayRevenue)}</div><div class="stat-note">طلبات اكتملت وكان تاريخ إنشائها اليوم</div></div>
     <div class="stat-card"><div class="stat-label">مبيعات هذا الشهر</div><div class="stat-value">₪${money(monthRevenue)}</div><div class="stat-note">طلبات اكتملت وكان تاريخ إنشائها هذا الشهر</div></div>
@@ -1402,7 +1464,7 @@ $("lowStockSettings").addEventListener("submit",async event=>{
 
 /* ===================== Orders ===================== */
 function renderOrderFilters(){
-  const statuses = ["all",...Object.keys(STATUS_LABEL)];
+  const statuses = currentPage==="newOrders"?["new"]:["all",...Object.keys(STATUS_LABEL)];
   $("orderFilters").innerHTML = statuses.map(s=>`
     <button class="chip-filter ${orderStatusFilter===s?"active":""}" data-status="${s}">
       ${s==="all"?"الكل":STATUS_LABEL[s]}
@@ -1418,8 +1480,9 @@ function filteredOrders(){
   const start=$("orderFrom").value?new Date($("orderFrom").value+"T00:00"):null;
   const end=$("orderTo").value?new Date($("orderTo").value+"T00:00"):null;
   if(end)end.setDate(end.getDate()+1);
-  return orders.filter(order=>{
-    if(orderStatusFilter!=="all"&&(order.status||"new")!==orderStatusFilter)return false;
+  const list=orders.filter(order=>{
+    const status=order.status==="processing"?"preparing":order.status||"new";
+    if(orderStatusFilter!=="all"&&status!==orderStatusFilter)return false;
     if(region&&order.region!==region)return false;
     if(source&&(order.channel||"unattributed")!==source)return false;
     if(start||end){
@@ -1428,6 +1491,10 @@ function filteredOrders(){
     }
     return !q||[order.id,order.customer_name,order.phone].some(value=>String(value||"").toLowerCase().includes(q));
   });
+  const sort=$("orderSort").value;
+  if(sort==="oldest")list.reverse();
+  else if(sort==="total")list.sort((first,second)=>Number(second.total||0)-Number(first.total||0));
+  return list;
 }
 
 function renderOrders(){
@@ -1454,21 +1521,29 @@ function renderOrders(){
       <td class="tname">₪${money(o.total_price)}</td>
       <td>
         <select class="status-select" onchange="updateOrderStatus('${o.id}',this.value)">
-          ${Object.keys(STATUS_LABEL).map(s=>`<option value="${s}" ${((o.status||"new")===s)?"selected":""}>${STATUS_LABEL[s]}</option>`).join("")}
+          ${Object.keys(STATUS_LABEL).map(s=>`<option value="${s}" ${((o.status==="processing"?"preparing":o.status||"new")===s)?"selected":""}>${STATUS_LABEL[s]}</option>`).join("")}
         </select>
       </td>
       <td class="tsub">${fmtDate(o.created_at)}</td>
       <td>${SOURCE_LABELS[o.channel]||SOURCE_LABELS.unattributed}</td>
-      <td><button type="button" class="btn sm" data-order-id="${esc(o.id)}">التفاصيل</button></td>
+      <td><button type="button" class="btn sm" data-order-id="${esc(o.id)}">${currentPage==="invoices"?"عرض الفاتورة":"التفاصيل"}</button></td>
     </tr>`).join("") : `<tr><td colspan="11"><div class="empty"><span class="big">🗂️</span>لا توجد طلبات مطابقة</div></td></tr>`;
 }
 $("orderSearch").addEventListener("input",renderOrders);
-for(const id of ["orderFrom","orderTo","orderRegion","orderSource"])$(id).addEventListener("change",renderOrders);
+for(const id of ["orderFrom","orderTo","orderRegion","orderSource","orderSort"])$(id).addEventListener("change",renderOrders);
 $("ordersBody").addEventListener("click",event=>{
   const button=event.target?.closest?.("[data-order-id]");
   if(button)openAdminOrder(button.dataset.orderId);
 });
 $("closeAdminOrder").addEventListener("click",()=>$("adminOrderDialog").close());
+for(const id of ["copyAdminOrderId","copyAdminTrackingCode"]){
+  $(id).addEventListener("click",async()=>{
+    const value=$(id).dataset.copy;
+    if(!value)return;
+    try{await navigator.clipboard.writeText(value);toast("تم نسخ الرمز.");}
+    catch(_){toast("تعذّر النسخ. يمكنك تحديد الرقم داخل التفاصيل.","err");}
+  });
+}
 $("printAdminOrder").addEventListener("click",()=>{
   document.body.classList.add("print-admin-order");
   try{window.print();}finally{document.body.classList.remove("print-admin-order");}
@@ -1525,6 +1600,9 @@ async function openAdminOrder(id){
   const dialog=$("adminOrderDialog");
   const status=$("adminFulfillmentStatus");
   form.dataset.orderId=id;
+  $("copyAdminOrderId").dataset.copy=id;
+  $("copyAdminTrackingCode").dataset.copy="";
+  $("copyAdminTrackingCode").hidden=true;
   form.reset();
   form.hidden=true;
   status.textContent="جارٍ تحميل التفاصيل…";
@@ -1535,6 +1613,9 @@ async function openAdminOrder(id){
     if(error)throw error;
     if(form.dataset.orderId!==id||!dialog.open)return;
     renderAdminOrderSnapshot(order,data);
+    const trackingCode=data?.tracking_code||"";
+    $("copyAdminTrackingCode").dataset.copy=trackingCode;
+    $("copyAdminTrackingCode").hidden=!trackingCode;
     for(const name of ["carrier","shipment_number","internal_note","customer_note"])form.elements[name].value=data?.[name]||"";
     form.hidden=false;
     status.textContent="";
@@ -1663,12 +1744,14 @@ $("copySourceLink").addEventListener("click",async()=>{
 });
 
 async function updateOrderStatus(id,status){
+  if(!Object.hasOwn(STATUS_LABEL,status))return;
   try{
     const {error} = await sb.from("orders").update({status}).eq("id",id);
     if(error) throw error;
     const o = orders.find(x=>String(x.id)===String(id));
     if(o) o.status = status;
     toast("تم تحديث حالة الطلب");
+    renderOrders();
     renderDashboard();
   }catch(error){
     console.error(error);
@@ -3247,6 +3330,20 @@ sb.auth.onAuthStateChange(async(event,session)=>{
  if(event==="PASSWORD_RECOVERY"){showAdminRecovery("");return;}
  if(!session){adminAuthSession=null;knownOrderIds=null;if(!$("adminRecoveryPanel").hidden)return;showAdminLogin();showAuthGate("");}
 });
+async function openRequestedAdminOrder(){
+  const id=new URLSearchParams(location.hash.slice(1)).get("order");
+  if(!adminAuthSession||!id||!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id))return;
+  try{
+    await loadOrders();
+    if(!orders.some(order=>order.id===id)){toast("لم نجد الطلب المطلوب.","err");return;}
+    goPage("orders");
+    await openAdminOrder(id);
+    const url=new URL(location.href);
+    url.hash="";
+    history.replaceState(history.state,"",url);
+  }catch(error){toast(friendlyError(error),"err");}
+}
+window.addEventListener("hashchange",openRequestedAdminOrder);
 /* ===================== Init ===================== */
 initAdminAuth();
 // فحص دوري للطلبات الجديدة: يبدأ بعد تسجيل دخول المدير وأول تحميل للطلبات.
@@ -3266,7 +3363,7 @@ const startOrderNotificationPolling=()=>{
 const originalLoadAll=loadAll;
 loadAll=async function(){
   await originalLoadAll();
-  if(adminAuthSession)startOrderNotificationPolling();
+  if(adminAuthSession){startOrderNotificationPolling();await openRequestedAdminOrder();}
 };
 </script>
 <script>

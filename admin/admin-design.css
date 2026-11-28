@@ -53,3 +53,6 @@ body.admin-editorial {
 .admin-fabric-photos img { display: block; margin: 0 auto 5px; object-fit: cover; }
 .admin-fabric-photos .btn { min-height: 34px; min-width: 34px; padding: 3px; }
 #page-videos .panel-head label { min-width: min(200px, 100%); }
+
+#toastWrap .toast { pointer-events: auto; }
+.order-notification-open { margin-inline-start: 9px; min-height: 32px; }

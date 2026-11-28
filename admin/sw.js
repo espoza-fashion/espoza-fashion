@@ -23,10 +23,17 @@ self.addEventListener("fetch", event => {
 self.addEventListener("notificationclick", event=>{
   event.notification.close();
   event.waitUntil((async()=>{
-    const adminUrl=self.registration.scope;
+    const adminUrl=new URL(self.registration.scope);
+    const orderId=event.notification.data?.orderId;
+    if(typeof orderId==="string"&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(orderId)){
+      adminUrl.hash=new URLSearchParams({order:orderId}).toString();
+    }
     const windows=await self.clients.matchAll({type:"window",includeUncontrolled:true});
-    const existing=windows.find(client=>client.url.startsWith(adminUrl));
-    if(existing)await existing.focus();
-    else await self.clients.openWindow(adminUrl);
+    const existing=windows.find(client=>client.url.startsWith(self.registration.scope));
+    if(existing){
+      const target=orderId?await existing.navigate(adminUrl.href):existing;
+      if(target){await target.focus();return;}
+    }
+    await self.clients.openWindow(adminUrl.href);
   })());
 });
