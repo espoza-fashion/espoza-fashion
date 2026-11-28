@@ -60,7 +60,8 @@ test("the app loads the latest page online and keeps a public shell for offline 
   let installation;
   listeners.install({ waitUntil(promise) { installation = promise; } });
   await installation;
-  assert.ok(names.has("espoza-shell-v22-1795280002"));
+  assert.equal(names.size,1);
+  assert.match([...names][0],/^espoza-shell-v\d+-1795280002$/);
   assert.ok(storedResponses.has(root));
 
   function navigate(url) {
