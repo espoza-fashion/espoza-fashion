@@ -65,7 +65,18 @@ function settingValue(settings: any[], key: string) {
   const row = settings.find((item) => item.key === key);
   return row?.value ?? null;
 }
+function readPolicyClause(entries: any, code: string) {
+  const clause = Array.isArray(entries) ? entries.find((entry) => Array.isArray(entry) && entry[0] === code) : null;
+  const body = clause?.[2];
+  return typeof body === "string" ? cleanText(body, 850) : "";
+}
+function publicStoreClause(settings: any[], language: string, code: string) {
+  return readPolicyClause(settingValue(settings, "store_policies")?.[language], code) ||
+    readPolicyClause(settingValue(settings, "site_content_" + language)?.policyItems, code);
+}
 function storePaymentPolicy(settings: any[], language: string) {
+  const edited = readPolicyClause(settingValue(settings, "store_policies")?.[language], "08");
+  if (edited) return edited;
   const text = settingValue(settings, `site_content_${language}`)?.paymentPolicyText;
   if (typeof text === "string" && text.trim()) return cleanText(text, 500);
   const legacy = language === "he" ? settingValue(settings, "payment_policy_he") : null;
@@ -133,7 +144,7 @@ function fallbackAnswerHebrew(message: string, products: any[], sizes: any[], co
   }
   if (/משלוח|שליח|דמי משלוח|עלות משלוח/.test(q)) {
     const areas = delivery.map((x) => (x.area_name_he || x.area_name || "") + ": " + Number(x.price || 0) + " ₪").join(" · ");
-    const time = settingValue(settings, "delivery_time_he") || settingValue(settings, "delivery_time");
+    const time = publicStoreClause(settings, "he", "04") || settingValue(settings, "delivery_time_he") || settingValue(settings, "delivery_time");
     const confirmedTime = typeof time === "string" && time.trim() ? cleanText(time, 180) : "";
     return [
       areas ? "דמי המשלוח לפי אזור: " + areas + "." : "לא נמצאו דמי משלוח מאומתים.",
@@ -146,7 +157,8 @@ function fallbackAnswerHebrew(message: string, products: any[], sizes: any[], co
     return "כתבי את שם הדגם ואבדוק אילו צבעים זמינים עבורו.";
   }
   if (/החלפה|החזרה|להחזיר|מדיניות/.test(q)) {
-    const policy = settingValue(settings, "exchange_policy_he") || settingValue(settings, "return_policy_he");
+    const code = /החזרה|להחזיר/.test(q) ? "06" : "01";
+    const policy = publicStoreClause(settings, "he", code) || settingValue(settings, code === "06" ? "return_policy_he" : "exchange_policy_he");
     return policy ? "לפי מדיניות החנות: " + cleanText(policy, 500) : "מדיניות ההחזרה לא זמינה כרגע. אפשר לפנות לחנות בוואטסאפ.";
   }
   if (/מבצע|הנחה|קופון|הנחות/.test(q)) {
@@ -182,7 +194,11 @@ function fallbackAnswerEnglish(message: string, products: any[], sizes: any[], c
     if (matches.length) return matches.slice(0, 4).map((p) => { const names = colors.filter((c) => String(c.product_id) === String(p.id)).map((c) => c.name_en || c.name).filter(Boolean); return (p.name_en || p.name) + (names.length ? " · Available colors: " + [...new Set(names)].join(", ") : " · No color options are listed right now."); }).join("\\n");
     return "Tell me the product name and I will check its available colors."; 
   }
-  if (/exchange|return|refund|policy/.test(q)) { const policy = settingValue(settings, "exchange_policy"); return policy ? "According to the store policy: " + (typeof policy === "string" ? policy : JSON.stringify(policy)) : "I do not have a confirmed exchange policy available. Please contact the store on WhatsApp."; }
+  if (/exchange|return|refund|policy/.test(q)) {
+    const code = /return|refund/.test(q) ? "06" : "01";
+    const policy = publicStoreClause(settings, "en", code);
+    return policy || "Please contact the store on WhatsApp to confirm this policy.";
+  }
   if (/discount|offer|sale|coupon/.test(q)) {
     if (!offers.length) return "There are no active automatic offers at the moment. Please check the website or contact us about a discount code."; 
     return offers.slice(0, 5).map((o) => (o.code || "Special offer") + ": " + (o.discount_type === "percent" ? Number(o.discount_value || 0) + "% off" : Number(o.discount_value || 0) + " ILS off") + ".").join("\\n");
@@ -210,7 +226,7 @@ function fallbackAnswer(message: string, products: any[], sizes: any[], settings
 
   if (isDelivery) {
     const areas = delivery.map((x) => `${x.area_name}: ${Number(x.price || 0)} ₪`).join("، ");
-    const time = settingValue(settings, "delivery_time");
+    const time = publicStoreClause(settings, "ar", "04") || settingValue(settings, "delivery_time");
     return areas
       ? `رسوم التوصيل حسب المنطقة: ${areas}.${time ? ` مدة التوصيل المسجلة في المتجر: ${cleanText(time, 180)}.` : ""}`
       : (time ? `مدة التوصيل المسجلة في المتجر: ${cleanText(time, 180)}.` : "تفاصيل التوصيل تختلف حسب المنطقة، وما عندي جدول رسوم مؤكد حاليًا. تواصلي معنا عبر واتساب لنؤكد لكِ السعر.");
@@ -225,7 +241,8 @@ function fallbackAnswer(message: string, products: any[], sizes: any[], settings
     }).join("\\n");
   }
   if (isExchange) {
-    const policy = settingValue(settings, "exchange_policy");
+    const code = /إرجاع|ارجاع|ترجيع|return/.test(q) ? "06" : "01";
+    const policy = publicStoreClause(settings, "ar", code) || (code === "01" ? settingValue(settings, "exchange_policy") : null);
     return policy
       ? `حسب سياسة المتجر المسجلة: ${typeof policy === "string" ? policy : JSON.stringify(policy)}`
       : "ما عندي نص سياسة الاستبدال ظاهر حاليًا، وما بدي أعطيك معلومة غير مؤكدة. تواصلي معنا عبر واتساب للتأكيد.";
@@ -314,7 +331,7 @@ Deno.serve(async (req: Request) => {
 
   const [productsRaw, settingsRaw, deliveryRaw, offersRaw, reviewsRaw] = await Promise.all([
     rest("products?select=id,name,name_en,name_he,category,price,old_price,stock,description,description_en,description_he,size_chart,size_chart_he,editorial&active=eq.true&order=sort_order.asc&limit=80"),
-    rest("store_settings?select=key,value&key=in.(store_name,whatsapp,welcome,welcome_he,delivery_time,delivery_time_he,exchange_policy,exchange_policy_he,return_policy_he,payment_policy_he,weight_size_guide,site_content_ar,site_content_en,site_content_he,elara_faq)"),
+    rest("store_settings?select=key,value&key=in.(store_name,whatsapp,welcome,welcome_he,delivery_time,delivery_time_he,exchange_policy,exchange_policy_he,return_policy_he,payment_policy_he,weight_size_guide,site_content_ar,site_content_en,site_content_he,elara_faq,store_policies)"),
     rest("delivery_areas?select=area_name,area_name_ar,area_name_en,area_name_he,price&active=eq.true&order=sort_order.asc&limit=20"),
     rest("coupons?select=code,discount_type,discount_value,min_order,min_quantity,first_order_only,category_slugs,product_ids&active=eq.true&auto_apply=eq.true&limit=20"),
     rest("customer_reviews?select=reviewer_name,rating,review_text,created_at&active=eq.true&order=sort_order.asc,created_at.desc&limit=40"),
@@ -325,6 +342,12 @@ Deno.serve(async (req: Request) => {
   if (faqAnswer) return reply({ answer: faqAnswer, mode: "faq", reason: "published_elara_faq" }, 200, origin);
   const weightAnswer = weightGuideAnswer(message, settingValue(settings, "weight_size_guide"), fallbackLanguage);
   if (weightAnswer) return reply({ answer: weightAnswer, mode: "faq", reason: "verified_weight_guide" }, 200, origin);
+  const privacyQuestion = /الخصوصية|بياناتي|פרטיות|\bprivacy\b/i.test(message);
+  const cancellationQuestion = /إلغاء (?:ال)?طلب|الغاء (?:ال)?طلب|بدي ألغي|ביטול הזמנה|\b(?:cancel(?:ling)? (?:my|an|the) order|order cancellation)\b/i.test(message);
+  const policyCode = privacyQuestion ? "07" : cancellationQuestion ? "05" : null;
+  if (policyCode) return reply({ answer: publicStoreClause(settings, fallbackLanguage, policyCode) || verifiedText(
+    "تواصلي معنا عبر واتساب لتأكيد تفاصيل السياسة.", "Contact the store on WhatsApp to confirm this policy.", "אפשר לפנות אלינו בוואטסאפ לבירור המדיניות."
+  ), mode: "faq", reason: "verified_store_information" }, 200, origin);
   if (/قماش|خامة|نسيج|(?:^|\s)(?:ה?בד|הרכב)(?=$|[\s?.!,])|\b(?:fabric|material|composition)\b/i.test(message)) {
     const normalized = normalizeFaqQuestion(message);
     const match = products.find((product) => [product.name, product.name_en, product.name_he].some((name) => {
@@ -391,7 +414,7 @@ Deno.serve(async (req: Request) => {
     return reply({ answer, mode: "faq", products: fallbackProducts, reason: fallbackReason }, 200, origin);
   }
 
-  const storeQuestion = /توصيل|شحن|الدفع|استبدال|إرجاع|ارجاع|تقييم|المقاسات|مقاس|משלוח|תשלום|החזרה|החלפה|חוות דעת|מידה|\b(?:shipping|delivery|payments?|exchange|refund|sizes?|reviews?)\b/i;
+  const storeQuestion = /توصيل|شحن|الدفع|استبدال|إرجاع|ارجاع|تقييم|المقاسات|مقاس|משלוח|תשלום|החזרה|החלפה|חוות דעת|מידה|\b(?:shipping|delivery|payments?|exchange|return|refund|sizes?|reviews?)\b/i;
   if (storeQuestion.test(message)) return storeAnswer("verified_store_information");
 
   const apiKey = Deno.env.get("GEMINI_API_KEY");

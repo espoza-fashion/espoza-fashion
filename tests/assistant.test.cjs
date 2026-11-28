@@ -93,3 +93,16 @@ test('tracking redirects to the dedicated page and fabric answers stay within pu
  const missing=await (await run(request('ما هو قماش Rosa dress؟',[],'ar'))).json();
  assert.match(missing.answer,/مش موجودة بلغتك/);
 });
+test('Elara looks up the published policy in the requested language and distinguishes returns from exchanges',async()=>{
+ const run=handler('test-provider-key',()=>assert.fail('Policy questions should not call a provider'),{
+  store_settings:[
+   {key:'store_policies',value:{ar:[['08','الدفع','الدفع المبين في السياسة المنشورة.']],
+      en:[['06','Returns','Published returns guidance.'],['01','Exchanges','Published exchange guidance.']]}},
+   {key:'site_content_ar',value:{paymentPolicyText:'Old policy'}}
+  ]
+ });
+ const payment=await (await run(request('ما هي سياسة الدفع؟',[],'ar'))).json();
+ assert.equal(payment.answer,'الدفع المبين في السياسة المنشورة.');
+ const returns=await (await run(request('What is the return policy?',[],'en'))).json();
+ assert.equal(returns.answer,'Published returns guidance.');
+});

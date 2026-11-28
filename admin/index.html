@@ -271,6 +271,8 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 #elaraFaqRows [data-elara-language]{align-items:start;margin-block-end:10px}
 #elaraFaqRows label{display:grid;gap:4px;min-width:0}
 #commerceReportFigures[hidden]{display:none}
+#storePoliciesFields [hidden]{display:none}
+#storePoliciesFields textarea{resize:vertical;width:100%}
 #adminFulfillmentForm label{display:grid;gap:5px}
 #adminFulfillmentForm .panel-head{grid-column:1/-1}
 @media print{
@@ -741,6 +743,17 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
         </div>
 
         <button class="btn primary" id="saveSettingsBtn">حفظ إعدادات المتجر</button>
+        <div class="panel">
+          <div class="panel-head"><h3>سياسات المتجر</h3></div>
+          <form id="storePoliciesForm" novalidate>
+            <div class="panel-head"><label>لغة السياسة
+              <select class="status-select" id="storePolicyLocale"><option value="ar">العربية</option><option value="en">English</option><option value="he">עברית</option></select>
+            </label></div>
+            <div id="storePoliciesFields"></div>
+            <div class="panel-head"><button class="btn primary" type="submit" id="saveStorePolicies">حفظ السياسات</button>
+              <span id="storePoliciesStatus" role="status"></span></div>
+          </form>
+        </div>
       </section>
       <section id="page-elara" class="hidden">
         <div class="panel">
@@ -1082,6 +1095,12 @@ Object.assign(ADMIN_I18N,{
 });
 
 ADMIN_I18N["التواريخ حسب UTC"]=["Dates use UTC","התאריכים לפי UTC"];
+Object.assign(ADMIN_I18N,{
+ "سياسات المتجر":["Store policies","מדיניות החנות"],"لغة السياسة":["Policy language","שפת המדיניות"],
+ "عنوان السياسة":["Policy title","כותרת המדיניות"],"نص السياسة":["Policy text","תוכן המדיניות"],
+ "حفظ السياسات":["Save policies","שמירת מדיניות"],"تم حفظ سياسات المتجر.":["Store policies saved.","מדיניות החנות נשמרה."],
+ "أكملي عنوان السياسة ونصها.":["Enter a title and text for this policy.","יש להזין כותרת ותוכן למדיניות הזאת."]
+});
 Object.assign(ADMIN_I18N,{
  "أضيفي نص الإعلان بلغة واحدة على الأقل.":["Enter the announcement in at least one language.","יש להזין הודעה בשפה אחת לפחות."],
  "لا توجد فيديوهات منشورة للاختيار.":["No published videos are available to feature.","אין סרטונים שפורסמו ואפשר להציג."],
@@ -3142,10 +3161,73 @@ function openFeedbackModal(id){
 }
 
 /* ===================== Store settings ===================== */
+function showStorePolicyLocale(){
+  const locale=$("storePolicyLocale").value;
+  for(const panel of $("storePoliciesFields").children)panel.hidden=panel.dataset.locale!==locale;
+}
+function renderStorePoliciesForm(){
+  const container=$("storePoliciesFields");
+  container.replaceChildren(...["ar","en","he"].map(locale=>{
+    const panel=document.createElement("div");
+    panel.dataset.locale=locale;
+    panel.lang=locale;
+    panel.dir=locale==="en"?"ltr":"rtl";
+    const entries=storeSettings?.store_policies?.[locale]||storeSettings?.["site_content_"+locale]?.policyItems;
+    for(const entry of Array.isArray(entries)?entries:[]){
+      if(!Array.isArray(entry)||typeof entry[1]!=="string"||typeof entry[2]!=="string")continue;
+      const field=document.createElement("fieldset");
+      field.className="panel";
+      field.dataset.policyCode=entry[0];
+      field.innerHTML='<label class="field"><span>عنوان السياسة</span><input class="text-input" maxlength="150" dir="auto"></label>'+
+        '<label class="field"><span>نص السياسة</span><textarea class="text-input" rows="4" maxlength="3500" dir="auto"></textarea></label>';
+      field.querySelector("input").value=entry[1];
+      field.querySelector("textarea").value=entry[2];
+      panel.append(field);
+    }
+    return panel;
+  }));
+  $("saveStorePolicies").disabled=!container.querySelector("fieldset");
+  showStorePolicyLocale();
+}
+$("storePolicyLocale").addEventListener("change",showStorePolicyLocale);
+$("storePoliciesForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const button=$("saveStorePolicies"),status=$("storePoliciesStatus");
+  const value={};
+  for(const panel of $("storePoliciesFields").children){
+    const locale=panel.dataset.locale;
+    const entries=[];
+    for(const field of panel.children){
+      const title=field.querySelector("input"), text=field.querySelector("textarea");
+      if(!title.value.trim()||!text.value.trim()){
+        $("storePolicyLocale").value=locale;
+        showStorePolicyLocale();
+        status.textContent="أكملي عنوان السياسة ونصها.";
+        (title.value.trim()?text:title).focus();
+        return;
+      }
+      entries.push([field.dataset.policyCode,title.value.trim(),text.value.trim()]);
+    }
+    if(entries.length)value[locale]=entries;
+  }
+  if(!Object.keys(value).length)return;
+  button.disabled=true;
+  try{
+    await requireAdminSession();
+    const {error}=await sb.from("store_settings").upsert({key:"store_policies",value},{onConflict:"key"});
+    if(error)throw error;
+    storeSettings??={};
+    storeSettings.store_policies=value;
+    status.textContent="تم حفظ سياسات المتجر.";
+  }catch(error){status.textContent=friendlyError(error);}
+  finally{button.disabled=false;}
+});
+
 function renderSettingsForm(){
   renderPresentationSettings();
   renderWeightGuideSettings();
   renderElaraFaq();
+  renderStorePoliciesForm();
   const d = storeSettings || {};
   $("s_store_name").value = d.store_name || "";
   $("s_whatsapp").value = d.whatsapp || "";
