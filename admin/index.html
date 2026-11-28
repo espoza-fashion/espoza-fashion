@@ -246,17 +246,6 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 .spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--wine);border-radius:50%;animation:sp .7s linear infinite;margin-inline-end:8px;vertical-align:-3px}
 @keyframes sp{to{transform:rotate(360deg)}}
 
-@media(max-width:900px){
-  .mobile-admin-nav{display:flex;gap:7px;overflow-x:auto;white-space:nowrap;padding:9px 12px;background:#fff;border-bottom:1px solid var(--line);scrollbar-width:thin;-webkit-overflow-scrolling:touch;position:sticky;top:66px;z-index:19}
-  .mobile-admin-nav .nav-btn{flex:none;width:auto;padding:8px 12px;border:1px solid var(--line);background:#fff;color:var(--wine);font-size:12px;border-radius:20px}
-  .mobile-admin-nav .nav-btn.active{background:var(--wine);border-color:var(--wine);color:#fff}
-  .sidebar{position:fixed;right:0;top:0;z-index:60;transform:translateX(100%);transition:.25s;box-shadow:0 0 0 100vmax rgba(0,0,0,0)}
-  .sidebar.open{transform:translateX(0);box-shadow:-10px 0 40px rgba(0,0,0,.3)}
-  .menu-btn{display:inline-flex}
-  .content{padding:18px}
-}
-.menu-btn{display:none}
-
 /* ===== Security gate ===== */
 #authGate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#431321,#641f34)}
 #authGate.hidden{display:none}.auth-card{width:min(430px,100%);background:#fff;border-radius:20px;padding:30px;box-shadow:0 25px 80px rgba(0,0,0,.35)}.auth-card h1{margin:0;color:var(--wine);font-family:"Playfair Display",serif}.auth-card p{color:var(--muted);font-size:13px;line-height:1.8;margin:8px 0 20px}.auth-card label{display:block;font-size:12px;font-weight:800;margin:10px 0 6px}.auth-card input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;outline:none}.auth-card input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(185,152,90,.12)}.auth-card button{width:100%;margin-top:14px}.auth-error{min-height:22px;color:var(--red);font-size:12px;margin-top:10px;font-weight:700}.auth-lock{font-size:11px;color:var(--muted);margin-top:8px}
@@ -299,41 +288,53 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 #productVideoForm label{display:block;margin:8px 0}
 </style>
 <style id="customer-reviews-admin-style">.review-admin-summary{margin:0 0 14px;padding:10px 13px;background:var(--cream);border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:700;color:var(--wine)}.review-admin-card .pcard-body{display:flex;flex-direction:column;gap:8px}.review-admin-stars{color:var(--gold);letter-spacing:2px}.review-admin-card p{font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.review-active{color:var(--green);font-weight:700}.review-hidden{color:var(--muted);font-weight:700}#adminLanguageSelect{min-width:112px;background:#fff}</style>
-<link rel="stylesheet" href="./admin-design.css?v=3">
+<link rel="stylesheet" href="./admin-design.css?v=4">
 </head>
 <body class="admin-editorial">
 
 <div id="authGate"><div class="auth-card"><div style="font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:800">ESPOZA FASHION</div><h1>لوحة التحكم</h1><p>الدخول محمي بحساب Supabase المصرّح له فقط. لا يمكن فتح بيانات المتجر أو تعديلها بدون جلسة موثّقة وصلاحية مدير.</p><form id="adminLoginForm" autocomplete="on"><label for="adminEmail">البريد الإلكتروني</label><input id="adminEmail" type="email" value="ywsfjrt84@gmail.com" autocomplete="username" readonly required><label for="adminPassword">كلمة المرور</label><input id="adminPassword" type="password" autocomplete="current-password" required><button class="btn primary" id="adminLoginBtn" type="submit">دخول آمن</button><div class="auth-error" id="adminLoginError"></div><div class="auth-lock" id="adminLoginLock"></div></form><button type="button" class="btn" id="adminForgotPasswordBtn" onclick="resetAdminPassword()">نسيت كلمة المرور؟</button><section id="adminRecoveryPanel" hidden><h2 style="margin:18px 0 8px;font-size:20px">تعيين كلمة مرور جديدة</h2><p style="font-size:13px;color:var(--muted)">أدخل كلمة مرور جديدة لحساب مدير Espoza Fashion.</p><form id="adminRecoveryForm"><label for="adminNewPassword">كلمة المرور الجديدة</label><input id="adminNewPassword" type="password" minlength="8" autocomplete="new-password" required><label for="adminConfirmPassword">تأكيد كلمة المرور</label><input id="adminConfirmPassword" type="password" minlength="8" autocomplete="new-password" required><button class="btn primary" id="adminRecoveryBtn" type="submit">حفظ كلمة المرور</button><div class="auth-error" id="adminRecoveryError"></div></form></section><form id="adminMfaForm" hidden><label for="adminMfaFactor">جهاز المصادقة</label><select id="adminMfaFactor"></select><label for="adminMfaCode">رمز المصادقة</label><input id="adminMfaCode" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" dir="ltr" required><button id="adminMfaVerify" type="submit">تحقق</button><button id="adminMfaCancel" type="button">العودة إلى الدخول</button><p id="adminMfaError" role="status"></p></form></div></div><div class="shell" inert>
 
-  <aside class="sidebar" id="sidebar">
+  <aside class="sidebar" id="sidebar" aria-label="قائمة لوحة الإدارة">
     <div class="brand">
       <div class="brand-main">ESPOZA</div>
       <div class="brand-sub">لوحة التحكم</div>
+      <button id="closeAdminMenu" class="admin-menu-close" type="button" aria-label="إغلاق القائمة">×</button>
     </div>
-    <nav class="nav" id="navList">
-      <button class="nav-btn active" data-page="dashboard"><span class="ico">◆</span> نظرة عامة</button>
-      <button class="nav-btn" data-page="carts"><span class="ico">◆</span> السلات المتروكة</button>
-      <button class="nav-btn" data-page="newOrders"><span class="ico">◆</span> الطلبات الجديدة</button>
-      <button class="nav-btn" data-page="orders"><span class="ico">◆</span> جميع الطلبات</button>
-      <button class="nav-btn" data-page="invoices"><span class="ico">◆</span> الفواتير</button>
-      <button class="nav-btn" data-page="tracking"><span class="ico">◆</span> تتبّع الطلبات</button>
-      <button class="nav-btn" data-page="waitlist"><span class="ico">◆</span> انتظار التوفر</button>
-      <button class="nav-btn" data-page="waitlist">انتظار التوفر</button>
-      <button class="nav-btn" data-page="sources"><span class="ico">◆</span> مصادر الزبائن</button>
-      <button class="nav-btn" data-page="reports"><span class="ico">◆</span> التقارير</button>
-      <button class="nav-btn" data-page="products"><span class="ico">◆</span> المنتجات</button>
-      <button class="nav-btn" data-page="categories"><span class="ico">◆</span> الأقسام والتصنيفات</button>
-      <button class="nav-btn" data-page="coupons"><span class="ico">◆</span> كوبونات الخصم</button>
-      <button class="nav-btn" data-page="accounts"><span class="ico">◆</span> حسابات الزبائن</button>
-      <button class="nav-btn" data-page="videos"><span class="ico">▶</span> الفيديوهات</button>
-      <button class="nav-btn" data-page="media"><span class="ico">◆</span> مكتبة الوسائط</button>
-      <button class="nav-btn" data-page="content"><span class="ico">◆</span> محتوى الموقع</button>
-      <button class="nav-btn" data-page="slider"><span class="ico">◆</span> سلايدر الرئيسية</button>
-      <button class="nav-btn" data-page="feedback"><span class="ico">◆</span> آراء الزبائن</button>
-      <button class="nav-btn" data-page="delivery"><span class="ico">◆</span> مناطق التوصيل</button>
-      <button class="nav-btn" data-page="elara"><span class="ico">✦</span> إيلارا</button>
-      <button class="nav-btn" data-page="activity"><span class="ico">◆</span> سجل عمليات الإدارة</button>
-      <button class="nav-btn" data-page="settings"><span class="ico">◆</span> إعدادات المتجر</button>
+    <nav class="nav" id="navList" aria-label="أقسام لوحة التحكم">
+      <button class="nav-btn active" type="button" data-page="dashboard" aria-current="page">نظرة عامة</button>
+      <div class="admin-nav-group" role="group" aria-labelledby="nav-group-fulfillment">
+        <p id="nav-group-fulfillment">الطلبات والزبائن</p>
+        <button class="nav-btn" type="button" data-page="newOrders">الطلبات الجديدة</button>
+        <button class="nav-btn" type="button" data-page="orders">جميع الطلبات</button>
+        <button class="nav-btn" type="button" data-page="invoices">الفواتير</button>
+        <button class="nav-btn" type="button" data-page="tracking">تتبّع الطلبات</button>
+        <button class="nav-btn" type="button" data-page="carts">السلات المتروكة</button>
+        <button class="nav-btn" type="button" data-page="accounts">حسابات الزبائن</button>
+      </div>
+      <div class="admin-nav-group" role="group" aria-labelledby="nav-group-catalog">
+        <p id="nav-group-catalog">الكتالوج</p>
+        <button class="nav-btn" type="button" data-page="products">المنتجات</button>
+        <button class="nav-btn" type="button" data-page="categories">الأقسام والتصنيفات</button>
+        <button class="nav-btn" type="button" data-page="waitlist">انتظار التوفر</button>
+        <button class="nav-btn" type="button" data-page="coupons">كوبونات الخصم</button>
+        <button class="nav-btn" type="button" data-page="videos">الفيديوهات</button>
+        <button class="nav-btn" type="button" data-page="media">مكتبة الوسائط</button>
+      </div>
+      <div class="admin-nav-group" role="group" aria-labelledby="nav-group-content">
+        <p id="nav-group-content">واجهة المتجر</p>
+        <button class="nav-btn" type="button" data-page="content">محتوى الموقع</button>
+        <button class="nav-btn" type="button" data-page="slider">سلايدر الرئيسية</button>
+        <button class="nav-btn" type="button" data-page="feedback">آراء الزبائن</button>
+        <button class="nav-btn" type="button" data-page="elara">إيلارا</button>
+        <button class="nav-btn" type="button" data-page="delivery">مناطق التوصيل</button>
+      </div>
+      <div class="admin-nav-group" role="group" aria-labelledby="nav-group-reports">
+        <p id="nav-group-reports">التقارير والإعدادات</p>
+        <button class="nav-btn" type="button" data-page="reports">التقارير</button>
+        <button class="nav-btn" type="button" data-page="sources">مصادر الزبائن</button>
+        <button class="nav-btn" type="button" data-page="activity">سجل عمليات الإدارة</button>
+        <button class="nav-btn" type="button" data-page="settings">إعدادات المتجر</button>
+      </div>
     </nav>
     <div class="sidebar-foot">
       <div><span class="dot" id="connDot"></span><span id="connText">جاري الاتصال…</span></div>
@@ -341,12 +342,13 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
     </div>
   </aside>
 
-  <div class="main">
+  <button class="admin-menu-backdrop" id="adminMenuBackdrop" type="button" tabindex="-1" aria-label="إغلاق القائمة" hidden></button>
+  <div class="main" id="adminMain">
     <div class="topbar">
-      <div style="display:flex;align-items:center;gap:12px">
-        <button class="btn menu-btn sm" id="menuBtn">☰</button>
+      <div class="admin-topbar-heading">
+        <button class="btn menu-btn sm" id="menuBtn" type="button" aria-label="فتح قائمة الإدارة" aria-controls="sidebar" aria-expanded="false">☰</button>
         <div>
-          <div class="page-title" id="pageTitle">نظرة عامة</div>
+          <div class="page-title" id="pageTitle" tabindex="-1">نظرة عامة</div>
           <div class="page-sub" id="pageSub">ملخص أداء المتجر اليوم</div>
         </div>
       </div>
@@ -356,28 +358,11 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
       </div>
     </div>
 
-    <nav class="mobile-admin-nav" id="mobileAdminNav" aria-label="أقسام لوحة التحكم" style="display:flex">
-      <button class="nav-btn active" data-page="dashboard">نظرة عامة</button>
-      <button class="nav-btn" data-page="orders">جميع الطلبات</button>
-      <button class="nav-btn" data-page="newOrders">الطلبات الجديدة</button>
-      <button class="nav-btn" data-page="invoices">الفواتير</button>
-      <button class="nav-btn" data-page="tracking">تتبّع الطلبات</button>
-      <button class="nav-btn" data-page="sources">مصادر الزبائن</button>
-      <button class="nav-btn" data-page="reports">التقارير</button>
-      <button class="nav-btn" data-page="products">المنتجات</button>
-      <button class="nav-btn" data-page="categories">الأقسام</button>
-      <button class="nav-btn" data-page="coupons">الكوبونات</button>
-      <button class="nav-btn" data-page="accounts">الزبائن</button>
-      <button class="nav-btn" data-page="carts">السلات</button>
-      <button class="nav-btn" data-page="media">الصور</button>
-      <button class="nav-btn" data-page="videos">الفيديوهات</button>
-      <button class="nav-btn" data-page="content">محتوى الموقع</button>
-      <button class="nav-btn" data-page="slider">السلايدر</button>
-      <button class="nav-btn" data-page="feedback">التقييمات</button>
-      <button class="nav-btn" data-page="delivery">التوصيل</button>
-      <button class="nav-btn" data-page="elara">إيلارا</button>
-      <button class="nav-btn" data-page="activity">سجل عمليات الإدارة</button>
-      <button class="nav-btn" data-page="settings">الإعدادات</button>
+    <nav class="mobile-admin-nav" id="mobileAdminNav" aria-label="اختصارات لوحة الإدارة">
+      <button class="nav-btn active" type="button" data-page="dashboard" aria-current="page">نظرة عامة</button>
+      <button class="nav-btn" type="button" data-page="newOrders">الطلبات الجديدة</button>
+      <button class="nav-btn" type="button" data-page="orders">جميع الطلبات</button>
+      <button class="nav-btn" type="button" data-page="products">المنتجات</button>
     </nav>
 
     <div class="content">
@@ -1103,6 +1088,13 @@ Object.assign(ADMIN_I18N,{
 
 ADMIN_I18N["التواريخ حسب UTC"]=["Dates use UTC","התאריכים לפי UTC"];
 Object.assign(ADMIN_I18N,{
+ "قائمة لوحة الإدارة":["Admin menu","תפריט הניהול"],"أقسام لوحة التحكم":["Admin sections","מדורי הניהול"],
+ "اختصارات لوحة الإدارة":["Admin shortcuts","קיצורי דרך לניהול"],"فتح قائمة الإدارة":["Open admin menu","פתיחת תפריט הניהול"],
+ "إغلاق القائمة":["Close menu","סגירת התפריט"],"الطلبات والزبائن":["Orders and customers","הזמנות ולקוחות"],
+ "الكتالوج":["Catalogue","קטלוג"],"واجهة المتجر":["Storefront","חזית החנות"],
+ "التقارير والإعدادات":["Reports and settings","דוחות והגדרות"]
+});
+Object.assign(ADMIN_I18N,{
  "معاينة الشريحة":["Slide preview","תצוגה מקדימה של שקופית"],"لغة المعاينة":["Preview language","שפת תצוגה"],
  "رابط الشريحة أو معرّف القسم":["Slide link or category slug","קישור לשקופית או מזהה קטגוריה"],
  "أضيفي صورة صالحة للشريحة.":["Add a valid slide image.","יש להוסיף תמונה תקינה לשקופית."],
@@ -1300,19 +1292,52 @@ function fmtDate(d){
 }
 
 /* ===================== Navigation ===================== */
+const adminMobileMenu=matchMedia("(max-width: 900px)");
+function setAdminMenu(open,restoreFocus=false){
+  const drawerOpen=adminMobileMenu.matches&&open;
+  const sidebar=$("sidebar");
+  const trigger=$("menuBtn");
+  sidebar.classList.toggle("open",drawerOpen);
+  sidebar.inert=adminMobileMenu.matches&&!drawerOpen;
+  $("adminMain").inert=drawerOpen;
+  $("adminMenuBackdrop").hidden=!drawerOpen;
+  document.body.classList.toggle("admin-menu-open",drawerOpen);
+  trigger.setAttribute("aria-expanded",String(drawerOpen));
+  if(drawerOpen)$("closeAdminMenu").focus();
+  else if(restoreFocus&&adminMobileMenu.matches)trigger.focus();
+}
+$("menuBtn").addEventListener("click",()=>setAdminMenu(true));
+$("closeAdminMenu").addEventListener("click",()=>setAdminMenu(false,true));
+$("adminMenuBackdrop").addEventListener("click",()=>setAdminMenu(false,true));
+adminMobileMenu.addEventListener("change",()=>setAdminMenu(false));
+document.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&$("sidebar").classList.contains("open")){
+    event.preventDefault();
+    setAdminMenu(false,true);
+  }
+});
+setAdminMenu(false);
+
 document.querySelectorAll(".nav-btn").forEach(btn=>{
   btn.addEventListener("click",()=>goPage(btn.dataset.page));
 });
 
 function goPage(page){
+  const drawerWasOpen=$("sidebar").classList.contains("open");
   currentPage=page;
-  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active", b.dataset.page===page));
+  document.querySelectorAll(".nav-btn").forEach(button=>{
+    const selected=button.dataset.page===page;
+    button.classList.toggle("active",selected);
+    if(selected)button.setAttribute("aria-current","page");
+    else button.removeAttribute("aria-current");
+  });
   document.querySelectorAll("[id^=page-]").forEach(s=>s.classList.add("hidden"));
   const orderPage=ORDER_PAGES.has(page);
   $("page-"+(orderPage?"orders":page)).classList.remove("hidden");
   $("pageTitle").textContent=PAGE_META[page].title;
   $("pageSub").textContent=PAGE_META[page].sub;
-  $("sidebar").classList.remove("open");
+  setAdminMenu(false);
+  if(drawerWasOpen)$("pageTitle").focus({preventScroll:true});
   if(page==="carts")refreshCarts();
   if(orderPage){
     orderStatusFilter=page==="newOrders"?"new":"all";
@@ -1329,7 +1354,6 @@ function goPage(page){
   if(page==="activity")loadAdminActivity();
   if(page==="dashboard"&&adminAuthSession){loadAdminStockAndUsage();loadRecentActivity();}
 }
-$("menuBtn").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
 $("refreshBtn").addEventListener("click",loadAll);
 $("adminLanguageSelect").addEventListener("change",e=>setAdminLanguage(e.target.value));
 setAdminLanguage(adminLanguage);
@@ -3836,7 +3860,7 @@ async function verifyAdminSession(){
   if(adminError) throw adminError; if(!adminRow){await sb.auth.signOut();return false;}
   adminAuthSession=session; return true;
 }
-function showAuthGate(message=""){ document.querySelector(".shell").inert=true; $("authGate").classList.remove("hidden"); $("adminLoginError").textContent=message; }
+function showAuthGate(message=""){setAdminMenu(false);document.querySelector(".shell").inert=true; $("authGate").classList.remove("hidden"); $("adminLoginError").textContent=message; }
 function hideAuthGate(){ document.querySelector(".shell").inert=false; $("authGate").classList.add("hidden"); $("adminLoginError").textContent=""; }
 function setLoginLocked(seconds){
   loginLockedUntil=Date.now()+seconds*1000;
