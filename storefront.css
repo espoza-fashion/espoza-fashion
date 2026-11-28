@@ -54,8 +54,11 @@ body.espoza-editorial { background: var(--editorial-paper) !important; color: va
 .espoza-editorial .store-hero-gallery .hero-copy { direction: rtl !important; text-align: start !important; margin: 0 !important; width: auto !important; max-width: calc(100% - 115px) !important; display: block !important; }
 html:lang(en) .espoza-editorial .store-hero-gallery .hero-copy { direction: ltr !important; }
 .espoza-editorial .store-hero-gallery .hero-copy h2 { font: 650 clamp(16px, 2vw, 26px)/1.4 var(--editorial-display); margin: 0 !important; }
-.espoza-editorial .store-hero-gallery .hero-copy p { display: none !important; }
-.espoza-editorial .store-hero-gallery .hero-copy button { background: none !important; box-shadow: none !important; color: #fffaf3 !important; border: 0 !important; min-height: 44px; padding: 0 !important; text-decoration: underline; text-underline-offset: 4px; }
+.espoza-editorial .store-hero-gallery .hero-copy p { margin: 2px 0; font-size: 12px; color: #fffaf3; line-height: 1.4; overflow-wrap: anywhere; }
+.espoza-editorial .store-hero-gallery .hero-copy a { display: inline-flex; align-items: center; color: #fffaf3; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; pointer-events: auto; }
+.espoza-editorial .store-hero-gallery .hero-copy :is(h2,a) { overflow-wrap: anywhere; }
+.espoza-editorial main .store-hero:has(#storeHeroGallery[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.espoza-editorial #storeHeroGallery[hidden], .espoza-editorial #storeCarouselControls[hidden] { display: none; }
 .espoza-editorial .store-carousel-controls { position: absolute; inset-block-end: 18px; inset-inline-end: 18px; display: flex; align-items: center; gap: 6px; color: #fffaf3; font-size: 11px; }
 .espoza-editorial .store-carousel-controls button { border: 1px solid #fff9; background: #32172270; color: #fffaf3; width: 36px; min-height: 44px; font-size: 24px; line-height: 1; }
 
@@ -169,6 +172,7 @@ html[dir="rtl"] .espoza-editorial .store-hero-gallery .hero-overlay { direction:
 html[dir="ltr"] .espoza-editorial .store-hero-gallery .hero-overlay { direction: ltr; }
 .espoza-editorial .store-hero-gallery .hero-slide { background: transparent !important; }
 .espoza-editorial .store-hero-gallery .hero-slide img { display: block !important; position: static !important; width: 100% !important; height: 100% !important; }
+.espoza-editorial .store-hero-gallery .hero-slide img:not([src]) { visibility: hidden; }
 .espoza-editorial .store-hero-gallery .hero-copy { max-width: calc(100% - 135px) !important; }
 .espoza-editorial #floatingCartBtn { display: none !important; }
 .espoza-editorial #searchInput { padding-inline: 16px !important; }

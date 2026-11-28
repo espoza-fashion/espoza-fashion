@@ -23,6 +23,19 @@ function context(source,names,extras={}){
  return c;
 }
 test('all inline scripts parse',()=>{for(const source of [shop,admin])for(const m of source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi))if(m[1].trim())new vm.Script(m[1]);});
+test('slide destinations preserve collection routes and reject unsafe URLs',()=>{
+ const runtime={URL,window:{}};
+ vm.runInNewContext(fs.readFileSync('slider-destination.js','utf8'),runtime);
+ const resolve=runtime.window.EspozaSliderDestination.resolve;
+ const base='https://espoza-fashion.github.io/espoza-fashion/';
+ assert.equal(resolve('winter_sets',base,'he').href,base+'?collection=winter-sets&lang=he');
+ assert.equal(resolve('all',base,'ar').collection,'categories');
+ assert.equal(resolve('?product=abc',base,'en').href,base+'?product=abc&lang=en');
+ assert.equal(resolve('https://example.test/collection',base,'ar').href,'https://example.test/collection');
+ for(const link of ['javascript:alert(1)','//example.test','./../admin','data:image/png;base64,a','https://fake@example.test/']){
+  assert.equal(resolve(link,base,'en'),null);
+ }
+});
 test('policy topics keep each translated clause and retain additional policies',()=>{
  const translations=vm.runInNewContext(shop.slice(shop.indexOf('const TEXT={'),shop.indexOf('Object.assign(TEXT.ar,{'))+'\nTEXT');
  const c=context(shop,['groupPolicies']);

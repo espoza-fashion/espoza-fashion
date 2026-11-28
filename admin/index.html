@@ -16,6 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2" integrity="sha384-7i/4BYWz4Mn+lJfg2HWfEPfZQ7tmFKF3CTSKlXBpxWjNlLjcg+T6smpHG4gLmU1u" crossorigin="anonymous"></script>
+<script src="../slider-destination.js?v=1"></script>
 
 <style>
 :root{
@@ -275,6 +276,10 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 #storePoliciesFields textarea{resize:vertical;width:100%}
 .feedback-admin-preview{width:100%;height:220px;object-fit:contain;background:#f9f4f5}
 .feedback-admin-preview[hidden]{display:none}
+.slider-admin-preview{position:relative;min-height:180px;aspect-ratio:16/9;display:grid;align-items:end;overflow:hidden;background:#eee0dc;border-radius:12px}
+.slider-admin-preview img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.slider-admin-preview figcaption{position:relative;background:linear-gradient(transparent,#30131eef);padding:28px 16px 12px;color:white;overflow-wrap:anywhere}
+.slider-admin-preview figcaption p{margin-block:4px}
 #adminFulfillmentForm label{display:grid;gap:5px}
 #adminFulfillmentForm .panel-head{grid-column:1/-1}
 @media print{
@@ -1098,6 +1103,14 @@ Object.assign(ADMIN_I18N,{
 
 ADMIN_I18N["التواريخ حسب UTC"]=["Dates use UTC","התאריכים לפי UTC"];
 Object.assign(ADMIN_I18N,{
+ "معاينة الشريحة":["Slide preview","תצוגה מקדימה של שקופית"],"لغة المعاينة":["Preview language","שפת תצוגה"],
+ "رابط الشريحة أو معرّف القسم":["Slide link or category slug","קישור לשקופית או מזהה קטגוריה"],
+ "أضيفي صورة صالحة للشريحة.":["Add a valid slide image.","יש להוסיף תמונה תקינה לשקופית."],
+ "أدخلي رابطًا صالحًا أو معرّف قسم.":["Enter a valid link or category slug.","יש להזין קישור או מזהה קטגוריה תקין."],
+ "نص الزر":["Button text","טקסט הכפתור"],"العنوان الفرعي":["Subtitle","כותרת משנית"],
+ "تعديل الشريحة":["Edit slide","עריכת שקופית"],"شريحة جديدة":["New slide","שקופית חדשה"]
+});
+Object.assign(ADMIN_I18N,{
  "معاينة صورة التقييم":["Feedback photo preview","תצוגה מקדימה של תמונת משוב"],
  "الصورة غير متاحة.":["The image is unavailable.","התמונה אינה זמינה."],
  "هل تريدين حذف صورة التقييم؟":["Delete this feedback photo?","למחוק את תמונת המשוב?"],
@@ -1677,7 +1690,6 @@ async function loadSlider(){
   sliderRows = (data||[]).map(s=>({
     ...s,
     is_active: s.active !== false,
-    button_text: null,
     button_link: s.link_url || ""
   }));
 }
@@ -2915,8 +2927,8 @@ function renderSlider(){
         <div class="pcard-flags"><span class="badge ${s.is_active!==false?"active":"inactive"}">${s.is_active!==false?"مفعّل":"غير مفعّل"}</span></div>
       </div>
       <div class="pcard-body">
-        <div class="pcard-name">${esc(s.title||"بدون عنوان")}</div>
-        <div class="pcard-meta">${esc(s.subtitle||"")}</div>
+        <div class="pcard-name">${esc(s["title_"+adminLanguage]||s.title||s.title_ar||"بدون عنوان")}</div>
+        <div class="pcard-meta">${esc(s["subtitle_"+adminLanguage]||s.subtitle||s.subtitle_ar||"")}</div>
         <div class="pcard-actions">
           <button class="btn sm" style="flex:1" onclick="openSlideModal('${s.id}')">تعديل</button>
           <button class="btn sm danger" onclick="deleteSlide('${s.id}')">حذف</button>
@@ -2926,63 +2938,112 @@ function renderSlider(){
 }
 $("addSlideBtn").addEventListener("click",()=>openSlideModal(null));
 
+const SLIDE_TEXT_LOCALES={ar:"العربية",en:"English",he:"עברית"};
+const SLIDE_TEXT_FIELDS={title:["العنوان",120],subtitle:["العنوان الفرعي",190],button_text:["نص الزر",50]};
 function openSlideModal(id){
-  const s = id ? sliderRows.find(x=>String(x.id)===String(id)) : null;
-  const html = `
-  <div class="overlay">
-    <div class="modal">
-      <div class="modal-head"><div class="modal-title">${s?"تعديل الشريحة":"شريحة جديدة"}</div><button class="modal-close" onclick="closeModal()">×</button></div>
-      <div class="modal-body">
-        <div class="field"><label>رابط الصورة</label><input class="text-input" id="sf_image" value="${esc(s?.image_url||"")}" placeholder="https://..."></div>
-        <input type="file" id="sf_image_file" accept="image/*">
-        <div class="field"><label>العنوان</label><input class="text-input" id="sf_title" value="${esc(s?.title||"")}"></div>
-        <div class="field"><label>العنوان الفرعي</label><input class="text-input" id="sf_subtitle" value="${esc(s?.subtitle||"")}"></div>
-        <div class="field-row">
-          <div class="field"><label>نص الزر</label><input class="text-input" id="sf_button_text" value="${esc(s?.button_text||"")}"></div>
-          <div class="field"><label>وجهة الزر (all / dresses / sets / offers)</label><input class="text-input" id="sf_button_link" value="${esc(s?.button_link||"")}"></div>
-        </div>
-        <div class="field"><label>ترتيب الظهور</label><input class="text-input" type="number" id="sf_sort_order" value="${s?.sort_order??sliderRows.length}"></div>
-        <div class="toggle-row"><div class="t-label">مفعّلة</div><label class="switch"><input type="checkbox" id="sf_active" ${s?.is_active!==false?"checked":""}><span class="slider-tgl"></span></label></div>
-      </div>
-      <div class="modal-foot"><button class="btn" onclick="closeModal()">إلغاء</button><button class="btn primary" id="sf_save">حفظ</button></div>
+  const slide=id?sliderRows.find(row=>String(row.id)===String(id)):null;
+  const fields=Object.entries(SLIDE_TEXT_LOCALES).map(([locale,language])=>`<fieldset class="panel" lang="${locale}">
+    <legend>${language}</legend>
+    ${Object.entries(SLIDE_TEXT_FIELDS).map(([key,[label,limit]])=>{
+      const current=slide?.[key+"_"+locale]??(locale==="ar"?slide?.[key]:"");
+      return `<label class="field"><span>${label}</span><input class="text-input" id="sf_${key}_${locale}" maxlength="${limit}" value="${esc(current||"")}" dir="auto"></label>`;
+    }).join("")}</fieldset>`).join("");
+  const html=`<div class="overlay"><div class="modal">
+    <div class="modal-head"><div class="modal-title">${slide?"تعديل الشريحة":"شريحة جديدة"}</div><button class="modal-close" onclick="closeModal()">×</button></div>
+    <div class="modal-body">
+      <label class="field"><span>رابط الصورة</span><input class="text-input" id="sf_image" value="${esc(slide?.image_url||"")}" placeholder="https://..."></label>
+      <input type="file" id="sf_image_file" aria-label="رفع صورة الشريحة" accept="image/jpeg,image/png,image/webp,image/avif">
+      <label class="field"><span>رابط الشريحة أو معرّف القسم</span><input class="text-input" dir="ltr" id="sf_button_link"
+        list="slideDestinations" value="${esc(slide?.button_link||"")}"></label>
+      <datalist id="slideDestinations">${["categories","all-products","latest","offers",...categoryRows.map(row=>row.slug)].map(slug=>`<option value="${esc(slug)}"></option>`).join("")}</datalist>
+      <label class="field"><span>ترتيب الظهور</span><input class="text-input" type="number" id="sf_sort_order" step="1" value="${slide?.sort_order??sliderRows.length}"></label>
+      <label><input type="checkbox" id="sf_active" ${slide?.is_active!==false?"checked":""}> مفعّلة</label>
+      <div class="panel-head"><label>لغة المعاينة <select id="sf_preview_locale" class="status-select">${Object.entries(SLIDE_TEXT_LOCALES).map(([locale,label])=>`<option value="${locale}">${label}</option>`).join("")}</select></label></div>
+      <figure class="slider-admin-preview" aria-label="معاينة الشريحة">
+        <img id="sf_preview_image" alt="">
+        <figcaption id="sf_preview_caption"><strong id="sf_preview_title"></strong><p id="sf_preview_subtitle"></p><u id="sf_preview_link"></u></figcaption>
+      </figure>
+      ${fields}
     </div>
-  </div>`;
-  $("modalRoot").innerHTML = html;
-  $("sf_save").addEventListener("click",()=>saveSlide(id));
-  $("sf_image_file").addEventListener("change", async (e)=>{
-    const file = e.target.files[0];
-    if(!file) return;
+    <div class="modal-foot"><button class="btn" onclick="closeModal()">إلغاء</button><button class="btn primary" id="sf_save">حفظ</button></div>
+  </div></div>`;
+  $("modalRoot").innerHTML=html;
+  const save=$("sf_save"), fileInput=$("sf_image_file"), imageInput=$("sf_image");
+  const previewImage=$("sf_preview_image");
+  $("sf_preview_locale").value=adminLanguage;
+  const renderPreview=()=>{
+    const locale=$("sf_preview_locale").value;
+    $("sf_preview_caption").dir=locale==="en"?"ltr":"rtl";
+    for(const [key,preview] of [["title","sf_preview_title"],["subtitle","sf_preview_subtitle"],["button_text","sf_preview_link"]]){
+      $(preview).textContent=$("sf_"+key+"_"+locale).value.trim();
+    }
+    const url=slideImageUrl(imageInput.value);
+    if(url)previewImage.src=url;
+    else previewImage.removeAttribute("src");
+  };
+  previewImage.addEventListener("error",()=>{previewImage.removeAttribute("src");});
+  imageInput.addEventListener("change",renderPreview);
+  $("sf_preview_locale").addEventListener("change",renderPreview);
+  $("modalRoot").querySelector(".modal-body").addEventListener("input",event=>{
+    if(event.target.id.startsWith("sf_title_")||event.target.id.startsWith("sf_subtitle_")||event.target.id.startsWith("sf_button_text_"))renderPreview();
+  });
+  renderPreview();
+  save.addEventListener("click",()=>saveSlide(id));
+  fileInput.addEventListener("change",async ()=>{
+    const file=fileInput.files[0];
+    if(!file)return;
+    save.disabled=true;
+    fileInput.disabled=true;
     try{
       await requireAdminSession();
-      if(!file.type || !file.type.startsWith("image/") || file.size>10*1024*1024) throw new Error("اختاري صورة صالحة بحجم لا يتجاوز 10MB.");
-      const path = `hero/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.\-_]/g,"")}`;
-      const {error} = await sb.storage.from(STORAGE_BUCKET).upload(path,file,{upsert:true});
-      if(error) throw error;
-      $("sf_image").value = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl;
+      const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"}[file.type];
+      if(!ext||file.size>10*1024*1024)throw new Error("اختاري صورة صالحة بحجم لا يتجاوز 10MB.");
+      const path="hero/"+crypto.randomUUID()+"."+ext;
+      const bucket=sb.storage.from(STORAGE_BUCKET);
+      const {error}=await bucket.upload(path,file,{upsert:false,contentType:file.type});
+      if(error)throw error;
+      if(!imageInput.isConnected)return;
+      imageInput.value=bucket.getPublicUrl(path).data.publicUrl;
+      renderPreview();
       toast("تم رفع الصورة");
-    }catch(error){ console.error(error); toast(friendlyError(error),"err"); }
+    }catch(error){toast(friendlyError(error),"err");}
+    finally{fileInput.disabled=false;fileInput.value="";save.disabled=false;}
   });
 }
-async function saveSlide(id){
-  const btn = $("sf_save"); btn.disabled=true;
+function slideImageUrl(input){
+  const source=input.trim();
+  if(!source)return "";
   try{
+    const url=new URL(normalizeImage(source),new URL("../",document.baseURI));
+    return ["https:","http:"].includes(url.protocol)?url.href:"";
+  }catch{return "";}
+}
+async function saveSlide(id){
+  const button=$("sf_save");
+  button.disabled=true;
+  try{
+    const image_url=slideImageUrl($("sf_image").value);
+    if(!image_url)throw new Error("أضيفي صورة صالحة للشريحة.");
+    const link_url=$("sf_button_link").value.trim();
+    if(link_url&&!window.EspozaSliderDestination.resolve(link_url,new URL("../",document.baseURI),adminLanguage)){
+      throw new Error("أدخلي رابطًا صالحًا أو معرّف قسم.");
+    }
+    const payload={image_url,link_url:link_url||null,sort_order:Number($("sf_sort_order").value||0),active:$("sf_active").checked};
+    for(const locale of Object.keys(SLIDE_TEXT_LOCALES)){
+      for(const key of Object.keys(SLIDE_TEXT_FIELDS))payload[key+"_"+locale]=$("sf_"+key+"_"+locale).value.trim()||null;
+    }
+    payload.title=payload.title_ar;
+    payload.subtitle=payload.subtitle_ar;
     await requireAdminSession();
-    const payload = {
-      image_url: $("sf_image").value.trim(),
-      title: $("sf_title").value.trim() || null,
-      subtitle: $("sf_subtitle").value.trim() || null,
-      link_url: $("sf_button_link").value.trim() || null,
-      sort_order: Number($("sf_sort_order").value||0),
-      active: $("sf_active").checked
-    };
-    if(id){ const {error}=await sb.from("sliders").update(payload).eq("id",id); if(error) throw error; }
-    else{ const {error}=await sb.from("sliders").insert(payload); if(error) throw error; }
-    toast(id?"تم تحديث الشريحة":"تم إضافة الشريحة");
+    const table=sb.from("sliders");
+    const {error}=id?await table.update(payload).eq("id",id):await table.insert(payload);
+    if(error)throw error;
     closeModal();
     await loadSlider();
     renderSlider();
-  }catch(error){ console.error(error); toast(friendlyError(error),"err"); }
-  btn.disabled=false;
+    toast(id?"تم تحديث الشريحة":"تم إضافة الشريحة");
+  }catch(error){toast(friendlyError(error),"err");}
+  finally{button.disabled=false;}
 }
 async function deleteSlide(id){
   if(!confirm("حذف هذه الشريحة؟")) return;
