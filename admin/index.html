@@ -266,6 +266,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 #adminOrderSnapshot .receipt-items{width:100%}
 #adminFulfillmentForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
 #adminFulfillmentForm[hidden]{display:none}
+#moreAdminActivity[hidden]{display:none}
 #adminFulfillmentForm label{display:grid;gap:5px}
 #adminFulfillmentForm .panel-head{grid-column:1/-1}
 @media print{
@@ -316,6 +317,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
       <button class="nav-btn" data-page="slider"><span class="ico">◆</span> سلايدر الرئيسية</button>
       <button class="nav-btn" data-page="feedback"><span class="ico">◆</span> آراء الزبائن</button>
       <button class="nav-btn" data-page="delivery"><span class="ico">◆</span> مناطق التوصيل</button>
+      <button class="nav-btn" data-page="activity"><span class="ico">◆</span> سجل عمليات الإدارة</button>
       <button class="nav-btn" data-page="settings"><span class="ico">◆</span> إعدادات المتجر</button>
     </nav>
     <div class="sidebar-foot">
@@ -357,6 +359,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
       <button class="nav-btn" data-page="slider">السلايدر</button>
       <button class="nav-btn" data-page="feedback">التقييمات</button>
       <button class="nav-btn" data-page="delivery">التوصيل</button>
+      <button class="nav-btn" data-page="activity">سجل عمليات الإدارة</button>
       <button class="nav-btn" data-page="settings">الإعدادات</button>
     </nav>
 
@@ -390,6 +393,31 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
             <thead><tr><th>العميل</th><th>المنتج</th><th>المجموع</th><th>الحالة</th><th>التاريخ</th></tr></thead>
             <tbody id="recentOrdersBody"><tr><td colspan="5" class="loading-row"><span class="spin"></span>جارٍ التحميل…</td></tr></tbody>
           </table></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">آخر عمليات الإدارة</div>
+            <button class="btn sm" type="button" id="showAdminActivity">عرض السجل</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>التاريخ</th><th>العملية</th><th>القسم</th><th>السجل</th><th>حالة الطلب</th><th>معرّف المدير</th></tr></thead>
+            <tbody id="recentActivityRows"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <section id="page-activity" class="hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">سجل عمليات الإدارة</div>
+            <button class="btn sm" type="button" id="refreshAdminActivity">تحديث السجل</button>
+          </div>
+          <p class="panel-head hint" id="adminActivityStatus" role="status">يعرض السجل التعديلات منذ تفعيله.</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>التاريخ</th><th>العملية</th><th>القسم</th><th>السجل</th><th>حالة الطلب</th><th>معرّف المدير</th></tr></thead>
+            <tbody id="adminActivityRows"></tbody>
+          </table></div>
+          <div class="panel-head"><button class="btn sm" type="button" id="moreAdminActivity" hidden>عرض عمليات أقدم</button></div>
         </div>
       </section>
 
@@ -1002,6 +1030,20 @@ Object.assign(ADMIN_I18N,{
 });
 
 ADMIN_I18N["التواريخ حسب UTC"]=["Dates use UTC","התאריכים לפי UTC"];
+Object.assign(ADMIN_I18N,{
+ "سجل عمليات الإدارة":["Admin activity log","יומן פעילות מנהלים"],"آخر عمليات الإدارة":["Recent admin activity","פעילות מנהלים אחרונה"],
+ "التعديلات المهمة في المتجر والطلبات":["Changes to the store and orders","שינויים בחנות ובהזמנות"],
+ "عرض السجل":["View log","הצגת היומן"],"تحديث السجل":["Refresh log","רענון היומן"],
+ "يعرض السجل التعديلات منذ تفعيله.":["The log shows changes recorded since it was enabled.","היומן מציג שינויים מאז שהופעל."],
+ "العملية":["Action","פעולה"],"السجل":["Record","רשומה"],"معرّف المدير":["Admin ID","מזהה מנהל"],
+ "عرض عمليات أقدم":["Show older activity","הצגת פעילות קודמת"],"لا توجد عمليات مسجّلة بعد.":["No activity has been recorded yet.","טרם נרשמה פעילות."],
+ "تعذّر تحميل سجل العمليات. جرّبي التحديث.":["Could not load activity. Try refreshing.","טעינת הפעילות נכשלה. נסי לרענן."],
+ "تمت الإضافة":["Added","נוסף"],"تم التعديل":["Edited","נערך"],"تم الحذف":["Deleted","נמחק"],
+ "تمت الأرشفة":["Archived","הועבר לארכיון"],"تم الاسترجاع":["Restored","שוחזר"],"حالة الطلب":["Order status","סטטוס הזמנה"],
+ "صور المنتجات":["Product images","תמונות מוצרים"],"مقاسات المنتجات":["Product sizes","מידות מוצרים"],"ألوان المنتجات":["Product colors","צבעי מוצרים"],
+ "مخزون المنتجات":["Product stock","מלאי מוצרים"],"تصنيفات المنتجات":["Product categories","סיווגי מוצרים"],
+ "تقييمات المتجر":["Store reviews","ביקורות החנות"],"تفاصيل التوصيل":["Delivery details","פרטי משלוח"]
+});
 
 const adminOriginalText=new WeakMap();
 const adminOriginalAttributes=new WeakMap();
@@ -1040,6 +1082,7 @@ function setAdminLanguage(language){
  document.documentElement.dir=adminLanguage==="en"?"ltr":"rtl";
  const select=document.getElementById("adminLanguageSelect");
  if(select)select.value=adminLanguage;
+ document.querySelectorAll("time[data-admin-activity]").forEach(el=>{el.textContent=formatActivityDate(el.dateTime);});
  translateAdminTree(document.body);
 }
 const adminLanguageObserver=new MutationObserver(records=>{
@@ -1084,6 +1127,7 @@ const PAGE_META = {
   slider:{title:"سلايدر الرئيسية", sub:"الشرائح الظاهرة في أعلى الموقع"},
   feedback:{title:"آراء الزبائن",sub:"إدارة صور وتقييمات عميلات المتجر"},
   delivery:{title:"مناطق التوصيل", sub:"إدارة أسعار التوصيل حسب المنطقة"},
+  activity:{title:"سجل عمليات الإدارة", sub:"التعديلات المهمة في المتجر والطلبات"},
   settings:{title:"إعدادات المتجر", sub:"معلومات المتجر وحسابات التواصل"}
 };
 
@@ -1157,7 +1201,8 @@ function goPage(page){
   if(page==="sources")openSourceReport();
   if(page==="waitlist")loadStockWaitlist();
   if(page==="videos")loadAdminVideos();
-  if(page==="dashboard"&&adminAuthSession)loadAdminStockAndUsage();
+  if(page==="activity")loadAdminActivity();
+  if(page==="dashboard"&&adminAuthSession){loadAdminStockAndUsage();loadRecentActivity();}
 }
 $("menuBtn").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
 $("refreshBtn").addEventListener("click",loadAll);
@@ -1170,6 +1215,8 @@ async function loadAll(){
   try{
     await requireAdminSession();
     loadAdminStockAndUsage();
+    if(currentPage==="activity")loadAdminActivity();
+    else if(currentPage==="dashboard")loadRecentActivity();
     await Promise.all([loadOrders(), loadProducts(), loadSlider(), loadDeliveryAreas(), loadStoreSettings(), loadFeedback(), loadCustomerReviews(), refreshCarts(), loadCustomers(), loadCategories(), loadCoupons(), loadMedia(), loadSiteSections()]);
     $("connDot").classList.remove("off");
     $("connText").textContent="متصلة الآن";
@@ -1187,6 +1234,81 @@ async function loadAll(){
   renderSettingsForm();
   renderFeedback();
 }
+
+const ACTIVITY_SECTIONS={products:"المنتجات",product_images:"صور المنتجات",product_sizes:"مقاسات المنتجات",
+  product_colors:"ألوان المنتجات",product_variant_inventory:"مخزون المنتجات",product_videos:"الفيديوهات",
+  product_categories:"تصنيفات المنتجات",categories:"الأقسام والتصنيفات",media_library:"مكتبة الوسائط",
+  sliders:"سلايدر الرئيسية",feedback:"آراء الزبائن",customer_reviews:"تقييمات المتجر",delivery_areas:"مناطق التوصيل",
+  coupons:"كوبونات الخصم",store_settings:"إعدادات المتجر",site_sections:"محتوى الموقع",orders:"جميع الطلبات",
+  order_checkout_details:"تفاصيل التوصيل"};
+const ACTIVITY_ACTIONS={insert:"تمت الإضافة",update:"تم التعديل",delete:"تم الحذف",archive:"تمت الأرشفة",restore:"تم الاسترجاع"};
+const ACTIVITY_PAGE_SIZE=25;
+let activityBefore=null;
+let activityRequest=0;
+let recentActivityRequest=0;
+
+function activityMessage(message){return `<tr><td colspan="6" class="empty">${message}</td></tr>`;}
+function formatActivityDate(value){
+  const date=new Date(value);
+  if(!value||!Number.isFinite(date.valueOf()))return "—";
+  return date.toLocaleString(adminLanguage,{dateStyle:"medium",timeStyle:"short"});
+}
+function activityRows(rows){
+  if(!rows.length)return activityMessage("لا توجد عمليات مسجّلة بعد.");
+  return rows.map(row=>`<tr><td><time data-admin-activity datetime="${esc(row.occurred_at)}">${esc(formatActivityDate(row.occurred_at))}</time></td><td>${esc(ACTIVITY_ACTIONS[row.operation])}</td>
+    <td>${esc(ACTIVITY_SECTIONS[row.table_name])}</td><td dir="ltr">${esc(row.record_key)}</td>
+    <td>${row.current_status?`<span>${esc(STATUS_LABEL[row.previous_status]||row.previous_status)}</span> › <strong>${esc(STATUS_LABEL[row.current_status]||row.current_status)}</strong>`:"—"}</td>
+    <td dir="ltr">${esc(row.actor_user_id)}</td></tr>`).join("");
+}
+async function loadRecentActivity(){
+  const request=++recentActivityRequest;
+  const body=$("recentActivityRows");
+  body.innerHTML=activityMessage("جارٍ التحميل…");
+  try{
+    const {data,error}=await sb.rpc("espoza_admin_activity",{p_limit:5});
+    if(error)throw error;
+    if(request===recentActivityRequest)body.innerHTML=activityRows(data||[]);
+  }catch{
+    if(request===recentActivityRequest)body.innerHTML=activityMessage("تعذّر تحميل سجل العمليات. جرّبي التحديث.");
+  }
+}
+async function loadAdminActivity(older=false){
+  if(!adminAuthSession)return;
+  const request=++activityRequest;
+  const body=$("adminActivityRows"), button=$("moreAdminActivity"), status=$("adminActivityStatus");
+  if(!older){activityBefore=null;body.innerHTML="";}
+  button.disabled=true;
+  button.hidden=true;
+  status.textContent="جارٍ التحميل…";
+  try{
+    const {data,error}=await sb.rpc("espoza_admin_activity",{p_before:activityBefore,p_limit:ACTIVITY_PAGE_SIZE+1});
+    if(error)throw error;
+    if(request!==activityRequest)return;
+    const rows=(data||[]).slice(0,ACTIVITY_PAGE_SIZE);
+    if(older){if(rows.length)body.insertAdjacentHTML("beforeend",activityRows(rows));}
+    else body.innerHTML=activityRows(rows);
+    activityBefore=rows.at(-1)?.id??null;
+    button.hidden=(data?.length||0)<=ACTIVITY_PAGE_SIZE;
+    status.textContent="يعرض السجل التعديلات منذ تفعيله.";
+  }catch{
+    if(request!==activityRequest)return;
+    status.textContent="تعذّر تحميل سجل العمليات. جرّبي التحديث.";
+    button.hidden=!older;
+  }finally{
+    if(request===activityRequest)button.disabled=false;
+  }
+}
+function clearAdminActivity(){
+  ++activityRequest;
+  ++recentActivityRequest;
+  activityBefore=null;
+  $("moreAdminActivity").hidden=true;
+  $("adminActivityRows").replaceChildren();
+  $("recentActivityRows").replaceChildren();
+}
+$("refreshAdminActivity").addEventListener("click",()=>loadAdminActivity());
+$("moreAdminActivity").addEventListener("click",()=>loadAdminActivity(true));
+$("showAdminActivity").addEventListener("click",()=>goPage("activity"));
 
 // Cart snapshots are private: existing RLS permits only their owner and admins.
 function cartIsInactive(row,hours,now=Date.now()){
@@ -3353,7 +3475,7 @@ async function initAdminAuth(){
 }
 sb.auth.onAuthStateChange(async(event,session)=>{
  if(event==="PASSWORD_RECOVERY"){showAdminRecovery("");return;}
- if(!session){adminAuthSession=null;knownOrderIds=null;if(!$("adminRecoveryPanel").hidden)return;showAdminLogin();showAuthGate("");}
+ if(!session){adminAuthSession=null;knownOrderIds=null;clearAdminActivity();if(!$("adminRecoveryPanel").hidden)return;showAdminLogin();showAuthGate("");}
 });
 async function openRequestedAdminOrder(){
   const id=new URLSearchParams(location.hash.slice(1)).get("order");
