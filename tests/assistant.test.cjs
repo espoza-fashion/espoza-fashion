@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const {stripTypeScriptTypes}=require('node:module');
 const code=stripTypeScriptTypes(fs.readFileSync('supabase/functions/espoza-assistant/index.ts','utf8').replace(/^import .*;\n/m,''));
-function handler(key,provider){
+function handler(key,provider,storeData={}){
  let serve;
  const c={Request,Response,FormData,AbortSignal,console:{error(){}},
   Deno:{env:{get:name=>({SUPABASE_URL:'https://example.supabase.co',SUPABASE_ANON_KEY:'public',GEMINI_API_KEY:key,TURNSTILE_SECRET_KEY:'test-turnstile-secret'})[name]},serve:fn=>serve=fn},
@@ -9,16 +9,16 @@ function handler(key,provider){
    const host=new URL(url).hostname;
    if(host==='challenges.cloudflare.com')return Response.json({success:true,hostname:'espoza-fashion.github.io',action:'elyra'});
    if(host==='generativelanguage.googleapis.com')return provider(options);
-   return Response.json([]);
+   return Response.json(storeData[new URL(url).pathname.split('/').at(-1)]||[]);
   }
  };
  c.URL=URL;
  vm.runInNewContext(code,c);
  return serve;
 }
-function request(message='اشرح لي المطر',history=[]){
+function request(message='اشرح لي المطر',history=[],language){
  return new Request('https://example.test',{method:'POST',headers:{origin:'https://espoza-fashion.github.io','content-type':'application/json'},
-  body:JSON.stringify({message,history,turnstileToken:'test-security-token'})});
+  body:JSON.stringify({message,history,language,turnstileToken:'test-security-token'})});
 }
 test('missing secret is explicitly diagnosed without leaking keys',async()=>{
  const response=await handler(undefined,()=>{throw Error('must not call')})(request());
@@ -63,4 +63,33 @@ test('payment policy answers use the current storefront translation',()=>{
  assert.equal(runtime.fallbackAnswer('كيف أدفع عند الاستلام؟',[],[],settings,[],[],[],0),policies.ar);
  assert.equal(runtime.fallbackAnswerEnglish('Do you accept cash on delivery?',[],[],[],settings,[],[],[],0),policies.en);
  assert.equal(runtime.fallbackAnswerHebrew('איך מתבצע התשלום במשלוח?',[],[],[],settings,[],[],[],0),policies.he);
+});
+test('published Elara answers and sizing ranges use settings in the requested language',async()=>{
+ const settings=[
+  {key:'elara_faq',value:[{en:{question:'Can you gift wrap?',answer:'Ask us about gift wrapping.'}}]},
+  {key:'weight_size_guide',value:{minimum:50,rows:[{upper:56,size:'38'},{upper:62,size:'40'}]}}
+ ];
+ const run=handler('test-provider-key',()=>assert.fail('Published answers should not call a provider'),{store_settings:settings});
+ const faq=await (await run(request('Can you gift wrap !?',[],'en'))).json();
+ assert.equal(faq.reason,'published_elara_faq');
+ assert.equal(faq.answer,'Ask us about gift wrapping.');
+ const boundary=await (await run(request('وزني ٥٦ كغم',[],'ar'))).json();
+ assert.match(boundary.answer,/38.*الطول/);
+ const next=await (await run(request('אני שוקלת 56.1 ק״ג',[],'he'))).json();
+ assert.match(next.answer,/40.*גובה/);
+ const uncertain=await (await run(request('I weigh 30 kg',[],'en'))).json();
+ assert.match(uncertain.answer,/Which item/);
+});
+test('tracking redirects to the dedicated page and fabric answers stay within published product data',async()=>{
+ const run=handler('test-provider-key',()=>assert.fail('Verified answers should not call a provider'),{
+  products:[{name_en:'Rosa dress',editorial:{fabric:{en:'Linen blend'}}}]
+ });
+ const code='12345678-1234-4321-8123-123456789abc';
+ const tracking=await (await run(request(code,[],'en'))).json();
+ assert.equal(tracking.action,'track_order');
+ assert.ok(!JSON.stringify(tracking).includes(code));
+ const fabric=await (await run(request('What is the fabric of the Rosa dress?',[],'en'))).json();
+ assert.equal(fabric.answer,'Linen blend');
+ const missing=await (await run(request('ما هو قماش Rosa dress؟',[],'ar'))).json();
+ assert.match(missing.answer,/مش موجودة بلغتك/);
 });

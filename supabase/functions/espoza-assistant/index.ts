@@ -71,28 +71,39 @@ function storePaymentPolicy(settings: any[], language: string) {
   const legacy = language === "he" ? settingValue(settings, "payment_policy_he") : null;
   return typeof legacy === "string" && legacy.trim() ? cleanText(legacy, 500) : null;
 }
+function normalizeFaqQuestion(value: string) {
+  return value.normalize("NFKC").toLowerCase().replace(/[\p{P}\p{M}]/gu, "").replace(/\s+/g, " ").trim();
+}
+function publishedFaqAnswer(message: string, entries: unknown, language: string) {
+  const question = normalizeFaqQuestion(message);
+  if (!question || !Array.isArray(entries)) return null;
+  for (const entry of entries.slice(0, 15)) {
+    const item = entry?.[language];
+    if (typeof item?.question !== "string" || typeof item?.answer !== "string") continue;
+    if (normalizeFaqQuestion(item.question) === question) {
+      return item.answer.replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, " ").trim().slice(0, 850) || null;
+    }
+  }
+  return null;
+}
 function weightGuideAnswer(message: string, guide: any, language: string) {
   const normalized = message.replace(/[٠-٩۰-۹]/g, (digit) => String(digit.charCodeAt(0) % 16));
   const weightMatch = normalized.match(/(\d{2,3}(?:[.,٫]\d+)?)\s*(?:كغ|كجم|كيلو|kg\b|ק["״]?ג|קילו)/i);
   if (!weightMatch) return null;
   const weight = Number(weightMatch[1].replace(/[٫,]/, "."));
   const rows = Array.isArray(guide?.rows) ? guide.rows : [];
-  const index = weight >= Number(guide?.minimum) ? rows.findIndex((row: any) => weight <= Number(row.upper)) : -1;
-  const row = rows[index];
-  const atBoundary = row && rows[index + 1] && weight === Number(row.upper);
+  const row = weight >= Number(guide?.minimum) ? rows.find((item: any) => weight <= Number(item?.upper)) : null;
+  const size = typeof row?.size === "string" ? cleanText(row.size, 20) : "";
   if (language === "he") {
-    if (!row) return "אין המלצת מידה מאומתת למשקל הזה. השתמשי בטבלת המוצר.";
-    if (atBoundary) return "המשקל נמצא בגבול בין שתי מידות. השווי את היקפי החזה, המותניים והירכיים לטבלת המוצר.";
-    return "לפי מדריך המשקל, המידה המשוערת היא " + row.size + ". משקל לבדו אינו מבטיח התאמה. בדקי גם את טבלת המוצר.";
+    if (!size) return "אין המלצת מידה מאומתת למשקל הזה. מהו הפריט שבחרת ומהן מידות החזה, המותניים, הירכיים והגובה שלך?";
+    return "לפי מדריך המשקל, המידה המשוערת היא " + size + ". משקל לבדו אינו מבטיח התאמה. כדאי להשוות גם את מידות החזה, המותניים, הירכיים והגובה לטבלת המוצר.";
   }
   if (language === "en") {
-    if (!row) return "There is no verified suggestion for that weight. Use the product's size chart.";
-    if (atBoundary) return "That weight is between two sizes. Compare your bust, waist, and hip measurements with the product chart.";
-    return "The weight guide suggests size " + row.size + ". Weight alone cannot determine fit. Check the product's size chart too.";
+    if (!size) return "The size guide does not cover that weight. Which item are you considering, and what are your bust, waist, hip and height measurements?";
+    return "The weight guide suggests size " + size + ". Weight alone cannot determine fit. Compare your bust, waist, hip and height measurements with the item's size chart.";
   }
-  if (!row) return "لا توجد توصية مؤكدة لهذا الوزن. استخدمي جدول قياسات المنتج.";
-  if (atBoundary) return "الوزن على الحد بين مقاسين. قارني قياسات الصدر والخصر والأرداف بجدول المنتج.";
-  return "المقاس الإرشادي حسب الوزن هو " + row.size + ". الوزن وحده لا يضمن الملاءمة. تحققي أيضًا من جدول قياسات المنتج.";
+  if (!size) return "الجدول ما بيغطي هذا الوزن. أي قطعة اخترتِ، وكم قياسات الصدر والخصر والأرداف والطول عندك؟";
+  return "المقاس الإرشادي حسب الوزن هو " + size + ". الوزن وحده ما بيكفي للتأكد من المقاس. قارني قياسات الصدر والخصر والأرداف والطول بجدول القطعة.";
 }
 
 function reviewSummaryAnswer(reviews: any[], language: string, publishedCount: number) {
@@ -270,6 +281,21 @@ Deno.serve(async (req: Request) => {
   if (!message) return reply({ error: localized("اكتبي سؤالك أولًا.", "Please enter your question first.", "כתבי את שאלתך תחילה.") }, 400, origin);
   if (message.length < 2) return reply({ error: localized("اكتبي سؤالًا أوضح قليلًا.", "Please enter a little more detail.", "כתבי שאלה מעט מפורטת יותר.") }, 400, origin);
   const fallbackLanguage = language === "auto" ? (/\p{Script=Hebrew}/u.test(message) ? "he" : /[A-Za-z]/.test(message) && !/[\u0600-\u06FF]/.test(message) ? "en" : "ar") : language;
+  const verifiedText = (ar: string, en: string, he: string) => fallbackLanguage === "he" ? he : fallbackLanguage === "en" ? en : ar;
+  if (/تتبّ?ع|متابعة طلبي|وين طلبي|أين طلبي|מעקב|איפה ההזמנה|\b(?:track(?:ing)?(?: my| an| the)? order|order tracking|tracking code|where is my order)\b|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/i.test(message)) {
+    return reply({ answer: verifiedText(
+      "افتحي صفحة التتبّع وأدخلي الرمز الموجود على الإيصال. فيها بتشوفي حالة طلبك وآخر تحديث.",
+      "Open the tracking page and enter the code from your receipt to see your order status and its latest update.",
+      "פתחי את עמוד המעקב והזיני את הקוד מהקבלה כדי לראות את מצב ההזמנה ואת העדכון האחרון."
+    ), mode: "faq", action: "track_order", reason: "verified_tracking_route" }, 200, origin);
+  }
+  if (/كيف (?:ب?أطلب|اطلب|ب?قدم الطلب)|طريقة الطلب|איך (?:מזמינים|מבצעים הזמנה)|\bhow (?:do|can) i (?:order|place an order)\b/i.test(message)) {
+    return reply({ answer: verifiedText(
+      "اختاري القطعة والمقاس واللون، وضيفيها للسلة. أدخلي معلومات التوصيل وراجعي القطع ورسوم التوصيل قبل تأكيد الطلب. بعدها بتقدري تحفظي الإيصال ورمز التتبّع.",
+      "Choose the item, size and color, then add it to your bag. Enter your delivery details and review the items and delivery fee before confirming. You can then save your receipt and tracking code.",
+      "בחרי פריט, מידה וצבע והוסיפי לסל. הזיני פרטי משלוח ובדקי את הפריטים ואת דמי המשלוח לפני האישור. לאחר מכן תוכלי לשמור את הקבלה ואת קוד המעקב."
+    ), mode: "faq", reason: "verified_checkout_route" }, 200, origin);
+  }
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const publicKey = getPublicKey();
@@ -287,14 +313,36 @@ Deno.serve(async (req: Request) => {
   };
 
   const [productsRaw, settingsRaw, deliveryRaw, offersRaw, reviewsRaw] = await Promise.all([
-    rest("products?select=id,name,name_en,name_he,category,price,old_price,stock,description,description_en,description_he,size_chart,size_chart_he&active=eq.true&order=sort_order.asc&limit=80"),
-    rest("store_settings?select=key,value&key=in.(store_name,whatsapp,welcome,welcome_he,delivery_time,delivery_time_he,exchange_policy,exchange_policy_he,return_policy_he,payment_policy_he,weight_size_guide,site_content_ar,site_content_en,site_content_he)"),
+    rest("products?select=id,name,name_en,name_he,category,price,old_price,stock,description,description_en,description_he,size_chart,size_chart_he,editorial&active=eq.true&order=sort_order.asc&limit=80"),
+    rest("store_settings?select=key,value&key=in.(store_name,whatsapp,welcome,welcome_he,delivery_time,delivery_time_he,exchange_policy,exchange_policy_he,return_policy_he,payment_policy_he,weight_size_guide,site_content_ar,site_content_en,site_content_he,elara_faq)"),
     rest("delivery_areas?select=area_name,area_name_ar,area_name_en,area_name_he,price&active=eq.true&order=sort_order.asc&limit=20"),
     rest("coupons?select=code,discount_type,discount_value,min_order,min_quantity,first_order_only,category_slugs,product_ids&active=eq.true&auto_apply=eq.true&limit=20"),
     rest("customer_reviews?select=reviewer_name,rating,review_text,created_at&active=eq.true&order=sort_order.asc,created_at.desc&limit=40"),
   ]);
   const products = Array.isArray(productsRaw) ? productsRaw : [];
   const settings = Array.isArray(settingsRaw) ? settingsRaw : [];
+  const faqAnswer = publishedFaqAnswer(message, settingValue(settings, "elara_faq"), fallbackLanguage);
+  if (faqAnswer) return reply({ answer: faqAnswer, mode: "faq", reason: "published_elara_faq" }, 200, origin);
+  const weightAnswer = weightGuideAnswer(message, settingValue(settings, "weight_size_guide"), fallbackLanguage);
+  if (weightAnswer) return reply({ answer: weightAnswer, mode: "faq", reason: "verified_weight_guide" }, 200, origin);
+  if (/قماش|خامة|نسيج|(?:^|\s)(?:ה?בד|הרכב)(?=$|[\s?.!,])|\b(?:fabric|material|composition)\b/i.test(message)) {
+    const normalized = normalizeFaqQuestion(message);
+    const match = products.find((product) => [product.name, product.name_en, product.name_he].some((name) => {
+      const productName = typeof name === "string" ? normalizeFaqQuestion(name) : "";
+      return productName.length > 2 && normalized.includes(productName);
+    }));
+    const fabric = match?.editorial?.fabric?.[fallbackLanguage];
+    const answer = typeof fabric === "string" && cleanText(fabric, 500) || (match ? verifiedText(
+      "تفاصيل القماش لهاي القطعة مش موجودة بلغتك. تواصلي معنا لنتأكد منها.",
+      "Fabric information for this item is unavailable in your language. Contact us to confirm the details.",
+      "פרטי הבד אינם זמינים בשפה שבחרת. אפשר לפנות אלינו ונבדוק אותם."
+    ) : verifiedText(
+      "شو اسم القطعة اللي بتسألي عن قماشها؟ اكتبيه مثل ما هو ظاهر بالمتجر.",
+      "Which item are you asking about? Please enter the product name as it appears in the store.",
+      "על איזה פריט תרצי לדעת? כתבי את שם המוצר כפי שהוא מופיע בחנות."
+    ));
+    return reply({ answer, mode: "faq", reason: "verified_fabric_information" }, 200, origin);
+  }
   const delivery = Array.isArray(deliveryRaw) ? deliveryRaw : [];
   const offers = Array.isArray(offersRaw) ? offersRaw : [];
   const reviews = Array.isArray(reviewsRaw) ? reviewsRaw : [];
@@ -326,9 +374,6 @@ Deno.serve(async (req: Request) => {
       images = Array.isArray(imagesRaw) ? imagesRaw : [];
     }
   }
-
-  const weightAnswer = weightGuideAnswer(message, settingValue(settings, "weight_size_guide"), fallbackLanguage);
-  if (weightAnswer) return reply({ answer: weightAnswer, mode: "faq", reason: "verified_weight_guide" }, 200, origin);
 
   function storeAnswer(fallbackReason: string) {
     const answer = fallbackLanguage === "he" ? fallbackAnswerHebrew(message, products, sizes, colors, settings, delivery, offers, reviews, publishedReviewsCount) : fallbackLanguage === "en" ? fallbackAnswerEnglish(message, products, sizes, colors, settings, delivery, offers, reviews, publishedReviewsCount) : fallbackAnswer(message, products, sizes, settings, delivery, offers, reviews, publishedReviewsCount);
