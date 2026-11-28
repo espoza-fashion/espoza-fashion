@@ -23,6 +23,19 @@ function context(source,names,extras={}){
  return c;
 }
 test('all inline scripts parse',()=>{for(const source of [shop,admin])for(const m of source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi))if(m[1].trim())new vm.Script(m[1]);});
+test('catalogue previews only substitute verified catalogue images',()=>{
+ const runtime={URL,window:{}};
+ vm.runInNewContext(fs.readFileSync('catalog-previews.js','utf8'),runtime);
+ const resolve=runtime.window.EspozaCatalogPreviews.resolve;
+ const base='https://espoza-fashion.github.io/espoza-fashion/';
+ const source='03431a2b-ed8b-45db-8533-2765b0896f1f.jpeg';
+ const raw='https://raw.githubusercontent.com/Espoza-fashion/espoza-fashion/main/'+source;
+ assert.equal(resolve(raw,base),base+'images/catalog-previews/'+source.replace('.jpeg','.webp'));
+ assert.equal(resolve(source,base),resolve(raw,base));
+ for(const url of [raw+'?v=2','https://another.example/'+source,base+'new-photo.jpeg']){
+  assert.equal(resolve(url,base),url);
+ }
+});
 test('slide destinations preserve collection routes and reject unsafe URLs',()=>{
  const runtime={URL,window:{}};
  vm.runInNewContext(fs.readFileSync('slider-destination.js','utf8'),runtime);

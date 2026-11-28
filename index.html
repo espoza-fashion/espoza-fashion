@@ -3722,6 +3722,7 @@ body:has(#espozaNotificationSettings) #espozaTurnstile{z-index:2147483003!import
 <script src="./store-config.js?v=1"></script>
 <script src="./tracking-shared.js?v=2"></script>
 <script src="./slider-destination.js?v=1"></script>
+<script src="./catalog-previews.js?v=1"></script>
 </head>
 
 <body class="espoza-editorial" id="storeTop">
@@ -3903,7 +3904,7 @@ function renderHomeProductSections(){
  const list=(Array.isArray(products)?products:[]).filter(p=>p&&p.active!==false&&p.images&&p.images[0]&&p.images[0].url&&!String(p.images[0].url).includes("placeholder"));
  const card=(p,i,tag="")=>`<article class="home-demo-card" data-product-id="${esc(p.id)}">
   <div class="home-demo-image" role="button" tabindex="0" onclick="openProduct(${esc(JSON.stringify(p.id))})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProduct(${esc(JSON.stringify(p.id))})}">
-   <img loading="lazy" decoding="async" src="${esc(p.images[0].url)}" alt="${esc(productDisplayName(p))}" onerror="this.closest('.home-demo-card')?.remove()">
+   <img loading="lazy" decoding="async" src="${esc(catalogPreviewUrl(p.images[0].url))}" data-original="${esc(p.images[0].url)}" alt="${esc(productDisplayName(p))}" onerror="restoreCatalogOriginal(this)">
    ${tag?'<span class="home-demo-tag">'+esc(tag)+'</span>':''}
   </div><div class="home-demo-info"><h3>${esc(productDisplayName(p))}</h3><p><strong>${money(p.price)} ₪</strong> ${p.oldPrice?'<del>'+money(p.oldPrice)+' ₪</del>':''}</p></div></article>`;
  const fill=(id,items,tag)=>{const el=document.getElementById(id);if(el)el.innerHTML=items.map((p,i)=>card(p,i,tag)).join("")||'<p class="home-empty">سيتم عرض المنتجات هنا عند توفرها.</p>';};
@@ -3917,7 +3918,7 @@ function renderHomeProductSections(){
  fill("homeOffersGrid",offers,t().offer);
  fill("homeBestSellersGrid",bestSellers,"");
  const newGrid=document.getElementById("homeNewArrivalsGrid");
- if(newGrid)newGrid.innerHTML=newest.map((p,i)=>`<div class="home-new-tile" role="button" tabindex="0" onclick="openProduct(${esc(JSON.stringify(p.id))})" onkeydown="if(event.key==='Enter'){openProduct(${esc(JSON.stringify(p.id))})}"><img loading="lazy" decoding="async" src="${esc(p.images[0].url)}" alt="${esc(productDisplayName(p))}" onerror="this.closest('.home-new-tile')?.remove()"><span>${esc(productDisplayName(p))} · ${money(p.price)} ₪</span></div>`).join("");
+ if(newGrid)newGrid.innerHTML=newest.map((p,i)=>`<div class="home-new-tile" role="button" tabindex="0" onclick="openProduct(${esc(JSON.stringify(p.id))})" onkeydown="if(event.key==='Enter'){openProduct(${esc(JSON.stringify(p.id))})}"><img loading="lazy" decoding="async" src="${esc(catalogPreviewUrl(p.images[0].url))}" data-original="${esc(p.images[0].url)}" alt="${esc(productDisplayName(p))}" onerror="restoreCatalogOriginal(this)"><span>${esc(productDisplayName(p))} · ${money(p.price)} ₪</span></div>`).join("");
  /* الكتالوج الكامل يظهر داخل قسم التسوق المخصص فقط. */
 }
 </script>
@@ -6638,6 +6639,20 @@ return s;
 }
 
 
+function catalogPreviewUrl(source){
+ const original=source||PLACEHOLDER;
+ return window.EspozaCatalogPreviews?.resolve(original,document.baseURI)||original;
+}
+
+function restoreCatalogOriginal(image){
+ if(image.dataset.original){
+  const original=image.dataset.original;
+  delete image.dataset.original;
+  if(image.getAttribute("src")!==original){image.src=original;return;}
+ }
+ if(image.getAttribute("src")!==PLACEHOLDER)image.src=PLACEHOLDER;
+}
+
 /* ==========================================
    تحويل المنتجات القديمة
    ========================================== */
@@ -7630,7 +7645,9 @@ function makeShopCategoryPhoto(source){
     },{once:true});
   }
   photo.addEventListener("error",()=>photo.remove(),{once:true});
-  photo.src=source;
+  photo.dataset.original=source;
+  photo.addEventListener("error",()=>restoreCatalogOriginal(photo));
+  photo.src=catalogPreviewUrl(source);
   return photo;
 }
 
@@ -8487,7 +8504,7 @@ function renderRecentProducts(){
  const section=$("recentProductsSection");
  $("recentProductsTitle").textContent=browseText().recent;
  section.hidden=!list.length;
- $("recentProductsGrid").innerHTML=list.map(product=>`<button class="recent-product" type="button" onclick="openProduct(${esc(JSON.stringify(product.id))})"><img src="${esc(product.images?.[0]?.url||PLACEHOLDER)}" width="100" height="116" loading="lazy" alt=""><span>${esc(productDisplayName(product))}</span></button>`).join("");
+ $("recentProductsGrid").innerHTML=list.map(product=>`<button class="recent-product" type="button" onclick="openProduct(${esc(JSON.stringify(product.id))})"><img src="${esc(catalogPreviewUrl(product.images?.[0]?.url))}" data-original="${esc(product.images?.[0]?.url||"")}" width="100" height="116" loading="lazy" alt="" onerror="restoreCatalogOriginal(this)"><span>${esc(productDisplayName(product))}</span></button>`).join("");
 }
 
 function filteredProducts(){
@@ -8594,7 +8611,7 @@ function renderSharedFavorites(){
  const shared=products.filter(product=>product.dbId&&selected.has(product.dbId));
  $("sharedFavoritesTitle").textContent=favoritesShareText()[1];
  $("sharedFavoritesSection").hidden=!shared.length;
- $("sharedFavoritesGrid").innerHTML=shared.map(product=>`<button class="recent-product" type="button" onclick="openProduct(${esc(JSON.stringify(product.id))})"><img src="${esc(product.images?.[0]?.url||PLACEHOLDER)}" width="100" height="116" loading="lazy" alt=""><span>${esc(productDisplayName(product))}</span></button>`).join("");
+ $("sharedFavoritesGrid").innerHTML=shared.map(product=>`<button class="recent-product" type="button" onclick="openProduct(${esc(JSON.stringify(product.id))})"><img src="${esc(catalogPreviewUrl(product.images?.[0]?.url))}" data-original="${esc(product.images?.[0]?.url||"")}" width="100" height="116" loading="lazy" alt="" onerror="restoreCatalogOriginal(this)"><span>${esc(productDisplayName(product))}</span></button>`).join("");
 }
 
 function updateWishlistUI(){
@@ -8614,7 +8631,7 @@ return `
 <article class="product-card">
 <button class="heart-btn active" type="button" aria-label="${esc(t().removeFavorite||t().remove)}" onclick="event.stopPropagation();toggleWishlistByProduct(${esc(JSON.stringify(p.id))})">♥</button>
 <div class="product-img" onclick="openProduct(${esc(JSON.stringify(p.id))})">
-<img src="${esc(image)}" alt="${esc(productDisplayName(p))}" loading="lazy" onerror="this.src='${PLACEHOLDER}'">
+<img src="${esc(catalogPreviewUrl(image))}" data-original="${esc(image)}" alt="${esc(productDisplayName(p))}" loading="lazy" onerror="restoreCatalogOriginal(this)">
 ${p.offer?'<span class="offer-badge">'+esc(t().offer)+'</span>':''}
 </div>
 <div class="product-info">
@@ -8877,16 +8894,13 @@ class="product-img"
 onclick="openProduct(${esc(JSON.stringify(p.id))})">
 
 <img
-src="${esc(
-p.images[0]?.url
-||
-PLACEHOLDER
-)}"
+src="${esc(catalogPreviewUrl(p.images[0]?.url))}"
+data-original="${esc(p.images[0]?.url||"")}"
 alt="${esc(productDisplayName(p))}"
 loading="lazy"
 decoding="async"
 fetchpriority="low"
-onerror="this.src='${PLACEHOLDER}'">
+onerror="restoreCatalogOriginal(this)">
 
 ${
 p.offer
@@ -12451,7 +12465,7 @@ function renderElyraRecommendedProducts(products){
   const card=document.createElement("article");card.className="espoza-assistant-product-card";
   const images=Array.isArray(product.images)?product.images:[];
   const image=images.find((item)=>item&&item.url);
-  if(image){try{const url=new URL(String(image.url),window.location.href);if(url.protocol==="https:"||url.protocol==="http:"){const img=document.createElement("img");img.src=url.href;img.alt=String(image.alt||product.name||"صورة المنتج");img.loading="lazy";img.decoding="async";card.appendChild(img);}}catch(_){}}
+  if(image){try{const url=new URL(String(image.url),window.location.href);if(url.protocol==="https:"||url.protocol==="http:"){const img=document.createElement("img");img.dataset.original=url.href;img.src=catalogPreviewUrl(url.href);img.addEventListener("error",()=>restoreCatalogOriginal(img));img.alt=String(image.alt||product.name||"صورة المنتج");img.loading="lazy";img.decoding="async";card.appendChild(img);}}catch(_){}}
   const info=document.createElement("div");info.className="espoza-assistant-product-info";
   const name=document.createElement("div");name.className="espoza-assistant-product-name";name.textContent=productDisplayName(product)||t().product;info.appendChild(name);
   const price=document.createElement("div");price.className="espoza-assistant-product-price";price.textContent=t().priceLabel+": "+String(product.price??"—")+" ₪";
