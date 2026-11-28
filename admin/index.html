@@ -292,7 +292,21 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 </head>
 <body class="admin-editorial">
 
-<div id="authGate"><div class="auth-card"><div style="font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:800">ESPOZA FASHION</div><h1>لوحة التحكم</h1><p>الدخول محمي بحساب Supabase المصرّح له فقط. لا يمكن فتح بيانات المتجر أو تعديلها بدون جلسة موثّقة وصلاحية مدير.</p><form id="adminLoginForm" autocomplete="on"><label for="adminEmail">البريد الإلكتروني</label><input id="adminEmail" type="email" value="ywsfjrt84@gmail.com" autocomplete="username" readonly required><label for="adminPassword">كلمة المرور</label><input id="adminPassword" type="password" autocomplete="current-password" required><button class="btn primary" id="adminLoginBtn" type="submit">دخول آمن</button><div class="auth-error" id="adminLoginError"></div><div class="auth-lock" id="adminLoginLock"></div></form><button type="button" class="btn" id="adminForgotPasswordBtn" onclick="resetAdminPassword()">نسيت كلمة المرور؟</button><section id="adminRecoveryPanel" hidden><h2 style="margin:18px 0 8px;font-size:20px">تعيين كلمة مرور جديدة</h2><p style="font-size:13px;color:var(--muted)">أدخل كلمة مرور جديدة لحساب مدير Espoza Fashion.</p><form id="adminRecoveryForm"><label for="adminNewPassword">كلمة المرور الجديدة</label><input id="adminNewPassword" type="password" minlength="8" autocomplete="new-password" required><label for="adminConfirmPassword">تأكيد كلمة المرور</label><input id="adminConfirmPassword" type="password" minlength="8" autocomplete="new-password" required><button class="btn primary" id="adminRecoveryBtn" type="submit">حفظ كلمة المرور</button><div class="auth-error" id="adminRecoveryError"></div></form></section><form id="adminMfaForm" hidden><label for="adminMfaFactor">جهاز المصادقة</label><select id="adminMfaFactor"></select><label for="adminMfaCode">رمز المصادقة</label><input id="adminMfaCode" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" dir="ltr" required><button id="adminMfaVerify" type="submit">تحقق</button><button id="adminMfaCancel" type="button">العودة إلى الدخول</button><p id="adminMfaError" role="status"></p></form></div></div><div class="shell" inert>
+<div id="authGate"><div class="auth-card"><div style="font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:800">ESPOZA FASHION</div><h1>لوحة التحكم</h1><p>الدخول محمي بحساب Supabase المصرّح له فقط. لا يمكن فتح بيانات المتجر أو تعديلها بدون جلسة موثّقة وصلاحية مدير.</p><form id="adminLoginForm" autocomplete="on"><label for="adminEmail">البريد الإلكتروني</label><input id="adminEmail" type="email" value="ywsfjrt84@gmail.com" autocomplete="username" readonly required><label for="adminPassword">كلمة المرور</label><input id="adminPassword" type="password" autocomplete="current-password" required><button class="btn primary" id="adminLoginBtn" type="submit">دخول آمن</button><div class="auth-error" id="adminLoginError"></div><div class="auth-lock" id="adminLoginLock"></div></form><button type="button" class="btn" id="adminForgotPasswordBtn" onclick="resetAdminPassword()">نسيت كلمة المرور؟</button><section id="adminRecoveryPanel" hidden><h2 style="margin:18px 0 8px;font-size:20px">تعيين كلمة مرور جديدة</h2><p style="font-size:13px;color:var(--muted)">أدخل كلمة مرور جديدة لحساب مدير Espoza Fashion.</p><form id="adminRecoveryForm"><label for="adminNewPassword">كلمة المرور الجديدة</label><input id="adminNewPassword" type="password" minlength="8" autocomplete="new-password" required><label for="adminConfirmPassword">تأكيد كلمة المرور</label><input id="adminConfirmPassword" type="password" minlength="8" autocomplete="new-password" required><button class="btn primary" id="adminRecoveryBtn" type="submit">حفظ كلمة المرور</button><div class="auth-error" id="adminRecoveryError"></div></form></section><form id="adminMfaForm" hidden><label for="adminMfaFactor">جهاز المصادقة</label><select id="adminMfaFactor"></select><label for="adminMfaCode">رمز المصادقة</label><input id="adminMfaCode" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" dir="ltr" required><button id="adminMfaVerify" type="submit">تحقق</button><button id="adminMfaCancel" type="button">العودة إلى الدخول</button><p id="adminMfaError" role="status"></p></form>
+<section id="adminMfaEnrollPanel" hidden aria-labelledby="adminMfaEnrollTitle">
+  <h2 id="adminMfaEnrollTitle">تفعيل التحقق بخطوتين</h2>
+  <p>التحقق بخطوتين إلزامي للوحة الإدارة. امسحي رمز QR بتطبيق Google Authenticator أو Microsoft Authenticator أو أي تطبيق TOTP، ثم أدخلي الرمز المكوّن من 6 أرقام.</p>
+  <img id="adminLoginMfaQr" alt="رمز QR لتفعيل التحقق بخطوتين" width="190" height="190">
+  <p class="mfa-secret-row">المفتاح اليدوي: <code id="adminLoginMfaSecret" dir="ltr"></code></p>
+  <form id="adminMfaEnrollForm">
+    <label for="adminMfaEnrollCode">رمز المصادقة</label>
+    <input id="adminMfaEnrollCode" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" dir="ltr" required>
+    <button class="btn primary" id="adminMfaEnrollVerify" type="submit">تفعيل والدخول</button>
+  </form>
+  <p id="adminMfaEnrollError" class="auth-error" role="status"></p>
+  <button class="btn" id="adminMfaEnrollCancel" type="button">تسجيل الخروج</button>
+</section>
+</div></div><div class="shell" inert>
 
   <aside class="sidebar" id="sidebar" aria-label="قائمة لوحة الإدارة">
     <div class="brand">
@@ -359,10 +373,14 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
     </div>
 
     <nav class="mobile-admin-nav" id="mobileAdminNav" aria-label="اختصارات لوحة الإدارة">
-      <button class="nav-btn active" type="button" data-page="dashboard" aria-current="page">نظرة عامة</button>
-      <button class="nav-btn" type="button" data-page="newOrders">الطلبات الجديدة</button>
-      <button class="nav-btn" type="button" data-page="orders">جميع الطلبات</button>
+      <button class="nav-btn active" type="button" data-page="dashboard" aria-current="page">الرئيسية</button>
       <button class="nav-btn" type="button" data-page="products">المنتجات</button>
+      <button class="nav-btn" type="button" data-page="newOrders">طلبات جديدة</button>
+      <button class="nav-btn" type="button" data-page="orders">الطلبات</button>
+      <button class="nav-btn" type="button" data-page="videos">الفيديوهات</button>
+      <button class="nav-btn" type="button" data-page="feedback">Feedback</button>
+      <button class="nav-btn" type="button" data-page="elara">إيلارا</button>
+      <button class="nav-btn" type="button" data-page="settings">الإعدادات</button>
     </nav>
 
     <div class="content">
@@ -370,6 +388,52 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
       <!-- DASHBOARD -->
       <section id="page-dashboard">
         <div class="stats" id="statCards"></div>
+        <section class="admin-hub" aria-labelledby="adminHubTitle">
+          <div class="admin-hub-head">
+            <div><h2 id="adminHubTitle">إدارة المتجر</h2><p>كل وظائف Espoza Fashion من لوحة إدارة واحدة.</p></div>
+          </div>
+          <div class="admin-hub-group">
+            <h3>المنتجات والكتالوج</h3>
+            <div class="admin-hub-grid">
+              <button class="nav-btn admin-hub-card" type="button" data-page="products"><span class="admin-hub-icon">＋</span><strong>المنتجات</strong><small>إضافة وتعديل المنتجات والمخزون والصور</small></button>
+              <button class="nav-btn admin-hub-card" type="button" data-page="categories"><span class="admin-hub-icon">▦</span><strong>الأقسام والتصنيفات</strong><small>تنظيم أقسام المتجر وربط المنتجات</small></button>
+              <button class="nav-btn admin-hub-card" type="button" data-page="videos"><span class="admin-hub-icon">▶</span><strong>الفيديوهات</strong><small>رفع فيديو وربطه بالمنتج ونشره</small></button>
+              <button class="nav-btn admin-hub-card" type="button" data-page="media"><span class="admin-hub-icon">▧</span><strong>مكتبة الوسائط</strong><small>إدارة الصور والملفات</small></button>
+              <button class="nav-btn admin-hub-card" type="button" data-page="waitlist"><span class="admin-hub-icon">◷</span><strong>انتظار التوفر</strong><small>طلبات الزبائن للخيارات غير المتوفرة</small></button>
+              <button class="nav-btn admin-hub-card" type="button" data-page="coupons"><span class="admin-hub-icon">%</span><strong>العروض والكوبونات</strong><small>إدارة الخصومات وشروطها</small></button>
+            </div>
+          </div>
+          <div class="admin-hub-group">
+            <h3>الطلبات والزبائن</h3>
+            <div class="admin-hub-grid">
+              <button class="nav-btn admin-hub-card" type="button" data-page="newOrders"><span class="admin-hub-icon">●</span><strong>الطلبات الجديدة</strong><small>مراجعة الطلبات التي وصلت حديثاً</small></button>
+              <button class="nav-btn admin-hub-card" type="button" data-page="orders"><span class="admin-hub-icon">≡</span><strong>جميع الطلبات</strong><small>بحث وتصفية وتحديث الحالات</small></button>
+              <button class="nav-btn admin-hub-card" type="button" data-page="invoices"><span class="admin-hub-icon">▤</span><strong>الفواتير</strong><small>عرض وطباعة فواتير الطلبات</small></button>
+              <button class="nav-btn admin-hub-card" type="button" data-page="tracking"><span class="admin-hub-icon">⌖</span><strong>تتبع الطلبات</strong><small>الحالة والشحن والملاحظات</small></button>
+              <button class="nav-btn admin-hub-card" type="button" data-page="accounts"><span class="admin-hub-icon">♙</span><strong>الزبائن</strong><small>الحسابات والطلبات السابقة</small></button>
+              <button class="nav-btn admin-hub-card" type="button" data-page="carts"><span class="admin-hub-icon">◇</span><strong>السلات المتروكة</strong><small>متابعة السلات المحفوظة</small></button>
+            </div>
+          </div>
+          <div class="admin-hub-group">
+            <h3>واجهة المتجر والمحتوى</h3>
+            <div class="admin-hub-grid">
+              <button class="nav-btn admin-hub-card" type="button" data-page="slider"><span class="admin-hub-icon">▣</span><strong>السلايدر</strong><small>صور وروابط الواجهة الرئيسية</small></button>
+              <button class="nav-btn admin-hub-card" type="button" data-page="feedback"><span class="admin-hub-icon">★</span><strong>آراء الزبائن</strong><small>إضافة صور Feedback والتقييمات</small></button>
+              <button class="nav-btn admin-hub-card" type="button" data-page="content"><span class="admin-hub-icon">Aa</span><strong>محتوى الموقع</strong><small>العناوين والأقسام وظهورها</small></button>
+              <button class="nav-btn admin-hub-card" type="button" data-page="delivery"><span class="admin-hub-icon">⌂</span><strong>التوصيل</strong><small>المناطق ورسوم التوصيل</small></button>
+              <button class="nav-btn admin-hub-card" type="button" data-page="elara"><span class="admin-hub-icon">✦</span><strong>إيلارا</strong><small>الأسئلة والأجوبة ودليل المقاسات</small></button>
+            </div>
+          </div>
+          <div class="admin-hub-group">
+            <h3>التقارير والأمان والإعدادات</h3>
+            <div class="admin-hub-grid">
+              <button class="nav-btn admin-hub-card" type="button" data-page="reports"><span class="admin-hub-icon">↗</span><strong>التقارير</strong><small>المبيعات والطلبات والمخزون</small></button>
+              <button class="nav-btn admin-hub-card" type="button" data-page="sources"><span class="admin-hub-icon">◎</span><strong>مصادر الزبائن</strong><small>مصادر الزيارات والطلبات</small></button>
+              <button class="nav-btn admin-hub-card" type="button" data-page="activity"><span class="admin-hub-icon">✓</span><strong>سجل الإدارة</strong><small>العمليات والتغييرات المهمة</small></button>
+              <button class="nav-btn admin-hub-card" type="button" data-page="settings"><span class="admin-hub-icon">⚙</span><strong>إعدادات المتجر</strong><small>بيانات المتجر والسياسات والعرض</small></button>
+            </div>
+          </div>
+        </section>
         <div class="panel">
           <div class="panel-head"><h3>المخزون المنخفض</h3>
             <form id="lowStockSettings"><label>حد التنبيه <input id="lowStockThreshold" type="number" min="0" max="999" step="1" required inputmode="numeric"></label>
@@ -1083,7 +1147,9 @@ Object.assign(ADMIN_I18N,{
  "المصادقة الثنائية مفعّلة.":["Two-factor authentication is enabled.","אימות דו-שלבי מופעל."],
  "لم تُفعّل المصادقة الثنائية بعد.":["Two-factor authentication is off.","אימות דו-שלבי כבוי."],
  "إضافة تطبيق مصادقة":["Add authenticator app","הוספת אפליקציית אימות"],
- "تعذّر التحقق من الرمز. جرّبي الرمز الحالي من تطبيق المصادقة.":["Could not verify that code. Try the current code from your authenticator.","לא ניתן לאמת את הקוד. נסי את הקוד הנוכחי מהמאמת."]
+ "تعذّر التحقق من الرمز. جرّبي الرمز الحالي من تطبيق المصادقة.":["Could not verify that code. Try the current code from your authenticator.","לא ניתן לאמת את הקוד. נסי את הקוד הנוכחי מהמאמת."],
+ "تفعيل التحقق بخطوتين":["Enable two-factor authentication","הפעלת אימות דו-שלבי"],"تفعيل والدخول":["Enable and enter","הפעלה וכניסה"],
+ "التحقق بخطوتين إلزامي للوحة الإدارة. امسحي رمز QR بتطبيق Google Authenticator أو Microsoft Authenticator أو أي تطبيق TOTP، ثم أدخلي الرمز المكوّن من 6 أرقام.":["Two-factor authentication is required for the admin panel. Scan the QR code with an authenticator app, then enter the 6-digit code.","אימות דו-שלבי נדרש ללוח הניהול. סרקי את קוד ה-QR באפליקציית אימות והזיני את הקוד בן 6 הספרות."]
 });
 
 ADMIN_I18N["التواريخ حسب UTC"]=["Dates use UTC","התאריכים לפי UTC"];
@@ -2373,6 +2439,13 @@ async function requireAdminSession(){
   if(error) throw error;
   const session=data?.session;
   if(!session) throw new Error("انتهت جلسة المدير. سجّل الدخول من جديد.");
+  const {data:assurance,error:assuranceError}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(assuranceError) throw assuranceError;
+  if(assurance?.currentLevel!=="aal2"){
+    adminAuthSession=null;
+    await adminMfaRequired(session);
+    throw new Error("يجب إكمال التحقق بخطوتين قبل استخدام لوحة الإدارة.");
+  }
   const {data:adminRow,error:adminError}=await sb.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
   if(adminError) throw adminError;
   if(!adminRow){
@@ -3734,20 +3807,62 @@ $("mediaFolderFilter").addEventListener("change",renderMedia);
 const ADMIN_EMAIL="ywsfjrt84@gmail.com";
 let adminMfaPending=null;
 
-async function verifiedAdminTotp(){
+async function adminTotpFactors(){
   const {data,error}=await sb.auth.mfa.listFactors();
   if(error)throw error;
-  return (data?.totp||[]).filter(factor=>factor.status==="verified");
+  return data?.totp||[];
+}
+async function verifiedAdminTotp(){
+  return (await adminTotpFactors()).filter(factor=>factor.status==="verified");
+}
+let adminLoginEnrollmentFactor=null;
+
+async function beginMandatoryAdminMfaEnrollment(session){
+  const userId=session?.user?.id||session?.id;
+  if(!userId)throw new Error("تعذّر تحديد جلسة المدير.");
+  adminAuthSession=null;
+  adminMfaPending=userId;
+  showAuthGate("");
+  $("adminLoginForm").hidden=true;
+  $("adminForgotPasswordBtn").hidden=true;
+  $("adminRecoveryPanel").hidden=true;
+  $("adminMfaForm").hidden=true;
+  $("adminMfaEnrollPanel").hidden=false;
+  $("adminMfaEnrollError").textContent="جارٍ تجهيز التحقق بخطوتين…";
+  $("adminMfaEnrollCode").value="";
+  if(adminLoginEnrollmentFactor){
+    $("adminMfaEnrollError").textContent="";
+    $("adminMfaEnrollCode").focus();
+    return;
+  }
+  const factors=await adminTotpFactors();
+  for(const factor of factors.filter(item=>item.status!=="verified")){
+    try{await sb.auth.mfa.unenroll({factorId:factor.id});}catch(_){}
+  }
+  const {data,error}=await sb.auth.mfa.enroll({factorType:"totp",issuer:"Espoza Fashion",friendlyName:"Espoza Admin"});
+  if(error)throw error;
+  adminLoginEnrollmentFactor=data.id;
+  $("adminLoginMfaQr").src=data.totp.qr_code;
+  $("adminLoginMfaSecret").textContent=data.totp.secret;
+  $("adminMfaEnrollError").textContent="";
+  $("adminMfaEnrollCode").focus();
 }
 
 async function adminMfaRequired(session){
   const {data,error}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
   if(error)throw error;
-  if(data?.currentLevel==="aal2"||data?.nextLevel!=="aal2")return false;
+  if(data?.currentLevel==="aal2"){
+    $("adminMfaEnrollPanel").hidden=true;
+    return false;
+  }
   const factors=await verifiedAdminTotp();
-  if(!factors.length)return false;
+  if(!factors.length){
+    await beginMandatoryAdminMfaEnrollment(session);
+    return true;
+  }
   adminAuthSession=null;
   adminMfaPending=session?.user?.id||session?.id;
+  $("adminMfaEnrollPanel").hidden=true;
   delete $("adminMfaForm").dataset.recovery;
   $("adminMfaFactor").replaceChildren(...factors.map((factor,index)=>new Option(factor.friendly_name||String(index+1),factor.id)));
   $("adminMfaCode").value="";
@@ -3784,6 +3899,39 @@ $("adminMfaForm").addEventListener("submit",async event=>{
   finally{button.disabled=false;}
 });
 $("adminMfaCancel").addEventListener("click",async()=>{
+  await sb.auth.signOut();
+  showAdminLogin();
+});
+
+$("adminMfaEnrollForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const button=$("adminMfaEnrollVerify");
+  const status=$("adminMfaEnrollError");
+  const code=$("adminMfaEnrollCode").value.trim();
+  if(!adminLoginEnrollmentFactor||!/^\d{6}$/.test(code)){
+    status.textContent="أدخلي رمز المصادقة المكوّن من 6 أرقام.";
+    return;
+  }
+  button.disabled=true;
+  try{
+    const {error}=await sb.auth.mfa.challengeAndVerify({factorId:adminLoginEnrollmentFactor,code});
+    if(error)throw error;
+    adminLoginEnrollmentFactor=null;
+    const recovering=$("adminMfaEnrollPanel").dataset.recovery==="true";
+    delete $("adminMfaEnrollPanel").dataset.recovery;
+    $("adminMfaEnrollPanel").hidden=true;
+    if(!await verifyAdminSession())throw new Error("تعذّر التحقق من جلسة المدير.");
+    if(recovering){showAdminRecovery("");return;}
+    hideAuthGate();
+    await loadAll();
+  }catch(_){
+    status.textContent="تعذّر التحقق من الرمز. استخدمي الرمز الحالي من تطبيق المصادقة.";
+  }finally{button.disabled=false;}
+});
+$("adminMfaEnrollCancel").addEventListener("click",async()=>{
+  const factorId=adminLoginEnrollmentFactor;
+  adminLoginEnrollmentFactor=null;
+  if(factorId){try{await sb.auth.mfa.unenroll({factorId});}catch(_){}}
   await sb.auth.signOut();
   showAdminLogin();
 });
@@ -3893,6 +4041,7 @@ $("logoutBtn").addEventListener("click",async()=>{
 });
 function showAdminRecovery(message=""){
  $("adminMfaForm").hidden=true;
+ $("adminMfaEnrollPanel").hidden=true;
  showAuthGate("");
  $("adminLoginForm").hidden=true;
  $("adminForgotPasswordBtn").hidden=true;
@@ -3902,6 +4051,7 @@ function showAdminRecovery(message=""){
 function showAdminLogin(){
  adminMfaPending=null;
  $("adminMfaForm").hidden=true;
+ $("adminMfaEnrollPanel").hidden=true;
  $("adminLoginForm").hidden=false;
  $("adminForgotPasswordBtn").hidden=false;
  $("adminRecoveryPanel").hidden=true;
@@ -3930,7 +4080,8 @@ $("adminRecoveryForm").addEventListener("submit",async e=>{
   if(!recoveryUser)throw new Error("انتهت صلاحية رابط الاستعادة. اطلب رابطًا جديدًا.");
   if(String(recoveryUser.email||"").trim().toLowerCase()!==ADMIN_EMAIL)throw new Error("رابط الاستعادة لا يخص بريد الإدارة المعتمد.");
   if(await adminMfaRequired(recoveryUser)){
-    $("adminMfaForm").dataset.recovery="true";
+    if(!$("adminMfaEnrollPanel").hidden)$("adminMfaEnrollPanel").dataset.recovery="true";
+    else $("adminMfaForm").dataset.recovery="true";
     return;
   }
   const {data:adminRow,error:adminError}=await sb.from("admin_users").select("user_id").eq("user_id",recoveryUser.id).maybeSingle();
