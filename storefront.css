@@ -350,3 +350,6 @@ body:has(dialog.order-service-dialog[open]) { overflow: hidden; }
 .track-page-card > p { color: #6f555d; margin: 9px 0 18px; }
 .track-language { display: flex; align-items: center; gap: 7px; font-size: 13px; }
 .track-language select, .standalone-tracking #trackOrderCode { border: 1px solid #bfa79a; background: #fffdf8; color: #321722; padding: 7px 9px; min-height: 44px; }
+
+.customer-order-card [data-customer-receipt] { display: block; min-height: 42px; margin-top: 8px; }
+#customerOrderStatus:empty { display: none; }

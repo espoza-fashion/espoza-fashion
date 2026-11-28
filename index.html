@@ -3716,7 +3716,7 @@ body:has(#espozaNotificationSettings) #espozaTurnstile{z-index:2147483003!import
 @media(max-width:760px){.home-demo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.home-demo-image{height:205px}.home-new-tiles{grid-template-columns:1fr 1fr}.home-new-tile:first-child{grid-column:1/-1;height:220px}.home-new-tile{height:165px}.home-editorial{padding:25px 13px 8px}.home-editorial-head{align-items:start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.home-motion-panel:before,.home-motion-panel:after,.home-motion-title{animation:none!important}}
 </style>
-<link rel="stylesheet" href="./storefront.css?v=6">
+<link rel="stylesheet" href="./storefront.css?v=7">
 <script src="./store-config.js?v=1"></script>
 <script src="./tracking-shared.js?v=2"></script>
 </head>
@@ -4415,6 +4415,8 @@ onclick="changeQty(1)">
       <button id="customerProfileSave" class="btn gold" type="button" onclick="saveCustomerProfile()">حفظ بياناتي</button>
       <h3 id="customerOrdersTitle" style="margin:22px 0 10px">طلباتي السابقة</h3>
       <button class="chip clickable" type="button" id="customerAccountTracking" onclick="openOrderTracking()">تتبع طلبي</button>
+      <button class="chip clickable" id="refreshCustomerOrders" type="button"></button>
+      <p role="status" id="customerOrderStatus"></p>
       <div id="customerOrders"><p class="muted" id="customerOrdersLoading">جارٍ تحميل الطلبات…</p></div>
       <button id="customerLogout" class="btn ghost" type="button" style="margin-top:14px" onclick="customerLogout()">تسجيل الخروج</button>
     </div>  </div>
@@ -6899,6 +6901,9 @@ if(!session){
  syncAccountFavorites(null);
  if(loggedOut)loggedOut.classList.remove("hidden");
  if(loggedIn)loggedIn.classList.add("hidden");
+ $("customerOrders")?.replaceChildren?.();
+ if($("customerOrderStatus"))$("customerOrderStatus").textContent="";
+ if($("orderReceiptModal")?.open&&$("orderReceiptModal").dataset.historyReceipt==="true")closeOrderReceipt();
  return;
 }
 customerProfile=await ensureCustomerProfile();
@@ -7068,11 +7073,21 @@ customerProfile=result.data;
 toast(t().profileSaved);
 }
 
+function customerOrderLabels(){
+ return {
+  ar:{view:"عرض الإيصال",refresh:"تحديث طلباتي",loadError:"تعذّر تحميل الطلبات.",receiptError:"تعذّر فتح الإيصال.",title:"إيصال الطلب"},
+  en:{view:"View receipt",refresh:"Refresh my orders",loadError:"Could not load orders.",receiptError:"Could not open the receipt.",title:"Order receipt"},
+  he:{view:"הצגת אישור",refresh:"רענון ההזמנות שלי",loadError:"לא ניתן לטעון את ההזמנות.",receiptError:"לא ניתן לפתוח את האישור.",title:"אישור ההזמנה"}
+ }[lang];
+}
+
 async function loadCustomerOrders(){
  const box=$("customerOrders");if(!box||!customerProfile)return;
+ const customerId=customerProfile.id;
  box.innerHTML='<p class="muted">'+esc(t().loadingOrders)+'</p>';
  const db=getCustomerSupabase();
- const result=await db.from("orders").select("id,created_at,status,items,subtotal,delivery_fee,total,notes").eq("customer_id",customerProfile.id).order("created_at",{ascending:false}).limit(20);
+ const result=await db.from("orders").select("id,created_at,status,items,subtotal,delivery_fee,total,notes").eq("customer_id",customerId).order("created_at",{ascending:false}).limit(20);
+ if(customerProfile?.id!==customerId)return;
  if(result.error)throw result.error;
  const orders=result.data||[];customerHasPreviousOrders=orders.some(order=>order.status!=="cancelled");
  if($("cartModal")?.classList.contains("open"))renderCartModal();
@@ -7086,8 +7101,30 @@ async function loadCustomerOrders(){
    return esc(name)+" × "+Math.max(1,Number(item.qty)||1);
   }).join(lang==="he"||lang==="en"?", ":"، "):"";
   const date=order.created_at?new Date(order.created_at).toLocaleDateString(lang==="he"?"he-IL":lang==="en"?"en-US":"ar-PS",{year:"numeric",month:"short",day:"numeric"}):"";
-  return '<article class="customer-order-card" style="border:1px solid var(--line);border-radius:14px;padding:13px;margin:9px 0;background:#fff"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>'+esc(t().orderPrefix)+' #'+esc(String(order.id).slice(0,8))+'</b><span class="muted">'+esc(date)+'</span></div><p style="margin:8px 0">'+esc(labels[order.status]||order.status||"")+'</p><p style="margin:0 0 8px;font-size:13px;line-height:1.7">'+items+'</p><b>'+esc(t().orderTotal)+': ₪'+money(order.total)+'</b></article>';
+  return `<article class="customer-order-card" style="border:1px solid var(--line);border-radius:14px;padding:13px;margin:9px 0;background:#fff">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(t().orderPrefix)} #${esc(String(order.id).slice(0,8))}</b><span class="muted">${esc(date)}</span></div>
+    <p style="margin:8px 0">${esc(labels[order.status]||order.status||"")}</p>
+    <p style="margin:0 0 8px;font-size:13px;line-height:1.7">${items}</p><b>${esc(t().orderTotal)}: ₪${money(order.total)}</b>
+    <button class="chip clickable" type="button" data-customer-receipt="${esc(order.id)}">${esc(customerOrderLabels().view)}</button></article>`;
  }).join("");
+}
+
+async function openCustomerOrderReceipt(button){
+ const customerId=customerProfile?.id;
+ const id=button.dataset.customerReceipt;
+ if(!customerId||!window.EspozaTracking.validCode(id)||button.disabled)return;
+ const status=$("customerOrderStatus");
+ status.textContent="";
+ button.disabled=true;
+ try{
+  const response=await getCustomerSupabase().rpc("espoza_customer_order_receipt",{p_order_id:id});
+  if(customerProfile?.id!==customerId||!$("customerAccountModal").classList.contains("open"))return;
+  if(response.error||!response.data?.order)throw response.error||new Error("Receipt is unavailable");
+  const receipt=response.data;
+  showOrderReceipt(receipt.id,receipt.order,"",receipt.tracking_code,receipt.created_at,{fromHistory:true});
+ }catch(_){
+  if(customerProfile?.id===customerId)status.textContent=customerOrderLabels().receiptError;
+ }finally{button.disabled=false;}
 }
 async function customerLogout(){
 const db=getCustomerSupabase();
@@ -10415,13 +10452,14 @@ function orderDocumentTotals(payload,copy){
   orderDocumentField(copy.total,orderMoney(payload.total));
 }
 
-function showOrderReceipt(orderId,payload,whatsappUrl,trackingCode,createdAt){
+function showOrderReceipt(orderId,payload,whatsappUrl,trackingCode,createdAt,{fromHistory=false}={}){
  const copy=orderDocumentText();
  const tracking=trackingText();
  $("orderReceiptContent").innerHTML=`
   <div class="receipt-success-heading">
-   <span aria-hidden="true">✓</span>
-   <div><h2 id="receiptTitle">${copy.title}</h2><p>${copy.thanks}</p><p>${trackingCode?copy.note:tracking.receiptNote}</p></div>
+   ${fromHistory?"":'<span aria-hidden="true">✓</span>'}
+   <div><h2 id="receiptTitle">${fromHistory?customerOrderLabels().title:copy.title}</h2>
+    ${fromHistory?`<p>${receiptEscape(tracking.statuses[payload.status]||tracking.unknown)}</p>`:`<p>${copy.thanks}</p><p>${trackingCode?copy.note:tracking.receiptNote}</p>`}</div>
   </div>
   <dl class="receipt-meta">
    ${orderDocumentField(copy.number,orderId,"ltr")}
@@ -10462,6 +10500,7 @@ function showOrderReceipt(orderId,payload,whatsappUrl,trackingCode,createdAt){
  $("printReceiptBtn").textContent=copy.print;
  $("closeReceiptBtn").setAttribute("aria-label",tracking.close);
  const dialog=$("orderReceiptModal");
+ dialog.dataset.historyReceipt=String(fromHistory);
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;
 }
@@ -11695,6 +11734,8 @@ if($("floatingCartBtn"))$("floatingCartBtn").setAttribute("aria-label",x.cart);
 
 if(typeof applyAssistantLanguage==="function")applyAssistantLanguage();
 /* Notify every independently-rendered storefront component that the active locale changed. */
+$("refreshCustomerOrders").textContent=customerOrderLabels().refresh;
+if(customerProfile&&$("customerAccountModal").classList.contains("open"))loadCustomerOrders().catch(console.warn);
 renderCheckoutStage();
 try{window.dispatchEvent(new CustomEvent("espoza:languagechange",{detail:{language:lang,direction:x.dir}}));}catch(_){}
 document.querySelectorAll("[data-espoza-language]").forEach(el=>{el.lang=lang;el.dir=x.dir;});
@@ -11786,6 +11827,20 @@ function setStoreLanguage(language){
 }
 
 function setupEvents(){
+ $("customerOrders").addEventListener("click",event=>{
+  const button=event.target.closest("[data-customer-receipt]");
+  if(button)openCustomerOrderReceipt(button);
+ });
+ $("refreshCustomerOrders").addEventListener("click",async()=>{
+  const button=$("refreshCustomerOrders");
+  const status=$("customerOrderStatus");
+  const customerId=customerProfile?.id;
+  button.disabled=true;
+  status.textContent="";
+  try{await loadCustomerOrders();}
+  catch(_){if(customerProfile?.id===customerId)status.textContent=customerOrderLabels().loadError;}
+  finally{button.disabled=false;}
+ });
  $("mobileStoreNav").addEventListener("click",event=>{
   const tab=event.target?.closest?.("[data-store-tab]");
   if(tab)selectMobileTab(tab.dataset.storeTab,tab);

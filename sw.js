@@ -24,7 +24,7 @@ function previousShellCaches() {
 
 self.addEventListener("install", event => {
   const shellFiles = [
-    "./", "./espoza-app.js", "./storefront.css?v=6", "./customer-sidebar.js?v=10", "./customer-sidebar.css?v=6",
+    "./", "./espoza-app.js", "./storefront.css?v=7", "./customer-sidebar.js?v=10", "./customer-sidebar.css?v=6",
     "./store-config.js?v=1", "./tracking-shared.js?v=2",
     "./manifest.webmanifest", "./icons/espoza-luxe-emblem.svg", "./icons/espoza-app-192.png"
   ];

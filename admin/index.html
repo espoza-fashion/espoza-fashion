@@ -411,6 +411,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
               <option value="latest">الأحدث أولًا</option><option value="oldest">الأقدم أولًا</option><option value="total">الأعلى إجماليًا</option>
             </select></label>
             <button type="button" id="exportOrders" class="btn">تصدير CSV</button>
+            <button type="button" id="clearCustomerOrderFilter" class="btn" hidden>عرض طلبات كل الزبائن</button>
           </div>
           <div class="table-wrap"><table>
             <thead><tr>
@@ -707,6 +708,8 @@ const PLACEHOLDER = "https://placehold.co/400x500?text=Espoza";
 
 /* ===================== Admin interface languages ===================== */
 const ADMIN_I18N={
+"عرض الطلبات":["View orders","הצגת הזמנות"],
+"عرض طلبات كل الزبائن":["Show orders for all customers","הצגת הזמנות של כל הלקוחות"],
 "الطلبات الجديدة":["New orders", "הזמנות חדשות"],
 "جميع الطلبات":["All orders", "כל ההזמנות"],
 "الفواتير":["Invoices", "חשבוניות"],
@@ -1058,6 +1061,7 @@ let customerReviewRows = [];
 let customerCarts = [], cartCustomers = [], cartsLoadError = "", cartsLoadedAt = null;
 let sliderRows = [], deliveryAreas = [], storeSettings = null;
 let orderStatusFilter = "all";
+let customerOrderFilter = "";
 let productCatFilter = "all";
 let currentPage = "dashboard";
 
@@ -1145,6 +1149,8 @@ function goPage(page){
   if(page==="carts")refreshCarts();
   if(orderPage){
     orderStatusFilter=page==="newOrders"?"new":"all";
+    customerOrderFilter="";
+    $("clearCustomerOrderFilter").hidden=true;
     renderOrders();
     refreshOrders();
   }
@@ -1294,7 +1300,7 @@ async function readAdminOrders(){
   const sources=new Map();
   for(let offset=0;;offset+=500){
     const page=await sb.from("orders")
-      .select("id,customer_name,phone,region,address,items,subtotal,discount,delivery_fee,total,status,notes,created_at")
+      .select("id,customer_id,customer_name,phone,region,address,items,subtotal,discount,delivery_fee,total,status,notes,created_at")
       .order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+499);
     if(page.error)throw page.error;
     const rows=page.data||[];
@@ -1481,6 +1487,7 @@ function filteredOrders(){
   const end=$("orderTo").value?new Date($("orderTo").value+"T00:00"):null;
   if(end)end.setDate(end.getDate()+1);
   const list=orders.filter(order=>{
+    if(customerOrderFilter&&order.customer_id!==customerOrderFilter)return false;
     const status=order.status==="processing"?"preparing":order.status||"new";
     if(orderStatusFilter!=="all"&&status!==orderStatusFilter)return false;
     if(region&&order.region!==region)return false;
@@ -1530,6 +1537,11 @@ function renderOrders(){
     </tr>`).join("") : `<tr><td colspan="11"><div class="empty"><span class="big">🗂️</span>لا توجد طلبات مطابقة</div></td></tr>`;
 }
 $("orderSearch").addEventListener("input",renderOrders);
+$("clearCustomerOrderFilter").addEventListener("click",()=>{
+  customerOrderFilter="";
+  $("clearCustomerOrderFilter").hidden=true;
+  renderOrders();
+});
 for(const id of ["orderFrom","orderTo","orderRegion","orderSource","orderSort"])$(id).addEventListener("change",renderOrders);
 $("ordersBody").addEventListener("click",event=>{
   const button=event.target?.closest?.("[data-order-id]");
@@ -3024,8 +3036,21 @@ function renderCustomers(){
  const byId=new Map(customerProfiles.map(x=>[x.user_id,x]));
  const rows=authAccountsLoaded?authAccounts.map(u=>({u,p:byId.get(u.id)})):customerProfiles.map(p=>({u:null,p}));
  if(authAccountsLoaded){const known=new Set(authAccounts.map(u=>u.id));customerProfiles.filter(p=>!p.user_id||!known.has(p.user_id)).forEach(p=>rows.push({u:null,p}));}
- $("customersBody").innerHTML=rows.length?rows.map(({u,p})=>"<tr><td>"+esc(p?.name||u?.email?.split("@")[0]||"—")+"</td><td dir=\"ltr\">"+esc(u?.email||p?.email||"—")+"</td><td dir=\"ltr\">"+esc(p?.phone||"—")+"</td><td>"+fmtSafeDate(u?.created_at||p?.created_at)+"</td><td>"+fmtSafeDate(u?.last_sign_in_at)+"</td><td>"+Number(p?.total_orders||0)+"</td><td>₪"+money(p?.total_spend||0)+"</td></tr>").join(""):"<tr><td colspan=\"7\" class=\"empty\">لا توجد حسابات مسجلة بعد</td></tr>";
+ $("customersBody").innerHTML=rows.length?rows.map(({u,p})=>`<tr>
+  <td>${esc(p?.name||u?.email?.split("@")[0]||"—")}</td><td dir="ltr">${esc(u?.email||p?.email||"—")}</td><td dir="ltr">${esc(p?.phone||"—")}</td>
+  <td>${fmtSafeDate(u?.created_at||p?.created_at)}</td><td>${fmtSafeDate(u?.last_sign_in_at)}</td>
+  <td>${Number(p?.total_orders||0)} ${p?.id?`<button class="btn sm" type="button" data-customer-order-filter="${esc(p.id)}">عرض الطلبات</button>`:""}</td>
+  <td>₪${money(p?.total_spend||0)}</td></tr>`).join(""):'<tr><td colspan="7" class="empty">لا توجد حسابات مسجلة بعد</td></tr>';
 }
+$("customersBody").addEventListener("click",event=>{
+ const id=event.target.closest("[data-customer-order-filter]")?.dataset.customerOrderFilter;
+ if(!id)return;
+ goPage("orders");
+ customerOrderFilter=id;
+ for(const field of ["orderSearch","orderFrom","orderTo","orderRegion","orderSource"])$(field).value="";
+ $("clearCustomerOrderFilter").hidden=false;
+ renderOrders();
+});
 async function loadCategories(){const r=await sb.from("categories").select("*").order("sort_order",{ascending:true});if(r.error)throw r.error;categoryRows=r.data||[];renderCategories();}
 function renderCategories(){$("categoriesBody").innerHTML=categoryRows.length?categoryRows.map(x=>"<tr><td>"+esc(x.name_ar)+"</td><td dir=\"ltr\">"+esc(x.name_en||"—")+"</td><td dir=\"ltr\">"+esc(x.slug)+"</td><td>"+Number(x.sort_order||0)+"</td><td>"+(x.active?"فعال":"مخفي")+"</td><td><div class=\"table-actions\"><button class=\"btn sm\" onclick=\"editCategory('"+x.id+"')\">تعديل</button><button class=\"btn sm danger\" onclick=\"removeCategory('"+x.id+"')\">حذف</button></div></td></tr>").join(""):"<tr><td colspan=\"6\" class=\"empty\">لا توجد أقسام</td></tr>";}
 function editCategory(id){
