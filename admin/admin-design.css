@@ -78,3 +78,160 @@ body.admin-editorial {
 
 #toastWrap .toast { pointer-events: auto; }
 .order-notification-open { margin-inline-start: 9px; min-height: 32px; }
+
+
+/* Unified admin app hub */
+.admin-editorial .admin-hub {
+  margin: 0 0 22px;
+  display: grid;
+  gap: 18px;
+}
+.admin-editorial .admin-hub-head,
+.admin-editorial .admin-hub-group {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 16px;
+}
+.admin-editorial .admin-hub-head h2,
+.admin-editorial .admin-hub-group h3 {
+  margin: 0 0 5px;
+  color: var(--wine);
+}
+.admin-editorial .admin-hub-head p {
+  margin: 0;
+  color: var(--muted);
+}
+.admin-editorial .admin-hub-group > h3 {
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+.admin-editorial .admin-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(190px,1fr));
+  gap: 10px;
+}
+.admin-editorial .admin-hub-card.nav-btn {
+  min-height: 112px;
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  grid-template-areas:
+    "icon title"
+    "icon description";
+  align-content: center;
+  gap: 4px 10px;
+  padding: 14px;
+  background: #fff;
+  color: var(--dark);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  text-align: start;
+}
+.admin-editorial .admin-hub-card.nav-btn:hover,
+.admin-editorial .admin-hub-card.nav-btn:focus-visible {
+  border-color: #b9955e;
+  background: #fffaf4;
+}
+.admin-editorial .admin-hub-card .admin-hub-icon {
+  grid-area: icon;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #f3e8e4;
+  color: var(--wine);
+  font-weight: 900;
+  font-size: 17px;
+}
+.admin-editorial .admin-hub-card strong {
+  grid-area: title;
+  color: var(--wine);
+  font-size: 14px;
+}
+.admin-editorial .admin-hub-card small {
+  grid-area: description;
+  color: var(--muted);
+  line-height: 1.55;
+}
+.admin-editorial #adminMfaEnrollPanel {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.admin-editorial #adminLoginMfaQr {
+  display: block;
+  width: min(190px,70vw);
+  height: auto;
+  margin: 14px auto;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid var(--line);
+}
+.admin-editorial .mfa-secret-row {
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.admin-editorial #adminMfaEnrollForm {
+  display: grid;
+  gap: 10px;
+}
+.admin-editorial #adminMfaEnrollCode {
+  text-align: center;
+  letter-spacing: .28em;
+  font-size: 20px;
+}
+
+@media (max-width: 900px) {
+  .admin-editorial .mobile-admin-nav {
+    display: flex;
+    overflow-x: auto;
+    grid-template-columns: none;
+    gap: 6px;
+    padding: 7px 10px;
+    scrollbar-width: thin;
+    overscroll-behavior-inline: contain;
+  }
+  .admin-editorial .mobile-admin-nav .nav-btn {
+    flex: 0 0 auto;
+    min-width: 108px;
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 620px) {
+  .admin-editorial .admin-hub {
+    gap: 12px;
+  }
+  .admin-editorial .admin-hub-head,
+  .admin-editorial .admin-hub-group {
+    padding: 12px;
+  }
+  .admin-editorial .admin-hub-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .admin-editorial .admin-hub-card.nav-btn {
+    min-height: 122px;
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "icon"
+      "title"
+      "description";
+    justify-items: start;
+    align-content: start;
+    padding: 12px;
+  }
+}
+@media (max-width: 390px) {
+  .admin-editorial .admin-hub-grid {
+    grid-template-columns: 1fr;
+  }
+  .admin-editorial .admin-hub-card.nav-btn {
+    min-height: 96px;
+    grid-template-columns: 42px 1fr;
+    grid-template-areas:
+      "icon title"
+      "icon description";
+    align-content: center;
+  }
+}
