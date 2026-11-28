@@ -270,6 +270,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 #elaraFaqRows fieldset{min-width:0}
 #elaraFaqRows [data-elara-language]{align-items:start;margin-block-end:10px}
 #elaraFaqRows label{display:grid;gap:4px;min-width:0}
+#commerceReportFigures[hidden]{display:none}
 #adminFulfillmentForm label{display:grid;gap:5px}
 #adminFulfillmentForm .panel-head{grid-column:1/-1}
 @media print{
@@ -310,6 +311,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
       <button class="nav-btn" data-page="waitlist"><span class="ico">◆</span> انتظار التوفر</button>
       <button class="nav-btn" data-page="waitlist">انتظار التوفر</button>
       <button class="nav-btn" data-page="sources"><span class="ico">◆</span> مصادر الزبائن</button>
+      <button class="nav-btn" data-page="reports"><span class="ico">◆</span> التقارير</button>
       <button class="nav-btn" data-page="products"><span class="ico">◆</span> المنتجات</button>
       <button class="nav-btn" data-page="categories"><span class="ico">◆</span> الأقسام والتصنيفات</button>
       <button class="nav-btn" data-page="coupons"><span class="ico">◆</span> كوبونات الخصم</button>
@@ -352,6 +354,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
       <button class="nav-btn" data-page="invoices">الفواتير</button>
       <button class="nav-btn" data-page="tracking">تتبّع الطلبات</button>
       <button class="nav-btn" data-page="sources">مصادر الزبائن</button>
+      <button class="nav-btn" data-page="reports">التقارير</button>
       <button class="nav-btn" data-page="products">المنتجات</button>
       <button class="nav-btn" data-page="categories">الأقسام</button>
       <button class="nav-btn" data-page="coupons">الكوبونات</button>
@@ -423,6 +426,36 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
             <tbody id="adminActivityRows"></tbody>
           </table></div>
           <div class="panel-head"><button class="btn sm" type="button" id="moreAdminActivity" hidden>عرض عمليات أقدم</button></div>
+        </div>
+      </section>
+
+      <section id="page-reports" class="hidden">
+        <div class="panel">
+          <form id="commerceReportForm" class="panel-head">
+            <label>من <input class="text-input" id="commerceFrom" type="date" required></label>
+            <label>إلى <input class="text-input" id="commerceTo" type="date" required></label>
+            <button class="btn primary" type="submit" id="commerceReportSubmit">عرض التقرير</button>
+          </form>
+          <p class="panel-head hint">الفترة حسب تاريخ إنشاء الطلب بتوقيت فلسطين.</p>
+          <p class="panel-head hint" id="commerceReportStatus" role="status"></p>
+        </div>
+        <div id="commerceReportFigures" hidden>
+          <div class="stats" id="commerceReportCards"></div>
+          <div class="panel">
+            <div class="panel-head"><h3>الطلبات حسب الحالة</h3></div>
+            <div class="table-wrap"><table><thead><tr><th>الحالة</th><th>عدد الطلبات</th></tr></thead>
+              <tbody id="commerceOrderStatuses"></tbody></table></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>أكثر المنتجات مبيعًا</h3></div>
+            <div class="table-wrap"><table><thead><tr><th>المنتج</th><th>القطع المباعة</th></tr></thead>
+              <tbody id="commerceBestSellers"></tbody></table></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>المخزون الحالي</h3></div>
+            <div class="table-wrap"><table><thead><tr><th>المنتج</th><th>القطع المتاحة</th><th>الخيارات النافدة</th></tr></thead>
+              <tbody id="commerceInventory"></tbody></table></div>
+          </div>
         </div>
       </section>
 
@@ -1050,6 +1083,21 @@ Object.assign(ADMIN_I18N,{
 
 ADMIN_I18N["التواريخ حسب UTC"]=["Dates use UTC","התאריכים לפי UTC"];
 Object.assign(ADMIN_I18N,{
+ "التقارير":["Reports","דוחות"],"الطلبات والمبيعات والمنتجات والمخزون":["Orders, sales, products, and inventory","הזמנות, מכירות, מוצרים ומלאי"],
+ "عرض التقرير":["Run report","הצגת דוח"],"الفترة حسب تاريخ إنشاء الطلب بتوقيت فلسطين.":["Dates use order creation time in Palestine.","התאריכים מבוססים על מועד יצירת ההזמנה לפי שעון פלסטין."],
+ "الطلبات حسب الحالة":["Orders by status","הזמנות לפי סטטוס"],"عدد الطلبات":["Order count","מספר הזמנות"],
+ "أكثر المنتجات مبيعًا":["Best-selling products","המוצרים הנמכרים ביותר"],"القطع المباعة":["Units sold","יחידות שנמכרו"],
+ "المخزون الحالي":["Current inventory","מלאי נוכחי"],"القطع المتاحة":["Units available","יחידות זמינות"],"الخيارات النافدة":["Sold-out options","אפשרויות שאזלו"],
+ "خصومات الطلبات المكتملة":["Discounts on completed orders","הנחות בהזמנות שהושלמו"],
+ "رسوم توصيل الطلبات المكتملة":["Delivery fees on completed orders","דמי משלוח בהזמנות שהושלמו"],
+ "القطع المسجّلة في المخزون":["Recorded stock units","יחידות רשומות במלאי"],"منتجات نفد مخزونها":["Sold-out products","מוצרים שאזלו"],
+ "منتجات بكميات غير مسجّلة":["Products with unknown stock","מוצרים ללא כמות מלאי ידועה"],
+ "لا توجد مبيعات منتجات في هذه الفترة.":["No product sales in this period.","אין מכירות מוצרים בתקופה זו."],
+ "لا توجد منتجات نشطة.":["No active products.","אין מוצרים פעילים."],
+ "اختاري تاريخ بداية يسبق تاريخ النهاية أو يساويه.":["Choose a start date on or before the end date.","יש לבחור תאריך התחלה שאינו מאוחר מתאריך הסיום."],
+ "تعذّر تحميل التقرير. جرّبي مرة أخرى.":["Could not load the report. Try again.","טעינת הדוח נכשלה. נסי שוב."]
+});
+Object.assign(ADMIN_I18N,{
  "إيلارا":["Elara","אלארה"],"الأسئلة والأجوبة ودليل المقاسات":["Questions, answers, and sizing","שאלות, תשובות ומידות"],
  "أسئلة إيلارا الشائعة":["Elara FAQs","השאלות הנפוצות של אלארה"],
  "تظهر الأسئلة المنشورة وإجاباتها للزبونات باللغة التي أضفتِها.":["Published questions and answers appear in the language you entered.","השאלות והתשובות שפורסמו מופיעות בשפה שהזנת."],
@@ -1139,6 +1187,7 @@ let currentPage = "dashboard";
 const PAGE_META = {
   waitlist:{title:"انتظار التوفر",sub:"طلبات التواصل عند توفر الخيارات"},
   sources:{title:"مصادر الزبائن",sub:"الزيارات والطلبات حسب آخر مصدر"},
+  reports:{title:"التقارير",sub:"الطلبات والمبيعات والمنتجات والمخزون"},
   dashboard:{title:"نظرة عامة", sub:"ملخص أداء المتجر اليوم"},
   carts:{title:"السلات المتروكة",sub:"متابعة السلات المحفوظة وغير النشطة"},
   orders:{title:"جميع الطلبات", sub:"إدارة ومتابعة طلبات العملاء"},
@@ -1228,6 +1277,7 @@ function goPage(page){
     refreshOrders();
   }
   if(page==="sources")openSourceReport();
+  if(page==="reports")loadCommerceReport();
   if(page==="waitlist")loadStockWaitlist();
   if(page==="videos")loadAdminVideos();
   if(page==="activity")loadAdminActivity();
@@ -1246,6 +1296,7 @@ async function loadAll(){
     loadAdminStockAndUsage();
     if(currentPage==="activity")loadAdminActivity();
     else if(currentPage==="dashboard")loadRecentActivity();
+    else if(currentPage==="reports")loadCommerceReport();
     await Promise.all([loadOrders(), loadProducts(), loadSlider(), loadDeliveryAreas(), loadStoreSettings(), loadFeedback(), loadCustomerReviews(), refreshCarts(), loadCustomers(), loadCategories(), loadCoupons(), loadMedia(), loadSiteSections()]);
     $("connDot").classList.remove("off");
     $("connText").textContent="متصلة الآن";
@@ -1338,6 +1389,77 @@ function clearAdminActivity(){
 $("refreshAdminActivity").addEventListener("click",()=>loadAdminActivity());
 $("moreAdminActivity").addEventListener("click",()=>loadAdminActivity(true));
 $("showAdminActivity").addEventListener("click",()=>goPage("activity"));
+
+let commerceReportRequest=0;
+let commerceReportData=null;
+function initializeCommercePeriod(){
+  if($("commerceFrom").value&&$("commerceTo").value)return;
+  const date=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hebron",year:"numeric",month:"2-digit",day:"2-digit"});
+  const {year,month,day}=Object.fromEntries(date.formatToParts(Date.now()).map(part=>[part.type,part.value]));
+  $("commerceFrom").value=year+"-"+month+"-01";
+  $("commerceTo").value=year+"-"+month+"-"+day;
+}
+function renderCommerceReport(data){
+  const count=new Intl.NumberFormat(adminLanguage);
+  const number=value=>value==null?"—":count.format(value);
+  const currency=new Intl.NumberFormat(adminLanguage,{style:"currency",currency:"ILS"});
+  const amount=value=>currency.format(Number(value||0));
+  const name=row=>(adminLanguage==="he"?row.name_he:adminLanguage==="en"?row.name_en:row.name)||row.name||"—";
+  const cards=[
+    ["إجمالي الطلبات",number(data.orders)],["طلبات تم تسليمها",number(data.completed_orders)],
+    ["إجمالي المبيعات",amount(data.sales),"الطلبات المكتملة فقط"],
+    ["خصومات الطلبات المكتملة",amount(data.discounts)],["رسوم توصيل الطلبات المكتملة",amount(data.delivery)],
+    ["المنتجات النشطة",number(data.active_products)],["القطع المسجّلة في المخزون",number(data.stock_units)],
+    ["منتجات نفد مخزونها",number(data.out_of_stock)],["منتجات بكميات غير مسجّلة",number(data.unknown_stock)]
+  ];
+  $("commerceReportCards").innerHTML=cards.map(([label,value,note])=>`<div class="stat-card"><div class="stat-label">${label}</div>
+    <strong class="stat-value">${esc(value)}</strong>${note?`<div class="stat-note">${note}</div>`:""}</div>`).join("");
+  $("commerceOrderStatuses").innerHTML=Object.entries(STATUS_LABEL).map(([key,label])=>
+    `<tr><td>${label}</td><td>${esc(number(data.statuses?.[key]||0))}</td></tr>`).join("");
+  $("commerceBestSellers").innerHTML=(data.best_selling||[]).map(row=>
+    `<tr><td dir="auto">${esc(name(row))}</td><td>${esc(number(row.units))}</td></tr>`).join("")||
+    '<tr><td colspan="2" class="empty">لا توجد مبيعات منتجات في هذه الفترة.</td></tr>';
+  $("commerceInventory").innerHTML=(data.inventory||[]).map(row=>
+    `<tr><td dir="auto">${esc(name(row))}</td><td>${esc(number(row.units))}</td><td>${esc(number(row.empty_options))}</td></tr>`).join("")||
+    '<tr><td colspan="3" class="empty">لا توجد منتجات نشطة.</td></tr>';
+  $("commerceReportFigures").hidden=false;
+}
+async function loadCommerceReport(){
+  if(!adminAuthSession)return;
+  initializeCommercePeriod();
+  const request=++commerceReportRequest;
+  const button=$("commerceReportSubmit"), status=$("commerceReportStatus");
+  const p_from=$("commerceFrom").value, p_to=$("commerceTo").value;
+  commerceReportData=null;
+  $("commerceReportFigures").hidden=true;
+  if(!p_from||!p_to||p_from>p_to){
+    status.textContent="اختاري تاريخ بداية يسبق تاريخ النهاية أو يساويه.";
+    button.disabled=false;
+    return;
+  }
+  button.disabled=true;
+  status.textContent="جارٍ التحميل…";
+  try{
+    const {data,error}=await sb.rpc("espoza_admin_commerce_report",{p_from,p_to});
+    if(request!==commerceReportRequest)return;
+    if(error||!data)throw error;
+    commerceReportData=data;
+    renderCommerceReport(data);
+    status.textContent="";
+  }catch{
+    if(request===commerceReportRequest)status.textContent="تعذّر تحميل التقرير. جرّبي مرة أخرى.";
+  }finally{
+    if(request===commerceReportRequest)button.disabled=false;
+  }
+}
+$("commerceReportForm").addEventListener("submit",event=>{event.preventDefault();loadCommerceReport();});
+$("adminLanguageSelect").addEventListener("change",()=>{if(commerceReportData)renderCommerceReport(commerceReportData);});
+function clearCommerceReport(){
+  ++commerceReportRequest;
+  commerceReportData=null;
+  $("commerceReportFigures").hidden=true;
+  for(const id of ["commerceReportCards","commerceOrderStatuses","commerceBestSellers","commerceInventory"])$(id).replaceChildren();
+}
 
 // Cart snapshots are private: existing RLS permits only their owner and admins.
 function cartIsInactive(row,hours,now=Date.now()){
@@ -3577,7 +3699,7 @@ async function initAdminAuth(){
 }
 sb.auth.onAuthStateChange(async(event,session)=>{
  if(event==="PASSWORD_RECOVERY"){showAdminRecovery("");return;}
- if(!session){adminAuthSession=null;knownOrderIds=null;clearAdminActivity();if(!$("adminRecoveryPanel").hidden)return;showAdminLogin();showAuthGate("");}
+ if(!session){adminAuthSession=null;knownOrderIds=null;clearAdminActivity();clearCommerceReport();if(!$("adminRecoveryPanel").hidden)return;showAdminLogin();showAuthGate("");}
 });
 async function openRequestedAdminOrder(){
   const id=new URLSearchParams(location.hash.slice(1)).get("order");
