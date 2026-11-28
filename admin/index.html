@@ -1212,6 +1212,9 @@ adminLanguageObserver.observe(document.body,{subtree:true,childList:true,charact
 /* ===================== State ===================== */
 let orders = [], products = [], productImages = [], productSizes = [], productColors = [];
 let knownOrderIds = null;
+let orderNotificationPoll=null;
+let orderRealtimeChannel=null;
+let orderRealtimeTimer=null;
 let feedbackRows = [];
 let customerReviewRows = [];
 let customerCarts = [], cartCustomers = [], cartsLoadError = "", cartsLoadedAt = null;
@@ -1640,6 +1643,7 @@ async function refreshOrders(){
 $("refreshOrdersBtn").addEventListener("click",refreshOrders);
 
 async function readAdminOrders(){
+  const actor=adminAuthSession?.user?.id;
   const data=[];
   const sources=new Map();
   for(let offset=0;;offset+=500){
@@ -1657,6 +1661,7 @@ async function readAdminOrders(){
     }
     if(rows.length<500)break;
   }
+  if(!actor||actor!==adminAuthSession?.user?.id)return;
   const incoming = (data||[]).map(o=>{
     const first = Array.isArray(o.items) ? o.items[0] : null;
     return {
@@ -3946,7 +3951,7 @@ async function initAdminAuth(){
 }
 sb.auth.onAuthStateChange(async(event,session)=>{
  if(event==="PASSWORD_RECOVERY"){showAdminRecovery("");return;}
- if(!session){adminAuthSession=null;knownOrderIds=null;clearAdminActivity();clearCommerceReport();if(!$("adminRecoveryPanel").hidden)return;showAdminLogin();showAuthGate("");}
+ if(!session){adminAuthSession=null;knownOrderIds=null;stopOrderNotifications();clearAdminActivity();clearCommerceReport();if(!$("adminRecoveryPanel").hidden)return;showAdminLogin();showAuthGate("");}
 });
 async function openRequestedAdminOrder(){
   const id=new URLSearchParams(location.hash.slice(1)).get("order");
@@ -3962,27 +3967,60 @@ async function openRequestedAdminOrder(){
   }catch(error){toast(friendlyError(error),"err");}
 }
 window.addEventListener("hashchange",openRequestedAdminOrder);
+async function refreshOrderNotifications(afterRealtime=false){
+  const actor=adminAuthSession?.user?.id;
+  if(!actor)return;
+  try{
+    if(afterRealtime&&orderLoadInFlight)await orderLoadInFlight.catch(()=>{});
+    if(actor!==adminAuthSession?.user?.id)return;
+    await requireAdminSession();
+    await loadOrders();
+    if(actor!==adminAuthSession?.user?.id)return;
+    renderOrders();
+    renderDashboard();
+  }catch(error){console.warn("Order notification refresh failed:",error);}
+}
+function scheduleOrderNotificationRefresh(){
+  if(orderRealtimeTimer!==null||!adminAuthSession)return;
+  orderRealtimeTimer=setTimeout(()=>{
+    orderRealtimeTimer=null;
+    refreshOrderNotifications(true);
+  },160);
+}
+function startOrderNotificationPolling(){
+  if(orderNotificationPoll===null)orderNotificationPoll=setInterval(refreshOrderNotifications,20000);
+}
+function startOrderNotifications(){
+  startOrderNotificationPolling();
+  if(orderRealtimeChannel)return;
+  const ordersEvent={schema:"public",table:"orders"};
+  const channel=sb.channel("espoza-admin-orders");
+  orderRealtimeChannel=channel;
+  channel.on("postgres_changes",{...ordersEvent,event:"INSERT"},scheduleOrderNotificationRefresh)
+    .on("postgres_changes",{...ordersEvent,event:"UPDATE"},scheduleOrderNotificationRefresh)
+    .subscribe(status=>{if(status==="SUBSCRIBED"&&channel===orderRealtimeChannel)scheduleOrderNotificationRefresh();});
+}
+function stopOrderNotifications(){
+  clearInterval(orderNotificationPoll);
+  clearTimeout(orderRealtimeTimer);
+  orderNotificationPoll=null;
+  orderRealtimeTimer=null;
+  if(orderRealtimeChannel){
+    const channel=orderRealtimeChannel;
+    orderRealtimeChannel=null;
+    sb.removeChannel(channel).catch(()=>{});
+  }
+}
+window.addEventListener("online",scheduleOrderNotificationRefresh);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)scheduleOrderNotificationRefresh();});
+
 /* ===================== Init ===================== */
-initAdminAuth();
-// فحص دوري للطلبات الجديدة: يبدأ بعد تسجيل دخول المدير وأول تحميل للطلبات.
-let orderNotificationPoll=null;
-const startOrderNotificationPolling=()=>{
-  if(orderNotificationPoll)clearInterval(orderNotificationPoll);
-  orderNotificationPoll=setInterval(async()=>{
-    if(!adminAuthSession)return;
-    try{
-      await requireAdminSession();
-      await loadOrders();
-      renderOrders();
-      renderDashboard();
-    }catch(error){console.warn("Order notification refresh failed:",error);}
-  },20000);
-};
 const originalLoadAll=loadAll;
 loadAll=async function(){
   await originalLoadAll();
-  if(adminAuthSession){startOrderNotificationPolling();await openRequestedAdminOrder();}
+  if(adminAuthSession){startOrderNotifications();await openRequestedAdminOrder();}
 };
+initAdminAuth();
 </script>
 <script>
 if ("serviceWorker" in navigator && location.protocol === "https:") {
