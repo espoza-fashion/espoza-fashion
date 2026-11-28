@@ -157,47 +157,86 @@ test('AI timeout restores input and releases send button',async()=>{
 test('FAQ backend mode is disclosed and completed exchanges enter history',async()=>{
  let bubble;const c=context(shop,['sendEspozaAssistant'],{navigator:{onLine:true},document:{getElementById:id=>c.$(id)},espozaAssistantHistory:[],CUSTOMER_SUPABASE_KEY:'public-test-key',AbortController,setElyraTyping:()=>()=>{},addEspozaAssistantBubble:()=>bubble={textContent:''},fetch:async()=>({ok:true,json:async()=>({mode:'faq',answer:'store answer'})})});c.$('espozaAssistantInput').value='hello';c.$('espozaAssistantInput').focus=()=>{};await c.sendEspozaAssistant({preventDefault(){}});assert.match(bubble.textContent,/معلومات المتجر فقط/);assert.equal(c.espozaAssistantHistory.length,2);
 });
-test('checkout persists through the inventory RPC before opening WhatsApp',()=>{
- assert.ok(shop.includes('customerDb.rpc("espoza_create_order_with_inventory",{p_order:orderPayload})'));
- assert.ok(shop.includes('if(orderSubmissionPending||!cart.length)return;'));
- assert.ok(shop.indexOf('await customerDb.rpc("espoza_create_order_with_inventory"')<shop.indexOf('if(whatsappWindow)whatsappWindow.location.href=whatsappUrl'));
-});
-function checkoutContext(error){
+function checkoutContext(response,storedRequests=new Map()){
  const product={id:'p',name:'Dress',category:'dresses',price:100,product_sizes:[{size:'40'}],product_colors:[]};
- const calls=[];
+ const calls=[],receipts=[];
+ const popup={location:{},closed:false,close(){this.closed=true;}};
  const db={from(table){
   assert.equal(table,'products');
   return {select(){return this;},in(){return this;},eq:async()=>({data:[product]})};
- },rpc:async(name,args)=>{calls.push({name,args});return {data:error?null:{id:'qa-order'},error};}};
- const popup={location:{},close(){}};
- const c=context(shop,['sendOrder'],{orderSubmissionPending:false,cart:[{name:'Dress',qty:1,price:100,size:'40'}],cartModelKey:()=> 'p',store:{whatsapp:'0000000000',name:'Espoza'},selectedDelivery:()=>({name:'Test',name_ar:'Test',price:20}),cartSubtotal:()=>100,getAutomaticOffer:()=>null,money:x=>String(x),productDisplayName:x=>x.name,lang:'ar',ensureCustomerProfile:async()=>null,getCustomerSupabase:()=>db,refreshSupabaseProducts:async()=>{},window:{open:()=>popup},t:()=>({saved:'saved',waOnly:'wa-only',cod:'الدفع الإلكتروني عند الاستلام فقط'}),toast(){},saveCart(){},syncCustomerCart:async()=>{},updateCartBadge(){},closeModal(){},console:{warn(){}},alert(){},calls,popup});
+ },rpc:async(name,args)=>{
+  assert.equal(popup.location.href,undefined);
+  calls.push({name,args});
+  return response;
+ }};
+ const sessionStorage={
+  getItem:key=>storedRequests.get(key)??null,
+  setItem:(key,value)=>storedRequests.set(key,value),
+  removeItem:key=>storedRequests.delete(key)
+ };
+ const c=context(shop,['getCheckoutRequest','forgetCheckoutRequest','sendOrder'],{
+  checkoutRequestKeys:new Map(),crypto:require('node:crypto').webcrypto,TextEncoder,sessionStorage,
+  orderSubmissionPending:false,cart:[{name:'Dress',qty:1,price:100,size:'40'}],cartModelKey:()=> 'p',
+  store:{whatsapp:'0000000000',name:'Espoza'},selectedDelivery:()=>({name:'Test',name_ar:'Test',price:20}),
+  cartSubtotal:()=>100,getAutomaticOffer:()=>null,money:x=>String(x),productDisplayName:x=>x.name,lang:'ar',
+  ensureCustomerProfile:async()=>null,getCustomerSupabase:()=>db,refreshSupabaseProducts:async()=>{},
+  window:{open:()=>popup},t:()=>({saved:'saved',waOnly:'wa-only',cod:'الدفع الإلكتروني عند الاستلام فقط'}),
+  showOrderReceipt:(...args)=>receipts.push(args),toast(){},saveCart(){},syncCustomerCart:async()=>{},
+  updateCartBadge(){},closeModal(){},console:{warn(){}},alert(){},calls,popup,receipts
+ });
  c.$('customerName').value='Test customer';
  c.$('customerPhone').value='0000000000';
  c.$('customerAddress').value='Test address';
  return c;
 }
-test('checkout API failure preserves basket and releases submission lock',async()=>{
- const c=checkoutContext({message:'permission denied'});
- await c.sendOrder();
- assert.equal(c.calls.length,1);
- assert.equal(c.calls[0].name,'espoza_create_order_with_inventory');
- assert.equal(c.cart.length,1);
- assert.equal(c.orderSubmissionPending,false);
- assert.equal(c.$('sendOrderBtn').disabled,false);
+test('checkout failure retains the cart and the request ID for a retry after reload',async()=>{
+ const storedRequests=new Map();
+ const first=checkoutContext({error:{message:'network disconnected'}},storedRequests);
+ await first.sendOrder();
+ assert.equal(first.calls.length,1);
+ assert.equal(first.calls[0].name,'espoza_create_order_once');
+ assert.equal(first.cart.length,1);
+ assert.equal(first.orderSubmissionPending,false);
+ assert.equal(first.$('sendOrderBtn').disabled,false);
+ assert.equal(first.popup.closed,true);
+ assert.equal(first.receipts.length,0);
+ assert.equal(storedRequests.size,1);
+
+ const retry=checkoutContext({data:'qa-order'},storedRequests);
+ await retry.sendOrder();
+ assert.equal(retry.calls[0].args.p_request_id,first.calls[0].args.p_request_id);
+ assert.equal(retry.receipts[0][0],'qa-order');
+ assert.equal(retry.cart.length,0);
+ assert.equal(storedRequests.size,0);
 });
-test('checkout confirmed insert clears basket and releases submission lock',async()=>{
- const c=checkoutContext(null);
+test('saved checkout opens WhatsApp, shows the receipt and allows a separate identical order',async()=>{
+ const storedRequests=new Map();
+ const c=checkoutContext({data:'qa-order'},storedRequests);
  await c.sendOrder();
  assert.equal(c.calls.length,1);
- assert.equal(c.calls[0].name,'espoza_create_order_with_inventory');
+ assert.equal(c.calls[0].name,'espoza_create_order_once');
  assert.equal(c.calls[0].args.p_order.customer_id,null);
  assert.equal(c.calls[0].args.p_order.total,120);
  assert.equal(c.calls[0].args.p_order.payment_status,'cod');
  assert.match(c.popup.location.href,/^https:\/\/wa\.me\//);
  assert.ok(new URL(c.popup.location.href).searchParams.get('text').endsWith(c.t().cod));
+ assert.equal(c.receipts[0][0],'qa-order');
  assert.equal(c.cart.length,0);
  assert.equal(c.orderSubmissionPending,false);
  assert.equal(c.$('sendOrderBtn').disabled,false);
+
+ const next=checkoutContext({data:'qa-next-order'},storedRequests);
+ await next.sendOrder();
+ assert.notEqual(next.calls[0].args.p_request_id,c.calls[0].args.p_request_id);
+});
+test('editing checkout details after a failure creates a different request ID',async()=>{
+ const storedRequests=new Map();
+ const first=checkoutContext({error:{message:'invalid address'}},storedRequests);
+ await first.sendOrder();
+ const edited=checkoutContext({data:'qa-order'},storedRequests);
+ edited.$('customerAddress').value='Corrected address';
+ await edited.sendOrder();
+ assert.notEqual(edited.calls[0].args.p_request_id,first.calls[0].args.p_request_id);
 });
 
 test('abandoned cart classification excludes empty, recent and invalid dates',()=>{

@@ -9943,6 +9943,28 @@ function closeOrderReceipt(){$("orderReceiptModal").classList.remove("open");doc
 function printOrderReceipt(){document.body.classList.add("receipt-print");window.print();setTimeout(()=>document.body.classList.remove("receipt-print"),800);}
 function sendReceiptWhatsApp(){if(latestReceiptWhatsAppUrl)window.open(latestReceiptWhatsAppUrl,"_blank","noopener");}
 
+const checkoutRequestKeys=new Map();
+
+async function getCheckoutRequest(payload){
+ const bytes=new TextEncoder().encode(JSON.stringify(payload));
+ const digest=await crypto.subtle.digest("SHA-256",bytes);
+ const fingerprint=Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
+ const storageKey="espoza_checkout_request_"+fingerprint;
+ let requestId=checkoutRequestKeys.get(storageKey);
+ if(!requestId){
+  try{requestId=sessionStorage.getItem(storageKey);}catch(_){}
+  if(!requestId)requestId=crypto.randomUUID();
+  checkoutRequestKeys.set(storageKey,requestId);
+  try{sessionStorage.setItem(storageKey,requestId);}catch(_){}
+ }
+ return {storageKey,requestId};
+}
+
+function forgetCheckoutRequest(storageKey){
+ checkoutRequestKeys.delete(storageKey);
+ try{sessionStorage.removeItem(storageKey);}catch(_){}
+}
+
 let orderSubmissionPending=false;
 async function sendOrder(){
 if(orderSubmissionPending||!cart.length)return;
@@ -10078,6 +10100,7 @@ try{
 whatsappWindow=window.open("about:blank","_blank");
 if(whatsappWindow)whatsappWindow.opener=null;
 }catch(openError){console.warn("WhatsApp window open failed:",openError);}
+let savedReceipt;
 try{
 const customerDb=getCustomerSupabase();
 const profileForOrder=await ensureCustomerProfile();
@@ -10108,11 +10131,20 @@ else throw new Error(t().orderSizeUnavailable);
 return {product_id:productId,category:dbProduct.category||"",name:dbProduct.name,name_en:dbProduct.name_en||item.name_en||"",name_he:dbProduct.name_he||item.name_he||"",price:Number(dbProduct.price),size:orderSize,color:orderColor,color_en:matchedColor?.name_en||item.color_en||"",color_he:matchedColor?.name_he||item.color_he||"",qty:Number(item.qty||1),image:item.image||""};
 });
 const orderPayload={customer_id:profileForOrder?.id||null,customer_name:name,phone:phone,region:delivery.name_ar||delivery.name,address:address,items:orderItems,coupon_id:discount>0&&offer?.id?offer.id:null,subtotal:Number(itemsTotal||0),discount:Number(discount||0),delivery_fee:Number(delivery.price||0),total:Number(grandTotal||0),status:"new",notes:[notes,discount>0?"عرض تلقائي: "+offer.label+" (خصم ₪"+money(discount)+")":""].filter(Boolean).join("\n")||null,payment_status:"cod",source:"website"};
-const saved=await customerDb.rpc("espoza_create_order_with_inventory",{p_order:orderPayload});
+const checkoutRequest=await getCheckoutRequest(orderPayload);
+const saved=await customerDb.rpc("espoza_create_order_once",{
+ p_request_id:checkoutRequest.requestId,
+ p_order:orderPayload
+});
 if(saved.error)throw saved.error;
 const persistedOrderId=typeof saved.data==="string"?saved.data:(saved.data?.id||saved.data?.order_id);
-if(!persistedOrderId)throw new Error("تم حفظ الطلب لكن لم نستلم رقم الطلب من قاعدة البيانات. يرجى التواصل مع المتجر قبل إعادة الطلب.");
-window.__espozaSavedOrder={id:persistedOrderId,payload:orderPayload};
+if(!persistedOrderId){
+ const retryMessage=lang==="en"?"No order number was received. Retry without changing the order details."
+  :lang==="he"?"לא התקבל מספר הזמנה. נסי שוב בלי לשנות את פרטי ההזמנה."
+  :"لم يصل رقم الطلب. أعيدي المحاولة دون تغيير بيانات الطلب.";
+ throw new Error(retryMessage);
+}
+savedReceipt={id:persistedOrderId,payload:orderPayload,storageKey:checkoutRequest.storageKey};
 if(profileForOrder)customerHasPreviousOrders=true;
 try{await refreshSupabaseProducts();}catch(refreshError){console.warn("Order saved; product refresh will retry on next load:",refreshError);}
 }catch(error){
@@ -10121,10 +10153,8 @@ if(whatsappWindow){try{whatsappWindow.close();}catch(_){}}
 toast(error?.message||t().waOnly,"err");
 return;
 }
-const savedReceipt=window.__espozaSavedOrder;
 if(whatsappWindow){try{whatsappWindow.location.href=whatsappUrl;}catch(_){whatsappWindow=null;}}
 showOrderReceipt(savedReceipt.id,savedReceipt.payload,whatsappUrl);
-window.__espozaSavedOrder=null;
 
 
 
@@ -10135,6 +10165,7 @@ const couponInput=$("cartCouponCode"),couponMessage=$("cartCouponMessage");
 if(couponInput)couponInput.value="";
 if(couponMessage)couponMessage.textContent="";
 saveCart();
+forgetCheckoutRequest(savedReceipt.storageKey);
 clearTimeout(window.__espozaCartSyncTimer);
 try{await syncCustomerCart();}catch(_){toast(t().cartSyncError);}
 updateCartBadge();
