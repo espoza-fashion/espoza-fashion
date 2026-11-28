@@ -283,3 +283,23 @@ body:has(dialog.order-service-dialog[open]) { overflow: hidden; }
   #orderReceiptModal .receipt-actions, .receipt-bar-actions, .receipt-share, #receiptCopyStatus { display: none !important; }
   #orderReceiptModal .receipt-meta, #orderReceiptModal .receipt-tracking, #orderReceiptModal .receipt-totals, #orderReceiptModal tr { break-inside: avoid; }
 }
+
+.order-review-items { margin-top: 14px; }
+.checkout-progress {
+  color: #641f34;
+  font-size: 13px;
+  margin: 15px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.checkout-progress::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 2px solid #dfd0c8;
+  border-inline-end-color: #641f34;
+  border-radius: 50%;
+  animation: checkout-spin .8s linear infinite;
+}
+@keyframes checkout-spin { to { transform: rotate(360deg); } }

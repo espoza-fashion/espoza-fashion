@@ -3716,7 +3716,7 @@ body:has(#espozaNotificationSettings) #espozaTurnstile{z-index:2147483003!import
 @media(max-width:760px){.home-demo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.home-demo-image{height:205px}.home-new-tiles{grid-template-columns:1fr 1fr}.home-new-tile:first-child{grid-column:1/-1;height:220px}.home-new-tile{height:165px}.home-editorial{padding:25px 13px 8px}.home-editorial-head{align-items:start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.home-motion-panel:before,.home-motion-panel:after,.home-motion-title{animation:none!important}}
 </style>
-<link rel="stylesheet" href="./storefront.css?v=2">
+<link rel="stylesheet" href="./storefront.css?v=3">
 </head>
 
 <body class="espoza-editorial" id="storeTop">
@@ -4661,6 +4661,7 @@ id="codNote">
 
  </aside>
 </div>
+<p class="checkout-progress" id="checkoutSaving" role="status" hidden></p>
 <div class="checkout-buttons">
  <button type="button" class="checkout-back" id="checkoutBack"></button>
  <button type="button" class="send-btn" id="checkoutNext"></button>
@@ -4674,6 +4675,8 @@ id="codNote">
  <div class="order-service-content">
   <h2 id="orderConfirmTitle"></h2>
   <dl class="order-confirm-summary" id="orderConfirmSummary"></dl>
+  <div class="order-review-items" id="orderConfirmItems"></div>
+  <dl class="receipt-totals" id="orderConfirmTotals"></dl>
   <form method="dialog" class="receipt-actions">
    <button id="acceptOrder" value="confirm"></button>
    <button id="declineOrder" class="secondary" value="cancel" autofocus></button>
@@ -10320,44 +10323,57 @@ function formatOrderDate(value){
  return value&&!Number.isNaN(date.valueOf())?new Intl.DateTimeFormat(lang,{dateStyle:"medium",timeStyle:"short"}).format(date):"";
 }
 
-function showOrderReceipt(orderId,payload,whatsappUrl,trackingCode,createdAt){
- const copy={
-  ar:{title:"تم استلام طلبك",note:"احتفظي بالإيصال ورمز التتبّع للرجوع إليهما.",number:"رقم الطلب",date:"تاريخ الطلب",customer:"اسم الزبونة",phone:"الهاتف",address:"عنوان التوصيل",products:"القطع",qty:"الكمية",price:"المبلغ",size:"المقاس",color:"اللون",subtotal:"مجموع المنتجات",discount:"الخصم",delivery:"التوصيل",total:"الإجمالي",copy:"نسخ الرمز",print:"طباعة / PDF",whatsapp:"مشاركة التفاصيل عبر واتساب"},
-  en:{title:"Order received",note:"Keep this receipt and tracking code for your records.",number:"Order number",date:"Order date",customer:"Customer",phone:"Phone",address:"Delivery address",products:"Items",qty:"Qty",price:"Amount",size:"Size",color:"Color",subtotal:"Subtotal",discount:"Discount",delivery:"Delivery",total:"Total",copy:"Copy code",print:"Print / PDF",whatsapp:"Share details on WhatsApp"},
-  he:{title:"ההזמנה התקבלה",note:"שמרי את האישור ואת קוד המעקב לעיון בהמשך.",number:"מספר הזמנה",date:"תאריך הזמנה",customer:"שם הלקוחה",phone:"טלפון",address:"כתובת למשלוח",products:"פריטים",qty:"כמות",price:"סכום",size:"מידה",color:"צבע",subtotal:"סכום ביניים",discount:"הנחה",delivery:"משלוח",total:"סה״כ",copy:"העתקת קוד",print:"הדפסה / PDF",whatsapp:"שיתוף פרטים בוואטסאפ"}
+function orderDocumentText(){
+ return {
+  ar:{title:"تم استلام طلبك بنجاح",thanks:"سيتم التواصل معك لتأكيد التفاصيل. شكرًا لاختيارك Espoza Fashion.",note:"احتفظي بالإيصال ورمز التتبّع للرجوع إليهما.",number:"رقم الطلب",date:"تاريخ الطلب",customer:"اسم الزبونة",phone:"الهاتف",address:"عنوان التوصيل",products:"القطع",qty:"الكمية",unit:"سعر القطعة",price:"المبلغ",size:"المقاس",color:"اللون",subtotal:"مجموع المنتجات",discount:"الخصم",delivery:"التوصيل",total:"الإجمالي",copy:"نسخ الرمز",print:"طباعة / PDF",whatsapp:"مشاركة التفاصيل عبر واتساب"},
+  en:{title:"Order received",thanks:"We’ll contact you to confirm the details. Thank you for choosing Espoza Fashion.",note:"Keep this receipt and tracking code for your records.",number:"Order number",date:"Order date",customer:"Customer",phone:"Phone",address:"Delivery address",products:"Items",qty:"Qty",unit:"Unit price",price:"Amount",size:"Size",color:"Color",subtotal:"Subtotal",discount:"Discount",delivery:"Delivery",total:"Total",copy:"Copy code",print:"Print / PDF",whatsapp:"Share details on WhatsApp"},
+  he:{title:"ההזמנה התקבלה",thanks:"ניצור איתך קשר לאישור הפרטים. תודה שבחרת ב־Espoza Fashion.",note:"שמרי את האישור ואת קוד המעקב לעיון בהמשך.",number:"מספר הזמנה",date:"תאריך הזמנה",customer:"שם הלקוחה",phone:"טלפון",address:"כתובת למשלוח",products:"פריטים",qty:"כמות",unit:"מחיר ליחידה",price:"סכום",size:"מידה",color:"צבע",subtotal:"סכום ביניים",discount:"הנחה",delivery:"משלוח",total:"סה״כ",copy:"העתקת קוד",print:"הדפסה / PDF",whatsapp:"שיתוף פרטים בוואטסאפ"}
  }[lang];
- const tracking=trackingText();
- const price=value=>new Intl.NumberFormat(lang,{style:"currency",currency:"ILS"}).format(Number(value)||0);
- const field=(label,value,direction="auto")=>`<div><dt>${label}</dt><dd dir="${direction}">${receiptEscape(value)}</dd></div>`;
- const itemRows=(payload.items||[]).map(item=>{
+}
+
+function orderMoney(value){
+ return new Intl.NumberFormat(lang,{style:"currency",currency:"ILS"}).format(Number(value)||0);
+}
+
+function orderDocumentField(label,value,direction="auto"){
+ return `<div><dt>${receiptEscape(label)}</dt><dd dir="${direction}">${receiptEscape(value)}</dd></div>`;
+}
+
+function orderDocumentItems(items,copy){
+ const rows=(items||[]).map(item=>{
   const name=lang==="en"?(item.name_en||item.name):lang==="he"?(item.name_he||item.name_en||item.name):item.name;
   const color=(lang==="he"?item.color_he:lang==="en"?item.color_en:null)||item.color;
   const quantity=Number(item.qty)||1;
   const options=[item.size&&`${copy.size} ${item.size}`,color&&`${copy.color} ${color}`].filter(Boolean).join(" · ");
-  return `<tr><th scope="row">${receiptEscape(name)}<small>${receiptEscape(options)}</small></th><td>${quantity}</td><td><bdi>${price(item.price*quantity)}</bdi></td></tr>`;
+  return `<tr><th scope="row">${receiptEscape(name)}<small>${receiptEscape(options)}</small></th><td>${quantity}</td><td><bdi>${orderMoney(item.price)}</bdi></td><td><bdi>${orderMoney(item.price*quantity)}</bdi></td></tr>`;
  }).join("");
+ return `<table class="receipt-items"><thead><tr><th scope="col">${copy.products}</th><th scope="col">${copy.qty}</th><th scope="col">${copy.unit}</th><th scope="col">${copy.price}</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+
+function orderDocumentTotals(payload,copy){
+ return orderDocumentField(copy.subtotal,orderMoney(payload.subtotal))+
+  (Number(payload.discount)>0?orderDocumentField(copy.discount,orderMoney(-payload.discount)):"")+
+  orderDocumentField(copy.delivery,orderMoney(payload.delivery_fee))+
+  orderDocumentField(copy.total,orderMoney(payload.total));
+}
+
+function showOrderReceipt(orderId,payload,whatsappUrl,trackingCode,createdAt){
+ const copy=orderDocumentText();
+ const tracking=trackingText();
  $("orderReceiptContent").innerHTML=`
   <div class="receipt-success-heading">
    <span aria-hidden="true">✓</span>
-   <div><h2 id="receiptTitle">${copy.title}</h2><p>${trackingCode?copy.note:tracking.receiptNote}</p></div>
+   <div><h2 id="receiptTitle">${copy.title}</h2><p>${copy.thanks}</p><p>${trackingCode?copy.note:tracking.receiptNote}</p></div>
   </div>
   <dl class="receipt-meta">
-   ${field(copy.number,orderId,"ltr")}
-   ${field(copy.date,formatOrderDate(createdAt||Date.now()))}
-   ${field(copy.customer,payload.customer_name)}
-   ${field(copy.phone,payload.phone,"ltr")}
-   ${field(copy.address,[payload.city,payload.address].filter(Boolean).join(" · "))}
+   ${orderDocumentField(copy.number,orderId,"ltr")}
+   ${orderDocumentField(copy.date,formatOrderDate(createdAt||Date.now()))}
+   ${orderDocumentField(copy.customer,payload.customer_name)}
+   ${orderDocumentField(copy.phone,payload.phone,"ltr")}
+   ${orderDocumentField(copy.address,[payload.city,payload.address].filter(Boolean).join(" · "))}
   </dl>
-  <table class="receipt-items">
-   <thead><tr><th scope="col">${copy.products}</th><th scope="col">${copy.qty}</th><th scope="col">${copy.price}</th></tr></thead>
-   <tbody>${itemRows}</tbody>
-  </table>
-  <dl class="receipt-totals">
-   ${field(copy.subtotal,price(payload.subtotal))}
-   ${Number(payload.discount)>0?field(copy.discount,price(-payload.discount)):""}
-   ${field(copy.delivery,price(payload.delivery_fee))}
-   ${field(copy.total,price(payload.total))}
-  </dl>`;
+  ${orderDocumentItems(payload.items,copy)}
+  <dl class="receipt-totals">${orderDocumentTotals(payload,copy)}</dl>`;
  $("receiptTracking").hidden=!trackingCode;
  $("receiptTrackingLabel").textContent=tracking.code;
  $("receiptTrackingCode").textContent=trackingCode||"";
@@ -10400,19 +10416,23 @@ function sendReceiptWhatsApp(){if(latestReceiptWhatsAppUrl)window.open(latestRec
 
 const checkoutRequestKeys=new Map();
 
-async function getCheckoutRequest(payload){
+async function getCheckoutRequest(payload,metadata){
  const bytes=new TextEncoder().encode(JSON.stringify(payload));
  const digest=await crypto.subtle.digest("SHA-256",bytes);
  const fingerprint=Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,"0")).join("");
  const storageKey="espoza_checkout_request_"+fingerprint;
- let requestId=checkoutRequestKeys.get(storageKey);
- if(!requestId){
-  try{requestId=sessionStorage.getItem(storageKey);}catch(_){}
-  if(!requestId)requestId=crypto.randomUUID();
-  checkoutRequestKeys.set(storageKey,requestId);
-  try{sessionStorage.setItem(storageKey,requestId);}catch(_){}
+ let request=checkoutRequestKeys.get(storageKey);
+ if(!request){
+  let stored=null;
+  try{stored=sessionStorage.getItem(storageKey);}catch(_){}
+  if(stored){
+   try{request=JSON.parse(stored);}catch(_){request={requestId:stored,metadata};}
+  }
+  if(!request?.requestId)request={requestId:crypto.randomUUID(),metadata};
+  checkoutRequestKeys.set(storageKey,request);
+  try{sessionStorage.setItem(storageKey,JSON.stringify(request));}catch(_){}
  }
- return {storageKey,requestId};
+ return {storageKey,...request};
 }
 
 function forgetCheckoutRequest(storageKey){
@@ -10681,9 +10701,9 @@ let checkoutStage=0;
 
 function checkoutFlowText(){
  return {
-  ar:{steps:["بياناتك","التوصيل","المراجعة والتأكيد"],summary:"ملخّص الطلب",next:"متابعة للتوصيل",back:"الرجوع للبيانات",cart:"الرجوع للسلة",review:"مراجعة الطلب",confirm:"تأكيد الطلب",edit:"تعديل البيانات",name:"أدخلي اسمًا من حرفين على الأقل.",phone:"أدخلي رقم هاتف صالحًا مع اختيار مفتاح الدولة.",address:"أدخلي عنوانًا واضحًا للتوصيل.",saveError:"تعذّر تأكيد الطلب. أعيدي المحاولة بنفس البيانات.",stock:"الكمية المطلوبة غير متاحة. ارجعي للسلة وعدّلي القطع أو المقاسات."},
-  en:{steps:["Your details","Delivery","Review and confirm"],summary:"Order summary",next:"Continue to delivery",back:"Back to your details",cart:"Back to bag",review:"Review order",confirm:"Place order",edit:"Edit details",name:"Enter a name with at least two characters.",phone:"Enter a valid phone number with the correct country code.",address:"Enter a clear delivery address.",saveError:"Could not confirm your order. Retry with the same details.",stock:"The requested quantity is unavailable. Return to the bag to change the items or sizes."},
-  he:{steps:["הפרטים שלך","משלוח","סקירה ואישור"],summary:"סיכום ההזמנה",next:"המשך למשלוח",back:"חזרה לפרטים",cart:"חזרה לסל",review:"סקירת ההזמנה",confirm:"אישור ההזמנה",edit:"עריכת פרטים",name:"הזיני שם באורך שני תווים לפחות.",phone:"הזיני מספר טלפון תקין עם קידומת המדינה המתאימה.",address:"הזיני כתובת ברורה למשלוח.",saveError:"לא היה אפשר לאשר את ההזמנה. נסי שוב עם אותם פרטים.",stock:"הכמות המבוקשת אינה זמינה. חזרי לסל כדי לשנות את הפריטים או המידות."}
+  ar:{steps:["بياناتك","التوصيل","المراجعة والتأكيد"],summary:"ملخّص الطلب",next:"متابعة للتوصيل",back:"الرجوع للبيانات",cart:"الرجوع للسلة",review:"مراجعة الطلب",confirm:"تأكيد الطلب",edit:"لم أطلب",question:"هل تؤكدين الطلب؟",saving:"جارٍ حفظ الطلب…",name:"أدخلي اسمًا من حرفين على الأقل.",phone:"أدخلي رقم هاتف صالحًا مع اختيار مفتاح الدولة.",address:"أدخلي عنوانًا واضحًا للتوصيل.",saveError:"تعذّر تأكيد الطلب. أعيدي المحاولة بنفس البيانات.",stock:"الكمية المطلوبة غير متاحة. ارجعي للسلة وعدّلي القطع أو المقاسات."},
+  en:{steps:["Your details","Delivery","Review and confirm"],summary:"Order summary",next:"Continue to delivery",back:"Back to your details",cart:"Back to bag",review:"Review order",confirm:"Place order",edit:"Do not place order",question:"Confirm your order?",saving:"Saving your order…",name:"Enter a name with at least two characters.",phone:"Enter a valid phone number with the correct country code.",address:"Enter a clear delivery address.",saveError:"Could not confirm your order. Retry with the same details.",stock:"The requested quantity is unavailable. Return to the bag to change the items or sizes."},
+  he:{steps:["הפרטים שלך","משלוח","סקירה ואישור"],summary:"סיכום ההזמנה",next:"המשך למשלוח",back:"חזרה לפרטים",cart:"חזרה לסל",review:"סקירת ההזמנה",confirm:"אישור ההזמנה",edit:"לא להזמין",question:"לאשר את ההזמנה?",saving:"ההזמנה נשמרת…",name:"הזיני שם באורך שני תווים לפחות.",phone:"הזיני מספר טלפון תקין עם קידומת המדינה המתאימה.",address:"הזיני כתובת ברורה למשלוח.",saveError:"לא היה אפשר לאשר את ההזמנה. נסי שוב עם אותם פרטים.",stock:"הכמות המבוקשת אינה זמינה. חזרי לסל כדי לשנות את הפריטים או המידות."}
  }[lang];
 }
 
@@ -10745,17 +10765,22 @@ function reviewOrder(){
  const dialog=$("orderConfirmation");
  if(dialog.open)return;
  const labels=checkoutFlowText();
- $("orderConfirmTitle").textContent=labels.steps[2];
+ $("orderConfirmTitle").textContent=labels.question;
  $("acceptOrder").textContent=labels.confirm;
  $("declineOrder").textContent=labels.edit;
+ const copy=orderDocumentText();
  const phone=normalizedCheckoutPhone($("customerPhone").value,$("orderCountryCode").value).phone;
- const details=[
-  [$("nameLabel").textContent,$("customerName").value.trim()],
-  [$("phoneLabel").textContent,phone,"ltr"],
-  [$("deliveryLabel").textContent,[selectedDelivery().name,$("orderCity").value.trim(),$("customerAddress").value.trim()].filter(Boolean).join(" · ")],
-  [$("totalLabel").textContent,$("totalPrice").textContent]
- ];
- $("orderConfirmSummary").innerHTML=details.map(([label,value,direction="auto"])=>`<div><dt>${receiptEscape(label)}</dt><dd dir="${direction}">${receiptEscape(value)}</dd></div>`).join("");
+ const delivery=selectedDelivery();
+ const email=$("orderEmail").value.trim();
+ const totals={subtotal:cartSubtotal(),discount:getAutomaticOffer()?.discount||0,delivery_fee:delivery.price};
+ totals.total=Math.max(0,totals.subtotal-totals.discount)+totals.delivery_fee;
+ $("orderConfirmSummary").innerHTML=
+  orderDocumentField(copy.customer,$("customerName").value.trim())+
+  orderDocumentField(copy.phone,phone,"ltr")+
+  (email?orderDocumentField($("orderEmailLabel").textContent,email,"ltr"):"")+
+  orderDocumentField(copy.address,[delivery.name,$("orderCity").value.trim(),$("customerAddress").value.trim()].filter(Boolean).join(" · "));
+ $("orderConfirmItems").innerHTML=orderDocumentItems(cart,copy);
+ $("orderConfirmTotals").innerHTML=orderDocumentTotals(totals,copy);
  $("checkoutDeliveryStep").removeAttribute("aria-current");
  $("checkoutReviewStep").setAttribute("aria-current","step");
  dialog.returnValue="";
@@ -10767,6 +10792,8 @@ async function sendOrder(){
 if(orderSubmissionPending||!cart.length)return;
 orderSubmissionPending=true;
 showCheckoutFlowIssue();
+$("checkoutSaving").textContent=checkoutFlowText().saving;
+$("checkoutSaving").hidden=false;
 $("sendOrderBtn").disabled=true;
 try{
 const modelCounts=new Map();
@@ -10917,8 +10944,8 @@ quantitiesByProduct.set(productId,totalQuantity);
 return {product_id:productId,category:dbProduct.category||"",name:dbProduct.name,name_en:dbProduct.name_en||item.name_en||"",name_he:dbProduct.name_he||item.name_he||"",price:Number(dbProduct.price),size:orderSize,color:matchedColor?.name||color,color_en:matchedColor?.name_en||item.color_en||"",color_he:matchedColor?.name_he||item.color_he||"",qty:quantity,image:item.image||""};
 });
 const orderPayload={customer_id:profileForOrder?.id||null,customer_name:name,phone,country_code:phoneDetails.countryCode,city,email:email||null,region:delivery.region,address:address,items:orderItems,coupon_id:discount>0&&offer?.id?offer.id:null,subtotal:Number(itemsTotal||0),discount:Number(discount||0),delivery_fee:Number(delivery.price||0),total:Number(grandTotal||0),status:"new",notes:[notes,discount>0?"عرض تلقائي: "+offer.label+" (خصم ₪"+money(discount)+")":""].filter(Boolean).join("\n")||null,payment_status:"cod",source:"website"};
-const checkoutRequest=await getCheckoutRequest(orderPayload);
-Object.assign(orderPayload,checkoutAttribution,{language:lang});
+const checkoutRequest=await getCheckoutRequest(orderPayload,{...checkoutAttribution,language:lang});
+Object.assign(orderPayload,checkoutRequest.metadata);
 const saved=await customerDb.rpc("espoza_checkout_order",{
  p_request_id:checkoutRequest.requestId,
  p_order:orderPayload
@@ -10955,12 +10982,14 @@ saveCart();
 forgetCheckoutRequest(savedReceipt.storageKey);
 clearTimeout(window.__espozaCartSyncTimer);
 updateCartBadge();
+$("checkoutSaving").hidden=true;
 closeModal("orderModal");
 showOrderReceipt(savedReceipt.id,savedReceipt.payload,whatsappUrl,savedReceipt.trackingCode,savedReceipt.createdAt);
 try{await syncCustomerCart();}catch(_){toast(t().cartSyncError);}
 try{await refreshSupabaseProducts();}catch(error){console.warn("Order saved; product refresh failed:",error);}
 }finally{
 orderSubmissionPending=false;
+$("checkoutSaving").hidden=true;
 $("sendOrderBtn").disabled=false;
 window.dispatchEvent?.(new Event("espoza:order-idle"));
 }
@@ -11207,6 +11236,7 @@ id,
 restoreScroll=true
 ){
 
+if(id==="orderModal"&&orderSubmissionPending&&!$("checkoutSaving").hidden)return;
 if(id==="policiesModal"){
 $(id).close();
 return;
@@ -11768,6 +11798,7 @@ $("storeNavTrack").addEventListener("click",event=>{
 });
 $("checkoutNext").addEventListener("click",()=>{if(validCheckoutContact())setCheckoutStage(1,{focus:true});});
 $("checkoutBack").addEventListener("click",()=>{
+ if(orderSubmissionPending)return;
  if(checkoutStage===1){setCheckoutStage(0,{focus:true});return;}
  closeModal("orderModal",false);
  openCartModal();

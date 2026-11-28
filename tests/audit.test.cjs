@@ -209,8 +209,12 @@ test('checkout failure retains the cart and the request ID for a retry after rel
  assert.equal(storedRequests.size,1);
 
  const retry=checkoutContext({data:{id:'qa-order',tracking_code:'qa-tracking',created_at:'2026-11-28T00:00:00Z'}},storedRequests);
+ retry.lang='en';
+ retry.checkoutAttribution={first_touch:'instagram',last_touch:'facebook'};
  await retry.sendOrder();
  assert.equal(retry.calls[0].args.p_request_id,first.calls[0].args.p_request_id);
+ assert.equal(retry.calls[0].args.p_order.language,first.calls[0].args.p_order.language);
+ assert.equal(retry.calls[0].args.p_order.last_touch,first.calls[0].args.p_order.last_touch);
  assert.equal(retry.receipts[0][0],'qa-order');
  assert.equal(retry.receipts[0][3],'qa-tracking');
  assert.equal(retry.cart.length,0);
