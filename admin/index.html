@@ -259,8 +259,8 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 /* ===== Security gate ===== */
 #authGate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#431321,#641f34)}
 #authGate.hidden{display:none}.auth-card{width:min(430px,100%);background:#fff;border-radius:20px;padding:30px;box-shadow:0 25px 80px rgba(0,0,0,.35)}.auth-card h1{margin:0;color:var(--wine);font-family:"Playfair Display",serif}.auth-card p{color:var(--muted);font-size:13px;line-height:1.8;margin:8px 0 20px}.auth-card label{display:block;font-size:12px;font-weight:800;margin:10px 0 6px}.auth-card input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;outline:none}.auth-card input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(185,152,90,.12)}.auth-card button{width:100%;margin-top:14px}.auth-error{min-height:22px;color:var(--red);font-size:12px;margin-top:10px;font-weight:700}.auth-lock{font-size:11px;color:var(--muted);margin-top:8px}
-#adminOrderDialog,#variantInventoryDialog,#productVideoDialog,#productImportDialog{width:min(700px,94vw);max-height:90vh;overflow:auto;padding:18px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px}
-#adminOrderDialog::backdrop,#variantInventoryDialog::backdrop,#productVideoDialog::backdrop,#productImportDialog::backdrop{background:rgba(18,7,11,.62)}
+#adminOrderDialog,#variantInventoryDialog,#productVideoDialog,#productImportDialog,#adminSecurityDialog{width:min(700px,94vw);max-height:90vh;overflow:auto;padding:18px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px}
+#adminOrderDialog::backdrop,#variantInventoryDialog::backdrop,#productVideoDialog::backdrop,#productImportDialog::backdrop,#adminSecurityDialog::backdrop{background:rgba(18,7,11,.62)}
 #adminOrderSnapshot dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 12px;overflow-wrap:anywhere}
 #adminOrderSnapshot dd{margin:0}
 #adminOrderSnapshot .receipt-items{width:100%}
@@ -288,7 +288,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 </head>
 <body>
 
-<div id="authGate"><div class="auth-card"><div style="font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:800">ESPOZA FASHION</div><h1>لوحة التحكم</h1><p>الدخول محمي بحساب Supabase المصرّح له فقط. لا يمكن فتح بيانات المتجر أو تعديلها بدون جلسة موثّقة وصلاحية مدير.</p><form id="adminLoginForm" autocomplete="on"><label for="adminEmail">البريد الإلكتروني</label><input id="adminEmail" type="email" value="ywsfjrt84@gmail.com" autocomplete="username" readonly required><label for="adminPassword">كلمة المرور</label><input id="adminPassword" type="password" autocomplete="current-password" required><button class="btn primary" id="adminLoginBtn" type="submit">دخول آمن</button><div class="auth-error" id="adminLoginError"></div><div class="auth-lock" id="adminLoginLock"></div></form><button type="button" class="btn" id="adminForgotPasswordBtn" onclick="resetAdminPassword()">نسيت كلمة المرور؟</button><section id="adminRecoveryPanel" hidden><h2 style="margin:18px 0 8px;font-size:20px">تعيين كلمة مرور جديدة</h2><p style="font-size:13px;color:var(--muted)">أدخل كلمة مرور جديدة لحساب مدير Espoza Fashion.</p><form id="adminRecoveryForm"><label for="adminNewPassword">كلمة المرور الجديدة</label><input id="adminNewPassword" type="password" minlength="8" autocomplete="new-password" required><label for="adminConfirmPassword">تأكيد كلمة المرور</label><input id="adminConfirmPassword" type="password" minlength="8" autocomplete="new-password" required><button class="btn primary" id="adminRecoveryBtn" type="submit">حفظ كلمة المرور</button><div class="auth-error" id="adminRecoveryError"></div></form></section></div></div><div class="shell" inert>
+<div id="authGate"><div class="auth-card"><div style="font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:800">ESPOZA FASHION</div><h1>لوحة التحكم</h1><p>الدخول محمي بحساب Supabase المصرّح له فقط. لا يمكن فتح بيانات المتجر أو تعديلها بدون جلسة موثّقة وصلاحية مدير.</p><form id="adminLoginForm" autocomplete="on"><label for="adminEmail">البريد الإلكتروني</label><input id="adminEmail" type="email" value="ywsfjrt84@gmail.com" autocomplete="username" readonly required><label for="adminPassword">كلمة المرور</label><input id="adminPassword" type="password" autocomplete="current-password" required><button class="btn primary" id="adminLoginBtn" type="submit">دخول آمن</button><div class="auth-error" id="adminLoginError"></div><div class="auth-lock" id="adminLoginLock"></div></form><button type="button" class="btn" id="adminForgotPasswordBtn" onclick="resetAdminPassword()">نسيت كلمة المرور؟</button><section id="adminRecoveryPanel" hidden><h2 style="margin:18px 0 8px;font-size:20px">تعيين كلمة مرور جديدة</h2><p style="font-size:13px;color:var(--muted)">أدخل كلمة مرور جديدة لحساب مدير Espoza Fashion.</p><form id="adminRecoveryForm"><label for="adminNewPassword">كلمة المرور الجديدة</label><input id="adminNewPassword" type="password" minlength="8" autocomplete="new-password" required><label for="adminConfirmPassword">تأكيد كلمة المرور</label><input id="adminConfirmPassword" type="password" minlength="8" autocomplete="new-password" required><button class="btn primary" id="adminRecoveryBtn" type="submit">حفظ كلمة المرور</button><div class="auth-error" id="adminRecoveryError"></div></form></section><form id="adminMfaForm" hidden><label for="adminMfaFactor">جهاز المصادقة</label><select id="adminMfaFactor"></select><label for="adminMfaCode">رمز المصادقة</label><input id="adminMfaCode" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" dir="ltr" required><button id="adminMfaVerify" type="submit">تحقق</button><button id="adminMfaCancel" type="button">العودة إلى الدخول</button><p id="adminMfaError" role="status"></p></form></div></div><div class="shell" inert>
 
   <aside class="sidebar" id="sidebar">
     <div class="brand">
@@ -407,6 +407,19 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
         </div>
       </section>
 
+      <dialog id="adminSecurityDialog" aria-labelledby="adminSecurityTitle">
+        <div class="panel-head"><h2 id="adminSecurityTitle">المصادقة الثنائية</h2><button id="closeAdminSecurity" class="btn">إغلاق</button></div>
+        <p id="adminTotpRegistered"></p>
+        <p id="adminSecurityStatus" role="status"></p>
+        <button class="btn" id="startAdminTotp" type="button">إضافة تطبيق مصادقة</button>
+        <form id="adminMfaSetupForm" hidden>
+          <p>امسحي الرمز في تطبيق المصادقة أو أدخلي المفتاح فيه، ثم أدخلي رمز التحقق الحالي.</p>
+          <img id="adminMfaQr" alt="رمز تسجيل تطبيق المصادقة" width="160" height="160">
+          <p><code id="adminMfaSecret" dir="ltr"></code></p>
+          <label>رمز المصادقة <input id="adminMfaSetupCode" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" dir="ltr" required></label>
+          <button class="btn" id="confirmAdminTotp" type="submit">تحقق</button>
+        </form>
+      </dialog>
       <dialog id="productImportDialog" aria-labelledby="productImportTitle">
         <div class="panel-head"><h2 id="productImportTitle">استيراد منتجات CSV</h2><button id="closeProductImport" class="btn">إغلاق</button></div>
         <p>تُحفظ المنتجات الجديدة كمسودات بعد مراجعتها. الأعمدة المطلوبة أدناه.</p>
@@ -466,6 +479,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
             <label>إلى <input id="sourceReportTo" type="date"></label>
             <button class="btn" type="button" id="sourceReportRefresh">عرض التقرير</button>
           </div>
+          <p class="panel-head">التواريخ حسب UTC</p>
           <p class="panel-head" id="sourceReportStatus" role="status"></p>
           <div class="table-wrap"><table><thead><tr><th>المصدر</th><th>جلسات الزيارة</th><th>مشاهدة منتج</th><th>إضافة للسلة</th><th>بدء الطلب</th><th>الطلبات</th><th>مبيعات الطلبات المسلّمة</th><th>الطلبات لكل 100 زيارة</th></tr></thead><tbody id="sourceReportBody"></tbody></table></div>
         </div>
@@ -561,7 +575,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
       <!-- SETTINGS -->
       <section id="page-settings" class="hidden">
         <div class="panel">
-          <div class="panel-head"><h3>عرض المتجر</h3></div>
+          <div class="panel-head"><h3>عرض المتجر</h3><button class="btn" type="button" id="openAdminSecurity">المصادقة الثنائية</button></div>
           <form id="storePresentationForm">
             <div class="panel-head"><label><input type="checkbox" name="announcement_enabled"> إظهار شريط الإعلان</label>
              <label>العربية <input name="ar" maxlength="140"></label><label>English <input name="en" maxlength="140"></label><label>עברית <input name="he" maxlength="140"></label>
@@ -896,6 +910,17 @@ Object.assign(ADMIN_I18N,{
  "متصفحك لا يدعم تنبيهات الطلبات.":["This browser does not support order notifications.","הדפדפן אינו תומך בהתראות הזמנה."],
  "لم يُسمح بتنبيهات الطلبات.":["Notifications were not allowed.","לא ניתנה הרשאה להתראות."]
 });
+
+Object.assign(ADMIN_I18N,{
+ "المصادقة الثنائية":["Two-factor authentication","אימות דו-שלבי"],"جهاز المصادقة":["Authenticator","מאמת"],
+ "رمز المصادقة":["Authenticator code","קוד אימות"],"تحقق":["Verify","אימות"],"العودة إلى الدخول":["Back to sign-in","חזרה להתחברות"],
+ "المصادقة الثنائية مفعّلة.":["Two-factor authentication is enabled.","אימות דו-שלבי מופעל."],
+ "لم تُفعّل المصادقة الثنائية بعد.":["Two-factor authentication is off.","אימות דו-שלבי כבוי."],
+ "إضافة تطبيق مصادقة":["Add authenticator app","הוספת אפליקציית אימות"],
+ "تعذّر التحقق من الرمز. جرّبي الرمز الحالي من تطبيق المصادقة.":["Could not verify that code. Try the current code from your authenticator.","לא ניתן לאמת את הקוד. נסי את הקוד הנוכחי מהמאמת."]
+});
+
+ADMIN_I18N["التواريخ حسب UTC"]=["Dates use UTC","התאריכים לפי UTC"];
 
 const adminOriginalText=new WeakMap();
 const adminOriginalAttributes=new WeakMap();
@@ -1512,13 +1537,13 @@ const SOURCE_LABELS={instagram:"Instagram",facebook:"Facebook",whatsapp:"WhatsAp
 
 async function loadSourceReport(){
   const status=$("sourceReportStatus");
-  const from=new Date($("sourceReportFrom").value+"T00:00");
-  const until=new Date($("sourceReportTo").value+"T00:00");
+  const from=new Date($("sourceReportFrom").value+"T00:00:00Z");
+  const until=new Date($("sourceReportTo").value+"T00:00:00Z");
   if(!Number.isFinite(from.getTime())||!Number.isFinite(until.getTime())||from>until){
     status.textContent="اختاري فترة صحيحة.";
     return;
   }
-  until.setDate(until.getDate()+1);
+  until.setUTCDate(until.getUTCDate()+1);
   const button=$("sourceReportRefresh");
   button.disabled=true;
   status.textContent="جارٍ التحميل…";
@@ -1553,8 +1578,8 @@ function openSourceReport(){
   if(!$("sourceReportFrom").value){
     const today=new Date();
     const previous=new Date(today);
-    previous.setDate(previous.getDate()-29);
-    const ymd=date=>`${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+    previous.setUTCDate(previous.getUTCDate()-29);
+    const ymd=date=>date.toISOString().slice(0,10);
     $("sourceReportFrom").value=ymd(previous);
     $("sourceReportTo").value=ymd(today);
     $("sourceLinkChannel").innerHTML=SOURCE_CHANNELS.filter(channel=>!["direct","other"].includes(channel)).map(channel=>`<option value="${channel}">${SOURCE_LABELS[channel]}</option>`).join("");
@@ -2830,10 +2855,135 @@ $("mediaFolderFilter").addEventListener("change",renderMedia);
 
 /* ===================== Authentication / Security Gate ===================== */
 const ADMIN_EMAIL="ywsfjrt84@gmail.com";
+let adminMfaPending=null;
+
+async function verifiedAdminTotp(){
+  const {data,error}=await sb.auth.mfa.listFactors();
+  if(error)throw error;
+  return (data?.totp||[]).filter(factor=>factor.status==="verified");
+}
+
+async function adminMfaRequired(session){
+  const {data,error}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(error)throw error;
+  if(data?.currentLevel==="aal2"||data?.nextLevel!=="aal2")return false;
+  const factors=await verifiedAdminTotp();
+  if(!factors.length)return false;
+  adminAuthSession=null;
+  adminMfaPending=session?.user?.id||session?.id;
+  delete $("adminMfaForm").dataset.recovery;
+  $("adminMfaFactor").replaceChildren(...factors.map((factor,index)=>new Option(factor.friendly_name||String(index+1),factor.id)));
+  $("adminMfaCode").value="";
+  $("adminMfaError").textContent="";
+  showAuthGate("");
+  $("adminLoginForm").hidden=true;
+  $("adminForgotPasswordBtn").hidden=true;
+  $("adminRecoveryPanel").hidden=true;
+  $("adminMfaForm").hidden=false;
+  $("adminMfaCode").focus();
+  return true;
+}
+
+$("adminMfaForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const form=event.currentTarget;
+  const button=$("adminMfaVerify");
+  const code=$("adminMfaCode").value.trim();
+  if(!adminMfaPending||!/^\d{6}$/.test(code))return;
+  button.disabled=true;
+  const status=$("adminMfaError");
+  try{
+    const {error}=await sb.auth.mfa.challengeAndVerify({factorId:$("adminMfaFactor").value,code});
+    if(error)throw error;
+    if(!await verifyAdminSession())throw new Error("تعذّر التحقق من الجلسة.");
+    const recovering=form.dataset.recovery==="true";
+    delete form.dataset.recovery;
+    adminMfaPending=null;
+    showAdminLogin();
+    if(recovering){showAdminRecovery("");return;}
+    hideAuthGate();
+    await loadAll();
+  }catch(_){status.textContent="تعذّر التحقق من الرمز. جرّبي الرمز الحالي من تطبيق المصادقة.";}
+  finally{button.disabled=false;}
+});
+$("adminMfaCancel").addEventListener("click",async()=>{
+  await sb.auth.signOut();
+  showAdminLogin();
+});
+
+let adminEnrollmentFactor;
+function discardEnrollment(){
+  if($("confirmAdminTotp").disabled)return;
+  $("adminMfaQr").removeAttribute("src");
+  $("adminMfaSecret").textContent="";
+  $("adminMfaSetupCode").value="";
+  $("adminMfaSetupForm").hidden=true;
+  const factorId=adminEnrollmentFactor;
+  adminEnrollmentFactor=null;
+  if(factorId)sb.auth.mfa.unenroll({factorId}).catch(()=>{});
+}
+
+async function openAdminSecurity(){
+  const dialog=$("adminSecurityDialog");
+  $("adminSecurityStatus").textContent="جارٍ التحميل…";
+  if(!dialog.open)dialog.showModal();
+  try{
+    await requireAdminSession();
+    const factors=await verifiedAdminTotp();
+    $("adminTotpRegistered").textContent=factors.length?"المصادقة الثنائية مفعّلة.":"لم تُفعّل المصادقة الثنائية بعد.";
+    $("adminSecurityStatus").textContent="";
+  }catch(error){$("adminSecurityStatus").textContent=friendlyError(error);}
+}
+$("openAdminSecurity").addEventListener("click",openAdminSecurity);
+$("closeAdminSecurity").addEventListener("click",()=>$("adminSecurityDialog").close());
+$("adminSecurityDialog").addEventListener("close",discardEnrollment);
+$("startAdminTotp").addEventListener("click",async event=>{
+  if(adminEnrollmentFactor)return;
+  const button=event.currentTarget;
+  const status=$("adminSecurityStatus");
+  button.disabled=true;
+  try{
+    await requireAdminSession();
+    const {data,error}=await sb.auth.mfa.enroll({factorType:"totp",issuer:"Espoza Fashion",friendlyName:"Espoza "+Date.now()});
+    if(error)throw error;
+    if(!$("adminSecurityDialog").open){
+      await sb.auth.mfa.unenroll({factorId:data.id});
+      return;
+    }
+    adminEnrollmentFactor=data.id;
+    $("adminMfaQr").src=data.totp.qr_code;
+    $("adminMfaSecret").textContent=data.totp.secret;
+    $("adminMfaSetupForm").hidden=false;
+    $("adminMfaSetupCode").focus();
+  }catch(error){status.textContent=friendlyError(error);}
+  finally{button.disabled=false;}
+});
+$("adminMfaSetupForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const code=$("adminMfaSetupCode").value.trim();
+  if(!adminEnrollmentFactor||!/^\d{6}$/.test(code))return;
+  const button=$("confirmAdminTotp");
+  const dialog=$("adminSecurityDialog");
+  button.disabled=true;
+  try{
+    const {error}=await sb.auth.mfa.challengeAndVerify({factorId:adminEnrollmentFactor,code});
+    if(error)throw error;
+    adminEnrollmentFactor=null;
+    button.disabled=false;
+    discardEnrollment();
+    if(dialog.open)await openAdminSecurity();
+  }catch(_){$("adminSecurityStatus").textContent="تعذّر التحقق من الرمز. جرّبي الرمز الحالي من تطبيق المصادقة.";}
+  finally{
+    button.disabled=false;
+    if(!dialog.open)discardEnrollment();
+  }
+});
+
 async function verifyAdminSession(){
   const {data,error}=await sb.auth.getSession(); if(error) throw error;
   const session=data?.session||null; if(!session) return false;
   if(String(session.user?.email||"").trim().toLowerCase()!==ADMIN_EMAIL){await sb.auth.signOut();return false;}
+  if(await adminMfaRequired(session))return false;
   const {data:adminRow,error:adminError}=await sb.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
   if(adminError) throw adminError; if(!adminRow){await sb.auth.signOut();return false;}
   adminAuthSession=session; return true;
@@ -2850,6 +3000,7 @@ $("adminLoginForm").addEventListener("submit",async e=>{
   try{
     if(email!==ADMIN_EMAIL) throw new Error("not_admin_email");
     const {data,error}=await sb.auth.signInWithPassword({email:ADMIN_EMAIL,password}); if(error) throw error;
+    if(await adminMfaRequired(data.session))return;
     const {data:adminRow,error:adminError}=await sb.from("admin_users").select("user_id").eq("user_id",data.user.id).maybeSingle();
     if(adminError) throw adminError; if(!adminRow){await sb.auth.signOut();throw new Error("not_admin");}
     adminAuthSession=data.session; loginAttempts=0; hideAuthGate(); await loadAll();
@@ -2864,6 +3015,7 @@ $("logoutBtn").addEventListener("click",async()=>{
  closeModal();renderOrders();renderProducts();renderDashboard();
 });
 function showAdminRecovery(message=""){
+ $("adminMfaForm").hidden=true;
  showAuthGate("");
  $("adminLoginForm").hidden=true;
  $("adminForgotPasswordBtn").hidden=true;
@@ -2871,6 +3023,8 @@ function showAdminRecovery(message=""){
  $("adminRecoveryError").textContent=message;
 }
 function showAdminLogin(){
+ adminMfaPending=null;
+ $("adminMfaForm").hidden=true;
  $("adminLoginForm").hidden=false;
  $("adminForgotPasswordBtn").hidden=false;
  $("adminRecoveryPanel").hidden=true;
@@ -2898,6 +3052,10 @@ $("adminRecoveryForm").addEventListener("submit",async e=>{
   const recoveryUser=sessionData?.session?.user;
   if(!recoveryUser)throw new Error("انتهت صلاحية رابط الاستعادة. اطلب رابطًا جديدًا.");
   if(String(recoveryUser.email||"").trim().toLowerCase()!==ADMIN_EMAIL)throw new Error("رابط الاستعادة لا يخص بريد الإدارة المعتمد.");
+  if(await adminMfaRequired(recoveryUser)){
+    $("adminMfaForm").dataset.recovery="true";
+    return;
+  }
   const {data:adminRow,error:adminError}=await sb.from("admin_users").select("user_id").eq("user_id",recoveryUser.id).maybeSingle();
   if(adminError)throw adminError;
   if(!adminRow){await sb.auth.signOut();throw new Error("هذا الحساب غير مصرح له كمدير.");}
@@ -2911,7 +3069,7 @@ $("adminRecoveryForm").addEventListener("submit",async e=>{
 });
 async function initAdminAuth(){
   if(window.location.hash.includes("type=recovery")){showAdminRecovery("جارٍ التحقق من رابط الاستعادة…");return;}
-  try{const ok=await verifyAdminSession(); if(ok){hideAuthGate();await loadAll();}else{showAdminLogin();showAuthGate("");}}
+  try{const ok=await verifyAdminSession(); if(ok){hideAuthGate();await loadAll();}else if(!adminMfaPending){showAdminLogin();showAuthGate("");}}
   catch(error){console.error(error);showAdminLogin();showAuthGate("تعذر التحقق من جلسة المدير. حاول مرة أخرى.");}
 }
 sb.auth.onAuthStateChange(async(event,session)=>{

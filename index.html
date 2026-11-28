@@ -10997,7 +10997,7 @@ return {product_id:productId,category:dbProduct.category||"",name:dbProduct.name
 });
 const orderPayload={customer_id:profileForOrder?.id||null,customer_name:name,phone,country_code:phoneDetails.countryCode,city,email:email||null,region:delivery.name_ar||delivery.name,address:address,items:orderItems,coupon_id:discount>0&&offer?.id?offer.id:null,subtotal:Number(itemsTotal||0),discount:Number(discount||0),delivery_fee:Number(delivery.price||0),total:Number(grandTotal||0),status:"new",notes:[notes,discount>0?"عرض تلقائي: "+offer.label+" (خصم ₪"+money(discount)+")":""].filter(Boolean).join("\n")||null,payment_status:"cod",source:"website"};
 const checkoutRequest=await getCheckoutRequest(orderPayload);
-Object.assign(orderPayload,checkoutAttribution);
+Object.assign(orderPayload,checkoutAttribution,{language:lang});
 const saved=await customerDb.rpc("espoza_checkout_order",{
  p_request_id:checkoutRequest.requestId,
  p_order:orderPayload
