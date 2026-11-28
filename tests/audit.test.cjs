@@ -176,7 +176,7 @@ function checkoutContext(response,storedRequests=new Map()){
   setItem:(key,value)=>storedRequests.set(key,value),
   removeItem:key=>storedRequests.delete(key)
  };
- const c=context(shop,['getCheckoutRequest','forgetCheckoutRequest','checkoutPhone','sendOrder'],{
+ const c=context(shop,['getCheckoutRequest','forgetCheckoutRequest','normalizedCheckoutPhone','checkoutPhone','sendOrder'],{
   checkoutRequestKeys:new Map(),crypto:require('node:crypto').webcrypto,TextEncoder,sessionStorage,
   checkoutAttribution:{first_touch:"direct",last_touch:"direct"},
   orderSubmissionPending:false,cart:[{name:'Dress',qty:1,price:100,size:'40'}],cartModelKey:()=> 'p',
@@ -270,4 +270,41 @@ test('queued cart write cannot cross account sign-out',async()=>{
 test('cart rendering escapes stored customer and item markup',()=>{
  const c=context(admin,['renderCarts','cartIsInactive','cartEstimatedValue','esc','money','fmtDate'],{customerCarts:[{user_id:'u',items:[{name:'<img onerror=alert(1)>',price:20,qty:2}],updated_at:new Date(0).toISOString()}],cartCustomers:[{user_id:'u',name:'<script>bad</script>'}],cartsLoadError:'',cartsLoadedAt:null});
  c.$('cartAgeFilter').value='1';c.renderCarts();assert.ok(!c.$('cartsBody').innerHTML.includes('<script>'));assert.ok(!c.$('cartsBody').innerHTML.includes('<img'));assert.match(c.$('cartsBody').innerHTML,/&lt;img/);
+});
+
+test('checkout normalizes both supported country prefixes and rejects other countries',()=>{
+ const c=context(shop,['normalizedCheckoutPhone']);
+ assert.equal(c.normalizedCheckoutPhone('٠٥٩ ١٢٣٤٥٦٧','+970').phone,'+970591234567');
+ assert.equal(c.normalizedCheckoutPhone('050-123-4567','+972').phone,'+972501234567');
+ assert.equal(c.normalizedCheckoutPhone('+972 50 123 4567','+970').countryCode,'+972');
+ assert.equal(c.normalizedCheckoutPhone('+1 212 555 1234','+970'),null);
+});
+
+test('weight guidance handles boundaries and does not extrapolate',()=>{
+ const c=context(shop,['suggestedWeightSize']);
+ const guide={minimum:50,rows:[{upper:56,size:'38'},{upper:62,size:'40'}]};
+ assert.equal(c.suggestedWeightSize(guide,49.5),null);
+ assert.equal(c.suggestedWeightSize(guide,50).size,'38');
+ assert.equal(c.suggestedWeightSize(guide,56).boundary,true);
+ assert.equal(c.suggestedWeightSize(guide,56.1).size,'40');
+ assert.equal(c.suggestedWeightSize(guide,62.1),null);
+});
+
+test('CSV export keeps potentially executable cell contents as text',()=>{
+ const c=context(admin,['orderCsvCell']);
+ assert.equal(c.orderCsvCell('=SUM(A1,A2)'),'"\'=SUM(A1,A2)"');
+ assert.equal(c.orderCsvCell('+970591234567'),'"\'+970591234567"');
+ assert.equal(c.orderCsvCell('اكتب "إسبوزا"'),'"اكتب ""إسبوزا"""');
+});
+
+test('restoring cart snapshots merges duplicate variants and keeps the four-piece model limit',()=>{
+ const c=context(shop,['cartModelKey','mergeCartSnapshots']);
+ const red={name:'Dress',productId:'old',dbId:'uuid',size:'40',color:'Red',qty:2};
+ const localRed={...red,productId:'new',qty:3};
+ const blue={...red,color:'Blue',qty:2};
+ const other={name:'Other',qty:1};
+ const merged=Array.from(c.mergeCartSnapshots([red],[localRed,blue,other]));
+ assert.deepEqual(merged.map(item=>item.qty),[3,1,1]);
+ assert.equal(merged[0].productId,'new');
+ assert.equal(red.qty,2);
 });

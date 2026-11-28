@@ -167,7 +167,7 @@ body.esp-side-lock #espozaAssistantPanel{
   #espozaAssistantWidget{
     left:max(10px,env(safe-area-inset-left))!important;
     right:auto!important;
-    bottom:max(12px,env(safe-area-inset-bottom))!important;
+    bottom:calc(70px + env(safe-area-inset-bottom))!important;
   }
   #espozaAssistantLauncher{
     min-height:46px;
@@ -247,3 +247,5 @@ button,a,input,select,textarea{max-width:100%}
 @media(prefers-reduced-motion:reduce){
   #espozaSidePanel,#espozaSideOverlay{transition:none!important}
 }
+
+@media(min-width:768px) and (max-width:1024px){#espozaAssistantWidget{bottom:calc(70px + env(safe-area-inset-bottom))!important}}

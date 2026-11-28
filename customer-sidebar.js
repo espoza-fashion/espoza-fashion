@@ -45,12 +45,12 @@
   if(!panel)return;
   const body=panel.querySelector(".esp-side-body");body.replaceChildren();
   const account=document.createElement("button");account.type="button";account.className="esp-side-account";
-  account.innerHTML='<span class="esp-side-account-icon" aria-hidden="true">♙</span><span class="esp-side-account-copy"><b></b><small></small></span><span class="esp-side-vip">VIP</span><span class="esp-side-chevron" aria-hidden="true">‹</span>';
-  account.querySelector("b").textContent=label("حسابي","My Account");
-  account.querySelector("small").textContent=label("تسجيل الدخول أو إنشاء حساب جديد","Sign in or create an account");
+  account.innerHTML='<span class="esp-side-account-icon" aria-hidden="true">♙</span><span class="esp-side-account-copy"><b></b><small></small></span><span class="esp-side-chevron" aria-hidden="true">‹</span>';
+  account.querySelector("b").textContent=label("حسابي","My account","החשבון שלי");
+  account.querySelector("small").textContent=label("تسجيل الدخول أو إنشاء حساب جديد","Sign in or create an account","התחברות או יצירת חשבון");
   account.addEventListener("click",()=>{close();if(typeof window.openCustomerAccount==="function")window.openCustomerAccount();});
   body.append(account);
-  const title=document.createElement("div");title.className="esp-side-section-title";title.textContent=label("تسوّقي حسب اختيارك","SHOP BY CATEGORY");body.append(title);
+  const title=document.createElement("div");title.className="esp-side-section-title";title.textContent=label("تسوّقي حسب اختيارك","Shop by category","קנייה לפי קטגוריה");body.append(title);
   const activeCategory=body.ownerDocument.querySelector('#categories button[aria-current="true"]')?.dataset.cat||"all";
   const allButton=makeButton("esp-side-link"+(activeCategory==="all"?" is-active":""),"✧","كل الأقسام","All categories",()=>chooseCategory("all"),"כל הקטגוריות");
   const allCount=document.createElement("span");allCount.className="esp-side-count";allCount.textContent=String(typeof products!=="undefined"&&Array.isArray(products)?products.length:0);
@@ -71,11 +71,14 @@
    }
    body.append(b);
   });
-  const more=document.createElement("div");more.className="esp-side-section-title";more.textContent=label("روابط سريعة","QUICK LINKS");body.append(more);
+  const more=document.createElement("div");more.className="esp-side-section-title";more.textContent=label("روابط سريعة","Quick links","קישורים מהירים");body.append(more);
   body.append(makeButton("esp-side-link","♡","المفضلة","Wishlist",()=>{close();if(typeof window.scrollToWishlist==="function")window.scrollToWishlist();}));
   body.append(makeButton("esp-side-link","✦","آراء عميلاتنا","Customer Reviews",()=>{close();const section=document.getElementById("publicWishesSection")||document.getElementById("customerReviewsSection")||document.getElementById("feedback");if(section)section.scrollIntoView({behavior:"smooth",block:"start"});}));
   body.append(makeButton("esp-side-link","▣","سلة التسوق","Shopping Bag",()=>{close();if(typeof window.openCartModal==="function")window.openCartModal();}));
   body.append(makeButton("esp-side-link","i","سياسة المتجر","Store Policies",()=>{close();if(typeof window.openModal==="function")window.openModal("policiesModal");}));
+  body.append(makeButton("esp-side-link","↗","تتبع طلبي","Track my order",()=>{close();window.openOrderTracking?.();},"מעקב אחר ההזמנה"));
+  body.append(makeButton("esp-side-link","↔","اختيار المقاس حسب الوزن","Find a size by weight",()=>{close();window.openWeightGuide?.();},"בחירת מידה לפי משקל"));
+  body.append(makeButton("esp-side-link","i","إعدادات الخصوصية","Privacy settings",()=>{close();if($("analyticsNotice"))$("analyticsNotice").hidden=false;},"הגדרות פרטיות"));
   if(window.espozaApp?.canInstall()){
    body.append(makeButton("esp-side-link","⊞","تثبيت التطبيق","Install app",()=>{close();window.espozaApp.install();},"התקנת האפליקציה"));
   }
