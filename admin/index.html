@@ -671,7 +671,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
       <section id="page-content" class="hidden"><div class="panel">
         <div class="panel-head"><div><div class="panel-title">أقسام ومحتوى واجهة المتجر</div><div class="hint">التحكم في ظهور أقسام الصفحة الرئيسية وعناوينها وترتيبها.</div></div><div class="table-actions"><button class="btn" id="refreshSectionsBtn">↻ تحديث</button><button class="btn primary" id="addSectionBtn">+ ربط قسم بالموقع</button></div></div>
         <div class="table-wrap"><table><thead><tr><th>القسم</th><th>العنوان بالعربية</th><th>العنوان بالإنجليزية</th><th>الترتيب</th><th>ظاهر</th><th></th></tr></thead><tbody id="sectionsBody"></tbody></table></div>
-      </div><div class="panel"><div class="panel-title">ملاحظات النشر</div><p class="hint">تنبيه دقة: جدول site_sections موجود لكنه فارغ حاليًا، وواجهة الزبائن لا تطبق إعداداته بعد. لذلك لن أعتبر تعديلات هذا الجدول منشورة للزبائن. المحتوى المرتبط فعليًا الآن هو المنتجات والأقسام النشطة والسلايدر والتقييمات ومفاتيح إعدادات المتجر التي تقرؤها الواجهة. ربط إظهار/إخفاء كل أقسام الصفحة يحتاج تعديلًا منفصلًا في واجهة الزبائن واختباره قبل تفعيله.</p></div></section>
+      </div></section>
       <!-- SETTINGS -->
       <section id="page-settings" class="hidden">
         <div class="panel">
@@ -681,7 +681,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
              <label>العربية <input name="ar" maxlength="140"></label><label>English <input name="en" maxlength="140"></label><label>עברית <input name="he" maxlength="140"></label>
             </div>
             <div class="panel-head"><label>فيديو مميز في الرئيسية <select name="hero_video"></select></label>
-             <label><input type="checkbox" name="reels_enabled"> عرض الفيديوهات القصيرة</label>
+             <label><input type="checkbox" name="reels_enabled"> عرض الفيديوهات القصيرة</label><span class="hint" id="presentationVideoStatus" role="status"></span>
             </div>
             <div class="panel-head"><label>العنابي <input type="color" name="theme_wine"></label>
               <label>الكريمي <input type="color" name="theme_cream"></label><label>اللمسة الذهبية <input type="color" name="theme_gold"></label>
@@ -1083,6 +1083,11 @@ Object.assign(ADMIN_I18N,{
 
 ADMIN_I18N["التواريخ حسب UTC"]=["Dates use UTC","התאריכים לפי UTC"];
 Object.assign(ADMIN_I18N,{
+ "أضيفي نص الإعلان بلغة واحدة على الأقل.":["Enter the announcement in at least one language.","יש להזין הודעה בשפה אחת לפחות."],
+ "لا توجد فيديوهات منشورة للاختيار.":["No published videos are available to feature.","אין סרטונים שפורסמו ואפשר להציג."],
+ "تعذّر تحميل الفيديوهات المنشورة.":["Could not load published videos.","טעינת הסרטונים שפורסמו נכשלה."]
+});
+Object.assign(ADMIN_I18N,{
  "التقارير":["Reports","דוחות"],"الطلبات والمبيعات والمنتجات والمخزون":["Orders, sales, products, and inventory","הזמנות, מכירות, מוצרים ומלאי"],
  "عرض التقرير":["Run report","הצגת דוח"],"الفترة حسب تاريخ إنشاء الطلب بتوقيت فلسطين.":["Dates use order creation time in Palestine.","התאריכים מבוססים על מועד יצירת ההזמנה לפי שעון פלסטין."],
  "الطلبات حسب الحالة":["Orders by status","הזמנות לפי סטטוס"],"عدد الطلبات":["Order count","מספר הזמנות"],
@@ -1280,6 +1285,7 @@ function goPage(page){
   if(page==="reports")loadCommerceReport();
   if(page==="waitlist")loadStockWaitlist();
   if(page==="videos")loadAdminVideos();
+  if(page==="settings"&&adminAuthSession)loadPresentationVideoOptions();
   if(page==="activity")loadAdminActivity();
   if(page==="dashboard"&&adminAuthSession){loadAdminStockAndUsage();loadRecentActivity();}
 }
@@ -1312,6 +1318,7 @@ async function loadAll(){
   renderSlider();
   renderAreas();
   renderSettingsForm();
+  if(currentPage==="settings"&&adminAuthSession)loadPresentationVideoOptions();
   renderFeedback();
 }
 
@@ -3214,15 +3221,37 @@ $("saveSettingsBtn").addEventListener("click", async ()=>{
 });
 
 
+let presentationPublishedVideos=null;
+async function loadPresentationVideoOptions(){
+  const status=$("presentationVideoStatus");
+  const actor=adminAuthSession?.user?.id;
+  if(!actor)return;
+  status.textContent="جارٍ التحميل…";
+  try{
+    const {data,error}=await sb.from("product_videos").select("product_id").eq("visible",true).is("archived_at",null);
+    if(actor!==adminAuthSession?.user?.id)return;
+    if(error)throw error;
+    presentationPublishedVideos=new Set((data||[]).map(video=>video.product_id));
+    renderPresentationVideoOptions();
+  }catch{
+    if(actor===adminAuthSession?.user?.id)status.textContent="تعذّر تحميل الفيديوهات المنشورة.";
+  }
+}
+function renderPresentationVideoOptions(selected=$("storePresentationForm").elements.hero_video.value){
+  const select=$("storePresentationForm").elements.hero_video;
+  const candidates=products.filter(product=>product.active&&!product.archived_at&&
+    (presentationPublishedVideos?.has(product.id)||!presentationPublishedVideos&&product.id===selected));
+  select.replaceChildren(new Option("—",""),...candidates.map(product=>new Option(product.name,product.id)));
+  select.value=candidates.some(product=>product.id===selected)?selected:"";
+  if(presentationPublishedVideos)$("presentationVideoStatus").textContent=candidates.length?"":"لا توجد فيديوهات منشورة للاختيار.";
+}
 function renderPresentationSettings(){
   const config=storeSettings?.store_presentation||{};
   const form=$("storePresentationForm");
   for(const key of ["ar","en","he"])form.elements[key].value=config.announcement?.[key]||"";
   form.elements.announcement_enabled.checked=!!config.announcementEnabled;
   form.elements.reels_enabled.checked=!!config.reelsEnabled;
-  const select=form.elements.hero_video;
-  select.replaceChildren(new Option("—",""),...products.filter(product=>product.active&&!product.archived_at).map(product=>new Option(product.name,product.id)));
-  select.value=config.heroVideo||"";
+  renderPresentationVideoOptions(config.heroVideo||"");
   const colors={theme_wine:"#641f34",theme_cream:"#faf7f2",theme_gold:"#b9985a"};
   for(const [key,fallback] of Object.entries(colors)){
     const value=storeSettings?.[key];
@@ -3244,9 +3273,15 @@ $("storePresentationForm").addEventListener("submit",async event=>{
       heroVideo:String(data.get("hero_video")||""),
       reelsEnabled:data.has("reels_enabled")
     };
+    if(config.announcementEnabled&&!Object.values(config.announcement).some(Boolean)){
+      status.textContent="أضيفي نص الإعلان بلغة واحدة على الأقل.";
+      return;
+    }
+    await requireAdminSession();
     const rows=[{key:"store_presentation",value:config},...["theme_wine","theme_cream","theme_gold"].map(key=>({key,value:data.get(key)}))];
     const {error}=await sb.from("store_settings").upsert(rows,{onConflict:"key"});
     if(error)throw error;
+    storeSettings??={};
     Object.assign(storeSettings,Object.fromEntries(rows.map(row=>[row.key,row.value])));
     status.textContent="تم حفظ إعدادات العرض.";
   }catch(error){status.textContent=friendlyError(error);}
