@@ -3718,7 +3718,7 @@ body:has(#espozaNotificationSettings) #espozaTurnstile{z-index:2147483003!import
 @media(max-width:760px){.home-demo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.home-demo-image{height:205px}.home-new-tiles{grid-template-columns:1fr 1fr}.home-new-tile:first-child{grid-column:1/-1;height:220px}.home-new-tile{height:165px}.home-editorial{padding:25px 13px 8px}.home-editorial-head{align-items:start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.home-motion-panel:before,.home-motion-panel:after,.home-motion-title{animation:none!important}}
 </style>
-<link rel="stylesheet" href="./storefront.css?v=7">
+<link rel="stylesheet" href="./storefront.css?v=8">
 <script src="./store-config.js?v=1"></script>
 <script src="./tracking-shared.js?v=2"></script>
 </head>
@@ -4069,7 +4069,12 @@ id="feedback">
 
 </div>
 
-<div class="feedback-showcase" id="feedbackShowcase">
+<div class="feedback-gallery-nav" id="feedbackGalleryNav" hidden>
+  <button type="button" id="feedbackPrevious" aria-controls="feedbackShowcase" aria-label="الصور السابقة"><span aria-hidden="true">‹</span></button>
+  <button type="button" id="feedbackNext" aria-controls="feedbackShowcase" aria-label="الصور التالية"><span aria-hidden="true">›</span></button>
+</div>
+<p id="feedbackEmpty" hidden>لا توجد صور آراء منشورة حاليًا.</p>
+<div class="feedback-showcase" id="feedbackShowcase" role="region" aria-labelledby="feedbackTitle">
 
 <div
 class="feedback-showcase-track"
@@ -4446,6 +4451,7 @@ id="feedbackImageModal">
 <button
 class="close-btn"
 type="button"
+id="feedbackImageClose"
 onclick="closeModal('feedbackImageModal')">
 ×
 </button>
@@ -4456,7 +4462,6 @@ onclick="closeModal('feedbackImageModal')">
 
 <img
 id="feedbackImageModalImg"
-src=""
 alt="">
 
 </div>
@@ -4920,16 +4925,12 @@ const FEEDBACK_IMAGES=[
 "IMG_2062.jpeg",
 "IMG_1965.jpeg",
 "IMG_1959.jpeg",
-"IMG_2075.jpeg","IMG_2237.jpeg",
+"IMG_2075.jpeg",
+"IMG_2237.jpeg",
 "b64cf974-a296-4755-8537-bb43170a19a9.jpeg",
 "737c236a-2bd8-418c-95be-2f4178bc4e30.jpeg",
 "IMG_2277.jpeg",
-"IMG_2238.jpeg",
-"IMG_2490.jpeg",
-"IMG_2284.jpeg",
-"IMG_3363.jpeg",
-"IMG_3364.jpeg",
-"IMG_3365.jpeg"
+"IMG_2238.jpeg"
 ];
 
 
@@ -8152,195 +8153,119 @@ moveFeature,
    قسم آراء الزبونات (Customer Feedback)
    ========================================== */
 
-function feedbackFrameHTML(url,index){
+const FEEDBACK_GALLERY_COPY={
+ ar:{previous:"الصور السابقة",next:"الصور التالية",open:"عرض صورة رأي الزبونة",empty:"لا توجد صور آراء منشورة حاليًا."},
+ en:{previous:"Previous photos",next:"Next photos",open:"View customer feedback",empty:"No feedback photos have been published yet."},
+ he:{previous:"תמונות קודמות",next:"תמונות הבאות",open:"צפייה בתמונת משוב",empty:"עדיין לא פורסמו תמונות משוב."}
+};
+let feedbackImageObserver;
+let feedbackImageSignature;
 
-return`
-<div
-class="iphone-frame"
-onclick="openFeedbackImage(${esc(JSON.stringify(url))})"
-role="button"
-tabindex="0"
-aria-label="Espoza Fashion customer feedback">
-
-<div class="iphone-screen">
-
-<img
-src="${esc(url)}"
-alt="Espoza Fashion — Customer Feedback"
-loading="${index<8?'eager':'lazy'}"
-decoding="async"
-fetchpriority="${index<4?'high':'auto'}"
-onerror="if(!this.dataset.localRetry){this.dataset.localRetry='1';try{this.src=decodeURIComponent(this.src.split('/').pop().split('?')[0])}catch(e){this.dataset.localRetry='2'}}else{this.onerror=null;this.src='${PLACEHOLDER}'}">
-
-</div>
-
-</div>
-`;
-
+function feedbackThumbnail(original){
+ const url=new URL(original);
+ const filename=decodeURIComponent(url.pathname.split("/").pop()||"");
+ const base=new URL("./",document.baseURI);
+ const knownDirectory=new URL("./",url).href;
+ if((knownDirectory===base.href||knownDirectory==="https://espoza-fashion.github.io/espoza-fashion/")&&FEEDBACK_IMAGES.includes(filename)){
+  return new URL("images/feedback/"+filename.replace(/\.jpeg$/i,".webp"),base).href;
+ }
+ return original;
 }
-
-
+function updateFeedbackControls(){
+ const showcase=$("feedbackShowcase");
+ const maximum=showcase.scrollWidth-showcase.clientWidth;
+ const position=Math.abs(showcase.scrollLeft);
+ $("feedbackGalleryNav").hidden=showcase.hidden||maximum<=2;
+ $("feedbackPrevious").disabled=position<2;
+ $("feedbackNext").disabled=position>=maximum-2;
+}
+function localizeFeedbackGallery(){
+ const copy=FEEDBACK_GALLERY_COPY[lang];
+ $("feedbackPrevious").setAttribute("aria-label",copy.previous);
+ $("feedbackNext").setAttribute("aria-label",copy.next);
+ $("feedbackImageClose").setAttribute("aria-label",t().close);
+ $("feedbackEmpty").textContent=copy.empty;
+ $("feedbackShowcaseTrack").querySelectorAll("button").forEach(button=>{
+  button.setAttribute("aria-label",button.dataset.feedbackLabel||copy.open);
+ });
+}
+function loadFeedbackPreview(image){
+ image.src=image.dataset.preview;
+}
+function refreshFeedbackGalleryState(){
+ const count=$("feedbackShowcaseTrack").childElementCount;
+ $("feedbackShowcase").hidden=!count;
+ $("feedbackCounterBox").hidden=!count;
+ $("feedbackEmpty").hidden=!!count;
+ if(feedbackCounterDone)$("feedbackCounter").textContent="+"+count;
+ else if(count)setupFeedbackCounter();
+ requestAnimationFrame(updateFeedbackControls);
+}
 function renderFeedback(){
-
-const track=
-$("feedbackShowcaseTrack");
-
-
-
-
-if(
-!track||!FEEDBACK_IMAGES.length
-)
-return;
-
-
-const sourceFeedback=Array.isArray(adminFeedback)?adminFeedback.map(row=>row?.image_url).filter(Boolean):FEEDBACK_IMAGES;
-const doubled=sourceFeedback.length>0?[...sourceFeedback,...sourceFeedback]:[];
-
-
-track.innerHTML=
-doubled
-.map(
-(url,i)=>
-feedbackFrameHTML(url,i)
-)
-.join("");
-
-
-
-
-
-$("feedbackDaily").textContent=t().feedbackDaily;
-$("feedbackSwipeHint").textContent=t().feedbackSwipeHint;
-
-try{
-
-setupScrollReveal();
-
-}catch(error){}
-
-
-setupFeedbackCounter();
-setupFeedbackDrag();
-
+ const track=$("feedbackShowcaseTrack");
+ const source=Array.isArray(adminFeedback)?adminFeedback:FEEDBACK_IMAGES.map(image_url=>({image_url}));
+ const entries=source.filter(row=>typeof row?.image_url==="string"&&row.image_url.trim()).map(row=>({
+  original:metadataImageUrl(row.image_url),label:row.alt_text||row.title||""
+ })).filter(row=>row.original);
+ const signature=JSON.stringify(entries);
+ if(signature!==feedbackImageSignature){
+  feedbackImageSignature=signature;
+  feedbackImageObserver?.disconnect();
+  if("IntersectionObserver" in window){
+   feedbackImageObserver=new IntersectionObserver(changes=>{
+    for(const change of changes){
+     if(!change.isIntersecting)continue;
+     feedbackImageObserver.unobserve(change.target);
+     loadFeedbackPreview(change.target);
+    }
+   },{rootMargin:"180px 0px"});
+  }
+  track.replaceChildren(...entries.map(({original,label})=>{
+   const frame=document.createElement("button");
+   frame.className="iphone-frame";
+   frame.type="button";
+   frame.dataset.feedbackLabel=label;
+   const screen=document.createElement("span");
+   screen.className="iphone-screen";
+   const image=document.createElement("img");
+   image.alt=label;
+   image.width=172;
+   image.height=368;
+   image.decoding="async";
+   image.fetchPriority="low";
+   try{image.dataset.preview=feedbackThumbnail(original);}catch{image.dataset.preview=original;}
+   image.addEventListener("error",()=>{
+    if(image.src!==original){image.src=original;return;}
+    frame.remove();
+    refreshFeedbackGalleryState();
+   });
+   screen.append(image);
+   frame.append(screen);
+   frame.addEventListener("click",()=>{
+    const modalImage=$("feedbackImageModalImg");
+    modalImage.src=original;
+    modalImage.alt=label||FEEDBACK_GALLERY_COPY[lang].open;
+    openModal("feedbackImageModal");
+    $("feedbackImageClose").focus();
+   });
+   if(feedbackImageObserver)feedbackImageObserver.observe(image);
+   else{image.loading="lazy";loadFeedbackPreview(image);}
+   return frame;
+  }));
+ }
+ refreshFeedbackGalleryState();
+ localizeFeedbackGallery();
 }
-
-
-function setupFeedbackDrag(){
-
-const showcase=
-$("feedbackShowcase");
-
-if(!showcase || showcase._dragReady)
-return;
-
-showcase._dragReady=true;
-
-let startX=0;
-let startTime=0;
-let dragging=false;
-let moved=false;
-
-function stopDrag(){
-
-if(!dragging)
-return;
-
-dragging=false;
-showcase.classList.remove("is-dragging");
-
-const track=$("feedbackShowcaseTrack");
-if(track)
-track.style.animationPlayState="";
-
+function moveFeedbackGallery(direction){
+ const showcase=$("feedbackShowcase");
+ const rtl=getComputedStyle(showcase).direction==="rtl";
+ showcase.scrollBy({left:direction*(rtl?-1:1)*showcase.clientWidth*.8,behavior:
+  matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
 }
-
-showcase.addEventListener("pointerdown",e=>{
-
-if(e.pointerType==="mouse" && e.button!==0)
-return;
-
-dragging=true;
-moved=false;
-startX=e.clientX;
-startTime=performance.now();
-
-showcase.classList.add("is-dragging");
-
-const track=$("feedbackShowcaseTrack");
-if(track)
-track.style.animationPlayState="paused";
-
-try{
-showcase.setPointerCapture(e.pointerId);
-}catch(_){}
-
-});
-
-showcase.addEventListener("pointermove",e=>{
-
-if(!dragging)
-return;
-
-const dx=e.clientX-startX;
-
-if(Math.abs(dx)>5)
-moved=true;
-
-if(Math.abs(dx)>2){
-const track=$("feedbackShowcaseTrack");
-if(track){
-const current=getComputedStyle(track).transform;
-let x=0;
-
-if(current && current!=="none"){
-const match=current.match(/matrix.*\(([^)]+)\)/);
-if(match){
-const parts=match[1].split(",");
-x=parseFloat(parts[4])||0;
-}
-}
-
-track.style.transform=`translateX(${x+dx*0.18}px)`;
-startX=e.clientX;
-}
-}
-
-});
-
-showcase.addEventListener("pointerup",e=>{
-
-stopDrag();
-
-if(moved){
-e.preventDefault();
-}
-});
-
-showcase.addEventListener("pointercancel",stopDrag);
-showcase.addEventListener("pointerleave",()=>{});
-
-}
-
-
-function openFeedbackImage(url){
-
-$("feedbackImageModalImg")
-.src=
-url;
-
-
-$("feedbackImageModal")
-.classList.add(
-"open"
-);
-
-
-document.body.style.overflow=
-"hidden";
-
-}
-
+$("feedbackPrevious").addEventListener("click",()=>moveFeedbackGallery(-1));
+$("feedbackNext").addEventListener("click",()=>moveFeedbackGallery(1));
+$("feedbackShowcase").addEventListener("scroll",updateFeedbackControls,{passive:true});
+window.addEventListener("resize",updateFeedbackControls);
 
 function animateFeedbackCounter(){
 
@@ -8352,9 +8277,6 @@ if(!el)
 return;
 
 
-const target=(Array.isArray(adminFeedback))?adminFeedback.length:FEEDBACK_IMAGES.length;
-
-
 const duration=
 1400;
 
@@ -8364,6 +8286,7 @@ performance.now();
 
 
 function tick(now){
+const target=$("feedbackShowcaseTrack").childElementCount;
 
 const progress=
 Math.min(
@@ -11523,17 +11446,8 @@ document.body.dir=x.dir;
 document.body.lang=lang;
 document.body.dataset.language=lang;
 
-const feedbackTrack=
-$("feedbackShowcaseTrack");
-
-if(feedbackTrack){
-feedbackTrack.style.setProperty(
-"animation-name",
-lang!=="en" ? "feedbackShowcaseScrollRTL" : "feedbackShowcaseScroll",
-"important"
-);
-feedbackTrack.style.setProperty("animation-play-state","running","important");
-}
+localizeFeedbackGallery();
+requestAnimationFrame(updateFeedbackControls);
 
 if($("cartBtnLabel"))$("cartBtnLabel").textContent=t().cart;
 if($("cartBtn"))$("cartBtn").setAttribute("aria-label",t().cart);
@@ -12276,90 +12190,6 @@ try{
 }catch(error){
   console.warn("feedback arrow animation failed:",error);
 }
-
-/* ==========================================
-   FEEDBACK IMAGE SPEED OPTIMIZATION
-   يحسن تحميل صور الفيدباك فقط — بدون تغيير التصميم
-   ========================================== */
-
-function optimizeFeedbackImages(){
-
-const images=document.querySelectorAll(
-  "#feedbackShowcaseTrack img"
-);
-
-if(!images.length) return;
-
-images.forEach((img,index)=>{
-
-  /* Show the first four real feedback screenshots immediately; defer the rest. */
-  img.loading=index<8?"eager":"lazy";
-  img.decoding="async";
-  img.fetchPriority=index<4?"high":"auto";
-
-  /* منع تأخير الصورة بسبب أبعاد غير معروفة */
-  if(!img.getAttribute("width")){
-    img.setAttribute("width","172");
-  }
-
-  if(!img.getAttribute("height")){
-    img.setAttribute("height","368");
-  }
-
-});
-
-}
-
-/* تحميل أول مجموعة فورًا، ثم إعطاء المتصفح فرصة لتحميل البقية */
-function preloadFeedbackImages(){
-  const track=document.getElementById("feedbackShowcaseTrack");
-  if(!track)return;
-  const urls=[...track.querySelectorAll("img")].slice(0,4)
-    .map(img=>img.currentSrc||img.src).filter(Boolean);
-  urls.forEach(url=>{
-    if(document.querySelector('link[rel="preload"][as="image"][href="'+CSS.escape(url)+'"]'))return;
-    const link=document.createElement("link");
-    link.rel="preload";
-    link.as="image";
-    link.href=url;
-    link.fetchPriority="high";
-    document.head.appendChild(link);
-  });
-}
-
-function setupFeedbackImageSpeed(){
-
-optimizeFeedbackImages();
-preloadFeedbackImages();
-
-/* إذا أعاد الموقع رسم الفيدباك، نطبق التحسين تلقائيًا */
-const track=document.getElementById("feedbackShowcaseTrack");
-
-if(track){
-
-const observer=new MutationObserver(()=>{
-
-optimizeFeedbackImages();
-preloadFeedbackImages();
-
-});
-
-observer.observe(track,{
-childList:true,
-subtree:true
-});
-
-}
-
-}
-
-/* تشغيل التحسين بعد رسم الفيدباك */
-try{
-setupFeedbackImageSpeed();
-}catch(error){
-console.warn("feedback image optimization failed:",error);
-}
-
 
 const splashHideTimer=setTimeout(()=>{const s=document.getElementById("espozaSplash");if(s)s.classList.add("hide");},3300);
 </script>
