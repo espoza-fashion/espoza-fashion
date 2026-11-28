@@ -3738,9 +3738,11 @@ body:has(#espozaNotificationSettings) #espozaTurnstile{z-index:2147483003!import
 @media(max-width:760px){.home-demo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.home-demo-image{height:205px}.home-new-tiles{grid-template-columns:1fr 1fr}.home-new-tile:first-child{grid-column:1/-1;height:220px}.home-new-tile{height:165px}.home-editorial{padding:25px 13px 8px}.home-editorial-head{align-items:start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.home-motion-panel:before,.home-motion-panel:after,.home-motion-title{animation:none!important}}
 </style>
+<link rel="stylesheet" href="./storefront.css?v=1">
 </head>
 
-<body>
+<body class="espoza-editorial" id="storeTop">
+<a class="store-skip" id="storeSkip" href="#shopCatalogue">انتقلي إلى التشكيلة</a>
 <div id="espozaSplash" aria-label="Espoza Fashion"><div class="splash-door left" aria-hidden="true"></div><div class="splash-door right" aria-hidden="true"></div><div class="splash-inner"><div class="splash-monogram" aria-hidden="true"><svg viewBox="0 0 220 220" role="presentation" focusable="false"><text x="110" y="174" text-anchor="middle" font-family="'Bodoni 72', Didot, 'Times New Roman', Georgia, serif" font-size="190" font-style="italic" font-weight="400" fill="#d7bd83">E</text></svg></div><div class="splash-logo">ESPOZA FASHION</div><div class="splash-tag" id="splashTag">خيارك للتألق</div><div class="splash-since">SINCE 2019</div></div></div>
 
 
@@ -3752,8 +3754,12 @@ body:has(#espozaNotificationSettings) #espozaTurnstile{z-index:2147483003!import
 <p id="storeAnnouncement" hidden></p>
 <div class="nav">
 
+<nav class="store-head-links" id="storeHeadLinks" aria-label="التنقل الرئيسي">
+ <a id="storeNavShop" href="#shopCatalogue">التشكيلة</a>
+ <a id="storeNavNew" href="#homeNewArrivals">وصل حديثًا</a>
+ <a id="storeNavStory" href="#story">عن إسبوزا</a>
+</nav>
 <div class="nav-side">
-
 <button
 class="icon-btn"
 id="langBtn"
@@ -3798,7 +3804,7 @@ id="cartBtn"
 type="button"
 onclick="openCartModal()"
 aria-label="السلة">
-<span class="cart-btn-icon">🛍️</span>
+<span class="cart-btn-icon" aria-hidden="true">▢</span>
 <span class="cart-btn-label" id="cartBtnLabel">السلة</span>
 <span class="cart-badge" id="cartCount">0</span>
 </button>
@@ -3821,145 +3827,37 @@ rel="noopener">
 </header>
 
 
-<main>
+<main id="storeMain">
 
 
-<!-- SLIDER -->
-
-<section class="hero-wrap">
-
-<div
-class="hero"
-id="hero">
-
-<div
-class="slides-track"
-id="slidesTrack">
-</div>
-
-</div>
-
+<section class="hero-wrap store-hero" aria-labelledby="introTitle">
+  <section class="intro store-hero-intro" id="intro">
+    <div class="intro-card">
+      <p class="store-hero-kicker" id="storeHeroKicker">أزياء نسائية</p>
+      <h1 id="introTitle">أناقتك تبدأ هنا</h1>
+      <p id="introText">اكتشفي تشكيلتنا من الفساتين والأطقم بتصاميم أنيقة ومقاسات متنوعة، واطلبي القطعة التي أحببتِها بسهولة.</p>
+      <div class="store-hero-actions">
+        <a class="store-action" id="storeHeroShop" href="#shopCatalogue">تسوّقي التشكيلة</a>
+        <a class="store-quiet-link" id="storeHeroNew" href="#homeNewArrivals">وصل حديثًا</a>
+      </div>
+      <div class="store-hero-meta"><span id="productTotal">—</span> <span id="productsLabel">موديل متوفر</span><span id="ordersLabel" hidden>للتواصل والطلبات</span></div>
+    </div>
+  </section>
+  <div class="store-hero-gallery">
+    <div class="hero" id="hero">
+      <div class="slides-track" id="slidesTrack"></div>
+    </div>
+    <div class="store-carousel-controls" id="storeCarouselControls" hidden>
+      <button id="storeSlidePrev" type="button" onclick="moveSlide(-1)" aria-label="الصورة السابقة"><span aria-hidden="true">‹</span></button>
+      <span id="storeSlideCount" dir="ltr"></span>
+      <button id="storeSlideNext" type="button" onclick="moveSlide(1)" aria-label="الصورة التالية"><span aria-hidden="true">›</span></button>
+    </div>
+  </div>
 </section>
 
-
-<section id="storeFeatureVideo" class="home-editorial" hidden></section>
-<section id="storeReels" class="home-editorial" hidden aria-labelledby="storeReelsTitle"><h2 id="storeReelsTitle"></h2><div id="storeReelPosters"></div></section>
-
-<!-- INTRO -->
-
-<section class="intro" id="intro">
-
-<div class="intro-card">
-
-<h2 id="introTitle">
-أناقتك تبدأ هنا
-</h2>
-
-<p id="introText">
-اكتشفي تشكيلتنا من الفساتين والأطقم بتصاميم أنيقة ومقاسات متنوعة، واطلبي القطعة التي أحببتِها بسهولة.
-</p>
-
-<div class="social-stats">
-
-<div class="mini-stat">
-
-<b id="productTotal">—</b>
-
-<span id="productsLabel">
-موديل متوفر
-</span>
-
-</div>
-
-<div class="mini-stat">
-
-<b>
-WhatsApp
-</b>
-
-<span id="ordersLabel">
-للتواصل والطلبات
-</span>
-
-</div>
-
-</div>
-
-</div>
-
-</section>
-
-
-<!-- CUSTOMER FEEDBACK -->
-
-<section
-class="feedback"
-id="feedback">
-
-<div class="feedback-head">
-
-<h2 id="feedbackTitle">
-آراء زبائننا
-</h2>
-
-<div class="feedback-story">
-
-<div class="feedback-daily" id="feedbackDaily">
-مئات الرسائل يوميًا
-</div>
-
-<svg class="feedback-drawn-arrow" viewBox="0 0 210 62" aria-hidden="true">
-<path d="M22 10 C55 4, 103 7, 141 25 C163 35, 178 43, 188 49"/>
-<path d="M177 39 L188 49 L175 51"/>
-</svg>
-
-<div class="feedback-platforms" aria-label="Customer messages platforms">
-<span class="feedback-platform">💬 <b>WhatsApp</b></span>
-<span class="feedback-platform">💬 <b>Messenger</b></span>
-<span class="feedback-platform">◎ <b>Instagram</b></span>
-<span class="feedback-platform">👻 <b>Snapchat</b></span>
-<span class="feedback-platform">♪ <b>TikTok</b></span>
-</div>
-
-<div class="feedback-swipe-hint">
-<span class="feedback-swipe-line"></span>
-<span id="feedbackSwipeHint">اسحبي لمشاهدة المزيد</span>
-<span class="feedback-swipe-line"></span>
-</div>
-
-</div>
-
-<div class="feedback-counter" id="feedbackCounterBox">
-
-<b id="feedbackCounter">0</b>
-
-<span id="feedbackCounterLabel">
-تقييم حقيقي من زبوناتنا
-</span>
-
-</div>
-
-</div>
-
-<div class="feedback-showcase" id="feedbackShowcase">
-
-<div
-class="feedback-showcase-track"
-id="feedbackShowcaseTrack">
-</div>
-
-</div>
-
-
-
-</section>
-
-
-<!-- SEARCH -->
-
-<section
-class="toolbar"
-id="shop">
+<section class="catalog" id="shopCatalogue" aria-labelledby="collectionTitle">
+<div class="store-catalog-top">
+<section class="toolbar" id="shop">
 
 <div class="search-row">
 
@@ -3974,21 +3872,7 @@ placeholder="">
 
 </section>
 
-<section class="quick-links" id="quickLinks" aria-label="روابط سريعة">
-<div class="quick-links-inner">
-<button class="quick-link primary" type="button" onclick="scrollToWishlist()">♡ <span id="quickFavoritesLabel">المفضلة</span> <span id="quickWishlistCount">0</span></button>
-<button class="quick-link" type="button" onclick="scrollToPublicWishes()">✦ <span id="quickWishesLabel">آراء عميلاتنا</span></button>
-<button class="quick-link" type="button" onclick="smoothToSection('feedback')"><span id="quickFeedbackLabel">آراء الزبائن</span></button>
-<button class="quick-link" type="button" aria-haspopup="dialog" aria-controls="policiesModal" onclick="openModal('policiesModal')"><span id="quickPoliciesLabel">سياسات المتجر</span></button>
-<button class="quick-link" type="button" id="quickTrackOrderBtn" onclick="openOrderTracking()">تتبع طلبي</button>
-<button class="quick-link" type="button" onclick="openCartModal()">🛍️ <span id="quickCartLabel">السلة والطلب</span> <span id="quickCartCount">0</span></button>
 </div>
-</section>
-
-
-<!-- PRODUCTS -->
-
-<section class="catalog" id="shopCatalogue" aria-labelledby="collectionTitle">
   <div class="section-head shop-section-head" id="shopSectionHead" data-view="categories">
     <div class="shop-section-copy">
       <button class="shop-back" id="shopBack" type="button" aria-controls="categories" hidden>كل الأقسام</button>
@@ -4017,24 +3901,22 @@ placeholder="">
  <div id="recentProductsGrid"></div>
 </section>
 
-<section class="home-editorial" id="homeOffers">
- <div class="home-editorial-head"><div><div class="eyebrow">SPECIAL SELECTION</div><h2>عروض لفترة محدودة</h2><p>اختيارات من منتجات إسبوزا بأسعارها الحالية.</p></div></div>
+<section class="home-editorial" id="homeOffers" hidden>
+ <div class="home-editorial-head"><div><h2 id="storeOffersTitle">عروض إسبوزا</h2></div></div>
  <div class="home-demo-grid" id="homeOffersGrid"></div>
 </section>
 <section class="home-editorial" id="homeBestSellers" hidden>
- <div class="home-editorial-head"><div><div class="eyebrow">CUSTOMER FAVOURITES</div><h2>الأكثر طلباً</h2></div><p>اختيارات إسبوزا المميزة</p></div>
+ <div class="home-editorial-head"><div><h2 id="storeBestTitle">الأكثر طلبًا</h2></div></div>
  <div class="home-demo-grid" id="homeBestSellersGrid"></div>
 </section>
 <section class="home-editorial" id="homeNewArrivals">
  <div class="home-motion-panel">
-  <div class="home-editorial-head"><div><div class="eyebrow">JUST LANDED</div><h2>وصل حديثاً</h2><p>أحدث الموديلات المضافة إلى إسبوزا.</p></div><div class="home-motion-title">New Season ✦</div></div>
+  <div class="home-editorial-head"><div><h2 id="storeNewTitle">وصل حديثًا</h2></div></div>
   <div class="home-new-tiles" id="homeNewArrivalsGrid"></div>
  </div>
 </section>
-<section class="home-editorial" id="homeAllProducts">
- <div class="home-editorial-head"><div><div class="eyebrow">THE COLLECTION</div><h2>جميع المنتجات</h2></div><a class="home-all-link" href="#shopCatalogue"><span>تصفّحي الكتالوج كاملاً</span><span>←</span></a></div>
- <a class="home-catalog-entry" href="#shopCatalogue" onclick="setTimeout(()=>document.getElementById('shopCatalogue')?.scrollIntoView({behavior:'smooth'}),40)"><span class="catalog-entry-icon" aria-hidden="true">✦</span><span class="catalog-entry-copy"><strong>اكتشفي التشكيلة كاملة</strong><small>كل موديلات إسبوزا في مكان واحد</small></span><span class="catalog-entry-arrow" aria-hidden="true">←</span></a>
-</section>
+<section id="storeFeatureVideo" class="home-editorial" hidden></section>
+<section id="storeReels" class="home-editorial" hidden aria-labelledby="storeReelsTitle"><h2 id="storeReelsTitle"></h2><div id="storeReelPosters"></div></section>
 <script id="espoza-home-real-products">
 function renderHomeProductSections(){
  const list=(Array.isArray(products)?products:[]).filter(p=>p&&p.active!==false&&p.images&&p.images[0]&&p.images[0].url&&!String(p.images[0].url).includes("placeholder"));
@@ -4042,15 +3924,16 @@ function renderHomeProductSections(){
   <div class="home-demo-image" role="button" tabindex="0" onclick="openProduct(${esc(JSON.stringify(p.id))})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProduct(${esc(JSON.stringify(p.id))})}">
    <img loading="lazy" decoding="async" src="${esc(p.images[0].url)}" alt="${esc(productDisplayName(p))}" onerror="this.closest('.home-demo-card')?.remove()">
    ${tag?'<span class="home-demo-tag">'+esc(tag)+'</span>':''}
-  </div><div class="home-demo-info"><small>ESPOZA FASHION</small><h3>${esc(productDisplayName(p))}</h3><p><strong>${money(p.price)} ₪</strong> ${p.oldPrice?'<del>'+money(p.oldPrice)+' ₪</del>':''}</p></div></article>`;
+  </div><div class="home-demo-info"><h3>${esc(productDisplayName(p))}</h3><p><strong>${money(p.price)} ₪</strong> ${p.oldPrice?'<del>'+money(p.oldPrice)+' ₪</del>':''}</p></div></article>`;
  const fill=(id,items,tag)=>{const el=document.getElementById(id);if(el)el.innerHTML=items.map((p,i)=>card(p,i,tag)).join("")||'<p class="home-empty">سيتم عرض المنتجات هنا عند توفرها.</p>';};
  const offers=list.filter(p=>p.oldPrice&&p.oldPrice>p.price);
+ $("homeOffers").hidden=!offers.length;
  const bestsellerSection=$("homeBestSellers");
  const byId=new Map(list.map(product=>[product.dbId,product]));
  const bestSellers=verifiedBestSellerIds.map(id=>byId.get(id)).filter(Boolean);
  bestsellerSection.hidden=!bestSellers.length;
  const newest=list.slice().sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0)).slice(0,6);
- fill("homeOffersGrid",offers,"عرض");
+ fill("homeOffersGrid",offers,t().offer);
  fill("homeBestSellersGrid",bestSellers,"");
  const newGrid=document.getElementById("homeNewArrivalsGrid");
  if(newGrid)newGrid.innerHTML=newest.map((p,i)=>`<div class="home-new-tile" role="button" tabindex="0" onclick="openProduct(${esc(JSON.stringify(p.id))})" onkeydown="if(event.key==='Enter'){openProduct(${esc(JSON.stringify(p.id))})}"><img loading="lazy" decoding="async" src="${esc(p.images[0].url)}" alt="${esc(productDisplayName(p))}" onerror="this.closest('.home-new-tile')?.remove()"><span>${esc(productDisplayName(p))} · ${money(p.price)} ₪</span></div>`).join("");
@@ -4146,13 +4029,91 @@ id="featuresTrack">
 </section>
 
 <section class="story-section" id="story">
+<figure class="store-story-photo"><img src="./images/shop-categories/sets.webp" width="640" height="800" loading="lazy" alt=""></figure>
 <div class="story-inner">
 <div class="eyebrow2" id="storyEyebrow">حكايتنا • منذ 2019</div>
 <h2 id="storyTitle">قصة بداية Espoza Fashion</h2>
 <p id="storyText">بدأت قصة Espoza Fashion عام 2019، من شغف حقيقي بالأناقة ورغبة في تقديم قطع مميزة تجمع بين الجودة والتصميم الراقي. ومع الوقت كبرت التشكيلة، وكبرت معها ثقة زبائننا، لنستمر في تقديم الفساتين والأطقم والقطع الأنيقة بعناية واهتمام بكل تفصيل.</p>
-<div class="story-tag" id="storyTag">مئات الرسائل يومياً • ثقة تتجدد مع كل طلب • Espoza Fashion</div>
+<div class="story-tag" id="storyTag" hidden>مئات الرسائل يومياً • ثقة تتجدد مع كل طلب • Espoza Fashion</div>
 </div>
 </section>
+
+<!-- CUSTOMER FEEDBACK -->
+
+<section
+class="feedback"
+id="feedback">
+
+<div class="feedback-head">
+
+<h2 id="feedbackTitle">
+آراء زبائننا
+</h2>
+
+<div class="feedback-story">
+
+<div class="feedback-daily" id="feedbackDaily" hidden>
+مئات الرسائل يوميًا
+</div>
+
+<svg class="feedback-drawn-arrow" viewBox="0 0 210 62" aria-hidden="true">
+<path d="M22 10 C55 4, 103 7, 141 25 C163 35, 178 43, 188 49"/>
+<path d="M177 39 L188 49 L175 51"/>
+</svg>
+
+<div class="feedback-platforms" aria-label="Customer messages platforms">
+<span class="feedback-platform">💬 <b>WhatsApp</b></span>
+<span class="feedback-platform">💬 <b>Messenger</b></span>
+<span class="feedback-platform">◎ <b>Instagram</b></span>
+<span class="feedback-platform">👻 <b>Snapchat</b></span>
+<span class="feedback-platform">♪ <b>TikTok</b></span>
+</div>
+
+<div class="feedback-swipe-hint">
+<span class="feedback-swipe-line"></span>
+<span id="feedbackSwipeHint">اسحبي لمشاهدة المزيد</span>
+<span class="feedback-swipe-line"></span>
+</div>
+
+</div>
+
+<div class="feedback-counter" id="feedbackCounterBox">
+
+<b id="feedbackCounter">0</b>
+
+<span id="feedbackCounterLabel">
+تقييم حقيقي من زبوناتنا
+</span>
+
+</div>
+
+</div>
+
+<div class="feedback-showcase" id="feedbackShowcase">
+
+<div
+class="feedback-showcase-track"
+id="feedbackShowcaseTrack">
+</div>
+
+</div>
+
+
+
+</section>
+
+
+<section class="quick-links" id="quickLinks" aria-label="روابط سريعة">
+<div class="quick-links-inner">
+<button class="quick-link primary" type="button" onclick="scrollToWishlist()">♡ <span id="quickFavoritesLabel">المفضلة</span> <span id="quickWishlistCount">0</span></button>
+<button class="quick-link" type="button" onclick="scrollToPublicWishes()">✦ <span id="quickWishesLabel">آراء عميلاتنا</span></button>
+<button class="quick-link" type="button" onclick="smoothToSection('feedback')"><span id="quickFeedbackLabel">آراء الزبائن</span></button>
+<button class="quick-link" type="button" aria-haspopup="dialog" aria-controls="policiesModal" onclick="openModal('policiesModal')"><span id="quickPoliciesLabel">سياسات المتجر</span></button>
+<button class="quick-link" type="button" id="quickTrackOrderBtn" onclick="openOrderTracking()">تتبع طلبي</button>
+<button class="quick-link" type="button" onclick="openCartModal()">🛍️ <span id="quickCartLabel">السلة والطلب</span> <span id="quickCartCount">0</span></button>
+</div>
+</section>
+
 
 </main>
 
@@ -5060,7 +5021,6 @@ let cartRevision=0;
 
 let sliderIndex=0;
 
-let sliderTimer=null;
 
 let featuresIndex=0;
 
@@ -5076,7 +5036,7 @@ else{
  }catch(_){}
 }
 
-let typewriterTimer=null;
+
 
 let swipeState={
 active:false,
@@ -6162,144 +6122,6 @@ el.classList.remove(
 
 }
 
-
-/* ==========================================
-   نص البحث المتحرك (Typewriter)
-   ========================================== */
-
-function stopTypewriter(){
-
-clearTimeout(
-typewriterTimer
-);
-
-typewriterTimer=
-null;
-
-}
-
-
-function startTypewriter(){
-
-stopTypewriter();
-
-
-const input=
-$("searchInput");
-
-
-if(!input)
-return;
-
-
-let index=0;
-
-let deleting=false;
-
-
-function tick(){
-
-const phrase=
-t().searchPhrase;
-
-
-if(
-input.value
-){
-
-typewriterTimer=
-setTimeout(
-tick,
-500
-);
-
-return;
-
-}
-
-
-if(
-!deleting
-){
-
-index++;
-
-
-input.placeholder=
-phrase.slice(
-0,
-index
-);
-
-
-if(
-index>=phrase.length
-){
-
-deleting=
-true;
-
-
-typewriterTimer=
-setTimeout(
-tick,
-1500
-);
-
-return;
-
-}
-
-
-}else{
-
-index--;
-
-
-input.placeholder=
-phrase.slice(
-0,
-index
-);
-
-
-if(
-index<=0
-){
-
-deleting=
-false;
-
-
-typewriterTimer=
-setTimeout(
-tick,
-500
-);
-
-return;
-
-}
-
-}
-
-
-typewriterTimer=
-setTimeout(
-tick,
-deleting
-?
-55
-:
-110
-);
-
-}
-
-
-tick();
-
-}
 
 /* ==========================================
    السحب لتغيير صورة/لون المنتج (Swipe)
@@ -8026,6 +7848,7 @@ function renderSlider(){
 
 const list=
 activeSlides();
+$("storeCarouselControls").hidden=list.length<2;
 
 
 if(
@@ -8041,9 +7864,7 @@ list
 (s,i)=>
 `
 <div
-class="hero-slide"
-style="cursor:pointer"
-onclick="goCategory(${esc(JSON.stringify(s.button_link || "all"))})">
+class="hero-slide">
 
 ${
 s.image_url
@@ -8065,9 +7886,9 @@ onerror="if(!this.dataset.localRetry){this.dataset.localRetry='1';try{this.src=d
 
 <div class="hero-copy">
 
-<h1>
+<h2>
 ${esc(localizeDynamicText(s.title||t().newCollection,{"تشكيلة جديدة":t().newCollection,"مجموعة جديدة":t().newCollection}))}
-</h1>
+</h2>
 
 ${
 s.subtitle
@@ -8109,64 +7930,21 @@ updateSliderTransform();
 
 
 function updateSliderTransform(){
-
-$("slidesTrack")
-.style.transform=
-`translateX(-${sliderIndex*100}%)`;
-
+ const track=$("slidesTrack");
+ track.style.transform=`translateX(-${sliderIndex*100}%)`;
+ $("storeSlideCount").textContent=`${sliderIndex+1} / ${track.children.length}`;
+ Array.from(track.children).forEach((slide,index)=>{
+  slide.inert=index!==sliderIndex;
+  slide.setAttribute("aria-hidden",String(index!==sliderIndex));
+ });
 }
 
 function moveSlide(delta){
-
-const length=
-activeSlides().length
-||
-1;
-
-
-sliderIndex=
-(
-sliderIndex
-+
-delta
-+
-length
-)
-%
-length;
-
-
-updateSliderTransform();
-
-restartSlider();
-
+ const length=activeSlides().length;
+ if(length<2)return;
+ sliderIndex=(sliderIndex+delta+length)%length;
+ updateSliderTransform();
 }
-
-
-function startSlider(){
-
-clearInterval(
-sliderTimer
-);
-
-
-sliderTimer=
-setInterval(
-()=>{
-moveSlide(1);
-},
-7000
-);
-
-}
-
-
-function restartSlider(){
-
-startSlider();
-
-}
-
 
 /* ==========================================
    سلايدر المميزات (Fast Delivery, Trust, etc)
@@ -9146,7 +8924,7 @@ onclick="event.stopPropagation();toggleWishlistByProduct(${esc(JSON.stringify(p.
 ${isWishlistedProduct(p) ? "♥" : "♡"}
 </button>
 
-<div
+<button type="button"
 class="product-img"
 onclick="openProduct(${esc(JSON.stringify(p.id))})">
 
@@ -9186,7 +8964,7 @@ ${t().unavailable}
 ""
 }
 
-</div>
+</button>
 
 
 <div class="product-info">
@@ -11461,6 +11239,23 @@ function setupPublicWishes(){
    تغيير اللغة
    ========================================== */
 
+function renderEditorialLanguage(){
+ const copy={
+  ar:["انتقلي إلى التشكيلة","التنقل الرئيسي","التشكيلة","وصل حديثًا","عن إسبوزا","أزياء نسائية","تسوّقي التشكيلة","عروض إسبوزا","الأكثر طلبًا","الصورة السابقة","الصورة التالية"],
+  en:["Skip to the collection","Main navigation","Collection","New arrivals","About Espoza","Womenswear","Shop the collection","Espoza offers","Best sellers","Previous image","Next image"],
+  he:["מעבר לקולקציה","ניווט ראשי","הקולקציה","חדש בחנות","על אספוזה","אופנת נשים","לחנות הקולקציה","מבצעי אספוזה","הנמכרים ביותר","לתמונה הקודמת","לתמונה הבאה"]
+ }[lang];
+ const ids=["storeSkip","storeNavShop","storeNavNew","storeNavStory","storeHeroKicker","storeHeroShop","storeOffersTitle","storeBestTitle"];
+ const [skip,navigation,shop,newItems,story,kicker,cta,offers,best,prev,next]=copy;
+ [skip,shop,newItems,story,kicker,cta,offers,best].forEach((value,index)=>$(ids[index]).textContent=value);
+ $("storeHeadLinks").setAttribute("aria-label",navigation);
+ $("storeHeroNew").textContent=newItems;
+ $("storeNewTitle").textContent=newItems;
+ $("storeSlidePrev").setAttribute("aria-label",prev);
+ $("storeSlideNext").setAttribute("aria-label",next);
+ $("searchInput").placeholder=lang==="en"?"Search the collection":lang==="he"?"חיפוש בקולקציה":"ابحثي في التشكيلة";
+}
+
 function applyLanguage(){
  renderMobileNavigation();
  renderStorePresentation();
@@ -11541,7 +11336,7 @@ $("ordersLabel")
 x.orders;
 
 
-startTypewriter();
+
 
 
 
@@ -11760,6 +11555,7 @@ renderDeliveryOptions();
 renderSlider();
 if(publicWishesLoaded)loadPublicWishes();
 
+renderEditorialLanguage();
 }
 
 
@@ -12124,20 +11920,6 @@ try{
 setupPublicWishes();
 }catch(error){
 console.warn("public wishes setup failed:",error);
-}
-
-
-try{
-
-startSlider();
-
-}catch(error){
-
-console.warn(
-"hero slider failed:",
-error
-);
-
 }
 
 
