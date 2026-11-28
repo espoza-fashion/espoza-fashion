@@ -180,7 +180,7 @@ function checkoutContext(response,storedRequests=new Map()){
   checkoutRequestKeys:new Map(),crypto:require('node:crypto').webcrypto,TextEncoder,sessionStorage,
   checkoutAttribution:{first_touch:"direct",last_touch:"direct"},
   orderSubmissionPending:false,cart:[{name:'Dress',qty:1,price:100,size:'40'}],cartModelKey:()=> 'p',
-  store:{whatsapp:'0000000000',name:'Espoza'},selectedDelivery:()=>({name:'Test',name_ar:'Test',price:20}),
+  store:{whatsapp:'0000000000',name:'Espoza'},selectedDelivery:()=>({name:'Test delivery area',name_ar:'منطقة تجريبية',region:'Test',price:20}),
   cartSubtotal:()=>100,getAutomaticOffer:()=>null,money:x=>String(x),productDisplayName:x=>x.name,lang:'ar',
   ensureCustomerProfile:async()=>null,getCustomerSupabase:()=>db,refreshSupabaseProducts:async()=>{},
   window:{open:(...args)=>openedWindows.push(args)},t:()=>({saved:'saved',waOnly:'wa-only',cod:'الدفع الإلكتروني عند الاستلام فقط'}),
@@ -223,6 +223,7 @@ test('saved checkout offers an optional WhatsApp link and allows a separate iden
  assert.equal(c.calls[0].name,'espoza_checkout_order');
  assert.equal(c.calls[0].args.p_order.customer_id,null);
  assert.equal(c.calls[0].args.p_order.phone,'+970591234567');
+ assert.equal(c.calls[0].args.p_order.region,'Test');
  assert.equal(c.calls[0].args.p_order.city,'Test city');
  assert.equal(c.calls[0].args.p_order.email,null);
  assert.equal(c.calls[0].args.p_order.total,120);
