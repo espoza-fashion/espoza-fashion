@@ -3805,7 +3805,17 @@ $("mediaFolderFilter").addEventListener("change",renderMedia);
 
 /* ===================== Authentication / Security Gate ===================== */
 const ADMIN_EMAIL="ywsfjrt84@gmail.com";
+const ADMIN_MFA_TAB_KEY="espoza_admin_mfa_verified_tab";
 let adminMfaPending=null;
+function adminTabMfaVerified(userId){
+  try{return sessionStorage.getItem(ADMIN_MFA_TAB_KEY)===String(userId||"");}catch(_){return false;}
+}
+function markAdminTabMfaVerified(userId){
+  try{sessionStorage.setItem(ADMIN_MFA_TAB_KEY,String(userId||""));}catch(_){}
+}
+function clearAdminTabMfaVerified(){
+  try{sessionStorage.removeItem(ADMIN_MFA_TAB_KEY);}catch(_){}
+}
 
 async function adminTotpFactors(){
   const {data,error}=await sb.auth.mfa.listFactors();
@@ -3849,13 +3859,14 @@ async function beginMandatoryAdminMfaEnrollment(session){
 }
 
 async function adminMfaRequired(session){
+  const userId=session?.user?.id||session?.id;
   const {data,error}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
   if(error)throw error;
-  if(data?.currentLevel==="aal2"){
+  const factors=await verifiedAdminTotp();
+  if(data?.currentLevel==="aal2"&&adminTabMfaVerified(userId)){
     $("adminMfaEnrollPanel").hidden=true;
     return false;
   }
-  const factors=await verifiedAdminTotp();
   if(!factors.length){
     await beginMandatoryAdminMfaEnrollment(session);
     return true;
@@ -3887,6 +3898,7 @@ $("adminMfaForm").addEventListener("submit",async event=>{
   try{
     const {error}=await sb.auth.mfa.challengeAndVerify({factorId:$("adminMfaFactor").value,code});
     if(error)throw error;
+    markAdminTabMfaVerified(adminMfaPending);
     if(!await verifyAdminSession())throw new Error("تعذّر التحقق من الجلسة.");
     const recovering=form.dataset.recovery==="true";
     delete form.dataset.recovery;
@@ -3917,6 +3929,7 @@ $("adminMfaEnrollForm").addEventListener("submit",async event=>{
     const {error}=await sb.auth.mfa.challengeAndVerify({factorId:adminLoginEnrollmentFactor,code});
     if(error)throw error;
     adminLoginEnrollmentFactor=null;
+    markAdminTabMfaVerified(adminMfaPending);
     const recovering=$("adminMfaEnrollPanel").dataset.recovery==="true";
     delete $("adminMfaEnrollPanel").dataset.recovery;
     $("adminMfaEnrollPanel").hidden=true;
@@ -4033,6 +4046,7 @@ $("adminLoginForm").addEventListener("submit",async e=>{
   finally{if(Date.now()>=loginLockedUntil)btn.disabled=false;}
 });
 $("logoutBtn").addEventListener("click",async()=>{
+ clearAdminTabMfaVerified();
  const {error}=await sb.auth.signOut();
  if(error){toast("تعذر تسجيل الخروج. حاولي مرة أخرى.","err");return;}
  adminAuthSession=null;showAuthGate("تم تسجيل الخروج.");$("adminPassword").value="";
@@ -4102,7 +4116,7 @@ async function initAdminAuth(){
 }
 sb.auth.onAuthStateChange(async(event,session)=>{
  if(event==="PASSWORD_RECOVERY"){showAdminRecovery("");return;}
- if(!session){adminAuthSession=null;knownOrderIds=null;stopOrderNotifications();clearAdminActivity();clearCommerceReport();if(!$("adminRecoveryPanel").hidden)return;showAdminLogin();showAuthGate("");}
+ if(!session){clearAdminTabMfaVerified();adminAuthSession=null;knownOrderIds=null;stopOrderNotifications();clearAdminActivity();clearCommerceReport();if(!$("adminRecoveryPanel").hidden)return;showAdminLogin();showAuthGate("");}
 });
 async function openRequestedAdminOrder(){
   const id=new URLSearchParams(location.hash.slice(1)).get("order");
