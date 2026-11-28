@@ -1282,6 +1282,17 @@ font-weight:800;
 margin-top:10px
 }
 
+.checkout-status{
+margin:12px 0 0;
+padding:10px 12px;
+border:1px solid #deb9be;
+border-radius:10px;
+background:#fff3f2;
+color:#861f33;
+font-size:13px;
+line-height:1.6
+}
+
 .form-grid{
 display:grid;
 grid-template-columns:repeat(2,1fr);
@@ -4506,7 +4517,7 @@ id="orderCartSummary">
 
 <div class="fg">
 
-<label id="nameLabel">
+<label id="nameLabel" for="customerName">
 الاسم الكامل
 </label>
 
@@ -4520,7 +4531,7 @@ autocomplete="name">
 
 <div class="fg">
 
-<label id="phoneLabel">
+<label id="phoneLabel" for="customerPhone">
 رقم الهاتف
 </label>
 
@@ -4528,6 +4539,7 @@ autocomplete="name">
 class="field"
 id="customerPhone"
 type="tel"
+inputmode="tel"
 autocomplete="tel">
 
 </div>
@@ -4535,7 +4547,7 @@ autocomplete="tel">
 
 <div class="fg full">
 
-<label id="deliveryLabel">
+<label id="deliveryLabel" for="deliverySelect">
 منطقة التوصيل
 </label>
 
@@ -4549,7 +4561,7 @@ id="deliverySelect">
 
 <div class="fg full">
 
-<label id="addressLabel">
+<label id="addressLabel" for="customerAddress">
 العنوان بالتفصيل
 </label>
 
@@ -4564,7 +4576,7 @@ placeholder="المدينة / البلدة / الحي / الشارع">
 
 <div class="fg full">
 
-<label id="notesLabel">
+<label id="notesLabel" for="customerNotes">
 ملاحظات إضافية
 </label>
 
@@ -4634,11 +4646,13 @@ id="codNote">
 </div>
 
 
+<p class="checkout-status" id="checkoutStatus" role="alert" tabindex="-1" hidden></p>
+
 <button
 class="send-btn"
 id="sendOrderBtn"
 type="button">
-إرسال الطلب عبر واتساب
+تأكيد الطلب
 </button>
 
 </div>
@@ -5937,6 +5951,8 @@ couponCodeRequired:"اكتبي كود الخصم أولًا.",couponInvalid:"ا�
 couponConditions:"الكود صحيح، لكن شروط العرض غير متحققة في السلة الحالية.",couponBest:"الكود صالح، لكن احتسبنا أفضل خصم واحد متاح دون جمع العروض.",couponVerified:"تم التحقق من الكود، وسيُحتسب الخصم عند تأكيد الطلب.",couponError:"تعذّر التحقق من الكود الآن. حاولي مرة أخرى.",couponRemoved:"تمت إزالة كود الخصم.",
 orderProductMissing:"لم نعثر على المنتج في كتالوج المتجر. افتحي المنتج من جديد وأعيدي إضافته للسلة.",orderProductIdMissing:"تعذر ربط المنتج بمعرّفه في قاعدة البيانات. أعيدي تحميل المتجر وحاولي مجددًا.",
 orderPriceChanged:"تغيّر سعر أحد المنتجات. حدّثي السلة قبل إرسال الطلب.",orderColorUnavailable:"اختاري لونًا متاحًا لهذا المنتج من جديد قبل إرسال الطلب.",orderSizeUnavailable:"اختاري مقاسًا متاحًا لهذا المنتج من جديد قبل إرسال الطلب.",
+orderNameInvalid:"اكتبي اسمًا بين حرفين و150 حرفًا.",orderPhoneInvalid:"اكتبي رقم هاتف صالحًا من 7 إلى 15 رقمًا.",orderAddressInvalid:"اكتبي عنوان توصيل بين 3 و500 حرف.",orderNotesInvalid:"اختصري الملاحظات إلى 2000 حرف أو أقل.",orderDeliveryInvalid:"اختاري منطقة توصيل متاحة.",
+orderStockShort:"الكمية المطلوبة غير متاحة حاليًا. ارجعي للسلة وعدّلي الكمية أو اختاري مقاسًا آخر.",orderSaveError:"تعذّر إرسال الطلب حاليًا. حاولي مرة أخرى.",orderReceiptMissing:"لم نتمكّن من تأكيد رقم طلبك. تواصلي مع المتجر للتحقق قبل إعادة الإرسال.",
 cartSyncError:"تم حفظ الطلب، لكن تعذر تحديث السلة المحفوظة. يرجى إعادة المحاولة عند عودة الاتصال."
 });
 Object.assign(TEXT.en,{
@@ -5945,6 +5961,8 @@ couponCodeRequired:"Please enter a discount code first.",couponInvalid:"This cod
 couponConditions:"The code is valid, but the current cart does not meet the offer conditions.",couponBest:"The code is valid, but we've applied the single best available discount instead of stacking offers.",couponVerified:"The code is verified. The discount will be applied when you confirm the order.",couponError:"We couldn't verify the code right now. Please try again.",couponRemoved:"The discount code was removed.",
 orderProductMissing:"We couldn't find this product in the store catalog. Reopen the product and add it to your cart again.",orderProductIdMissing:"We couldn't link the product to its database ID. Reload the store and try again.",
 orderPriceChanged:"A product price has changed. Refresh your cart before placing the order.",orderColorUnavailable:"Please select an available color for this product again.",orderSizeUnavailable:"Please select an available size for this product again.",
+orderNameInvalid:"Enter a name between 2 and 150 characters.",orderPhoneInvalid:"Enter a valid phone number with 7 to 15 digits.",orderAddressInvalid:"Enter a delivery address between 3 and 500 characters.",orderNotesInvalid:"Keep your notes to 2,000 characters or fewer.",orderDeliveryInvalid:"Choose an available delivery area.",
+orderStockShort:"The requested quantity is unavailable. Return to your cart to change the quantity or choose another size.",orderSaveError:"We couldn't submit your order right now. Please try again.",orderReceiptMissing:"We couldn't confirm your order number. Contact the store to check before submitting again.",
 cartSyncError:"Your order was saved, but the saved cart couldn't be updated. Please try again when your connection returns."
 });
 Object.assign(TEXT.he,{
@@ -5953,6 +5971,8 @@ couponCodeRequired:"נא להזין קוד הנחה תחילה.",couponInvalid:"
 couponConditions:"הקוד תקין, אך הסל הנוכחי אינו עומד בתנאי המבצע.",couponBest:"הקוד תקין, אך הוחלה ההנחה הטובה ביותר בלבד ולא ניתן לצרף מבצעים.",couponVerified:"הקוד אומת. ההנחה תחושב בעת אישור ההזמנה.",couponError:"לא ניתן לאמת את הקוד כרגע. נסי שוב.",couponRemoved:"קוד ההנחה הוסר.",
 orderProductMissing:"לא מצאנו את הפריט בקטלוג החנות. פתחי את הפריט מחדש והוסיפי אותו לסל.",orderProductIdMissing:"לא ניתן לקשר את הפריט למזהה שלו במסד הנתונים. רענני את החנות ונסי שוב.",
 orderPriceChanged:"מחיר אחד הפריטים השתנה. רענני את הסל לפני שליחת ההזמנה.",orderColorUnavailable:"בחרי מחדש צבע שזמין עבור הפריט הזה.",orderSizeUnavailable:"בחרי מחדש מידה שזמינה עבור הפריט הזה.",
+orderNameInvalid:"יש להזין שם באורך 2 עד 150 תווים.",orderPhoneInvalid:"יש להזין מספר טלפון תקין עם 7 עד 15 ספרות.",orderAddressInvalid:"יש להזין כתובת למשלוח באורך 3 עד 500 תווים.",orderNotesInvalid:"יש לקצר את ההערות ל־2,000 תווים לכל היותר.",orderDeliveryInvalid:"בחרי אזור משלוח זמין.",
+orderStockShort:"הכמות המבוקשת אינה זמינה. חזרי לסל כדי לשנות את הכמות או לבחור מידה אחרת.",orderSaveError:"לא ניתן לשלוח את ההזמנה כרגע. נסי שוב.",orderReceiptMissing:"לא הצלחנו לאשר את מספר ההזמנה. פני לחנות לבירור לפני שליחה נוספת.",
 cartSyncError:"ההזמנה נשמרה, אך לא ניתן לעדכן את הסל השמור. נסי שוב כשהחיבור יתחדש."
 });
 
@@ -7578,7 +7598,7 @@ if(text){const target=cfg.text_target?el.querySelector(cfg.text_target):null;(ta
 
 function deliveryList(){
 if(Array.isArray(adminDeliveryAreas) && adminDeliveryAreas.length){
-return adminDeliveryAreas.map((row,index)=>({key:String(row.id||("delivery-"+index)),name:lang==="he"?(row.area_name_he||row.area_name_en||row.area_name_ar||row.area_name||""):lang==="en"?(row.area_name_en||localizeDynamicText(row.area_name||"",{"الضفة الغربية":t().westbank,"القدس":t().jerusalem,"الداخل":t().inside})):(row.area_name_ar||row.area_name||""),name_ar:row.area_name_ar||row.area_name||"",name_en:row.area_name_en||"",name_he:row.area_name_he||"",price:Number(row.price||0)}));
+return adminDeliveryAreas.map((row,index)=>({key:String(row.id||("delivery-"+index)),region:row.area_name,name:lang==="he"?(row.area_name_he||row.area_name_en||row.area_name_ar||row.area_name||""):lang==="en"?(row.area_name_en||localizeDynamicText(row.area_name||"",{"الضفة الغربية":t().westbank,"القدس":t().jerusalem,"الداخل":t().inside})):(row.area_name_ar||row.area_name||""),name_ar:row.area_name_ar||row.area_name||"",name_en:row.area_name_en||"",name_he:row.area_name_he||"",price:Number(row.price||0)}));
 }
 return[
 {key:"westbank",name:t().westbank,name_ar:"الضفة الغربية",name_en:"West Bank",name_he:"הגדה המערבית",price:Number(store.delivery.westbank||0)},
@@ -7612,7 +7632,7 @@ d=>
 `
 <option
 value="${esc(d.key)}"
-data-price="${d.price}" data-name-ar="${esc(d.name_ar||d.name)}" data-name-en="${esc(d.name_en||d.name)}" data-name-he="${esc(d.name_he||d.name)}">
+data-price="${d.price}" data-region="${esc(d.region||d.name_ar||d.name)}" data-name-ar="${esc(d.name_ar||d.name)}" data-name-en="${esc(d.name_en||d.name)}" data-name-he="${esc(d.name_he||d.name)}">
 ${esc(d.name)} — ₪${money(d.price)}
 </option>
 `
@@ -9801,6 +9821,7 @@ renderDeliveryOptions();
 
 updateOrderTotal();
 
+showCheckoutIssue();
 
 $("orderModal")
 .classList.add(
@@ -9849,6 +9870,7 @@ text
 .replace(/\s*—\s*₪.*$/,"")
 .trim(),
 name_ar:option.dataset.nameAr||text.replace(/\s*—\s*₪.*$/,"").trim(),
+region:option.dataset.region,
 name_en:option.dataset.nameEn||text.replace(/\s*—\s*₪.*$/,"").trim(),
 name_he:option.dataset.nameHe||text.replace(/\s*—\s*₪.*$/,"").trim(),
 
@@ -9895,60 +9917,93 @@ $("totalPrice").textContent=`₪${money(Math.max(0,subtotal-discount)+delivery.p
    ========================================== */
 
 let orderSubmissionPending=false;
+
+function normalizeOrderPhone(value){
+const compact=value
+.replace(/[٠-٩]/g,digit=>String(digit.charCodeAt(0)-0x660))
+.replace(/[۰-۹]/g,digit=>String(digit.charCodeAt(0)-0x6f0))
+.replace(/[\s()\-\u2010-\u2015\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,"");
+const phone=compact.replace(/^00/,"+");
+return /^\+?[0-9]{7,15}$/.test(phone)?phone:"";
+}
+
+function showCheckoutIssue(message="",fieldId){
+const status=$("checkoutStatus");
+status.textContent=message;
+status.hidden=!message;
+if(message)($(fieldId||"checkoutStatus")).focus();
+}
+
 async function sendOrder(){
 if(orderSubmissionPending||!cart.length)return;
-orderSubmissionPending=true;
-const sendButton=$("sendOrderBtn");
-if(sendButton){sendButton.disabled=true;sendButton.dataset.originalText=sendButton.textContent;sendButton.textContent=lang==="en"?"Saving order…":lang==="he"?"שומר את ההזמנה…":"جارٍ حفظ الطلب…";}
-try{
-const modelCounts=new Map();
-for(const item of cart){
-const key=cartModelKey(item);
-modelCounts.set(key,(modelCounts.get(key)||0)+Math.max(0,Number(item.qty)||0));
-}
-if([...modelCounts.values()].some(count=>count>4)){alert(t().cartLimit);return;}
+showCheckoutIssue();
 const name=$("customerName").value.trim();
-const phone=$("customerPhone").value.trim();
+const phone=normalizeOrderPhone($("customerPhone").value);
 const address=$("customerAddress").value.trim();
 const notes=$("customerNotes").value.trim();
-if(!name||!phone||!address){alert(t().fill);return;}
-
+if([...name].length<2||[...name].length>150)return showCheckoutIssue(t().orderNameInvalid,"customerName");
+if(!phone)return showCheckoutIssue(t().orderPhoneInvalid,"customerPhone");
+if([...address].length<3||[...address].length>500)return showCheckoutIssue(t().orderAddressInvalid,"customerAddress");
+if([...notes].length>2000)return showCheckoutIssue(t().orderNotesInvalid,"customerNotes");
 const delivery=selectedDelivery();
+if(!delivery.name)return showCheckoutIssue(t().orderDeliveryInvalid,"deliverySelect");
+
+orderSubmissionPending=true;
+const sendButton=$("sendOrderBtn");
+sendButton.disabled=true;
+sendButton.textContent=lang==="en"?"Saving order…":lang==="he"?"שומר את ההזמנה…":"جارٍ حفظ الطلب…";
+try{
 const itemsTotal=cartSubtotal();
 const offer=getAutomaticOffer();
 const discount=offer?.discount||0;
 const grandTotal=Math.max(0,itemsTotal-discount)+delivery.price;
 
-try{
 const customerDb=getCustomerSupabase();
-if(!customerDb)throw new Error("تعذّر الاتصال بقاعدة البيانات. حاولي مرة أخرى.");
-const profileForOrder=await ensureCustomerProfile();
-if(profileForOrder)customerProfile=profileForOrder;
-const cartProductNames=[...new Set(cart.map(item=>String(item.name||"").trim()).filter(Boolean))];
-const productLookup=await customerDb.from("products")
-.select("id,name,name_en,name_he,category,price,active,stock,product_sizes(size),product_colors(name,name_en,name_he)")
-.in("name",cartProductNames)
-.eq("active",true);
-if(productLookup.error)throw productLookup.error;
-const databaseProducts=productLookup.data||[];
+if(!customerDb)throw new Error(t().orderSaveError);
+const ids=[...new Set(cart.map(item=>item.dbId).filter(Boolean))];
+const legacyNames=[...new Set(cart.filter(item=>!item.dbId).map(item=>String(item.name||"").trim()).filter(Boolean))];
+const lookupProducts=(column,values)=>customerDb.from("products")
+.select("id,name,name_en,name_he,category,price,stock,product_sizes(size,stock),product_colors(name,name_en,name_he)")
+.in(column,values).eq("active",true);
+const lookups=await Promise.all([
+ids.length?lookupProducts("id",ids):{data:[]},
+legacyNames.length?lookupProducts("name",legacyNames):{data:[]}
+]);
+for(const result of lookups)if(result.error)throw result.error;
+const productsById=new Map((lookups[0].data||[]).map(product=>[product.id,product]));
+const productsByName=new Map((lookups[1].data||[]).map(product=>[product.name,product]));
+const quantitiesByProduct=new Map();
+const quantitiesBySize=new Map();
 const orderItems=cart.map(item=>{
-const dbProduct=databaseProducts.find(p=>String(p.name||"").trim()===String(item.name||"").trim());
+const dbProduct=item.dbId?productsById.get(item.dbId):productsByName.get(String(item.name||"").trim());
 if(!dbProduct)throw new Error(t().orderProductMissing);
-if(!dbProduct.id)throw new Error(t().orderProductIdMissing);
 if(Number(item.price)!==Number(dbProduct.price))throw new Error(t().orderPriceChanged);
 const availableColors=dbProduct.product_colors||[];
-const matchedColor=availableColors.find(c=>c.name===item.color||c.name_en===item.color||c.name===item.color_db||c.name_en===item.color_db);
-const orderColor=matchedColor?.name||(availableColors.length===1?availableColors[0].name:String(item.color_db||item.color||""));
-if(availableColors.length&&!availableColors.some(c=>c.name===orderColor))throw new Error(t().orderColorUnavailable);
-const availableSizes=(dbProduct.product_sizes||[]).map(x=>String(x.size));
-let orderSize=String(item.size||"");
-if(availableSizes.length&&!availableSizes.includes(orderSize)){
-if(availableSizes.length===1)orderSize=availableSizes[0];
-else throw new Error(t().orderSizeUnavailable);
+const color=String(item.color_db||item.color||"");
+const matchedColor=color?availableColors.find(row=>[row.name,row.name_en,row.name_he].includes(color)):null;
+if(availableColors.length&&!matchedColor)throw new Error(t().orderColorUnavailable);
+const size=String(item.size||"");
+const availableSizes=dbProduct.product_sizes||[];
+const matchedSize=availableSizes.find(row=>String(row.size)===size);
+if(availableSizes.length&&!matchedSize)throw new Error(t().orderSizeUnavailable);
+const qty=Number(item.qty);
+const productQty=(quantitiesByProduct.get(dbProduct.id)||0)+qty;
+if(!Number.isInteger(qty)||qty<1||productQty>4)throw new Error(t().cartLimit);
+quantitiesByProduct.set(dbProduct.id,productQty);
+const sizeKey=JSON.stringify([dbProduct.id,size]);
+const sizeQty=(quantitiesBySize.get(sizeKey)||0)+qty;
+quantitiesBySize.set(sizeKey,sizeQty);
+if((dbProduct.stock!=null&&productQty>Number(dbProduct.stock))||(matchedSize?.stock!=null&&sizeQty>Number(matchedSize.stock))){
+const label=productDisplayName({...item,...dbProduct});
+throw new Error(`${label}${size?` (${size})`:""} — ${t().orderStockShort}`);
 }
-return {product_id:dbProduct.id,category:dbProduct.category||"",name:dbProduct.name,name_en:dbProduct.name_en||item.name_en||"",name_he:dbProduct.name_he||item.name_he||"",price:Number(dbProduct.price),size:orderSize,color:orderColor,color_en:matchedColor?.name_en||item.color_en||"",color_he:matchedColor?.name_he||item.color_he||"",qty:Number(item.qty||1),image:item.image||""};
+return {product_id:dbProduct.id,category:dbProduct.category||"",name:dbProduct.name,name_en:dbProduct.name_en||item.name_en||"",name_he:dbProduct.name_he||item.name_he||"",price:Number(dbProduct.price),size,color:matchedColor?.name||color,color_en:matchedColor?.name_en||item.color_en||"",color_he:matchedColor?.name_he||item.color_he||"",qty,image:item.image||""};
 });
-const orderPayload={customer_id:profileForOrder?.id||null,customer_name:name,phone:phone,region:delivery.name_ar||delivery.name,address:address,items:orderItems,coupon_id:discount>0&&offer?.id?offer.id:null,subtotal:Number(itemsTotal||0),discount:Number(discount||0),delivery_fee:Number(delivery.price||0),total:Number(grandTotal||0),status:"new",notes:[notes,discount>0?"عرض تلقائي: "+offer.label+" (خصم ₪"+money(discount)+")":""].filter(Boolean).join("\n")||null,payment_status:"cod",source:"website"};
+const orderNotes=[notes,discount>0?"عرض تلقائي: "+offer.label+" (خصم ₪"+money(discount)+")":""].filter(Boolean).join("\n");
+if([...orderNotes].length>2000)return showCheckoutIssue(t().orderNotesInvalid,"customerNotes");
+const profileForOrder=await ensureCustomerProfile();
+if(profileForOrder)customerProfile=profileForOrder;
+const orderPayload={customer_id:profileForOrder?.id||null,customer_name:name,phone:phone,region:delivery.region,address:address,items:orderItems,coupon_id:discount>0&&offer?.id?offer.id:null,subtotal:Number(itemsTotal||0),discount:Number(discount||0),delivery_fee:Number(delivery.price||0),total:Number(grandTotal||0),status:"new",notes:orderNotes||null,payment_status:"cod",source:"website"};
 const saved=await customerDb.rpc("espoza_create_order_with_inventory",{p_order:orderPayload});
 if(saved.error)throw saved.error;
 
@@ -9957,6 +10012,7 @@ const resultData=saved.data;
 let orderRecord=Array.isArray(resultData)?resultData[0]:resultData;
 if(typeof orderRecord==="string")orderRecord={id:orderRecord};
 const orderId=orderRecord?.id||orderRecord?.order_id||orderRecord?.order_number||"";
+if(!orderId)return showCheckoutIssue(t().orderReceiptMissing);
 if(profileForOrder)customerHasPreviousOrders=true;
 
 /* تحديث المخزون عملية لاحقة؛ فشل التحديث المرئي لا يلغي طلبًا تم حفظه بالفعل. */
@@ -9967,7 +10023,7 @@ const receiptItems=orderItems.map(item=>(
 "<span>"+esc(item.name)+" · "+esc(item.size||"")+" · ×"+esc(item.qty)+"</span>"+
 "<b>₪"+money(item.price*item.qty)+"</b></div>"
 )).join("");
-const receiptNumber=orderId?String(orderId):"—";
+const receiptNumber=String(orderId);
 const receiptTitle=lang==="en"?"Order received successfully":lang==="he"?"ההזמנה התקבלה בהצלחה":"تم استلام طلبك بنجاح";
 const receiptMessage=lang==="en"?"Your order has been saved. Our team will contact you shortly.":lang==="he"?"ההזמנה נשמרה. ניצור איתך קשר בהקדם.":"تم إرسال طلبك بنجاح، سوف يتم التواصل معك قريبًا.";
 const receiptLabel=lang==="en"?"Order receipt":lang==="he"?"אישור הזמנה":"وصل الطلب";
@@ -10019,14 +10075,17 @@ try{await syncCustomerCart();}catch(syncError){console.warn("Saved order; cart s
 updateCartBadge();
 closeModal("orderModal");
 }catch(error){
-console.warn("Order database save failed:",error);
-toast(error?.message|| (lang==="en"?"Could not save the order. Please try again.":lang==="he"?"לא ניתן לשמור את ההזמנה. נסי שוב.":"تعذّر حفظ الطلب. يرجى المحاولة مرة أخرى."),"err");
-/* السلة والبيانات تبقى كما هي عند فشل الحفظ. */
-return;
-}
+console.warn("Order submission failed:",error);
+const message=String(error?.message||"");
+if(/نفدت الكمية|تتجاوز المخزون|أحد المنتجات غير متاح/.test(message))showCheckoutIssue(t().orderStockShort);
+else if(/منطقة أو رسوم التوصيل/.test(message))showCheckoutIssue(t().orderDeliveryInvalid,"deliverySelect");
+else if(/تغيّر سعر المنتج|تغيّرت بيانات المنتج/.test(message))showCheckoutIssue(t().orderPriceChanged);
+else if(error instanceof Error&&message)showCheckoutIssue(message);
+else showCheckoutIssue(t().orderSaveError);
 }finally{
 orderSubmissionPending=false;
-if(sendButton){sendButton.disabled=false;sendButton.textContent=sendButton.dataset.originalText|| (lang==="en"?"Confirm order":lang==="he"?"אישור הזמנה":"تأكيد الطلب");}
+sendButton.disabled=false;
+sendButton.textContent=t().send;
 window.dispatchEvent?.(new Event("espoza:order-idle"));
 }
 }

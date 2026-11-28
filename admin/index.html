@@ -347,7 +347,9 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
           <div class="panel-head">
             <div class="filters" id="orderFilters"></div>
             <div class="search-wrap"><span class="ico">⌕</span><input class="search-input" id="orderSearch" placeholder="بحث بالاسم أو الهاتف…"></div>
+            <button class="btn" id="refreshOrdersBtn" type="button">تحديث الطلبات</button>
           </div>
+          <p id="ordersRefreshStatus" role="status" hidden></p>
           <div class="table-wrap"><table>
             <thead><tr>
               <th>العميل</th><th>الهاتف</th><th>المنتج</th><th>اللون/المقاس</th><th>المنطقة</th><th>المجموع</th><th>الحالة</th><th>التاريخ</th><th></th>
@@ -529,6 +531,10 @@ const ADMIN_I18N={
 "متصلة الآن":["Connected","מחובר"],
 "تعذر الاتصال":["Connection failed","החיבור נכשל"],
 "↻ تحديث":["↻ Refresh","↻ רענון"],
+"تحديث الطلبات":["Refresh orders","רענון הזמנות"],
+"جارٍ تحديث الطلبات…":["Refreshing orders…","מרענן הזמנות…"],
+"تم تحديث قائمة الطلبات.":["The order list is up to date.","רשימת ההזמנות מעודכנת."],
+"تعذّر تحديث الطلبات. افحص الاتصال واضغط تحديث الطلبات مرة أخرى.":["Could not refresh orders. Check your connection and try Refresh orders again.","לא ניתן לרענן את ההזמנות. יש לבדוק את החיבור ולנסות שוב."],
 "تسجيل الخروج":["Log out","התנתקות"],
 "صور آراء الزبائن":["Customer review images","תמונות ביקורות לקוחות"],
 "+ إضافة صورة":["+ Add image","+ הוספת תמונה"],
@@ -782,6 +788,7 @@ function goPage(page){
   $("pageSub").textContent=PAGE_META[page].sub;
   $("sidebar").classList.remove("open");
   if(page==="carts")refreshCarts();
+  if(page==="orders")refreshOrders();
 }
 $("menuBtn").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
 $("refreshBtn").addEventListener("click",loadAll);
@@ -853,22 +860,49 @@ $("cartSearch").addEventListener("input",renderCarts);
 $("cartAgeFilter").addEventListener("change",renderCarts);
 setInterval(()=>{if(currentPage==="carts")renderCarts();},60000);
 
-async function loadOrders(){
-  const {data,error} = await sb.from("orders")
+let ordersLoad=null;
+function loadOrders(){
+  if(ordersLoad)return ordersLoad;
+  ordersLoad=sb.from("orders")
     .select("id,customer_name,phone,region,address,items,total,status,notes,created_at")
-    .order("created_at",{ascending:false});
-  if(error) throw error;
-  orders = (data||[]).map(o=>{
-    const first = Array.isArray(o.items) ? o.items[0] : null;
-    return {
-      ...o,
-      total_price: o.total,
-      product_name: first?.name || first?.product_name || "—",
-      selected_color: first?.color || first?.selected_color || "—",
-      selected_size: first?.size || first?.selected_size || "—"
-    };
-  });
+    .order("created_at",{ascending:false})
+    .then(({data,error})=>{
+      if(error)throw error;
+      orders=(data||[]).map(o=>{
+        const first=Array.isArray(o.items)?o.items[0]:null;
+        return {
+          ...o,
+          total_price:o.total,
+          product_name:first?.name||first?.product_name||"—",
+          selected_color:first?.color||first?.selected_color||"—",
+          selected_size:first?.size||first?.selected_size||"—"
+        };
+      });
+    }).finally(()=>{ordersLoad=null;});
+  return ordersLoad;
 }
+
+async function refreshOrders(){
+  const button=$("refreshOrdersBtn");
+  if(button.disabled)return;
+  const status=$("ordersRefreshStatus");
+  button.disabled=true;
+  status.hidden=false;
+  status.textContent="جارٍ تحديث الطلبات…";
+  try{
+    await requireAdminSession();
+    await loadOrders();
+    renderOrders();
+    renderDashboard();
+    status.textContent="تم تحديث قائمة الطلبات.";
+  }catch(error){
+    console.warn("Could not refresh orders:",error);
+    status.textContent="تعذّر تحديث الطلبات. افحص الاتصال واضغط تحديث الطلبات مرة أخرى.";
+  }finally{
+    button.disabled=false;
+  }
+}
+$("refreshOrdersBtn").addEventListener("click",refreshOrders);
 async function loadProducts(){
   const {data,error} = await sb.from("products").select("*").order("created_at",{ascending:false});
   if(error) throw error;
