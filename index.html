@@ -2409,20 +2409,7 @@ body.modal-lock{overflow:hidden!important;touch-action:none}
 .cart-badge,.wish-header-badge{z-index:3}
 
 
-/* Order receipt */
-.receipt-modal{z-index:250;background:rgba(22,8,13,.72);padding:14px}
-.receipt-card{width:min(620px,100%);max-height:94vh;overflow:auto;background:#fff;border-radius:20px;padding:25px;color:#29181e;box-shadow:0 20px 60px rgba(0,0,0,.22)}
-.receipt-brand{text-align:center;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:16px}
-.receipt-brand strong{display:block;font:700 27px "Playfair Display",serif;letter-spacing:2px;color:var(--wine)}
-.receipt-success{text-align:center;color:#198754;font-weight:800;font-size:18px;margin:12px 0 4px}
-.receipt-note{text-align:center;color:var(--muted);font-size:13px;margin:0 0 18px}
-.receipt-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;background:var(--cream);padding:12px;border-radius:12px;font-size:12px;margin-bottom:15px}
-.receipt-meta b{display:block;color:var(--wine);overflow-wrap:anywhere}
-.receipt-items{border-collapse:collapse;width:100%;font-size:12px}
-.receipt-items th,.receipt-items td{padding:9px 5px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
-.receipt-items th{color:var(--wine)}
-.receipt-totals{margin-top:14px;display:grid;gap:8px;font-size:13px}
-.receipt-total{border-top:1px solid var(--line);padding-top:10px;font-weight:800;color:var(--wine);font-size:17px}
+.receipt-card{width:min(620px,calc(100% - 24px));max-height:94dvh;overflow:auto;background:#fff;border-radius:20px;padding:25px;color:#29181e;box-shadow:0 20px 60px rgba(0,0,0,.22)}
 .shop-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));align-items:end;gap:10px;margin:14px 0}
 .shop-filters[hidden],#recentProductsSection[hidden],#homeBestSellers[hidden]{display:none}
 .shop-filters label{display:grid;gap:4px;font-size:13px}
@@ -2440,15 +2427,6 @@ body.modal-lock{overflow:hidden!important;touch-action:none}
 .receipt-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
 .receipt-actions button{flex:1;min-width:130px;border:1px solid var(--wine);border-radius:25px;padding:11px;background:var(--wine);color:white;font-weight:800}
 .receipt-actions button.secondary{background:#fff;color:var(--wine)}
-@media(max-width:480px){.receipt-card{padding:17px}.receipt-meta{grid-template-columns:1fr}.receipt-brand strong{font-size:23px}}
-@media print{
- @page{size:A4;margin:14mm}
- body.receipt-print *{visibility:hidden!important}
- body.receipt-print #orderReceiptModal,body.receipt-print #orderReceiptModal *{visibility:visible!important}
- body.receipt-print #orderReceiptModal{display:block!important;position:absolute!important;inset:0!important;background:#fff!important;padding:0!important}
- body.receipt-print .receipt-card{width:100%!important;max-height:none!important;overflow:visible!important;box-shadow:none!important;border:0!important;padding:0!important}
- body.receipt-print .receipt-actions,body.receipt-print .receipt-close{display:none!important}
-}
 .mobile-store-nav,.mobile-whatsapp{display:none}
 .product-purchase-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .product-purchase-actions .order-btn{flex:1;margin:0;min-width:132px}
@@ -3539,7 +3517,7 @@ footer{
  #espozaAssistantPanel{height:calc(100dvh - 92px)!important;min-height:260px}
 }
 </style>
-<link rel="stylesheet" href="./customer-sidebar.css?v=4">
+<link rel="stylesheet" href="./customer-sidebar.css?v=5">
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <style id="espoza-customer-reviews">
 .customer-reviews-section{padding-top:8px!important;padding-bottom:42px!important}
@@ -3738,7 +3716,7 @@ body:has(#espozaNotificationSettings) #espozaTurnstile{z-index:2147483003!import
 @media(max-width:760px){.home-demo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.home-demo-image{height:205px}.home-new-tiles{grid-template-columns:1fr 1fr}.home-new-tile:first-child{grid-column:1/-1;height:220px}.home-new-tile{height:165px}.home-editorial{padding:25px 13px 8px}.home-editorial-head{align-items:start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.home-motion-panel:before,.home-motion-panel:after,.home-motion-title{animation:none!important}}
 </style>
-<link rel="stylesheet" href="./storefront.css?v=1">
+<link rel="stylesheet" href="./storefront.css?v=2">
 </head>
 
 <body class="espoza-editorial" id="storeTop">
@@ -3757,7 +3735,7 @@ body:has(#espozaNotificationSettings) #espozaTurnstile{z-index:2147483003!import
 <nav class="store-head-links" id="storeHeadLinks" aria-label="التنقل الرئيسي">
  <a id="storeNavShop" href="#shopCatalogue">التشكيلة</a>
  <a id="storeNavNew" href="#homeNewArrivals">وصل حديثًا</a>
- <a id="storeNavStory" href="#story">عن إسبوزا</a>
+ <a id="storeNavTrack" href="#track-order">تتبّع الطلب</a>
 </nav>
 <div class="nav-side">
 <button
@@ -3809,7 +3787,7 @@ aria-label="السلة">
 <span class="cart-badge" id="cartCount">0</span>
 </button>
 
-<button class="icon-btn" id="menuBtn" type="button" onclick="openCustomerMenu()" aria-label="القائمة وحسابي" title="القائمة">☰</button>
+<button class="icon-btn" id="menuBtn" type="button" onclick="openCustomerMenu(this)" aria-label="القائمة وحسابي" title="القائمة"><span class="store-menu-mark" aria-hidden="true"></span></button>
 
 <a
 class="pill wa"
@@ -4562,7 +4540,7 @@ onclick="proceedToCheckout()">
 class="modal"
 id="orderModal">
 
-<div class="modal-box order-box">
+<div class="modal-box order-box checkout-flow">
 
 <button
 class="close-btn"
@@ -4578,95 +4556,54 @@ style="color:var(--wine);margin:4px 0 18px">
 </h2>
 
 
-<div
-class="order-cart-summary"
-id="orderCartSummary">
-</div>
-
-
-<div class="form-grid">
-
-
-<div class="fg">
-
-<label id="nameLabel">
-الاسم الكامل
-</label>
-
-<input
-class="field"
-id="customerName"
-autocomplete="name">
-
-</div>
-
-
-<div class="fg">
-
-<label id="phoneLabel" for="customerPhone">رقم الهاتف</label>
-<select class="field" id="orderCountryCode" aria-label="مفتاح الدولة" autocomplete="tel-country-code" dir="ltr">
- <option value="+970">Palestine (+970)</option>
- <option value="+972">Israel (+972)</option>
-</select>
-<input class="field" id="customerPhone" type="tel" inputmode="tel" autocomplete="tel-national" dir="ltr">
-
-</div>
-
-
-<div class="fg full">
-
-<label id="deliveryLabel">
-منطقة التوصيل
-</label>
-
-<select
-class="field"
-id="deliverySelect">
-</select>
-
-</div>
-
-
-<div class="fg full">
-
-<label id="orderCityLabel" for="orderCity">المدينة أو القرية</label>
-<input class="field" id="orderCity" maxlength="120" autocomplete="address-level2" required>
-</div>
-<div class="fg full">
-<label id="orderEmailLabel" for="orderEmail">البريد الإلكتروني (اختياري)</label>
-<input class="field" id="orderEmail" type="email" maxlength="254" autocomplete="email" dir="ltr">
-</div>
-<div class="fg full">
-<label id="addressLabel">
-العنوان بالتفصيل
-</label>
-
-<textarea
-class="field"
-id="customerAddress"
-placeholder="المدينة / البلدة / الحي / الشارع">
-</textarea>
-
-</div>
-
-
-<div class="fg full">
-
-<label id="notesLabel">
-ملاحظات إضافية
-</label>
-
-<textarea
-class="field"
-id="customerNotes"
-placeholder="اختياري">
-</textarea>
-
-</div>
-
-</div>
-
-
+<ol class="checkout-steps" aria-label="خطوات الطلب" id="checkoutSteps">
+ <li id="checkoutContactStep" aria-current="step"></li><li id="checkoutDeliveryStep"></li><li id="checkoutReviewStep"></li>
+</ol>
+<div class="checkout-layout">
+ <div class="checkout-form">
+  <h3 id="checkoutStageTitle" tabindex="-1"></h3>
+  <section id="checkoutContactPane" class="form-grid">
+   <div class="fg full">
+    <label id="nameLabel" for="customerName">الاسم الكامل</label>
+    <input class="field" id="customerName" autocomplete="name" required maxlength="150">
+   </div>
+   <div class="fg full">
+    <label id="phoneLabel" for="customerPhone">رقم الهاتف</label>
+    <div class="checkout-phone">
+     <select class="field" id="orderCountryCode" aria-label="مفتاح الدولة" autocomplete="tel-country-code" dir="ltr">
+      <option value="+970">Palestine (+970)</option><option value="+972">Israel (+972)</option>
+     </select>
+     <input class="field" id="customerPhone" type="tel" inputmode="tel" autocomplete="tel-national" dir="ltr" required>
+    </div>
+   </div>
+   <div class="fg full">
+    <label id="orderEmailLabel" for="orderEmail">البريد الإلكتروني (اختياري)</label>
+    <input class="field" id="orderEmail" type="email" maxlength="254" autocomplete="email" dir="ltr">
+   </div>
+  </section>
+  <section id="checkoutDeliveryPane" class="form-grid" hidden>
+   <div class="fg full">
+    <label id="deliveryLabel" for="deliverySelect">منطقة التوصيل</label>
+    <select class="field" id="deliverySelect" required></select>
+   </div>
+   <div class="fg full">
+    <label id="orderCityLabel" for="orderCity">المدينة أو القرية</label>
+    <input class="field" id="orderCity" maxlength="120" autocomplete="address-level2" required>
+   </div>
+   <div class="fg full">
+    <label id="addressLabel" for="customerAddress">العنوان بالتفصيل</label>
+    <textarea class="field" id="customerAddress" autocomplete="street-address" maxlength="500" required></textarea>
+   </div>
+   <div class="fg full">
+    <label id="notesLabel" for="customerNotes">ملاحظات إضافية</label>
+    <textarea class="field" id="customerNotes" maxlength="2000"></textarea>
+   </div>
+  </section>
+  <p id="checkoutFlowIssue" role="alert" tabindex="-1" hidden></p>
+ </div>
+ <aside class="checkout-summary" aria-labelledby="checkoutSummaryTitle">
+  <h3 id="checkoutSummaryTitle"></h3>
+  <div class="order-cart-summary" id="orderCartSummary"></div>
 <div class="total-box">
 
 <div class="total-line">
@@ -4722,25 +4659,26 @@ id="codNote">
 </div>
 
 
-<button
-class="send-btn"
-id="sendOrderBtn"
-type="button">
-مراجعة الطلب
-</button>
-
+ </aside>
+</div>
+<div class="checkout-buttons">
+ <button type="button" class="checkout-back" id="checkoutBack"></button>
+ <button type="button" class="send-btn" id="checkoutNext"></button>
+ <button type="button" class="send-btn" id="sendOrderBtn" hidden>مراجعة الطلب</button>
 </div>
 
 </div>
+</div>
 
-
-<dialog class="receipt-card" id="orderConfirmation" aria-labelledby="orderConfirmTitle">
- <h2 id="orderConfirmTitle"></h2>
- <p id="orderConfirmTotal"></p>
- <form method="dialog" class="receipt-actions">
-  <button id="acceptOrder" value="confirm"></button>
-  <button id="declineOrder" class="secondary" value="cancel" autofocus></button>
- </form>
+<dialog class="receipt-card order-service-dialog" id="orderConfirmation" aria-labelledby="orderConfirmTitle">
+ <div class="order-service-content">
+  <h2 id="orderConfirmTitle"></h2>
+  <dl class="order-confirm-summary" id="orderConfirmSummary"></dl>
+  <form method="dialog" class="receipt-actions">
+   <button id="acceptOrder" value="confirm"></button>
+   <button id="declineOrder" class="secondary" value="cancel" autofocus></button>
+  </form>
+ </div>
 </dialog>
 
 <dialog class="receipt-card" id="weightGuideDialog" aria-labelledby="weightGuideTitle">
@@ -4754,20 +4692,50 @@ type="button">
  </form>
  <p id="weightGuideResult" role="status"></p>
 </dialog>
-<dialog class="receipt-card" id="trackOrderDialog" aria-labelledby="trackOrderTitle">
- <h2 id="trackOrderTitle"></h2>
- <form id="trackOrderForm">
-  <label id="trackOrderLabel" for="trackOrderCode"></label>
-  <input class="field" id="trackOrderCode" type="text" maxlength="36" required dir="ltr" autocapitalize="off" autocomplete="off" spellcheck="false">
-  <div class="receipt-actions">
-   <button id="trackOrderSubmit" type="submit"></button>
-   <button id="trackOrderClose" class="secondary" type="button" onclick="$('trackOrderDialog').close()"></button>
+<dialog class="receipt-card order-service-dialog" id="trackOrderDialog" aria-labelledby="trackOrderTitle">
+ <div class="order-service-content">
+  <div class="order-service-heading">
+   <h2 id="trackOrderTitle">تتبّع طلبي</h2>
+   <button class="order-service-close" id="trackOrderClose" type="button" onclick="$('trackOrderDialog').close()">×</button>
   </div>
- </form>
- <div id="trackOrderResult" role="status" aria-live="polite"></div>
+  <p class="order-service-intro" id="trackOrderHint"></p>
+  <form id="trackOrderForm">
+   <label id="trackOrderLabel" for="trackOrderCode"></label>
+   <div class="track-order-fields">
+    <input class="field" id="trackOrderCode" type="text" required dir="ltr" autocapitalize="off" autocomplete="off" spellcheck="false" autofocus>
+    <button id="trackOrderSubmit" class="order-service-primary" type="submit"></button>
+   </div>
+  </form>
+  <p id="trackOrderMessage" class="track-order-message" role="status" hidden></p>
+  <div id="trackOrderResult" aria-live="polite"></div>
+ </div>
 </dialog>
 
-<div class="modal receipt-modal" id="orderReceiptModal" role="dialog" aria-modal="true" aria-labelledby="receiptTitle"><section class="receipt-card"><button class="close-btn receipt-close" type="button" aria-label="إغلاق" onclick="closeOrderReceipt()">×</button><div id="orderReceiptContent"></div><div class="receipt-actions"><button type="button" id="printReceiptBtn" onclick="printOrderReceipt()">طباعة / حفظ PDF</button><button class="secondary" type="button" id="sendReceiptWhatsAppBtn" onclick="sendReceiptWhatsApp()">إرسال التفاصيل عبر واتساب</button><button class="secondary" id="closeReceiptBtn" type="button" onclick="closeOrderReceipt()">إغلاق</button><button class="secondary" id="copyTrackingBtn" type="button"></button><button class="secondary" id="openReceiptTrackingBtn" type="button"></button></div></section></div>
+<dialog class="receipt-card order-service-dialog" id="orderReceiptModal" aria-labelledby="receiptTitle">
+ <div class="order-service-content">
+  <div class="order-receipt-bar">
+   <span class="receipt-wordmark" dir="ltr">ESPOZA <small>FASHION</small></span>
+   <div class="receipt-bar-actions">
+    <button class="receipt-print-control" type="button" id="printReceiptBtn" onclick="printOrderReceipt()"></button>
+    <button class="order-service-close receipt-close" id="closeReceiptBtn" type="button" onclick="closeOrderReceipt()" autofocus>×</button>
+   </div>
+  </div>
+  <div id="orderReceiptContent"></div>
+  <section class="receipt-tracking" id="receiptTracking" aria-labelledby="receiptTrackingLabel" hidden>
+   <div class="receipt-tracking-info">
+    <h3 id="receiptTrackingLabel"></h3>
+    <code id="receiptTrackingCode" dir="ltr" tabindex="-1"></code>
+   </div>
+   <div class="receipt-actions">
+    <button type="button" id="openReceiptTrackingBtn"></button>
+    <button type="button" class="secondary" id="copyTrackingBtn"></button>
+   </div>
+   <p id="receiptCopyStatus" role="status" hidden></p>
+  </section>
+  <button class="receipt-share" type="button" id="sendReceiptWhatsAppBtn" onclick="sendReceiptWhatsApp()"></button>
+ </div>
+</dialog>
+
 <!-- POLICIES -->
 
 <dialog class="policy-box" id="policiesModal" aria-labelledby="policiesHeading">
@@ -10248,7 +10216,7 @@ renderOrderCartSummary();
 renderDeliveryOptions();
 
 updateOrderTotal();
-
+setCheckoutStage(0);
 
 $("orderModal")
 .classList.add(
@@ -10346,40 +10314,88 @@ $("totalPrice").textContent=`₪${money(Math.max(0,subtotal-discount)+delivery.p
 
 let latestReceiptWhatsAppUrl="";
 function receiptEscape(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+
+function formatOrderDate(value){
+ const date=new Date(value);
+ return value&&!Number.isNaN(date.valueOf())?new Intl.DateTimeFormat(lang,{dateStyle:"medium",timeStyle:"short"}).format(date):"";
+}
+
 function showOrderReceipt(orderId,payload,whatsappUrl,trackingCode,createdAt){
- const date=createdAt?new Date(createdAt):new Date();
- const copyButton=$("copyTrackingBtn");
- const trackButton=$("openReceiptTrackingBtn");
- copyButton.hidden=trackButton.hidden=!trackingCode;
- copyButton.textContent=lang==="en"?"Copy tracking code":lang==="he"?"העתקת קוד מעקב":"نسخ رمز التتبع";
- trackButton.textContent=trackingText().title;
- copyButton.onclick=async()=>{
-  try{await navigator.clipboard.writeText(trackingCode);toast(trackingText().copied);}
-  catch(_){toast(trackingText().copyError);}
- };
- trackButton.onclick=()=>{closeOrderReceipt();openOrderTracking(trackingCode);};
- const fmt=n=>"₪"+Number(n||0).toLocaleString(lang==="en"?"en-US":lang==="he"?"he-IL":"ar",{minimumFractionDigits:2,maximumFractionDigits:2});
+ const copy={
+  ar:{title:"تم استلام طلبك",note:"احتفظي بالإيصال ورمز التتبّع للرجوع إليهما.",number:"رقم الطلب",date:"تاريخ الطلب",customer:"اسم الزبونة",phone:"الهاتف",address:"عنوان التوصيل",products:"القطع",qty:"الكمية",price:"المبلغ",size:"المقاس",color:"اللون",subtotal:"مجموع المنتجات",discount:"الخصم",delivery:"التوصيل",total:"الإجمالي",copy:"نسخ الرمز",print:"طباعة / PDF",whatsapp:"مشاركة التفاصيل عبر واتساب"},
+  en:{title:"Order received",note:"Keep this receipt and tracking code for your records.",number:"Order number",date:"Order date",customer:"Customer",phone:"Phone",address:"Delivery address",products:"Items",qty:"Qty",price:"Amount",size:"Size",color:"Color",subtotal:"Subtotal",discount:"Discount",delivery:"Delivery",total:"Total",copy:"Copy code",print:"Print / PDF",whatsapp:"Share details on WhatsApp"},
+  he:{title:"ההזמנה התקבלה",note:"שמרי את האישור ואת קוד המעקב לעיון בהמשך.",number:"מספר הזמנה",date:"תאריך הזמנה",customer:"שם הלקוחה",phone:"טלפון",address:"כתובת למשלוח",products:"פריטים",qty:"כמות",price:"סכום",size:"מידה",color:"צבע",subtotal:"סכום ביניים",discount:"הנחה",delivery:"משלוח",total:"סה״כ",copy:"העתקת קוד",print:"הדפסה / PDF",whatsapp:"שיתוף פרטים בוואטסאפ"}
+ }[lang];
+ const tracking=trackingText();
+ const price=value=>new Intl.NumberFormat(lang,{style:"currency",currency:"ILS"}).format(Number(value)||0);
+ const field=(label,value,direction="auto")=>`<div><dt>${label}</dt><dd dir="${direction}">${receiptEscape(value)}</dd></div>`;
  const itemRows=(payload.items||[]).map(item=>{
   const name=lang==="en"?(item.name_en||item.name):lang==="he"?(item.name_he||item.name_en||item.name):item.name;
-  const size=item.size?(" · "+(lang==="en"?"Size":lang==="he"?"מידה":"المقاس")+": "+item.size):"";
-  const color=item.color?(" · "+(lang==="en"?"Color":lang==="he"?"צבע":"اللون")+": "+(lang==="he"?(item.color_he||item.color):lang==="en"?(item.color_en||item.color):item.color)):"";
-  return "<tr><td>"+receiptEscape(name)+"<small>"+receiptEscape(size+color)+"</small></td><td>"+Number(item.qty||1)+"</td><td>"+fmt(Number(item.price||0)*Number(item.qty||1))+"</td></tr>";
+  const color=(lang==="he"?item.color_he:lang==="en"?item.color_en:null)||item.color;
+  const quantity=Number(item.qty)||1;
+  const options=[item.size&&`${copy.size} ${item.size}`,color&&`${copy.color} ${color}`].filter(Boolean).join(" · ");
+  return `<tr><th scope="row">${receiptEscape(name)}<small>${receiptEscape(options)}</small></th><td>${quantity}</td><td><bdi>${price(item.price*quantity)}</bdi></td></tr>`;
  }).join("");
- const L=lang==="en"?{success:"Your order has been received successfully",note:"We will contact you soon.",number:"Order number",date:"Date",customer:"Customer",phone:"Phone",products:"Products",qty:"Qty",price:"Price",subtotal:"Products subtotal",discount:"Discount",delivery:"Delivery",total:"Total"}:lang==="he"?{success:"ההזמנה התקבלה בהצלחה",note:"ניצור איתך קשר בקרוב.",number:"מספר הזמנה",date:"תאריך",customer:"שם הלקוחה",phone:"טלפון",products:"מוצרים",qty:"כמות",price:"מחיר",subtotal:"סכום המוצרים",discount:"הנחה",delivery:"משלוח",total:"הסכום הכולל"}:{success:"تم استلام طلبك بنجاح",note:"سوف يتم التواصل معك قريبًا",number:"رقم الطلب",date:"التاريخ",customer:"اسم الزبونة",phone:"رقم الهاتف",products:"المنتجات",qty:"الكمية",price:"السعر",subtotal:"مجموع المنتجات",discount:"الخصم",delivery:"التوصيل",total:"الإجمالي النهائي"};
+ $("orderReceiptContent").innerHTML=`
+  <div class="receipt-success-heading">
+   <span aria-hidden="true">✓</span>
+   <div><h2 id="receiptTitle">${copy.title}</h2><p>${trackingCode?copy.note:tracking.receiptNote}</p></div>
+  </div>
+  <dl class="receipt-meta">
+   ${field(copy.number,orderId,"ltr")}
+   ${field(copy.date,formatOrderDate(createdAt||Date.now()))}
+   ${field(copy.customer,payload.customer_name)}
+   ${field(copy.phone,payload.phone,"ltr")}
+   ${field(copy.address,[payload.city,payload.address].filter(Boolean).join(" · "))}
+  </dl>
+  <table class="receipt-items">
+   <thead><tr><th scope="col">${copy.products}</th><th scope="col">${copy.qty}</th><th scope="col">${copy.price}</th></tr></thead>
+   <tbody>${itemRows}</tbody>
+  </table>
+  <dl class="receipt-totals">
+   ${field(copy.subtotal,price(payload.subtotal))}
+   ${Number(payload.discount)>0?field(copy.discount,price(-payload.discount)):""}
+   ${field(copy.delivery,price(payload.delivery_fee))}
+   ${field(copy.total,price(payload.total))}
+  </dl>`;
+ $("receiptTracking").hidden=!trackingCode;
+ $("receiptTrackingLabel").textContent=tracking.code;
+ $("receiptTrackingCode").textContent=trackingCode||"";
+ $("receiptCopyStatus").hidden=true;
+ $("copyTrackingBtn").textContent=copy.copy;
+ $("copyTrackingBtn").onclick=async()=>{
+  const status=$("receiptCopyStatus");
+  try{
+   await navigator.clipboard.writeText(trackingCode);
+   status.textContent=tracking.copied;
+  }catch(_){
+   const code=$("receiptTrackingCode");
+   code.focus();
+   const range=document.createRange();
+   range.selectNodeContents(code);
+   const selection=window.getSelection();
+   selection.removeAllRanges();
+   selection.addRange(range);
+   status.textContent=tracking.copyError;
+  }
+  status.hidden=false;
+ };
+ $("openReceiptTrackingBtn").textContent=tracking.title;
+ $("openReceiptTrackingBtn").onclick=()=>{closeOrderReceipt();openOrderTracking(trackingCode);};
  latestReceiptWhatsAppUrl=whatsappUrl||"";
  $("sendReceiptWhatsAppBtn").hidden=!latestReceiptWhatsAppUrl;
- $("sendReceiptWhatsAppBtn").textContent=lang==="en"?"Send details via WhatsApp":lang==="he"?"שליחת פרטים בוואטסאפ":"إرسال التفاصيل عبر واتساب";
- $("printReceiptBtn").textContent=lang==="en"?"Print / Save PDF":lang==="he"?"הדפסה / שמירה כ־PDF":"طباعة / حفظ PDF";
- $("closeReceiptBtn").textContent=lang==="en"?"Close":lang==="he"?"סגירה":"إغلاق";
- $("orderReceiptContent").innerHTML='<header class="receipt-brand"><strong>ESPOZA FASHION</strong><small>Since 2019</small></header><h2 id="receiptTitle" class="receipt-success">'+L.success+'</h2><p class="receipt-note">'+L.note+'</p><div class="receipt-meta"><div>'+L.number+'<b dir="ltr">'+receiptEscape(orderId)+'</b></div><div>'+L.date+'<b>'+receiptEscape(date.toLocaleString(lang==="en"?"en-US":lang==="he"?"he-IL":"ar"))+'</b></div><div>'+L.customer+'<b>'+receiptEscape(payload.customer_name)+'</b></div><div>'+L.phone+'<b dir="ltr">'+receiptEscape(payload.phone)+'</b></div></div><table class="receipt-items"><thead><tr><th>'+L.products+'</th><th>'+L.qty+'</th><th>'+L.price+'</th></tr></thead><tbody>'+itemRows+'</tbody></table><div class="receipt-totals"><div>'+L.subtotal+': <b>'+fmt(payload.subtotal)+'</b></div><div>'+L.discount+': <b>−'+fmt(payload.discount)+'</b></div><div>'+L.delivery+': <b>'+fmt(payload.delivery_fee)+'</b></div><div class="receipt-total">'+L.total+': '+fmt(payload.total)+'</div></div>';
- const receiptMetadata=$("orderReceiptContent").querySelector(".receipt-meta");
- const addressLabel=lang==="en"?"Address":lang==="he"?"כתובת":"العنوان";
- receiptMetadata.insertAdjacentHTML("beforeend","<div>"+addressLabel+"<b>"+receiptEscape([payload.city,payload.address].filter(Boolean).join(", "))+"</b></div>");
- if(trackingCode)receiptMetadata.insertAdjacentHTML("beforeend","<div>"+trackingText().code+"<b dir='ltr'>"+receiptEscape(trackingCode)+"</b></div>");
- $("orderReceiptModal").classList.add("open");document.body.style.overflow="hidden";
+ $("sendReceiptWhatsAppBtn").textContent=copy.whatsapp;
+ $("printReceiptBtn").textContent=copy.print;
+ $("closeReceiptBtn").setAttribute("aria-label",tracking.close);
+ const dialog=$("orderReceiptModal");
+ if(!dialog.open)dialog.showModal();
+ dialog.scrollTop=0;
 }
-function closeOrderReceipt(){$("orderReceiptModal").classList.remove("open");document.body.classList.remove("receipt-print");document.body.style.overflow="";}
-function printOrderReceipt(){document.body.classList.add("receipt-print");window.print();setTimeout(()=>document.body.classList.remove("receipt-print"),800);}
+
+function closeOrderReceipt(){
+ $("orderReceiptModal").close();
+}
+function printOrderReceipt(){window.print();}
 function sendReceiptWhatsApp(){if(latestReceiptWhatsAppUrl)window.open(latestReceiptWhatsAppUrl,"_blank","noopener");}
 
 const checkoutRequestKeys=new Map();
@@ -10494,24 +10510,78 @@ function loadCheckoutAttribution(){
 
 function trackingText(){
  const translations={
-  ar:{title:"تتبع طلبي",code:"رمز التتبع",label:"رمز التتبع أو رقم الطلب",find:"عرض الحالة",close:"إغلاق",missing:"لم نجد طلبًا بهذا الرمز.",invalid:"تحققي من رمز التتبع أو رقم الطلب.",error:"تعذّر تحميل حالة الطلب. أعيدي المحاولة.",copied:"تم نسخ الرمز",copyError:"تعذّر النسخ. يمكنك تحديد الرمز ونسخه.",statuses:{new:"جديد",confirmed:"تم التواصل",preparing:"قيد التجهيز",shipped:"تم الشحن",completed:"تم التسليم",cancelled:"ملغي"}},
-  en:{title:"Track my order",code:"Tracking code",label:"Tracking code or order number",find:"Show status",close:"Close",missing:"No order was found for this code.",invalid:"Check the tracking code or order number.",error:"Could not load the order status. Please try again.",copied:"Code copied",copyError:"Select the code to copy it.",statuses:{new:"New",confirmed:"Contacted",preparing:"Preparing",shipped:"Shipped",completed:"Delivered",cancelled:"Cancelled"}},
-  he:{title:"מעקב אחר ההזמנה",code:"קוד מעקב",label:"קוד מעקב או מספר הזמנה",find:"הצגת סטטוס",close:"סגירה",missing:"לא נמצאה הזמנה עם הקוד הזה.",invalid:"יש לבדוק את קוד המעקב או מספר ההזמנה.",error:"לא ניתן לטעון את מצב ההזמנה. נא לנסות שוב.",copied:"הקוד הועתק",copyError:"אפשר לסמן את הקוד ולהעתיק אותו.",statuses:{new:"חדשה",confirmed:"נוצר קשר",preparing:"בהכנה",shipped:"נשלחה",completed:"נמסרה",cancelled:"בוטלה"}}
+  ar:{title:"تتبّعي طلبك",code:"رمز التتبّع",label:"رمز التتبّع أو رقم الطلب",hint:"بتلاقي الرمز أو الرقم على إيصال طلبك.",find:"عرض الحالة",close:"إغلاق",loading:"جارٍ البحث عن الطلب…",missing:"لم نجد طلبًا بهذا الرمز. راجعي الإيصال وحاولي مرة ثانية.",invalid:"أدخلي الرمز كاملًا كما يظهر في الإيصال.",error:"تعذّر تحميل حالة الطلب. أعيدي المحاولة.",copied:"تم نسخ رمز التتبّع.",copyError:"تم تحديد الرمز. انسخيه يدويًا.",receiptNote:"احتفظي برقم الطلب للرجوع إليه.",current:"الحالة الحالية",history:"تحديثات الطلب",unknown:"الحالة غير متاحة",statuses:{new:"تم استلام الطلب",confirmed:"تم تأكيد الطلب",preparing:"قيد التجهيز",shipped:"تم الشحن",completed:"تم التسليم",cancelled:"تم إلغاء الطلب"}},
+  en:{title:"Track your order",code:"Tracking code",label:"Tracking code or order number",hint:"You can find either one on your order receipt.",find:"Show status",close:"Close",loading:"Looking up your order…",missing:"No order matched this code. Check your receipt and try again.",invalid:"Enter the full code as shown on your receipt.",error:"Could not load the order status. Please try again.",copied:"Tracking code copied.",copyError:"The code is selected. Copy it manually.",receiptNote:"Keep the order number for your records.",current:"Current status",history:"Order updates",unknown:"Status unavailable",statuses:{new:"Order received",confirmed:"Order confirmed",preparing:"Preparing",shipped:"Shipped",completed:"Delivered",cancelled:"Cancelled"}},
+  he:{title:"מעקב אחר ההזמנה",code:"קוד מעקב",label:"קוד מעקב או מספר הזמנה",hint:"שניהם מופיעים באישור ההזמנה.",find:"הצגת סטטוס",close:"סגירה",loading:"מחפשים את ההזמנה…",missing:"לא נמצאה הזמנה. בדקי את הקוד באישור ההזמנה ונסי שוב.",invalid:"הזיני את הקוד המלא כפי שהוא מופיע באישור ההזמנה.",error:"לא ניתן לטעון את מצב ההזמנה. נא לנסות שוב.",copied:"קוד המעקב הועתק.",copyError:"הקוד מסומן. העתיקי אותו ידנית.",receiptNote:"שמרי את מספר ההזמנה לעיון בהמשך.",current:"מצב נוכחי",history:"עדכוני הזמנה",unknown:"הסטטוס אינו זמין",statuses:{new:"ההזמנה התקבלה",confirmed:"ההזמנה אושרה",preparing:"בהכנה",shipped:"נשלחה",completed:"נמסרה",cancelled:"בוטלה"}}
  };
  return translations[lang]||translations.ar;
+}
+
+let trackingLookup=0;
+
+function setTrackingMessage(message=""){
+ const status=$("trackOrderMessage");
+ status.textContent=message;
+ status.hidden=!message;
 }
 
 function openOrderTracking(code=""){
  const labels=trackingText();
  $("trackOrderTitle").textContent=labels.title;
  $("trackOrderLabel").textContent=labels.label;
+ $("trackOrderHint").textContent=labels.hint;
  $("trackOrderSubmit").textContent=labels.find;
- $("trackOrderClose").textContent=labels.close;
+ $("trackOrderClose").setAttribute("aria-label",labels.close);
  $("trackOrderCode").value=code;
  $("trackOrderResult").replaceChildren();
+ $("trackOrderSubmit").disabled=false;
+ trackingLookup++;
+ setTrackingMessage();
  const dialog=$("trackOrderDialog");
  if(!dialog.open)dialog.showModal();
  if(code)$("trackOrderForm").requestSubmit();
+}
+
+function renderTrackingResult(order,labels){
+ const result=$("trackOrderResult");
+ const status=document.createElement("section");
+ status.className="tracking-overview";
+ if(order.status==="cancelled")status.classList.add("tracking-cancelled");
+ const caption=document.createElement("span");
+ caption.textContent=labels.current;
+ const title=document.createElement("h3");
+ title.textContent=labels.statuses[order.status]||labels.unknown;
+ status.append(caption,title);
+ result.replaceChildren(status);
+
+ const history=Array.isArray(order.history)?order.history.slice().reverse():[];
+ if(!history.length&&order.created_at&&order.status==="new")history.push({status:order.status,changed_at:order.created_at});
+ if(!history.length)return;
+ const historyTitle=document.createElement("h3");
+ historyTitle.className="tracking-history-title";
+ historyTitle.textContent=labels.history;
+ const timeline=document.createElement("ol");
+ timeline.className="tracking-timeline";
+ for(const entry of history){
+  const row=document.createElement("li");
+  const label=document.createElement("strong");
+  label.textContent=labels.statuses[entry.status]||labels.unknown;
+  row.append(label);
+  const formatted=formatOrderDate(entry.changed_at);
+  if(formatted){
+   const moment=document.createElement("time");
+   moment.dateTime=entry.changed_at;
+   moment.textContent=formatted;
+   row.append(moment);
+  }
+  if(entry.note){
+   const note=document.createElement("p");
+   note.textContent=entry.note;
+   row.append(note);
+  }
+  timeline.append(row);
+ }
+ result.append(historyTitle,timeline);
 }
 
 async function lookupOrderTracking(event){
@@ -10519,34 +10589,29 @@ async function lookupOrderTracking(event){
  const labels=trackingText();
  const result=$("trackOrderResult");
  const button=$("trackOrderSubmit");
+ if(button.disabled)return;
  const code=$("trackOrderCode").value.trim();
+ const request=++trackingLookup;
+ result.replaceChildren();
  if(!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(code)){
-  result.textContent=labels.invalid;
+  setTrackingMessage(labels.invalid);
+  $("trackOrderCode").focus();
   return;
  }
  button.disabled=true;
- result.replaceChildren();
+ setTrackingMessage(labels.loading);
  try{
   const response=await getCustomerSupabase().rpc("espoza_track_order",{p_code:code});
+  if(request!==trackingLookup||!$("trackOrderDialog").open)return;
   if(response.error)throw response.error;
-  const order=response.data;
-  if(!order){result.textContent=labels.missing;return;}
-  const title=document.createElement("strong");
-  title.textContent=labels.statuses[order.status]||labels.statuses.new;
-  const timeline=document.createElement("ol");
-  for(const entry of order.history||[]){
-   const row=document.createElement("li");
-   row.textContent=(labels.statuses[entry.status]||labels.statuses.new)+" · "+new Date(entry.changed_at).toLocaleString(lang);
-   if(entry.note){
-    const note=document.createElement("p");
-    note.textContent=entry.note;
-    row.append(note);
-   }
-   timeline.append(row);
-  }
-  result.replaceChildren(title,timeline);
- }catch(_){result.textContent=labels.error;}
- finally{button.disabled=false;}
+  if(!response.data){setTrackingMessage(labels.missing);return;}
+  setTrackingMessage();
+  renderTrackingResult(response.data,labels);
+ }catch(_){
+  if(request===trackingLookup&&$("trackOrderDialog").open)setTrackingMessage(labels.error);
+ }finally{
+  if(request===trackingLookup)button.disabled=false;
+ }
 }
 
 let checkoutAttribution={};
@@ -10611,19 +10676,87 @@ async function recordStoreEvent(event){
 
 
 
+let checkoutStage=0;
+
+function checkoutFlowText(){
+ return {
+  ar:{steps:["بياناتك","التوصيل","المراجعة والتأكيد"],summary:"ملخّص الطلب",next:"متابعة للتوصيل",back:"الرجوع للبيانات",cart:"الرجوع للسلة",review:"مراجعة الطلب",confirm:"تأكيد الطلب",edit:"تعديل البيانات",name:"أدخلي اسمًا من حرفين على الأقل.",phone:"أدخلي رقم هاتف صالحًا مع اختيار مفتاح الدولة.",address:"أدخلي عنوانًا واضحًا للتوصيل.",saveError:"تعذّر تأكيد الطلب. أعيدي المحاولة بنفس البيانات.",stock:"الكمية المطلوبة غير متاحة. ارجعي للسلة وعدّلي القطع أو المقاسات."},
+  en:{steps:["Your details","Delivery","Review and confirm"],summary:"Order summary",next:"Continue to delivery",back:"Back to your details",cart:"Back to bag",review:"Review order",confirm:"Place order",edit:"Edit details",name:"Enter a name with at least two characters.",phone:"Enter a valid phone number with the correct country code.",address:"Enter a clear delivery address.",saveError:"Could not confirm your order. Retry with the same details.",stock:"The requested quantity is unavailable. Return to the bag to change the items or sizes."},
+  he:{steps:["הפרטים שלך","משלוח","סקירה ואישור"],summary:"סיכום ההזמנה",next:"המשך למשלוח",back:"חזרה לפרטים",cart:"חזרה לסל",review:"סקירת ההזמנה",confirm:"אישור ההזמנה",edit:"עריכת פרטים",name:"הזיני שם באורך שני תווים לפחות.",phone:"הזיני מספר טלפון תקין עם קידומת המדינה המתאימה.",address:"הזיני כתובת ברורה למשלוח.",saveError:"לא היה אפשר לאשר את ההזמנה. נסי שוב עם אותם פרטים.",stock:"הכמות המבוקשת אינה זמינה. חזרי לסל כדי לשנות את הפריטים או המידות."}
+ }[lang];
+}
+
+function showCheckoutFlowIssue(message="",field){
+ const issue=$("checkoutFlowIssue");
+ issue.textContent=message;
+ issue.hidden=!message;
+ if(field)$(field).focus?.();
+}
+
+function renderCheckoutStage(){
+ const labels=checkoutFlowText();
+ const steps=["checkoutContactStep","checkoutDeliveryStep","checkoutReviewStep"];
+ for(const [index,id] of steps.entries()){
+  const step=$(id);
+  step.textContent=labels.steps[index];
+  if(index===checkoutStage)step.setAttribute("aria-current","step");
+  else step.removeAttribute("aria-current");
+ }
+ $("checkoutSteps").setAttribute("aria-label",t().checkoutBtn);
+ $("checkoutStageTitle").textContent=labels.steps[checkoutStage];
+ $("checkoutSummaryTitle").textContent=labels.summary;
+ const contact=checkoutStage===0;
+ $("checkoutContactPane").hidden=!contact;
+ $("checkoutDeliveryPane").hidden=contact;
+ $("checkoutBack").textContent=contact?labels.cart:labels.back;
+ $("checkoutNext").textContent=labels.next;
+ $("checkoutNext").hidden=!contact;
+ $("sendOrderBtn").textContent=labels.review;
+ $("sendOrderBtn").hidden=contact;
+}
+
+function setCheckoutStage(stage,{focus=false}={}){
+ checkoutStage=stage;
+ showCheckoutFlowIssue();
+ renderCheckoutStage();
+ if(focus)$("checkoutStageTitle").focus();
+}
+
+function validCheckoutContact(){
+ const labels=checkoutFlowText();
+ showCheckoutFlowIssue();
+ if([...$("customerName").value.trim()].length<2){showCheckoutFlowIssue(labels.name,"customerName");return false;}
+ if(!normalizedCheckoutPhone($("customerPhone").value,$("orderCountryCode").value)){
+  showCheckoutFlowIssue(labels.phone,"customerPhone");
+  return false;
+ }
+ return $("orderEmail").reportValidity();
+}
+
 function reviewOrder(){
  if(orderSubmissionPending||!cart.length)return;
- if(!["customerName","customerPhone","customerAddress","orderCity"].every(id=>$(id).value.trim())){
-  alert(t().fill);
+ if(!validCheckoutContact()){setCheckoutStage(0);validCheckoutContact();return;}
+ if(!$("deliverySelect").reportValidity()||!$("orderCity").reportValidity())return;
+ if([...$("customerAddress").value.trim()].length<3){
+  showCheckoutFlowIssue(checkoutFlowText().address,"customerAddress");
   return;
  }
- if(!checkoutPhone()||!$("orderEmail").reportValidity())return;
  const dialog=$("orderConfirmation");
  if(dialog.open)return;
- $("orderConfirmTitle").textContent=lang==="en"?"Confirm your order?":lang==="he"?"לאשר את ההזמנה?":"هل تؤكدين الطلب؟";
- $("acceptOrder").textContent=lang==="en"?"Confirm order":lang==="he"?"אישור הזמנה":"تأكيد الطلب";
- $("declineOrder").textContent=lang==="en"?"I did not order":lang==="he"?"לא הזמנתי":"لم أطلب";
- $("orderConfirmTotal").textContent=$("totalPrice").textContent;
+ const labels=checkoutFlowText();
+ $("orderConfirmTitle").textContent=labels.steps[2];
+ $("acceptOrder").textContent=labels.confirm;
+ $("declineOrder").textContent=labels.edit;
+ const phone=normalizedCheckoutPhone($("customerPhone").value,$("orderCountryCode").value).phone;
+ const details=[
+  [$("nameLabel").textContent,$("customerName").value.trim()],
+  [$("phoneLabel").textContent,phone,"ltr"],
+  [$("deliveryLabel").textContent,[selectedDelivery().name,$("orderCity").value.trim(),$("customerAddress").value.trim()].filter(Boolean).join(" · ")],
+  [$("totalLabel").textContent,$("totalPrice").textContent]
+ ];
+ $("orderConfirmSummary").innerHTML=details.map(([label,value,direction="auto"])=>`<div><dt>${receiptEscape(label)}</dt><dd dir="${direction}">${receiptEscape(value)}</dd></div>`).join("");
+ $("checkoutDeliveryStep").removeAttribute("aria-current");
+ $("checkoutReviewStep").setAttribute("aria-current","step");
  dialog.returnValue="";
  dialog.showModal();
 }
@@ -10632,6 +10765,7 @@ let orderSubmissionPending=false;
 async function sendOrder(){
 if(orderSubmissionPending||!cart.length)return;
 orderSubmissionPending=true;
+showCheckoutFlowIssue();
 $("sendOrderBtn").disabled=true;
 try{
 const modelCounts=new Map();
@@ -10791,13 +10925,14 @@ if(!persistedOrderId){
 }
 savedReceipt={id:persistedOrderId,payload:orderPayload,storageKey:checkoutRequest.storageKey,trackingCode:saved.data?.tracking_code,createdAt:saved.data?.created_at};
 if(profileForOrder)customerHasPreviousOrders=true;
-try{await refreshSupabaseProducts();}catch(refreshError){console.warn("Order saved; product refresh will retry on next load:",refreshError);}
 }catch(error){
 console.warn("Order database save failed:",error);
-toast(error?.message||t().waOnly,"err");
+const labels=checkoutFlowText();
+const message=String(error?.message||"");
+const catalogIssues=[t().orderProductMissing,t().orderProductIdMissing,t().orderPriceChanged,t().orderColorUnavailable,t().orderSizeUnavailable];
+showCheckoutFlowIssue(/نفدت الكمية|المخزون/.test(message)?labels.stock:catalogIssues.includes(message)&&message?message:labels.saveError,"checkoutFlowIssue");
 return;
 }
-showOrderReceipt(savedReceipt.id,savedReceipt.payload,whatsappUrl,savedReceipt.trackingCode,savedReceipt.createdAt);
 
 
 
@@ -10811,12 +10946,11 @@ if(couponMessage)couponMessage.textContent="";
 saveCart();
 forgetCheckoutRequest(savedReceipt.storageKey);
 clearTimeout(window.__espozaCartSyncTimer);
-try{await syncCustomerCart();}catch(_){toast(t().cartSyncError);}
 updateCartBadge();
-
-closeModal(
-"orderModal"
-);
+closeModal("orderModal");
+showOrderReceipt(savedReceipt.id,savedReceipt.payload,whatsappUrl,savedReceipt.trackingCode,savedReceipt.createdAt);
+try{await syncCustomerCart();}catch(_){toast(t().cartSyncError);}
+try{await refreshSupabaseProducts();}catch(error){console.warn("Order saved; product refresh failed:",error);}
 }finally{
 orderSubmissionPending=false;
 $("sendOrderBtn").disabled=false;
@@ -11242,11 +11376,11 @@ function setupPublicWishes(){
 
 function renderEditorialLanguage(){
  const copy={
-  ar:["انتقلي إلى التشكيلة","التنقل الرئيسي","التشكيلة","وصل حديثًا","عن إسبوزا","أزياء نسائية","تسوّقي التشكيلة","عروض إسبوزا","الأكثر طلبًا","الصورة السابقة","الصورة التالية"],
-  en:["Skip to the collection","Main navigation","Collection","New arrivals","About Espoza","Womenswear","Shop the collection","Espoza offers","Best sellers","Previous image","Next image"],
-  he:["מעבר לקולקציה","ניווט ראשי","הקולקציה","חדש בחנות","על אספוזה","אופנת נשים","לחנות הקולקציה","מבצעי אספוזה","הנמכרים ביותר","לתמונה הקודמת","לתמונה הבאה"]
+  ar:["انتقلي إلى التشكيلة","التنقل الرئيسي","التشكيلة","وصل حديثًا","تتبّع الطلب","أزياء نسائية","تسوّقي التشكيلة","عروض إسبوزا","الأكثر طلبًا","الصورة السابقة","الصورة التالية"],
+  en:["Skip to the collection","Main navigation","Collection","New arrivals","Track order","Womenswear","Shop the collection","Espoza offers","Best sellers","Previous image","Next image"],
+  he:["מעבר לקולקציה","ניווט ראשי","הקולקציה","חדש בחנות","מעקב הזמנה","אופנת נשים","לחנות הקולקציה","מבצעי אספוזה","הנמכרים ביותר","לתמונה הקודמת","לתמונה הבאה"]
  }[lang];
- const ids=["storeSkip","storeNavShop","storeNavNew","storeNavStory","storeHeroKicker","storeHeroShop","storeOffersTitle","storeBestTitle"];
+ const ids=["storeSkip","storeNavShop","storeNavNew","storeNavTrack","storeHeroKicker","storeHeroShop","storeOffersTitle","storeBestTitle"];
  const [skip,navigation,shop,newItems,story,kicker,cta,offers,best,prev,next]=copy;
  [skip,shop,newItems,story,kicker,cta,offers,best].forEach((value,index)=>$(ids[index]).textContent=value);
  $("storeHeadLinks").setAttribute("aria-label",navigation);
@@ -11507,6 +11641,7 @@ if($("floatingCartBtn"))$("floatingCartBtn").setAttribute("aria-label",x.cart);
 
 if(typeof applyAssistantLanguage==="function")applyAssistantLanguage();
 /* Notify every independently-rendered storefront component that the active locale changed. */
+renderCheckoutStage();
 try{window.dispatchEvent(new CustomEvent("espoza:languagechange",{detail:{language:lang,direction:x.dir}}));}catch(_){}
 document.querySelectorAll("[data-espoza-language]").forEach(el=>{el.lang=lang;el.dir=x.dir;});
 
@@ -11573,7 +11708,7 @@ function renderMobileNavigation(){
  ["Home","Catalog","Cart","Wishlist","Account"].forEach((key,index)=>$("mobile"+key+"Label").textContent=labels[index]);
 }
 
-function selectMobileTab(tab){
+function selectMobileTab(tab,source){
  for(const button of $("mobileStoreNav").querySelectorAll("[data-store-tab]")){
   if(button.dataset.storeTab===tab)button.setAttribute("aria-current","true");
   else button.removeAttribute("aria-current");
@@ -11582,13 +11717,24 @@ function selectMobileTab(tab){
  else if(tab==="catalog")goCategory("all");
  else if(tab==="cart")openCartModal();
  else if(tab==="wishlist")scrollToWishlist();
- else if(tab==="account")openCustomerMenu();
+ else if(tab==="account")openCustomerMenu(source);
+}
+
+function setStoreLanguage(language){
+ if(!["ar","en","he"].includes(language)||lang===language)return;
+ lang=language;
+ const url=new URL(location.href);
+ if(url.searchParams.has("lang")){url.searchParams.set("lang",lang);history.replaceState(history.state,"",url);}
+ try{localStorage.setItem("espoza_lang",lang);}catch(_){}
+ applyLanguage();
+ refreshAllCounters();
+ ensureModalCloseButtons();
 }
 
 function setupEvents(){
  $("mobileStoreNav").addEventListener("click",event=>{
   const tab=event.target?.closest?.("[data-store-tab]");
-  if(tab)selectMobileTab(tab.dataset.storeTab);
+  if(tab)selectMobileTab(tab.dataset.storeTab,tab);
  });
  $("stockWaitlistForm").addEventListener("submit",submitStockWaitlist);
  $("storeVideoDialog").addEventListener("close",()=>{
@@ -11606,16 +11752,18 @@ function setupEvents(){
  $("analyticsAllow").addEventListener("click",()=>setAnalyticsPreference(true));
  $("analyticsDecline").addEventListener("click",()=>setAnalyticsPreference(false));
 
-$("langBtn").addEventListener("click",()=>{
- lang=lang==="ar"?"en":lang==="en"?"he":"ar";
- const url=new URL(location.href);
- if(url.searchParams.has("lang")){url.searchParams.set("lang",lang);history.replaceState(history.state,"",url);}
- try{localStorage.setItem("espoza_lang",lang);}catch(_){}
- applyLanguage();
- refreshAllCounters();
- ensureModalCloseButtons();
+$("langBtn").addEventListener("click",()=>setStoreLanguage(lang==="ar"?"en":lang==="en"?"he":"ar"));
+$("storeNavTrack").addEventListener("click",event=>{
+ if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+ event.preventDefault();
+ openOrderTracking();
 });
-
+$("checkoutNext").addEventListener("click",()=>{if(validCheckoutContact())setCheckoutStage(1,{focus:true});});
+$("checkoutBack").addEventListener("click",()=>{
+ if(checkoutStage===1){setCheckoutStage(0,{focus:true});return;}
+ closeModal("orderModal",false);
+ openCartModal();
+});
 
 $("searchInput").addEventListener("input",renderProducts);
 $("shopBack").addEventListener("click",()=>goCategory("all"));
@@ -11636,6 +11784,7 @@ $("deliverySelect")
 $("sendOrderBtn").addEventListener("click",reviewOrder);
 $("trackOrderForm").addEventListener("submit",lookupOrderTracking);
 $("orderConfirmation").addEventListener("close",event=>{
+ renderCheckoutStage();
  if(event.currentTarget.returnValue==="confirm")sendOrder();
 });
 
@@ -12414,7 +12563,7 @@ applyAssistantLanguage();
 })();
 </script>
 <script src="./espoza-app.js" defer></script>
-<script src="./customer-sidebar.js?v=7" defer></script>
+<script src="./customer-sidebar.js?v=8" defer></script>
 
 <script id="espoza-turnstile-client">
 (function(){

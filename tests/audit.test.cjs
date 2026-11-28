@@ -176,7 +176,7 @@ function checkoutContext(response,storedRequests=new Map()){
   setItem:(key,value)=>storedRequests.set(key,value),
   removeItem:key=>storedRequests.delete(key)
  };
- const c=context(shop,['getCheckoutRequest','forgetCheckoutRequest','normalizedCheckoutPhone','checkoutPhone','sendOrder'],{
+ const c=context(shop,['getCheckoutRequest','forgetCheckoutRequest','normalizedCheckoutPhone','checkoutPhone','checkoutFlowText','showCheckoutFlowIssue','sendOrder'],{
   checkoutRequestKeys:new Map(),crypto:require('node:crypto').webcrypto,TextEncoder,sessionStorage,
   checkoutAttribution:{first_touch:"direct",last_touch:"direct"},
   orderSubmissionPending:false,cart:[{name:'Dress',qty:1,price:100,size:'40'}],cartModelKey:()=> 'p',
@@ -205,6 +205,7 @@ test('checkout failure retains the cart and the request ID for a retry after rel
  assert.equal(first.$('sendOrderBtn').disabled,false);
  assert.equal(first.openedWindows.length,0);
  assert.equal(first.receipts.length,0);
+ assert.match(first.$("checkoutFlowIssue").textContent,/تعذّر تأكيد الطلب/);
  assert.equal(storedRequests.size,1);
 
  const retry=checkoutContext({data:{id:'qa-order',tracking_code:'qa-tracking',created_at:'2026-11-28T00:00:00Z'}},storedRequests);
