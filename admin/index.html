@@ -259,12 +259,37 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 /* ===== Security gate ===== */
 #authGate{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#431321,#641f34)}
 #authGate.hidden{display:none}.auth-card{width:min(430px,100%);background:#fff;border-radius:20px;padding:30px;box-shadow:0 25px 80px rgba(0,0,0,.35)}.auth-card h1{margin:0;color:var(--wine);font-family:"Playfair Display",serif}.auth-card p{color:var(--muted);font-size:13px;line-height:1.8;margin:8px 0 20px}.auth-card label{display:block;font-size:12px;font-weight:800;margin:10px 0 6px}.auth-card input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;outline:none}.auth-card input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(185,152,90,.12)}.auth-card button{width:100%;margin-top:14px}.auth-error{min-height:22px;color:var(--red);font-size:12px;margin-top:10px;font-weight:700}.auth-lock{font-size:11px;color:var(--muted);margin-top:8px}
+#adminOrderDialog,#variantInventoryDialog,#productVideoDialog,#productImportDialog,#adminSecurityDialog{width:min(700px,94vw);max-height:90vh;overflow:auto;padding:18px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:16px}
+#adminOrderDialog::backdrop,#variantInventoryDialog::backdrop,#productVideoDialog::backdrop,#productImportDialog::backdrop,#adminSecurityDialog::backdrop{background:rgba(18,7,11,.62)}
+#adminOrderSnapshot dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 12px;overflow-wrap:anywhere}
+#adminOrderSnapshot dd{margin:0}
+#adminOrderSnapshot .receipt-items{width:100%}
+#adminFulfillmentForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
+#adminFulfillmentForm[hidden]{display:none}
+#adminFulfillmentForm label{display:grid;gap:5px}
+#adminFulfillmentForm .panel-head{grid-column:1/-1}
+@media print{
+ body.print-admin-order *{visibility:hidden}
+ body.print-admin-order #adminOrderDialog,body.print-admin-order #adminOrderSnapshot,body.print-admin-order #adminOrderSnapshot *{visibility:visible}
+ body.print-admin-order #adminOrderDialog{position:absolute;inset:0;width:100%;max-height:none;border:0;padding:0}
+ body.print-admin-order #adminOrderDialog::backdrop{display:none}
+ body.print-admin-order #adminFulfillmentForm,body.print-admin-order #adminOrderDialog>.panel-head{display:none}
+}
+.pcard-actions{flex-wrap:wrap}
+.product-editorial{margin:14px 0;padding:10px;border:1px solid var(--line);border-radius:10px}
+.editorial-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:10px 0;border:1px solid var(--line)}
+.editorial-fields p{grid-column:1/-1}
+.editorial-fields label{display:grid;gap:4px}
+#productVideoPreview{display:block;width:100%;max-height:50dvh;background:#431321}
+#productVideoPreview[hidden]{display:none}
+#productVideoForm label{display:block;margin:8px 0}
 </style>
 <style id="customer-reviews-admin-style">.review-admin-summary{margin:0 0 14px;padding:10px 13px;background:var(--cream);border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:700;color:var(--wine)}.review-admin-card .pcard-body{display:flex;flex-direction:column;gap:8px}.review-admin-stars{color:var(--gold);letter-spacing:2px}.review-admin-card p{font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.review-active{color:var(--green);font-weight:700}.review-hidden{color:var(--muted);font-weight:700}#adminLanguageSelect{min-width:112px;background:#fff}</style>
+<link rel="stylesheet" href="./admin-design.css?v=1">
 </head>
-<body>
+<body class="admin-editorial">
 
-<div id="authGate"><div class="auth-card"><div style="font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:800">ESPOZA FASHION</div><h1>لوحة التحكم</h1><p>الدخول محمي بحساب Supabase المصرّح له فقط. لا يمكن فتح بيانات المتجر أو تعديلها بدون جلسة موثّقة وصلاحية مدير.</p><form id="adminLoginForm" autocomplete="on"><label for="adminEmail">البريد الإلكتروني</label><input id="adminEmail" type="email" value="ywsfjrt84@gmail.com" autocomplete="username" readonly required><label for="adminPassword">كلمة المرور</label><input id="adminPassword" type="password" autocomplete="current-password" required><button class="btn primary" id="adminLoginBtn" type="submit">دخول آمن</button><div class="auth-error" id="adminLoginError"></div><div class="auth-lock" id="adminLoginLock"></div></form><button type="button" class="btn" id="adminForgotPasswordBtn" onclick="resetAdminPassword()">نسيت كلمة المرور؟</button><section id="adminRecoveryPanel" hidden><h2 style="margin:18px 0 8px;font-size:20px">تعيين كلمة مرور جديدة</h2><p style="font-size:13px;color:var(--muted)">أدخل كلمة مرور جديدة لحساب مدير Espoza Fashion.</p><form id="adminRecoveryForm"><label for="adminNewPassword">كلمة المرور الجديدة</label><input id="adminNewPassword" type="password" minlength="8" autocomplete="new-password" required><label for="adminConfirmPassword">تأكيد كلمة المرور</label><input id="adminConfirmPassword" type="password" minlength="8" autocomplete="new-password" required><button class="btn primary" id="adminRecoveryBtn" type="submit">حفظ كلمة المرور</button><div class="auth-error" id="adminRecoveryError"></div></form></section></div></div><div class="shell" inert>
+<div id="authGate"><div class="auth-card"><div style="font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:800">ESPOZA FASHION</div><h1>لوحة التحكم</h1><p>الدخول محمي بحساب Supabase المصرّح له فقط. لا يمكن فتح بيانات المتجر أو تعديلها بدون جلسة موثّقة وصلاحية مدير.</p><form id="adminLoginForm" autocomplete="on"><label for="adminEmail">البريد الإلكتروني</label><input id="adminEmail" type="email" value="ywsfjrt84@gmail.com" autocomplete="username" readonly required><label for="adminPassword">كلمة المرور</label><input id="adminPassword" type="password" autocomplete="current-password" required><button class="btn primary" id="adminLoginBtn" type="submit">دخول آمن</button><div class="auth-error" id="adminLoginError"></div><div class="auth-lock" id="adminLoginLock"></div></form><button type="button" class="btn" id="adminForgotPasswordBtn" onclick="resetAdminPassword()">نسيت كلمة المرور؟</button><section id="adminRecoveryPanel" hidden><h2 style="margin:18px 0 8px;font-size:20px">تعيين كلمة مرور جديدة</h2><p style="font-size:13px;color:var(--muted)">أدخل كلمة مرور جديدة لحساب مدير Espoza Fashion.</p><form id="adminRecoveryForm"><label for="adminNewPassword">كلمة المرور الجديدة</label><input id="adminNewPassword" type="password" minlength="8" autocomplete="new-password" required><label for="adminConfirmPassword">تأكيد كلمة المرور</label><input id="adminConfirmPassword" type="password" minlength="8" autocomplete="new-password" required><button class="btn primary" id="adminRecoveryBtn" type="submit">حفظ كلمة المرور</button><div class="auth-error" id="adminRecoveryError"></div></form></section><form id="adminMfaForm" hidden><label for="adminMfaFactor">جهاز المصادقة</label><select id="adminMfaFactor"></select><label for="adminMfaCode">رمز المصادقة</label><input id="adminMfaCode" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" dir="ltr" required><button id="adminMfaVerify" type="submit">تحقق</button><button id="adminMfaCancel" type="button">العودة إلى الدخول</button><p id="adminMfaError" role="status"></p></form></div></div><div class="shell" inert>
 
   <aside class="sidebar" id="sidebar">
     <div class="brand">
@@ -275,6 +300,9 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
       <button class="nav-btn active" data-page="dashboard"><span class="ico">◆</span> نظرة عامة</button>
       <button class="nav-btn" data-page="carts"><span class="ico">◆</span> السلات المتروكة</button>
       <button class="nav-btn" data-page="orders"><span class="ico">◆</span> الطلبات</button>
+      <button class="nav-btn" data-page="waitlist"><span class="ico">◆</span> انتظار التوفر</button>
+      <button class="nav-btn" data-page="waitlist">انتظار التوفر</button>
+      <button class="nav-btn" data-page="sources"><span class="ico">◆</span> مصادر الزبائن</button>
       <button class="nav-btn" data-page="products"><span class="ico">◆</span> المنتجات</button>
       <button class="nav-btn" data-page="categories"><span class="ico">◆</span> الأقسام والتصنيفات</button>
       <button class="nav-btn" data-page="coupons"><span class="ico">◆</span> كوبونات الخصم</button>
@@ -310,6 +338,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
     <nav class="mobile-admin-nav" id="mobileAdminNav" aria-label="أقسام لوحة التحكم" style="display:flex">
       <button class="nav-btn active" data-page="dashboard">نظرة عامة</button>
       <button class="nav-btn" data-page="orders">الطلبات</button>
+      <button class="nav-btn" data-page="sources">مصادر الزبائن</button>
       <button class="nav-btn" data-page="products">المنتجات</button>
       <button class="nav-btn" data-page="categories">الأقسام</button>
       <button class="nav-btn" data-page="coupons">الكوبونات</button>
@@ -328,10 +357,25 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
       <!-- DASHBOARD -->
       <section id="page-dashboard">
         <div class="stats" id="statCards"></div>
+        <div class="panel">
+          <div class="panel-head"><h3>المخزون المنخفض</h3>
+            <form id="lowStockSettings"><label>حد التنبيه <input id="lowStockThreshold" type="number" min="0" max="999" step="1" required inputmode="numeric"></label>
+             <button class="btn sm" id="saveLowStockThreshold" type="submit">حفظ حد التنبيه</button></form>
+          </div>
+          <p id="lowStockStatus" class="panel-head" role="status"></p>
+          <div class="table-wrap"><table><thead><tr><th>المنتج</th><th>المقاس</th><th>اللون</th><th>المتبقي</th></tr></thead><tbody id="lowStockRows"></tbody></table></div>
+        </div>
+        <div class="panel"><div class="panel-head"><h3>استهلاك Supabase</h3></div>
+          <div class="panel-head">
+            <div><label for="databaseUsageMeter">قاعدة البيانات</label> <meter id="databaseUsageMeter" min="0" max="1" high=".7" optimum="0"></meter> <b id="databaseUsageNumbers" dir="ltr">—</b><p id="databaseUsageWarning" hidden>تجاوز 70% من الحد المجاني.</p></div>
+            <div><label for="storageUsageMeter">الملفات</label> <meter id="storageUsageMeter" min="0" max="1" high=".7" optimum="0"></meter> <b id="storageUsageNumbers" dir="ltr">—</b><p id="storageUsageWarning" hidden>تجاوز 70% من الحد المجاني.</p></div>
+          </div>
+        </div>
 
         <div class="panel">
           <div class="panel-head">
             <div class="panel-title">أحدث الطلبات</div>
+            <button id="adminOrderNotifications" type="button" class="btn sm">تفعيل تنبيهات الطلبات</button>
             <button class="btn sm" onclick="goPage('orders')">عرض الكل</button>
           </div>
           <div class="table-wrap"><table>
@@ -346,16 +390,108 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
         <div class="panel">
           <div class="panel-head">
             <div class="filters" id="orderFilters"></div>
-            <div class="search-wrap"><span class="ico">⌕</span><input class="search-input" id="orderSearch" placeholder="بحث بالاسم أو الهاتف…"></div>
+            <div class="search-wrap"><span class="ico">⌕</span><input class="search-input" id="orderSearch" aria-label="بحث الطلبات" placeholder="رقم الطلب أو الاسم أو الهاتف…"></div>
             <button class="btn" id="refreshOrdersBtn" type="button">تحديث الطلبات</button>
           </div>
           <p id="ordersRefreshStatus" role="status" hidden></p>
+          <div class="panel-head">
+            <label>من <input id="orderFrom" type="date"></label>
+            <label>إلى <input id="orderTo" type="date"></label>
+            <label>المنطقة <select id="orderRegion" class="status-select"><option value="">الكل</option></select></label>
+            <label>المصدر <select id="orderSource" class="status-select"><option value="">الكل</option></select></label>
+            <button type="button" id="exportOrders" class="btn">تصدير CSV</button>
+          </div>
           <div class="table-wrap"><table>
             <thead><tr>
-              <th>العميل</th><th>الهاتف</th><th>المنتج</th><th>اللون/المقاس</th><th>المنطقة</th><th>المجموع</th><th>الحالة</th><th>التاريخ</th><th></th>
+              <th>رقم الطلب</th><th>العميل</th><th>الهاتف</th><th>المنتج</th><th>اللون/المقاس</th><th>المنطقة</th><th>المجموع</th><th>الحالة</th><th>التاريخ</th><th>المصدر</th><th></th>
             </tr></thead>
-            <tbody id="ordersBody"><tr><td colspan="9" class="loading-row"><span class="spin"></span>جارٍ التحميل…</td></tr></tbody>
+            <tbody id="ordersBody"><tr><td colspan="11" class="loading-row"><span class="spin"></span>جارٍ التحميل…</td></tr></tbody>
           </table></div>
+        </div>
+      </section>
+
+      <dialog id="adminSecurityDialog" aria-labelledby="adminSecurityTitle">
+        <div class="panel-head"><h2 id="adminSecurityTitle">المصادقة الثنائية</h2><button id="closeAdminSecurity" class="btn">إغلاق</button></div>
+        <p id="adminTotpRegistered"></p>
+        <p id="adminSecurityStatus" role="status"></p>
+        <button class="btn" id="startAdminTotp" type="button">إضافة تطبيق مصادقة</button>
+        <form id="adminMfaSetupForm" hidden>
+          <p>امسحي الرمز في تطبيق المصادقة أو أدخلي المفتاح فيه، ثم أدخلي رمز التحقق الحالي.</p>
+          <img id="adminMfaQr" alt="رمز تسجيل تطبيق المصادقة" width="160" height="160">
+          <p><code id="adminMfaSecret" dir="ltr"></code></p>
+          <label>رمز المصادقة <input id="adminMfaSetupCode" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" dir="ltr" required></label>
+          <button class="btn" id="confirmAdminTotp" type="submit">تحقق</button>
+        </form>
+      </dialog>
+      <dialog id="productImportDialog" aria-labelledby="productImportTitle">
+        <div class="panel-head"><h2 id="productImportTitle">استيراد منتجات CSV</h2><button id="closeProductImport" class="btn">إغلاق</button></div>
+        <p>تُحفظ المنتجات الجديدة كمسودات بعد مراجعتها. الأعمدة المطلوبة أدناه.</p>
+        <code dir="ltr">name, sku, price, category</code>
+        <p><code dir="ltr">name_en, name_he, description, description_en, description_he, sizes, colors</code></p>
+        <label>ملف CSV <input id="productImportFile" type="file" accept=".csv,text/csv"></label>
+        <p id="productImportStatus" role="status"></p>
+        <div class="table-wrap"><table><thead><tr><th>المنتج</th><th>SKU</th><th>السعر</th><th>القسم</th></tr></thead><tbody id="productImportRows"></tbody></table></div>
+        <button id="confirmProductImport" class="btn" type="button" disabled>حفظ المسودات</button>
+      </dialog>
+      <dialog id="productVideoDialog" aria-labelledby="productVideoTitle">
+        <div class="panel-head"><h2 id="productVideoTitle">فيديو المنتج</h2><button id="closeProductVideo" class="btn">إغلاق</button></div>
+        <video id="productVideoPreview" controls playsinline preload="none" hidden></video>
+        <p id="productVideoStatus" role="status"></p>
+        <form id="productVideoForm" hidden>
+         <label>فيديو MP4 أو WebM <input id="productVideoFile" type="file" accept="video/mp4,video/webm"></label>
+         <div class="field-row"><label>العربية <input name="ar" maxlength="120"></label><label>English <input name="en" maxlength="120"></label><label>עברית <input name="he" maxlength="120"></label></div>
+         <label><input name="visible" type="checkbox"> نشر الفيديو في المتجر</label>
+         <div class="panel-head"><button type="submit" class="btn" id="saveProductVideo">حفظ الفيديو</button>
+          <button type="button" class="btn danger" id="archiveProductVideo" hidden>أرشفة الفيديو</button></div>
+        </form>
+      </dialog>
+      <dialog id="variantInventoryDialog" aria-labelledby="variantInventoryTitle">
+        <div class="panel-head"><h2 id="variantInventoryTitle">مخزون الألوان والمقاسات</h2><button id="closeVariantInventory" class="btn">إغلاق</button></div>
+        <p class="panel-head" id="variantInventoryStatus" role="status"></p>
+        <form id="variantInventoryForm">
+          <div class="table-wrap"><table><thead><tr><th>المقاس</th><th>اللون</th><th>الكمية</th></tr></thead><tbody id="variantInventoryBody"></tbody></table></div>
+          <div class="panel-head"><button class="btn" type="submit" id="saveVariantInventory">حفظ المخزون</button></div>
+          <h3>سجل حركة المخزون</h3><ol id="variantStockHistory"></ol>
+        </form>
+      </dialog>
+      <dialog id="adminOrderDialog" aria-labelledby="adminOrderTitle">
+        <div class="panel-head"><h2 id="adminOrderTitle">تفاصيل الطلب</h2><button id="closeAdminOrder" class="btn">إغلاق</button></div>
+        <div id="adminOrderSnapshot"></div>
+        <form id="adminFulfillmentForm">
+          <label>شركة التوصيل <input name="carrier" maxlength="120" class="search-input"></label>
+          <label>رقم الشحنة <input name="shipment_number" maxlength="120" class="search-input"></label>
+          <label>ملاحظة داخلية <textarea name="internal_note" maxlength="2000" class="search-input"></textarea></label>
+          <label>ملاحظة تظهر في التتبع <textarea name="customer_note" maxlength="1000" class="search-input"></textarea></label>
+          <div class="panel-head" id="adminOrderActions">
+            <button type="submit" class="btn">حفظ التفاصيل</button>
+            <button id="printAdminOrder" type="button" class="btn">طباعة / حفظ PDF</button>
+          </div>
+        </form>
+        <p id="adminFulfillmentStatus" role="status"></p>
+      </dialog>
+
+      <section id="page-waitlist" class="hidden"><div class="panel">
+        <div class="panel-head"><h3>طلبات انتظار التوفر</h3><button class="btn" type="button" id="refreshStockWaitlist">تحديث القائمة</button></div>
+        <p id="stockWaitlistAdminStatus" class="panel-head" role="status"></p>
+        <div class="table-wrap"><table><thead><tr><th>المنتج</th><th>اللون/المقاس</th><th>الهاتف</th><th>التاريخ</th><th>الحالة</th></tr></thead><tbody id="stockWaitlistAdminRows"></tbody></table></div>
+      </div></section>
+      <section id="page-sources" class="hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <label>من <input id="sourceReportFrom" type="date"></label>
+            <label>إلى <input id="sourceReportTo" type="date"></label>
+            <button class="btn" type="button" id="sourceReportRefresh">عرض التقرير</button>
+          </div>
+          <p class="panel-head">التواريخ حسب UTC</p>
+          <p class="panel-head" id="sourceReportStatus" role="status"></p>
+          <div class="table-wrap"><table><thead><tr><th>المصدر</th><th>جلسات الزيارة</th><th>مشاهدة منتج</th><th>إضافة للسلة</th><th>بدء الطلب</th><th>الطلبات</th><th>مبيعات الطلبات المسلّمة</th><th>الطلبات لكل 100 زيارة</th></tr></thead><tbody id="sourceReportBody"></tbody></table></div>
+        </div>
+        <div class="panel">
+          <div class="panel-head">
+            <label>القناة <select class="status-select" id="sourceLinkChannel"></select></label>
+            <input id="sourceChannelLink" class="search-input" readonly dir="ltr" aria-label="رابط القناة">
+            <button class="btn" type="button" id="copySourceLink">نسخ الرابط</button>
+          </div>
         </div>
       </section>
 
@@ -376,6 +512,8 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
             <div class="filters" id="productFilters"></div>
             <div style="display:flex;gap:10px;flex-wrap:wrap">
               <div class="search-wrap"><span class="ico">⌕</span><input class="search-input" id="productSearch" placeholder="بحث عن منتج…"></div>
+              <button class="btn" id="openProductImport" type="button">استيراد CSV</button>
+              <button class="btn" id="showArchivedProducts" type="button">سلة المحذوفات</button>
               <button class="btn primary" id="addProductBtn">+ منتج جديد</button>
             </div>
           </div>
@@ -430,6 +568,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
       </div></section>
       <section id="page-media" class="hidden"><div class="panel">
         <div class="panel-head"><div><div class="panel-title">مكتبة الصور والوسائط</div><div class="hint">رفع الصور وتنظيمها وإدارة النصوص البديلة. الأرشفة لا تحذف ملفات التخزين حتى لا تنكسر الروابط.</div></div><button class="btn primary" id="uploadMediaBtn">+ رفع صورة</button></div>
+        <button id="toggleArchivedMedia" type="button" class="btn">سلة المحذوفات</button>
         <div class="settings-grid"><div class="field"><label>تصفية حسب المجلد</label><select class="text-input" id="mediaFolderFilter"><option value="">كل المجلدات</option><option value="products">المنتجات</option><option value="sliders">السلايدر</option><option value="feedback">آراء الزبائن</option><option value="general">عام</option></select></div></div><div class="media-grid" id="mediaGrid"></div>
       </div></section>
       <section id="page-content" class="hidden"><div class="panel">
@@ -438,6 +577,31 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
       </div><div class="panel"><div class="panel-title">ملاحظات النشر</div><p class="hint">تنبيه دقة: جدول site_sections موجود لكنه فارغ حاليًا، وواجهة الزبائن لا تطبق إعداداته بعد. لذلك لن أعتبر تعديلات هذا الجدول منشورة للزبائن. المحتوى المرتبط فعليًا الآن هو المنتجات والأقسام النشطة والسلايدر والتقييمات ومفاتيح إعدادات المتجر التي تقرؤها الواجهة. ربط إظهار/إخفاء كل أقسام الصفحة يحتاج تعديلًا منفصلًا في واجهة الزبائن واختباره قبل تفعيله.</p></div></section>
       <!-- SETTINGS -->
       <section id="page-settings" class="hidden">
+        <div class="panel">
+          <div class="panel-head"><h3>عرض المتجر</h3><button class="btn" type="button" id="openAdminSecurity">المصادقة الثنائية</button></div>
+          <form id="storePresentationForm">
+            <div class="panel-head"><label><input type="checkbox" name="announcement_enabled"> إظهار شريط الإعلان</label>
+             <label>العربية <input name="ar" maxlength="140"></label><label>English <input name="en" maxlength="140"></label><label>עברית <input name="he" maxlength="140"></label>
+            </div>
+            <div class="panel-head"><label>فيديو مميز في الرئيسية <select name="hero_video"></select></label>
+             <label><input type="checkbox" name="reels_enabled"> عرض الفيديوهات القصيرة</label>
+            </div>
+            <div class="panel-head"><label>العنابي <input type="color" name="theme_wine"></label>
+              <label>الكريمي <input type="color" name="theme_cream"></label><label>اللمسة الذهبية <input type="color" name="theme_gold"></label>
+            </div>
+            <div class="panel-head"><button class="btn" type="submit" id="saveStorePresentation">حفظ إعدادات العرض</button><span id="storePresentationStatus" role="status"></span></div>
+          </form>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h3>دليل المقاسات حسب الوزن</h3></div>
+          <form id="sizeWeightForm">
+            <div class="panel-head"><label>أقل وزن (كغم) <input required type="number" step="any" min="1" max="500" id="sizeWeightMinimum"></label></div>
+            <div class="table-wrap"><table><thead><tr><th>الوزن حتى</th><th>المقاس</th><th></th></tr></thead><tbody id="sizeWeightRows"></tbody></table></div>
+            <div class="panel-head"><button class="btn" type="button" id="sizeWeightAdd">إضافة نطاق</button>
+             <button class="btn" type="submit" id="sizeWeightSave">حفظ دليل المقاسات</button>
+             <span id="sizeWeightStatus" role="status"></span></div>
+          </form>
+        </div>
         <div class="panel">
           <div class="panel-title" style="margin-bottom:16px">معلومات المتجر</div>
           <div class="settings-grid">
@@ -664,6 +828,107 @@ ADMIN_I18N["القدس (₪)"]=["Jerusalem (₪)","ירושלים (₪)"];
 ADMIN_I18N["الداخل (₪)"]=["Inside Israel (₪)","בתוך ישראל (₪)"];
 ADMIN_I18N["حفظ إعدادات المتجر"]=["Save store settings","שמירת הגדרות החנות"];
 
+Object.assign(ADMIN_I18N,{
+ "مصادر الزبائن":["Customer sources","מקורות לקוחות"],
+ "الزيارات والطلبات حسب آخر مصدر":["Visits and orders by last source","ביקורים והזמנות לפי המקור האחרון"],
+ "من":["From","מתאריך"],"إلى":["To","עד תאריך"],"عرض التقرير":["Show report","הצגת דוח"],
+ "المصدر":["Source","מקור"],"جلسات الزيارة":["Visit sessions","ביקורים"],"مشاهدة منتج":["Product view","צפייה במוצר"],
+ "إضافة للسلة":["Add to cart","הוספה לסל"],"بدء الطلب":["Checkout started","תחילת הזמנה"],
+ "مبيعات الطلبات المسلّمة":["Delivered-order sales","מכירות מהזמנות שנמסרו"],"الطلبات لكل 100 زيارة":["Orders per 100 visits","הזמנות לכל 100 ביקורים"],
+ "القناة":["Channel","ערוץ"],"رابط القناة":["Channel link","קישור לערוץ"],"نسخ الرابط":["Copy link","העתקת קישור"],
+ "مباشر":["Direct","ישיר"],"أخرى":["Other","אחר"],"دون مصدر":["Unattributed","ללא מקור"],
+ "اختاري فترة صحيحة.":["Choose a valid date range.","יש לבחור טווח תאריכים תקין."],
+ "تم نسخ الرابط.":["Link copied.","הקישור הועתק."],
+ "تفاصيل الطلب":["Order details","פרטי הזמנה"],"التفاصيل":["Details","פרטים"],"رقم الطلب":["Order number","מספר הזמנה"],
+ "رمز التتبع":["Tracking code","קוד מעקב"],"تصدير CSV":["Export CSV","ייצוא CSV"],
+ "شركة التوصيل":["Delivery carrier","חברת משלוחים"],"رقم الشحنة":["Shipment number","מספר משלוח"],
+ "ملاحظة داخلية":["Internal note","הערה פנימית"],"ملاحظة تظهر في التتبع":["Tracking note","הערת מעקב"],
+ "حفظ التفاصيل":["Save details","שמירת פרטים"],"طباعة / حفظ PDF":["Print / Save PDF","הדפסה / שמירה כ־PDF"],
+ "تم حفظ التفاصيل.":["Details saved.","הפרטים נשמרו."],"جارٍ تحميل التفاصيل…":["Loading details…","טוען פרטים…"],
+ "جديد":["New","חדשה"],"تم التواصل":["Contacted","נוצר קשר"],"قيد التجهيز":["Preparing","בהכנה"],
+ "تم الشحن":["Shipped","נשלחה"],"تم التسليم":["Delivered","נמסרה"],"ملغي":["Cancelled","בוטלה"]
+});
+
+Object.assign(ADMIN_I18N,{
+ "مخزون الألوان والمقاسات":["Size and color stock","מלאי לפי צבע ומידה"],
+ "المخزون":["Inventory","מלאי"],"المقاس":["Size","מידה"],"اللون":["Color","צבע"],"الكمية":["Quantity","כמות"],
+ "حفظ المخزون":["Save stock","שמירת מלאי"],"سجل حركة المخزون":["Stock movement history","היסטוריית מלאי"],
+ "تم حفظ المخزون":["Stock saved","המלאי נשמר"],"بيع":["Sale","מכירה"],"تعديل المخزون":["Stock adjustment","עדכון מלאי"],
+ "أضيفي مقاسًا ولونًا للمنتج أولًا.":["Add a size and a color first.","יש להוסיף מידה וצבע תחילה."],
+ "سلة المحذوفات":["Recycle bin","סל מחזור"],"استرجاع":["Restore","שחזור"],"نقل للمحذوفات":["Move to recycle bin","העברה לסל המחזור"],
+ "نُقل المنتج إلى سلة المحذوفات":["Product moved to the recycle bin","המוצר הועבר לסל המחזור"],
+ "تم استرجاع المنتج":["Product restored","המוצר שוחזר"]
+});
+
+Object.assign(ADMIN_I18N,{
+ "دليل المقاسات حسب الوزن":["Weight-based size guide","מדריך מידות לפי משקל"],"أقل وزن (كغم)":["Minimum weight (kg)","משקל מינימלי (ק״ג)"],
+ "الوزن حتى":["Weight up to","משקל עד"],"إضافة نطاق":["Add range","הוספת טווח"],
+ "حفظ دليل المقاسات":["Save size guide","שמירת מדריך מידות"],"تم حفظ دليل المقاسات.":["Size guide saved.","מדריך המידות נשמר."],
+ "أدخلي أوزانًا متزايدة ومقاسًا لكل نطاق.":["Enter increasing weights and a size for each range.","יש להזין משקלים עולים ומידה לכל טווח."]
+});
+
+Object.assign(ADMIN_I18N,{
+ "اسم المنتج بالعبرية":["Product name in Hebrew","שם המוצר בעברית"],"الوصف بالعبرية":["Description in Hebrew","תיאור בעברית"],
+ "محتوى المنتج ودليل المقاسات":["Product content and size chart","תוכן מוצר וטבלת מידות"],
+ "دليل القياسات":["Size chart","טבלת מידות"],"أكملي إطلالتك":["Complete the look","השלימי את המראה"],
+ "عنوان البحث":["Search title","כותרת חיפוש"],"وصف البحث":["Search description","תיאור חיפוש"],
+ "تفاصيل القماش":["Fabric details","פרטי בד"],"التصميم والخياطة":["Design and tailoring","עיצוב ותפירה"],"العناية والغسيل":["Care instructions","הוראות טיפול"],
+ "ضعي عناوين الأعمدة في السطر الأول، واستخدمي | للفصل بين القيم.":["Use column headers on the first line and | between values.","הזיני כותרות בשורה הראשונה והפרידי ערכים באמצעות |."]
+});
+
+Object.assign(ADMIN_I18N,{
+ "فيديو المنتج":["Product video","סרטון מוצר"],"الفيديو":["Video","סרטון"],"فيديو MP4 أو WebM":["MP4 or WebM video","סרטון MP4 או WebM"],
+ "نشر الفيديو في المتجر":["Publish video in the store","פרסום הסרטון בחנות"],"حفظ الفيديو":["Save video","שמירת הסרטון"],
+ "أرشفة الفيديو":["Archive video","העברת הסרטון לארכיון"],"تم حفظ الفيديو.":["Video saved.","הסרטון נשמר."],
+ "الفيديو مؤرشف. يمكنك استرجاعه بالحفظ.":["Video is archived. Save to restore it.","הסרטון בארכיון. שמרי כדי לשחזר אותו."]
+});
+
+Object.assign(ADMIN_I18N,{
+ "انتظار التوفر":["Stock waitlist","רשימת המתנה"],"طلبات انتظار التوفر":["Stock waitlist requests","בקשות המתנה למלאי"],
+ "طلبات التواصل عند توفر الخيارات":["Requests to be contacted when options return","בקשות לעדכון כשהאפשרות חוזרת למלאי"],
+ "تحديث القائمة":["Refresh list","רענון הרשימה"],"فتح واتساب":["Open WhatsApp","פתיחת WhatsApp"],
+ "بانتظار التوفر":["Waiting for stock","ממתין למלאי"],"لا يوجد طلب انتظار.":["No waitlist requests.","אין בקשות המתנה."]
+});
+
+Object.assign(ADMIN_I18N,{
+ "المخزون المنخفض":["Low stock","מלאי נמוך"],"حد التنبيه":["Alert threshold","סף התראה"],
+ "حفظ حد التنبيه":["Save threshold","שמירת סף"],"المتبقي":["Remaining","נותר"],
+ "استهلاك Supabase":["Supabase usage","שימוש ב־Supabase"],"قاعدة البيانات":["Database","מסד נתונים"],
+ "الملفات":["Files","קבצים"],"تجاوز 70% من الحد المجاني.":["Over 70% of the free quota.","מעל 70% מהמכסה החינמית."],
+ "مخزون المنتجات أعلى من حد التنبيه.":["Stock is above the alert threshold.","המלאי מעל סף ההתראה."],
+ "تم حفظ حد التنبيه.":["Threshold saved.","הסף נשמר."]
+});
+
+Object.assign(ADMIN_I18N,{
+ "عرض المتجر":["Store presentation","תצוגת החנות"],"إظهار شريط الإعلان":["Show announcement","הצגת הודעה"],
+ "فيديو مميز في الرئيسية":["Featured home video","סרטון נבחר בדף הבית"],"عرض الفيديوهات القصيرة":["Show short videos","הצגת סרטונים קצרים"],
+ "العنابي":["Burgundy","בורדו"],"الكريمي":["Cream","שמנת"],"اللمسة الذهبية":["Gold accent","נגיעת זהב"],
+ "حفظ إعدادات العرض":["Save presentation","שמירת תצוגה"],"تم حفظ إعدادات العرض.":["Presentation saved.","התצוגה נשמרה."]
+});
+
+Object.assign(ADMIN_I18N,{
+ "استيراد CSV":["Import CSV","ייבוא CSV"],"استيراد منتجات CSV":["Import CSV products","ייבוא מוצרים מ־CSV"],
+ "ملف CSV":["CSV file","קובץ CSV"],"حفظ المسودات":["Save drafts","שמירת טיוטות"],
+ "تُحفظ المنتجات الجديدة كمسودات بعد مراجعتها. الأعمدة المطلوبة أدناه.":["Review new products before saving them as drafts. Required columns appear below.","בדקי את המוצרים החדשים לפני שמירתם כטיוטות. עמודות החובה מופיעות למטה."]
+});
+
+Object.assign(ADMIN_I18N,{
+ "تفعيل تنبيهات الطلبات":["Enable order notifications","הפעלת התראות הזמנה"],"إيقاف تنبيهات الطلبات":["Disable order notifications","כיבוי התראות הזמנה"],
+ "متصفحك لا يدعم تنبيهات الطلبات.":["This browser does not support order notifications.","הדפדפן אינו תומך בהתראות הזמנה."],
+ "لم يُسمح بتنبيهات الطلبات.":["Notifications were not allowed.","לא ניתנה הרשאה להתראות."]
+});
+
+Object.assign(ADMIN_I18N,{
+ "المصادقة الثنائية":["Two-factor authentication","אימות דו-שלבי"],"جهاز المصادقة":["Authenticator","מאמת"],
+ "رمز المصادقة":["Authenticator code","קוד אימות"],"تحقق":["Verify","אימות"],"العودة إلى الدخول":["Back to sign-in","חזרה להתחברות"],
+ "المصادقة الثنائية مفعّلة.":["Two-factor authentication is enabled.","אימות דו-שלבי מופעל."],
+ "لم تُفعّل المصادقة الثنائية بعد.":["Two-factor authentication is off.","אימות דו-שלבי כבוי."],
+ "إضافة تطبيق مصادقة":["Add authenticator app","הוספת אפליקציית אימות"],
+ "تعذّر التحقق من الرمز. جرّبي الرمز الحالي من تطبيق المصادقة.":["Could not verify that code. Try the current code from your authenticator.","לא ניתן לאמת את הקוד. נסי את הקוד הנוכחי מהמאמת."]
+});
+
+ADMIN_I18N["التواريخ حسب UTC"]=["Dates use UTC","התאריכים לפי UTC"];
+
 const adminOriginalText=new WeakMap();
 const adminOriginalAttributes=new WeakMap();
 const adminLastText=new WeakMap();
@@ -716,6 +981,7 @@ adminLanguageObserver.observe(document.body,{subtree:true,childList:true,charact
 
 /* ===================== State ===================== */
 let orders = [], products = [], productImages = [], productSizes = [], productColors = [];
+let knownOrderIds = null;
 let feedbackRows = [];
 let customerReviewRows = [];
 let customerCarts = [], cartCustomers = [], cartsLoadError = "", cartsLoadedAt = null;
@@ -725,6 +991,8 @@ let productCatFilter = "all";
 let currentPage = "dashboard";
 
 const PAGE_META = {
+  waitlist:{title:"انتظار التوفر",sub:"طلبات التواصل عند توفر الخيارات"},
+  sources:{title:"مصادر الزبائن",sub:"الزيارات والطلبات حسب آخر مصدر"},
   dashboard:{title:"نظرة عامة", sub:"ملخص أداء المتجر اليوم"},
   carts:{title:"السلات المتروكة",sub:"متابعة السلات المحفوظة وغير النشطة"},
   orders:{title:"الطلبات", sub:"إدارة ومتابعة طلبات العملاء"},
@@ -740,7 +1008,7 @@ const PAGE_META = {
   settings:{title:"إعدادات المتجر", sub:"معلومات المتجر وحسابات التواصل"}
 };
 
-const STATUS_LABEL = {new:"جديد", confirmed:"مؤكد", shipped:"تم الشحن", completed:"مكتمل", cancelled:"ملغي"};
+const STATUS_LABEL = {new:"جديد", confirmed:"تم التواصل", preparing:"قيد التجهيز", shipped:"تم الشحن", completed:"تم التسليم", cancelled:"ملغي"};
 
 /* ===================== Helpers ===================== */
 function $(id){return document.getElementById(id)}
@@ -789,6 +1057,9 @@ function goPage(page){
   $("sidebar").classList.remove("open");
   if(page==="carts")refreshCarts();
   if(page==="orders")refreshOrders();
+  if(page==="sources")openSourceReport();
+  if(page==="waitlist")loadStockWaitlist();
+  if(page==="dashboard"&&adminAuthSession)loadAdminStockAndUsage();
 }
 $("menuBtn").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
 $("refreshBtn").addEventListener("click",loadAll);
@@ -800,6 +1071,7 @@ async function loadAll(){
   $("connText").textContent="جاري الاتصال…";
   try{
     await requireAdminSession();
+    loadAdminStockAndUsage();
     await Promise.all([loadOrders(), loadProducts(), loadSlider(), loadDeliveryAreas(), loadStoreSettings(), loadFeedback(), loadCustomerReviews(), refreshCarts(), loadCustomers(), loadCategories(), loadCoupons(), loadMedia(), loadSiteSections()]);
     $("connDot").classList.remove("off");
     $("connText").textContent="متصلة الآن";
@@ -860,26 +1132,44 @@ $("cartSearch").addEventListener("input",renderCarts);
 $("cartAgeFilter").addEventListener("change",renderCarts);
 setInterval(()=>{if(currentPage==="carts")renderCarts();},60000);
 
-let ordersLoad=null;
+function orderNotificationsEnabled(){
+  try{return localStorage.getItem("espoza_admin_order_notifications")==="yes";}catch(_){return false;}
+}
+
+function renderOrderNotificationButton(){
+  $("adminOrderNotifications").textContent=orderNotificationsEnabled()?"إيقاف تنبيهات الطلبات":"تفعيل تنبيهات الطلبات";
+}
+
+$("adminOrderNotifications").addEventListener("click",async()=>{
+  if(!adminAuthSession)return;
+  if(orderNotificationsEnabled()){
+    localStorage.removeItem("espoza_admin_order_notifications");
+    renderOrderNotificationButton();
+    return;
+  }
+  if(!("Notification" in window)){toast("متصفحك لا يدعم تنبيهات الطلبات.","err");return;}
+  let permission;
+  try{permission=await Notification.requestPermission();}catch(_){permission=null;}
+  if(permission!=="granted"){toast("لم يُسمح بتنبيهات الطلبات.","err");return;}
+  localStorage.setItem("espoza_admin_order_notifications","yes");
+  renderOrderNotificationButton();
+});
+
+async function notifyAdminOrder(order){
+  if(!document.hidden||!orderNotificationsEnabled()||!("Notification" in window)||Notification.permission!=="granted")return;
+  const title=adminLanguage==="en"?"Espoza Fashion · New order":adminLanguage==="he"?"Espoza Fashion · הזמנה חדשה":"Espoza Fashion · طلب جديد";
+  const options={body:"#"+String(order.id).slice(0,8),tag:"espoza-admin-"+order.id};
+  try{
+    const registration=await navigator.serviceWorker?.getRegistration(location.href);
+    if(registration&&new URL(registration.scope).pathname.includes("/admin/"))await registration.showNotification(title,options);
+    else new Notification(title,options);
+  }catch(_){}
+}
+
+let orderLoadInFlight;
 function loadOrders(){
-  if(ordersLoad)return ordersLoad;
-  ordersLoad=sb.from("orders")
-    .select("id,customer_name,phone,region,address,items,total,status,notes,created_at")
-    .order("created_at",{ascending:false})
-    .then(({data,error})=>{
-      if(error)throw error;
-      orders=(data||[]).map(o=>{
-        const first=Array.isArray(o.items)?o.items[0]:null;
-        return {
-          ...o,
-          total_price:o.total,
-          product_name:first?.name||first?.product_name||"—",
-          selected_color:first?.color||first?.selected_color||"—",
-          selected_size:first?.size||first?.selected_size||"—"
-        };
-      });
-    }).finally(()=>{ordersLoad=null;});
-  return ordersLoad;
+  if(!orderLoadInFlight)orderLoadInFlight=readAdminOrders().finally(()=>{orderLoadInFlight=null;});
+  return orderLoadInFlight;
 }
 
 async function refreshOrders(){
@@ -903,6 +1193,47 @@ async function refreshOrders(){
   }
 }
 $("refreshOrdersBtn").addEventListener("click",refreshOrders);
+
+async function readAdminOrders(){
+  const data=[];
+  const sources=new Map();
+  for(let offset=0;;offset+=500){
+    const page=await sb.from("orders")
+      .select("id,customer_name,phone,region,address,items,subtotal,discount,delivery_fee,total,status,notes,created_at")
+      .order("created_at",{ascending:false}).order("id",{ascending:false}).range(offset,offset+499);
+    if(page.error)throw page.error;
+    const rows=page.data||[];
+    if(rows.length){
+      const attribution=await sb.rpc("espoza_admin_order_sources",{p_order_ids:rows.map(row=>row.id)});
+      if(!attribution.error){
+        for(const source of attribution.data||[])sources.set(source.order_id,source.channel);
+      }
+      data.push(...rows);
+    }
+    if(rows.length<500)break;
+  }
+  const incoming = (data||[]).map(o=>{
+    const first = Array.isArray(o.items) ? o.items[0] : null;
+    return {
+      ...o,
+      channel:sources.get(o.id)||"unattributed",
+      total_price: o.total,
+      product_name: first?.name || first?.product_name || "—",
+      selected_color: first?.color || first?.selected_color || "—",
+      selected_size: first?.size || first?.selected_size || "—"
+    };
+  });
+  const incomingIds = new Set(incoming.map(o=>String(o.id)));
+  if(knownOrderIds!==null){
+    const newOrders=incoming.filter(o=>!knownOrderIds.has(String(o.id)));
+    newOrders.forEach(o=>{
+      toast("طلب جديد #"+String(o.id||"").slice(0,8)+" من "+(o.customer_name||"زبونة")+" — ₪"+money(o.total));
+      notifyAdminOrder(o);
+    });
+  }
+  knownOrderIds=incomingIds;
+  orders = incoming;
+}
 async function loadProducts(){
   const {data,error} = await sb.from("products").select("*").order("created_at",{ascending:false});
   if(error) throw error;
@@ -969,6 +1300,7 @@ function renderDashboard(){
   const activeProducts = products.filter(p=>p.is_active!==false).length;
   const registeredAccounts = authAccountsLoaded ? authAccounts.length : customerProfiles.length;
 
+  renderOrderNotificationButton();
   $("statCards").innerHTML = `
     <div class="stat-card"><div class="stat-label">إجمالي الطلبات</div><div class="stat-value">${totalOrders}</div><div class="stat-note">منذ إنشاء المتجر</div></div>
     <div class="stat-card"><div class="stat-label">طلبات جديدة</div><div class="stat-value">${newOrders}</div><div class="stat-note">بانتظار المتابعة</div></div>
@@ -991,9 +1323,50 @@ function renderDashboard(){
     </tr>`).join("") : `<tr><td colspan="5"><div class="empty"><span class="big">🗂️</span>لا توجد طلبات بعد</div></td></tr>`;
 }
 
+async function loadAdminStockAndUsage(){
+  const body=$("lowStockRows");
+  const status=$("lowStockStatus");
+  try{
+    const {data,error}=await sb.rpc("espoza_admin_stock_and_usage");
+    if(error||!data)throw error||new Error("تعذّر تحميل المؤشرات.");
+    $("lowStockThreshold").value=data.threshold;
+    body.innerHTML=(data.stock||[]).map(row=>`<tr><td>${esc(row.name)}</td><td>${esc(row.size||"—")}</td><td>${esc(row.color||"—")}</td><td>${esc(row.stock)}</td></tr>`).join("");
+    status.textContent=data.stock?.length?"":"مخزون المنتجات أعلى من حد التنبيه.";
+    for(const [key,bytes,limit] of [["database",data.database_bytes,500000000],["storage",data.storage_bytes,1000000000]]){
+      const ratio=Number(bytes)/limit;
+      $(key+"UsageMeter").value=Math.max(0,Math.min(1,ratio));
+      $(key+"UsageNumbers").textContent=new Intl.NumberFormat(adminLanguage,{maximumFractionDigits:1}).format(bytes/1000000)+" / "+(limit/1000000)+" MB";
+      $(key+"UsageWarning").hidden=ratio<.7;
+    }
+  }catch(error){
+    body.replaceChildren();
+    status.textContent=friendlyError(error);
+    for(const key of ["database","storage"]){
+      $(key+"UsageMeter").removeAttribute("value");
+      $(key+"UsageNumbers").textContent="—";
+      $(key+"UsageWarning").hidden=true;
+    }
+  }
+}
+
+$("lowStockSettings").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const threshold=$("lowStockThreshold").valueAsNumber;
+  const button=$("saveLowStockThreshold");
+  if(!Number.isInteger(threshold)||threshold<0||threshold>999)return;
+  button.disabled=true;
+  try{
+    const {error}=await sb.from("store_settings").upsert({key:"stock_low_threshold",value:threshold},{onConflict:"key"});
+    if(error)throw error;
+    await loadAdminStockAndUsage();
+    toast("تم حفظ حد التنبيه.");
+  }catch(error){toast(friendlyError(error),"err");}
+  finally{button.disabled=false;}
+});
+
 /* ===================== Orders ===================== */
 function renderOrderFilters(){
-  const statuses = ["all","new","confirmed","shipped","completed","cancelled"];
+  const statuses = ["all",...Object.keys(STATUS_LABEL)];
   $("orderFilters").innerHTML = statuses.map(s=>`
     <button class="chip-filter ${orderStatusFilter===s?"active":""}" data-status="${s}">
       ${s==="all"?"الكل":STATUS_LABEL[s]}
@@ -1002,15 +1375,41 @@ function renderOrderFilters(){
     b.addEventListener("click",()=>{orderStatusFilter=b.dataset.status; renderOrders();});
   });
 }
+function filteredOrders(){
+  const q=$("orderSearch").value.trim().toLowerCase();
+  const region=$("orderRegion").value;
+  const source=$("orderSource").value;
+  const start=$("orderFrom").value?new Date($("orderFrom").value+"T00:00"):null;
+  const end=$("orderTo").value?new Date($("orderTo").value+"T00:00"):null;
+  if(end)end.setDate(end.getDate()+1);
+  return orders.filter(order=>{
+    if(orderStatusFilter!=="all"&&(order.status||"new")!==orderStatusFilter)return false;
+    if(region&&order.region!==region)return false;
+    if(source&&(order.channel||"unattributed")!==source)return false;
+    if(start||end){
+      const date=new Date(order.created_at);
+      if(!order.created_at||!Number.isFinite(date.getTime())||(start&&date<start)||(end&&date>=end))return false;
+    }
+    return !q||[order.id,order.customer_name,order.phone].some(value=>String(value||"").toLowerCase().includes(q));
+  });
+}
+
 function renderOrders(){
   renderOrderFilters();
-  const q = ($("orderSearch").value||"").trim().toLowerCase();
-  let list = orders.slice();
-  if(orderStatusFilter!=="all") list = list.filter(o=>(o.status||"new")===orderStatusFilter);
-  if(q) list = list.filter(o=> String(o.customer_name||"").toLowerCase().includes(q) || String(o.phone||"").includes(q));
+  const regionSelect=$("orderRegion");
+  const selectedRegion=regionSelect.value;
+  const regions=[...new Set(orders.map(order=>order.region).filter(Boolean))].sort();
+  regionSelect.innerHTML='<option value="">الكل</option>'+regions.map(region=>`<option value="${esc(region)}">${esc(region)}</option>`).join("");
+  if(regions.includes(selectedRegion))regionSelect.value=selectedRegion;
+  const sourceSelect=$("orderSource");
+  if(sourceSelect.options.length<=1){
+    sourceSelect.append(...[...SOURCE_CHANNELS,"unattributed"].map(source=>new Option(SOURCE_LABELS[source],source)));
+  }
+  const list=filteredOrders();
 
   $("ordersBody").innerHTML = list.length ? list.map(o=>`
     <tr class="row-hover">
+      <td class="mono" dir="ltr">${esc(o.id||"—")}</td>
       <td><div class="tname">${esc(o.customer_name||"—")}</div><div class="tsub">${esc(o.address||"")}</div></td>
       <td class="mono">${esc(o.phone||"—")}</td>
       <td>${esc(o.product_name||"—")}</td>
@@ -1023,10 +1422,209 @@ function renderOrders(){
         </select>
       </td>
       <td class="tsub">${fmtDate(o.created_at)}</td>
-      <td>${o.notes?`<button class="btn sm" onclick="alert(this.dataset.note)" data-note="${esc(o.notes||"")}">ملاحظات</button>`:""}</td>
-    </tr>`).join("") : `<tr><td colspan="9"><div class="empty"><span class="big">🗂️</span>لا توجد طلبات مطابقة</div></td></tr>`;
+      <td>${SOURCE_LABELS[o.channel]||SOURCE_LABELS.unattributed}</td>
+      <td><button type="button" class="btn sm" data-order-id="${esc(o.id)}">التفاصيل</button></td>
+    </tr>`).join("") : `<tr><td colspan="11"><div class="empty"><span class="big">🗂️</span>لا توجد طلبات مطابقة</div></td></tr>`;
 }
 $("orderSearch").addEventListener("input",renderOrders);
+for(const id of ["orderFrom","orderTo","orderRegion","orderSource"])$(id).addEventListener("change",renderOrders);
+$("ordersBody").addEventListener("click",event=>{
+  const button=event.target?.closest?.("[data-order-id]");
+  if(button)openAdminOrder(button.dataset.orderId);
+});
+$("closeAdminOrder").addEventListener("click",()=>$("adminOrderDialog").close());
+$("printAdminOrder").addEventListener("click",()=>{
+  document.body.classList.add("print-admin-order");
+  try{window.print();}finally{document.body.classList.remove("print-admin-order");}
+});
+$("exportOrders").addEventListener("click",exportVisibleOrders);
+$("adminFulfillmentForm").addEventListener("submit",saveAdminOrderDetails);
+
+function orderCsvCell(value){
+  const text=String(value??"");
+  const safe=/^[\s]*[=+\-@\t\r\n]/.test(text)?"'"+text:text;
+  return '"'+safe.replaceAll('"','""')+'"';
+}
+
+function exportVisibleOrders(){
+  const rows=[["رقم الطلب","الاسم","الهاتف","المنطقة","العنوان","الحالة","تاريخ الطلب","الإجمالي","المصدر"]];
+  for(const order of filteredOrders()){
+    rows.push([order.id,order.customer_name,order.phone,order.region,order.address,STATUS_LABEL[order.status]||order.status,order.created_at,order.total,SOURCE_LABELS[order.channel]||SOURCE_LABELS.unattributed]);
+  }
+  const csv="\uFEFF"+rows.map(row=>row.map(orderCsvCell).join(",")).join("\r\n");
+  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  const link=document.createElement("a");
+  link.href=url;
+  link.download="espoza-orders.csv";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function renderAdminOrderSnapshot(order,details){
+  const items=Array.isArray(order.items)?order.items:[];
+  const metadata=[
+    ["رقم الطلب",order.id],["رمز التتبع",details?.tracking_code],["التاريخ",fmtDate(order.created_at)],
+    ["الزبونة",order.customer_name],["الهاتف",order.phone],["البريد",details?.email],
+    ["المدينة",details?.city],["المنطقة",order.region],["العنوان",order.address],["ملاحظات الزبونة",order.notes],
+    ["المصدر الأول",details?.first_touch],["المصدر الأخير",details?.last_touch]
+  ];
+  $("adminOrderSnapshot").innerHTML=`<h3>Espoza Fashion</h3><dl>${metadata.filter(([,value])=>value).map(([label,value])=>
+    `<dt>${label}</dt><dd dir="auto">${esc(value)}</dd>`).join("")}</dl>
+    <div class="table-wrap"><table class="receipt-items"><thead><tr><th>المنتج</th><th>المقاس واللون</th><th>الكمية</th><th>السعر</th></tr></thead>
+    <tbody>${items.filter(item=>item&&typeof item==="object").map(item=>`<tr><td>${esc(item.name||item.product_name||"—")}</td>
+    <td>${esc(item.size||item.selected_size||"—")} / ${esc(item.color||item.selected_color||"—")}</td>
+    <td>${esc(item.qty||1)}</td><td>₪${orderAmount(item.price)}</td></tr>`).join("")}</tbody></table></div>
+    <p>المنتجات ₪${orderAmount(order.subtotal)} · التوصيل ₪${orderAmount(order.delivery_fee)} · الخصم ₪${orderAmount(order.discount)}</p>
+    <p><strong>الإجمالي ₪${orderAmount(order.total)}</strong></p>`;
+}
+
+function orderAmount(value){
+  return value==null?"—":Number(value).toLocaleString("en-US",{maximumFractionDigits:2});
+}
+
+async function openAdminOrder(id){
+  const order=orders.find(entry=>entry.id===id);
+  if(!order||!adminAuthSession)return;
+  const form=$("adminFulfillmentForm");
+  const dialog=$("adminOrderDialog");
+  const status=$("adminFulfillmentStatus");
+  form.dataset.orderId=id;
+  form.reset();
+  form.hidden=true;
+  status.textContent="جارٍ تحميل التفاصيل…";
+  renderAdminOrderSnapshot(order,null);
+  if(!dialog.open)dialog.showModal();
+  try{
+    const {data,error}=await sb.rpc("espoza_admin_checkout_details",{p_order_id:id});
+    if(error)throw error;
+    if(form.dataset.orderId!==id||!dialog.open)return;
+    renderAdminOrderSnapshot(order,data);
+    for(const name of ["carrier","shipment_number","internal_note","customer_note"])form.elements[name].value=data?.[name]||"";
+    form.hidden=false;
+    status.textContent="";
+  }catch(error){
+    if(form.dataset.orderId===id)status.textContent=friendlyError(error);
+  }
+}
+
+async function saveAdminOrderDetails(event){
+  event.preventDefault();
+  const form=event.currentTarget;
+  const orderId=form.dataset.orderId;
+  const submit=form.querySelector("[type=submit]");
+  submit.disabled=true;
+  try{
+    const p_details=Object.fromEntries(new FormData(form));
+    const {error}=await sb.rpc("espoza_save_order_fulfillment",{p_order_id:orderId,p_details});
+    if(error)throw error;
+    if(form.dataset.orderId===orderId)$("adminFulfillmentStatus").textContent="تم حفظ التفاصيل.";
+  }catch(error){
+    if(form.dataset.orderId===orderId)$("adminFulfillmentStatus").textContent=friendlyError(error);
+  }finally{submit.disabled=false;}
+}
+
+function waitlistWhatsAppLink(row){
+  const phone=String(row.phone||"").replace(/\D/g,"");
+  if(!/^(970|972)\d{8,9}$/.test(phone))return "";
+  const name=(row.language==="en"?row.name_en:row.language==="he"?row.name_he:row.name)||row.name;
+  const choice=[name,row.size,row.color].filter(Boolean).join(" · ");
+  const message=row.language==="en"?`Hello from Espoza Fashion. The option you asked about is available: ${choice}.`
+    :row.language==="he"?`שלום מאספוזה פאשן. האפשרות שביקשת זמינה כעת: ${choice}.`
+    :`مرحبًا من Espoza Fashion. الخيار الذي طلبتِ إشعارًا بشأنه متوفر الآن: ${choice}.`;
+  return "https://wa.me/"+phone+"?text="+encodeURIComponent(message);
+}
+
+async function loadStockWaitlist(){
+  const status=$("stockWaitlistAdminStatus");
+  const target=$("stockWaitlistAdminRows");
+  status.textContent="جارٍ التحميل…";
+  try{
+    const {data,error}=await sb.rpc("espoza_pending_stock_waitlist");
+    if(error)throw error;
+    target.innerHTML=(data||[]).map(row=>{
+      const url=row.available?waitlistWhatsAppLink(row):"";
+      return `<tr><td>${esc(row.name)}</td><td>${esc([row.size,row.color].filter(Boolean).join(" / ")||"—")}</td>
+        <td dir="ltr">${esc(row.phone)}</td><td>${esc(fmtDate(row.created_at))}</td>
+        <td>${url?`<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">فتح واتساب</a>
+          <button class="btn sm" data-waitlist-id="${esc(row.id)}" type="button">تم التواصل</button>`:"بانتظار التوفر"}</td></tr>`;
+    }).join("");
+    status.textContent=data?.length?"":"لا يوجد طلب انتظار.";
+  }catch(error){target.replaceChildren();status.textContent=friendlyError(error);}
+}
+
+$("refreshStockWaitlist").addEventListener("click",loadStockWaitlist);
+$("stockWaitlistAdminRows").addEventListener("click",async event=>{
+  const button=event.target?.closest?.("[data-waitlist-id]");
+  if(!button)return;
+  button.disabled=true;
+  const {error}=await sb.rpc("espoza_mark_stock_waitlist_contacted",{p_id:button.dataset.waitlistId});
+  if(error){toast(friendlyError(error),"err");button.disabled=false;}
+  else loadStockWaitlist();
+});
+
+const SOURCE_CHANNELS=["instagram","facebook","whatsapp","tiktok","snapchat","google","direct","other"];
+const SOURCE_LABELS={instagram:"Instagram",facebook:"Facebook",whatsapp:"WhatsApp",tiktok:"TikTok",snapchat:"Snapchat",google:"Google",direct:"مباشر",other:"أخرى",unattributed:"دون مصدر"};
+
+async function loadSourceReport(){
+  const status=$("sourceReportStatus");
+  const from=new Date($("sourceReportFrom").value+"T00:00:00Z");
+  const until=new Date($("sourceReportTo").value+"T00:00:00Z");
+  if(!Number.isFinite(from.getTime())||!Number.isFinite(until.getTime())||from>until){
+    status.textContent="اختاري فترة صحيحة.";
+    return;
+  }
+  until.setUTCDate(until.getUTCDate()+1);
+  const button=$("sourceReportRefresh");
+  button.disabled=true;
+  status.textContent="جارٍ التحميل…";
+  try{
+    const {data,error}=await sb.rpc("espoza_source_report",{p_from:from.toISOString(),p_until:until.toISOString()});
+    if(error)throw error;
+    const number=new Intl.NumberFormat(adminLanguage,{maximumFractionDigits:1});
+    const byChannel=new Map((data||[]).map(row=>[row.channel,row]));
+    $("sourceReportBody").innerHTML=[...SOURCE_CHANNELS,"unattributed"].map(channel=>{
+      const row=byChannel.get(channel)||{};
+      const visits=row.visits||0, orders=row.orders||0;
+      const rate=visits?number.format(orders/visits*100)+"%":"—";
+      return `<tr><th scope="row">${SOURCE_LABELS[channel]}</th><td>${number.format(visits)}</td>
+        <td>${number.format(row.product_views||0)}</td><td>${number.format(row.carts||0)}</td>
+        <td>${number.format(row.checkouts||0)}</td><td>${number.format(orders)}</td>
+        <td>₪${orderAmount(row.sales||0)}</td><td>${rate}</td></tr>`;
+    }).join("");
+    status.textContent="";
+  }catch(error){
+    $("sourceReportBody").replaceChildren();
+    status.textContent=friendlyError(error);
+  }finally{button.disabled=false;}
+}
+
+function updateChannelLink(){
+  const url=new URL("../",location.href);
+  url.searchParams.set("utm_source",$("sourceLinkChannel").value);
+  $("sourceChannelLink").value=url.href;
+}
+
+function openSourceReport(){
+  if(!$("sourceReportFrom").value){
+    const today=new Date();
+    const previous=new Date(today);
+    previous.setUTCDate(previous.getUTCDate()-29);
+    const ymd=date=>date.toISOString().slice(0,10);
+    $("sourceReportFrom").value=ymd(previous);
+    $("sourceReportTo").value=ymd(today);
+    $("sourceLinkChannel").innerHTML=SOURCE_CHANNELS.filter(channel=>!["direct","other"].includes(channel)).map(channel=>`<option value="${channel}">${SOURCE_LABELS[channel]}</option>`).join("");
+    updateChannelLink();
+  }
+  loadSourceReport();
+}
+
+$("sourceReportRefresh").addEventListener("click",loadSourceReport);
+$("sourceLinkChannel").addEventListener("change",updateChannelLink);
+$("copySourceLink").addEventListener("click",async()=>{
+  const link=$("sourceChannelLink");
+  try{await navigator.clipboard.writeText(link.value);toast("تم نسخ الرابط.");}
+  catch(_){link.select();}
+});
 
 async function updateOrderStatus(id,status){
   try{
@@ -1061,10 +1659,11 @@ function productMainImage(p){
   const url = imgs[0]?.image_url || p.image_url;
   return normalizeImage(url) || PLACEHOLDER;
 }
+let showingArchivedProducts=false;
 function renderProducts(){
   renderProductFilters();
   const q = ($("productSearch").value||"").trim().toLowerCase();
-  let list = products.slice();
+  let list = products.filter(product=>!!product.archived_at===showingArchivedProducts);
   if(productCatFilter==="offers")list=list.filter(p=>p.is_offer);
   else if(productCatFilter!=="all"){
     const category=categoryRows.find(c=>c.slug===productCatFilter);
@@ -1085,14 +1684,65 @@ function renderProducts(){
         <div class="pcard-meta">${esc((p.category_ids||[]).map(id=>categoryRows.find(c=>c.id===id)?.name_ar).filter(Boolean).join("، ")||p.category||"—")} ${p.sku?" · "+esc(p.sku):""}</div>
         <div><span class="pcard-price">₪${money(p.price)}</span>${p.old_price?`<span class="pcard-old">₪${money(p.old_price)}</span>`:""}</div>
         <div class="pcard-actions">
+          ${p.archived_at?`<button class="btn sm" onclick="setProductArchived('${p.id}',false)">استرجاع</button>`:`
           <button class="btn sm" style="flex:1" onclick="openProductModal('${p.id}')">تعديل</button>
-          <button class="btn sm danger" onclick="deleteProduct('${p.id}')">حذف</button>
+          <button class="btn sm" onclick="openVariantInventory('${p.id}')">المخزون</button>
+          <button class="btn sm" onclick="openProductVideo('${p.id}')">الفيديو</button>
+          <button class="btn sm danger" onclick="setProductArchived('${p.id}',true)">نقل للمحذوفات</button>`}
         </div>
       </div>
     </div>`).join("") : `<div class="empty" style="grid-column:1/-1"><span class="big">👗</span>لا توجد منتجات مطابقة</div>`;
 }
 $("productSearch").addEventListener("input",renderProducts);
 $("addProductBtn").addEventListener("click",()=>openProductModal(null));
+
+const PRODUCT_EDITORIAL_FIELDS={
+  fabric:["تفاصيل القماش","Fabric details","פרטי בד"],
+  design:["التصميم والخياطة","Design and tailoring","עיצוב ותפירה"],
+  care:["العناية والغسيل","Care instructions","הוראות טיפול"],
+  searchTitle:["عنوان البحث","Search title","כותרת חיפוש"],
+  searchDescription:["وصف البحث","Search description","תיאור חיפוש"]
+};
+
+function productEditorialEditor(product){
+  const content=product?.editorial||{};
+  const related=new Set(content.related||[]);
+  const languageNames={ar:"العربية",en:"English",he:"עברית"};
+  const fields=Object.entries(PRODUCT_EDITORIAL_FIELDS).map(([key,[label]])=>`<fieldset class="editorial-fields"><legend>${label}</legend>
+    ${["ar","en","he"].map(language=>`<label>${languageNames[language]}<textarea class="text-input" id="editorial_${key}_${language}" maxlength="500" dir="auto">${esc(content[key]?.[language]||"")}</textarea></label>`).join("")}</fieldset>`).join("");
+  const charts=["ar","en","he"].map(language=>{
+    const chart=language==="ar"?product?.size_chart:language==="he"?product?.size_chart_he:content.sizeChartEn;
+    const text=Array.isArray(chart?.headers)&&Array.isArray(chart.rows)?[chart.headers,...chart.rows].filter(Array.isArray).map(row=>row.join(" | ")).join("\n"):"";
+    return `<label>${languageNames[language]}<textarea class="text-input" id="editorial_chart_${language}" maxlength="4000" rows="4" dir="auto">${esc(text)}</textarea></label>`;
+  }).join("");
+  return `<details class="product-editorial"><summary>محتوى المنتج ودليل المقاسات</summary>
+    ${fields}
+    <fieldset class="editorial-fields"><legend>دليل القياسات</legend><p>ضعي عناوين الأعمدة في السطر الأول، واستخدمي | للفصل بين القيم.</p>${charts}</fieldset>
+    <label>أكملي إطلالتك<select class="text-input" id="editorial_related" multiple size="5">
+     ${products.filter(row=>row.id!==product?.id&&!row.archived_at).map(row=>`<option value="${esc(row.id)}" ${related.has(row.id)?"selected":""}>${esc(row.name)}</option>`).join("")}
+    </select></label>
+  </details>`;
+}
+
+function parseProductSizeChart(text){
+  if(!text.trim())return null;
+  const lines=text.trim().split(/\r?\n/).map(line=>line.split("|").map(value=>value.trim()));
+  const [headers,...rows]=lines;
+  if(headers.length<2||headers.some(value=>!value)||!rows.length||rows.some(row=>row.length!==headers.length)){
+    throw new Error("تحققي من أعمدة جدول القياسات.");
+  }
+  return {headers,rows};
+}
+
+function readProductEditorial(existing){
+  const editorial={...existing};
+  for(const key of Object.keys(PRODUCT_EDITORIAL_FIELDS)){
+    editorial[key]=Object.fromEntries(["ar","en","he"].map(language=>[language,$("editorial_"+key+"_"+language).value.trim()]));
+  }
+  editorial.related=Array.from($("editorial_related").selectedOptions,option=>option.value).slice(0,6);
+  editorial.sizeChartEn=parseProductSizeChart($("editorial_chart_en").value);
+  return editorial;
+}
 
 function openProductModal(id){
   const p = id ? products.find(x=>String(x.id)===String(id)) : null;
@@ -1114,6 +1764,7 @@ function openProductModal(id){
       <div class="modal-body">
         <div class="field"><label>اسم المنتج بالعربية</label><input class="text-input" id="pf_name" value="${esc(p?.name||"")}"></div>
         <div class="field"><label>اسم المنتج بالإنجليزية</label><input class="text-input" id="pf_name_en" value="${esc(p?.name_en||"")}" dir="ltr" placeholder="Product name in English"></div>
+        <div class="field"><label>اسم المنتج بالعبرية</label><input class="text-input" id="pf_name_he" value="${esc(p?.name_he||"")}" dir="rtl"></div>
         <div class="field"><label>رمز المنتج (SKU)</label><input class="text-input" id="pf_sku" value="${esc(p?.sku||"")}"></div>
         <div class="field">
           <label>الأقسام التي يظهر فيها المنتج</label>
@@ -1128,6 +1779,8 @@ function openProductModal(id){
         </div>
         <div class="field"><label>الوصف بالعربية</label><textarea class="text-input" id="pf_description" rows="3">${esc(p?.description||"")}</textarea></div>
         <div class="field"><label>الوصف بالإنجليزية</label><textarea class="text-input" id="pf_description_en" rows="3" dir="ltr" placeholder="Product description in English">${esc(p?.description_en||"")}</textarea></div>
+        <div class="field"><label>الوصف بالعبرية</label><textarea class="text-input" id="pf_description_he" rows="3" dir="rtl">${esc(p?.description_he||"")}</textarea></div>
+        ${productEditorialEditor(p)}
 
         <div class="field">
           <label>المقاسات</label>
@@ -1374,12 +2027,17 @@ async function saveProduct(id){
     const payload = {
       name: $("pf_name").value.trim(),
       name_en: $("pf_name_en").value.trim() || null,
+      name_he: $("pf_name_he").value.trim() || null,
       sku: $("pf_sku").value.trim() || null,
       category: selectedPrimaryCategory?.slug || "dresses",
       price: Number($("pf_price").value||0),
       old_price: $("pf_old_price").value ? Number($("pf_old_price").value) : null,
       description: $("pf_description").value.trim() || null,
       description_en: $("pf_description_en").value.trim() || null,
+      description_he: $("pf_description_he").value.trim() || null,
+      editorial: readProductEditorial(existing?.editorial),
+      size_chart: parseProductSizeChart($("editorial_chart_ar").value),
+      size_chart_he: parseProductSizeChart($("editorial_chart_he").value),
       active: $("pf_active").checked,
       featured: $("pf_offer").checked,
       stock: $("pf_available").checked ? (Number(existing?.stock)>0 ? existing.stock : null) : 0,
@@ -1429,22 +2087,282 @@ async function saveProduct(id){
     btn.disabled = createdNew;
   }
 }
-async function deleteProduct(id){
-  if(!confirm("هل تريد حذف هذا المنتج نهائيًا؟")) return;
+$("showArchivedProducts").addEventListener("click",()=>{
+  showingArchivedProducts=!showingArchivedProducts;
+  productCatFilter="all";
+  $("showArchivedProducts").textContent=showingArchivedProducts?"المنتجات":"سلة المحذوفات";
+  renderProducts();
+});
+
+async function setProductArchived(id,archive){
+  if(archive&&!confirm("هل تريدين نقل المنتج إلى سلة المحذوفات؟"))return;
   try{
     await requireAdminSession();
-    // Let database foreign keys enforce atomic deletion; never delete children first.
-    const {error} = await sb.from("products").delete().eq("id",id);
-    if(error) throw error;
-    toast("تم حذف المنتج");
+    const {error}=await sb.rpc("espoza_archive_product",{p_id:id,p_archive:archive});
+    if(error)throw error;
     await loadProducts();
     renderProducts();
     renderDashboard();
+    toast(archive?"نُقل المنتج إلى سلة المحذوفات":"تم استرجاع المنتج");
+  }catch(error){toast(friendlyError(error),"err");}
+}
+
+async function openVariantInventory(productId){
+  const form=$("variantInventoryForm");
+  const dialog=$("variantInventoryDialog");
+  const status=$("variantInventoryStatus");
+  form.dataset.productId=productId;
+  form.hidden=true;
+  $("variantStockHistory").replaceChildren();
+  if(!dialog.open)dialog.showModal();
+  const sizes=[...new Set(productSizes.filter(row=>row.product_id===productId).map(row=>row.size))];
+  const colors=[...new Set(productColors.filter(row=>row.product_id===productId).map(row=>row.name))];
+  if(!sizes.length||!colors.length){
+    status.textContent="أضيفي مقاسًا ولونًا للمنتج أولًا.";
+    return;
+  }
+  status.textContent="جارٍ التحميل…";
+  try{
+    const [inventory,history]=await Promise.all([
+      sb.from("product_variant_inventory").select("size,color,stock").eq("product_id",productId),
+      sb.rpc("espoza_variant_inventory_log",{p_product_id:productId})
+    ]);
+    if(inventory.error||history.error)throw inventory.error||history.error;
+    if(form.dataset.productId!==productId||!dialog.open)return;
+    const current=inventory.data||[];
+    form.dataset.expected=JSON.stringify(current);
+    const variants=new Map(current.map(row=>[JSON.stringify([row.size,row.color]),row.stock]));
+    $("variantInventoryBody").innerHTML=sizes.flatMap(size=>colors.map(color=>{
+      const stock=variants.get(JSON.stringify([size,color]))??"";
+      return `<tr><td>${esc(size)}</td><td>${esc(color)}</td>
+      <td><input required type="number" min="0" max="100000" inputmode="numeric" value="${esc(stock)}" data-size="${esc(size)}" data-color="${esc(color)}" aria-label="${esc(size+" / "+color)}"></td>`;
+    })).join("");
+    $("variantStockHistory").innerHTML=(history.data||[]).map(row=>{
+      const action=row.reason==="sale"?"بيع":"تعديل المخزون";
+      return `<li><span>${action}</span> · ${esc(row.size)} / ${esc(row.color)} · <b dir="ltr">${esc(row.delta)}</b> · ${esc(fmtDate(row.recorded_at))}</li>`;
+    }).join("");
+    form.hidden=false;
+    status.textContent="";
   }catch(error){
-    console.error(error);
-    toast(friendlyError(error),"err");
+    if(form.dataset.productId===productId)status.textContent=friendlyError(error);
   }
 }
+
+async function saveVariantInventory(event){
+  event.preventDefault();
+  const form=event.currentTarget;
+  const productId=form.dataset.productId;
+  const submit=$("saveVariantInventory");
+  submit.disabled=true;
+  try{
+    const p_rows=Array.from(form.querySelectorAll("input[data-size]"),input=>({
+      size:input.dataset.size,color:input.dataset.color,stock:input.valueAsNumber
+    }));
+    const {error}=await sb.rpc("espoza_set_variant_inventory",{
+      p_product_id:productId,p_rows,p_expected:JSON.parse(form.dataset.expected)
+    });
+    if(error)throw error;
+    if(form.dataset.productId===productId)await openVariantInventory(productId);
+    toast("تم حفظ المخزون");
+    loadAdminStockAndUsage();
+  }catch(error){
+    if(form.dataset.productId===productId)$("variantInventoryStatus").textContent=friendlyError(error);
+  }finally{submit.disabled=false;}
+}
+
+$("variantInventoryForm").addEventListener("submit",saveVariantInventory);
+$("closeVariantInventory").addEventListener("click",()=>$("variantInventoryDialog").close());
+
+function parseProductCsv(text){
+  const rows=[];
+  let row=[], field="", quoted=false, closed=false;
+  const input=text.replace(/^\uFEFF/,"");
+  const finishField=()=>{row.push(field);field="";closed=false;};
+  const finishRow=()=>{finishField();if(row.some(value=>value.trim()))rows.push(row);row=[];};
+  for(let index=0;index<input.length;index++){
+    const character=input[index];
+    if(quoted){
+      if(character==='"'&&input[index+1]==='"'){field+='"';index++;}
+      else if(character==='"'){quoted=false;closed=true;}
+      else field+=character;
+    }else if(character===","){finishField();}
+    else if(character==="\r"||character==="\n"){
+      finishRow();
+      if(character==="\r"&&input[index+1]==="\n")index++;
+    }else if(character==='"'&&!field&&!closed)quoted=true;
+    else{
+      if(closed||character==='"')throw new Error("صيغة CSV غير صحيحة.");
+      field+=character;
+    }
+  }
+  if(quoted)throw new Error("صيغة CSV غير صحيحة.");
+  if(field||row.length||closed)finishRow();
+  const header=rows.shift()?.map(value=>value.trim().toLowerCase())||[];
+  if(!["name","sku","price","category"].every(key=>header.includes(key))||header.length!==new Set(header).size){
+    throw new Error("الأعمدة المطلوبة: name, sku, price, category.");
+  }
+  if(!rows.length||rows.length>100)throw new Error("اختاري من منتج واحد إلى 100 منتج.");
+  const skuList=new Set();
+  return rows.map((fields,index)=>{
+    const record=Object.fromEntries(header.map((key,position)=>[key,fields[position]?.trim()||""]));
+    const price=Number(record.price);
+    if(fields.length!==header.length||!record.name||!record.sku||!record.price||!Number.isFinite(price)||price<0||!record.category||skuList.has(record.sku.toLowerCase())){
+      throw new Error("تحققي من بيانات السطر "+(index+2)+".");
+    }
+    skuList.add(record.sku.toLowerCase());
+    const split=key=>[...new Set((record[key]||"").split("|").map(value=>value.trim()).filter(Boolean))];
+    return {name:record.name,name_en:record.name_en||"",name_he:record.name_he||"",sku:record.sku,price,category:record.category,
+      description:record.description||"",description_en:record.description_en||"",description_he:record.description_he||"",sizes:split("sizes"),colors:split("colors")};
+  });
+}
+
+let productDraftRows=[];
+const productImportFile=$("productImportFile");
+$("openProductImport").addEventListener("click",()=>{
+  productDraftRows=[];
+  productImportFile.value="";
+  $("productImportRows").replaceChildren();
+  $("productImportStatus").textContent="";
+  $("confirmProductImport").disabled=true;
+  $("productImportDialog").showModal();
+});
+$("closeProductImport").addEventListener("click",()=>$("productImportDialog").close());
+
+productImportFile.addEventListener("change",async()=>{
+  productDraftRows=[];
+  const file=productImportFile.files[0];
+  const body=$("productImportRows");
+  const status=$("productImportStatus");
+  const button=$("confirmProductImport");
+  body.replaceChildren();
+  status.textContent="";
+  button.disabled=true;
+  if(!file)return;
+  try{
+    if(file.size>256*1024)throw new Error("حجم الملف الأقصى 256 KiB.");
+    const rows=parseProductCsv(await file.text());
+    if(productImportFile.files[0]!==file)return;
+    const validCategories=new Set(categoryRows.filter(row=>row.active).map(row=>row.slug));
+    if(rows.some(row=>!validCategories.has(row.category)))throw new Error("يجب اختيار تصنيف مفعّل لكل منتج.");
+    productDraftRows=rows;
+    body.innerHTML=rows.map(row=>`<tr><td>${esc(row.name)}</td><td>${esc(row.sku)}</td><td>₪${orderAmount(row.price)}</td><td>${esc(row.category)}</td></tr>`).join("");
+    button.disabled=false;
+  }catch(error){if(productImportFile.files[0]===file)status.textContent=friendlyError(error);}
+});
+
+$("confirmProductImport").addEventListener("click",async event=>{
+  const button=event.currentTarget;
+  if(button.disabled||!productDraftRows.length)return;
+  button.disabled=true;
+  try{
+    const {data,error}=await sb.rpc("espoza_import_product_drafts",{p_rows:productDraftRows});
+    if(error)throw error;
+    productDraftRows=[];
+    $("productImportRows").replaceChildren();
+    $("productImportStatus").textContent="حُفظت المسودات: "+data;
+    await loadProducts();
+    renderProducts();
+  }catch(error){$("productImportStatus").textContent=friendlyError(error);button.disabled=false;}
+});
+
+let editingProductVideo;
+let videoPreviewUrl;
+const PRODUCT_VIDEO_BUCKET="product-videos";
+
+function previewProductVideo(source){
+  const preview=$("productVideoPreview");
+  preview.pause();
+  if(videoPreviewUrl)URL.revokeObjectURL(videoPreviewUrl);
+  videoPreviewUrl=source instanceof File?URL.createObjectURL(source):null;
+  const url=videoPreviewUrl||source;
+  if(url)preview.src=url;
+  else preview.removeAttribute("src");
+  preview.hidden=!url;
+  preview.load();
+}
+
+async function openProductVideo(productId){
+  const dialog=$("productVideoDialog");
+  const form=$("productVideoForm");
+  form.reset();
+  form.hidden=true;
+  form.dataset.productId=productId;
+  editingProductVideo=null;
+  previewProductVideo("");
+  $("productVideoStatus").textContent="جارٍ التحميل…";
+  if(!dialog.open)dialog.showModal();
+  try{
+    const {data,error}=await sb.from("product_videos").select("*").eq("product_id",productId).maybeSingle();
+    if(error)throw error;
+    if(form.dataset.productId!==productId||!dialog.open)return;
+    editingProductVideo=data;
+    for(const language of ["ar","en","he"])form.elements[language].value=data?.titles?.[language]||"";
+    form.elements.visible.checked=!!data?.visible&&!data?.archived_at;
+    $("archiveProductVideo").hidden=!data||!!data.archived_at;
+    if(data?.object_path)previewProductVideo(sb.storage.from(PRODUCT_VIDEO_BUCKET).getPublicUrl(data.object_path).data.publicUrl);
+    form.hidden=false;
+    $("productVideoStatus").textContent=data?.archived_at?"الفيديو مؤرشف. يمكنك استرجاعه بالحفظ.":"";
+  }catch(error){
+    if(form.dataset.productId===productId)$("productVideoStatus").textContent=friendlyError(error);
+  }
+}
+
+function allowedVideo(file){
+  return file&&["video/mp4","video/webm"].includes(file.type)&&file.size>0&&file.size<=12*1024*1024;
+}
+
+$("productVideoFile").addEventListener("change",event=>{
+  const file=event.target.files[0];
+  if(!allowedVideo(file)){
+    $("productVideoStatus").textContent="اختاري فيديو MP4 أو WebM بحجم لا يتجاوز 12 MiB.";
+    event.target.value="";
+    return;
+  }
+  $("productVideoStatus").textContent="";
+  previewProductVideo(file);
+});
+$("closeProductVideo").addEventListener("click",()=>$("productVideoDialog").close());
+$("productVideoDialog").addEventListener("close",()=>previewProductVideo(""));
+$("productVideoForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const form=event.currentTarget;
+  const productId=form.dataset.productId;
+  const current=editingProductVideo;
+  const status=$("productVideoStatus");
+  const submit=$("saveProductVideo");
+  const file=$("productVideoFile").files[0];
+  submit.disabled=true;
+  try{
+    let objectPath=current?.object_path;
+    if(file){
+      if(!allowedVideo(file))throw new Error("اختاري فيديو MP4 أو WebM بحجم لا يتجاوز 12 MiB.");
+      const extension=file.type==="video/mp4"?"mp4":"webm";
+      objectPath=productId+"/"+crypto.randomUUID()+"."+extension;
+      const {error}=await sb.storage.from(PRODUCT_VIDEO_BUCKET).upload(objectPath,file,{contentType:file.type});
+      if(error)throw error;
+    }
+    if(!objectPath){status.textContent="اختاري ملف فيديو أولًا.";return;}
+    const titles=Object.fromEntries(["ar","en","he"].map(language=>[language,form.elements[language].value.trim()]));
+    const {error}=await sb.from("product_videos").upsert({
+      product_id:productId,object_path:objectPath,titles,visible:form.elements.visible.checked,
+      archived_at:null,updated_at:new Date().toISOString()
+    },{onConflict:"product_id"});
+    if(error)throw error;
+    if(form.dataset.productId===productId&&$("productVideoDialog").open){
+      await openProductVideo(productId);
+      status.textContent="تم حفظ الفيديو.";
+    }
+  }catch(error){if(form.dataset.productId===productId)status.textContent=friendlyError(error);}
+  finally{submit.disabled=false;}
+});
+
+$("archiveProductVideo").addEventListener("click",async()=>{
+  const productId=$("productVideoForm").dataset.productId;
+  if(!confirm("هل تريدين أرشفة الفيديو؟"))return;
+  const {error}=await sb.from("product_videos").update({visible:false,archived_at:new Date().toISOString()}).eq("product_id",productId);
+  if(error){$("productVideoStatus").textContent=friendlyError(error);return;}
+  await openProductVideo(productId);
+});
 
 /* ===================== Slider ===================== */
 function renderSlider(){
@@ -1709,6 +2627,8 @@ function openFeedbackModal(id){
 
 /* ===================== Store settings ===================== */
 function renderSettingsForm(){
+  renderPresentationSettings();
+  renderWeightGuideSettings();
   const d = storeSettings || {};
   $("s_store_name").value = d.store_name || "";
   $("s_whatsapp").value = d.whatsapp || "";
@@ -1784,6 +2704,84 @@ $("saveSettingsBtn").addEventListener("click", async ()=>{
 });
 
 
+function renderPresentationSettings(){
+  const config=storeSettings?.store_presentation||{};
+  const form=$("storePresentationForm");
+  for(const key of ["ar","en","he"])form.elements[key].value=config.announcement?.[key]||"";
+  form.elements.announcement_enabled.checked=!!config.announcementEnabled;
+  form.elements.reels_enabled.checked=!!config.reelsEnabled;
+  const select=form.elements.hero_video;
+  select.replaceChildren(new Option("—",""),...products.filter(product=>product.active&&!product.archived_at).map(product=>new Option(product.name,product.id)));
+  select.value=config.heroVideo||"";
+  const colors={theme_wine:"#641f34",theme_cream:"#faf7f2",theme_gold:"#b9985a"};
+  for(const [key,fallback] of Object.entries(colors)){
+    const value=storeSettings?.[key];
+    form.elements[key].value=/^#[0-9a-f]{6}$/i.test(value)?value:fallback;
+  }
+}
+
+$("storePresentationForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const form=event.currentTarget;
+  const data=new FormData(form);
+  const button=$("saveStorePresentation");
+  const status=$("storePresentationStatus");
+  button.disabled=true;
+  try{
+    const config={
+      announcementEnabled:data.has("announcement_enabled"),
+      announcement:Object.fromEntries(["ar","en","he"].map(language=>[language,String(data.get(language)||"").trim()])),
+      heroVideo:String(data.get("hero_video")||""),
+      reelsEnabled:data.has("reels_enabled")
+    };
+    const rows=[{key:"store_presentation",value:config},...["theme_wine","theme_cream","theme_gold"].map(key=>({key,value:data.get(key)}))];
+    const {error}=await sb.from("store_settings").upsert(rows,{onConflict:"key"});
+    if(error)throw error;
+    Object.assign(storeSettings,Object.fromEntries(rows.map(row=>[row.key,row.value])));
+    status.textContent="تم حفظ إعدادات العرض.";
+  }catch(error){status.textContent=friendlyError(error);}
+  finally{button.disabled=false;}
+});
+
+function renderWeightGuideSettings(){
+  const guide=storeSettings?.weight_size_guide;
+  $("sizeWeightMinimum").value=guide?.minimum??"";
+  $("sizeWeightRows").replaceChildren();
+  for(const entry of guide?.rows||[])appendWeightGuideRow(entry);
+}
+
+function appendWeightGuideRow(entry={}){
+  const row=document.createElement("tr");
+  row.innerHTML=`<td><input required type="number" step="any" min="1" max="500" data-upper aria-label="الوزن حتى"></td>
+    <td><input required maxlength="20" data-size aria-label="المقاس"></td><td><button class="btn sm" type="button">حذف</button></td>`;
+  row.querySelector("[data-upper]").value=entry.upper??"";
+  row.querySelector("[data-size]").value=entry.size??"";
+  row.querySelector("button").addEventListener("click",()=>row.remove());
+  $("sizeWeightRows").append(row);
+}
+
+$("sizeWeightAdd").addEventListener("click",()=>appendWeightGuideRow());
+$("sizeWeightForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const minimum=$("sizeWeightMinimum").valueAsNumber;
+  const rows=Array.from($("sizeWeightRows").rows,row=>({upper:row.querySelector("[data-upper]").valueAsNumber,size:row.querySelector("[data-size]").value.trim()}));
+  const status=$("sizeWeightStatus");
+  if(!rows.length||rows.length>50||rows.some((row,index)=>!row.size||!(row.upper>(index?rows[index-1].upper:minimum)))){
+    status.textContent="أدخلي أوزانًا متزايدة ومقاسًا لكل نطاق.";
+    return;
+  }
+  const button=$("sizeWeightSave");
+  button.disabled=true;
+  try{
+    const value={minimum,rows};
+    const {error}=await sb.from("store_settings").upsert({key:"weight_size_guide",value},{onConflict:"key"});
+    if(error)throw error;
+    storeSettings.weight_size_guide=value;
+    status.textContent="تم حفظ دليل المقاسات.";
+  }catch(error){status.textContent=friendlyError(error);}
+  finally{button.disabled=false;}
+});
+
 // ===== Extended store management =====
 let customerProfiles=[], authAccounts=[], authAccountsLoaded=false, categoryRows=[], couponRows=[], mediaRows=[], siteSectionRows=[];
 function fmtSafeDate(v){return v?new Date(v).toLocaleString("ar-PS",{dateStyle:"medium",timeStyle:"short"}):"—";}
@@ -1821,15 +2819,52 @@ function editCoupon(id){
  $("cpSave").onclick=async()=>{try{const code=$("cpCode").value.trim().toUpperCase(),type=$("cpType").value,value=Number($("cpValue").value);if(!code||!(value>0)||(type==="percent"&&value>100))throw Error("تحقق من الكود وقيمة الخصم");const d={code,discount_type:type,discount_value:value,min_order:Number($("cpMin").value||0),usage_limit:$("cpLimit").value?Number($("cpLimit").value):null,min_quantity:Math.max(1,Number($("cpQty").value||1)),active:$("cpActive").checked,auto_apply:$("cpAuto").checked,updated_at:new Date().toISOString()};const r=id?await sb.from("coupons").update(d).eq("id",id):await sb.from("coupons").insert(d);if(r.error)throw r.error;closeModal();await loadCoupons();toast("تم حفظ الكوبون");}catch(e){toast(friendlyError(e),"err");}};
 }
 async function removeCoupon(id){if(!confirm("حذف الكوبون نهائيًا؟"))return;const r=await sb.from("coupons").delete().eq("id",id);if(r.error){toast(friendlyError(r.error),"err");return;}await loadCoupons();toast("تم حذف الكوبون");}
-async function loadMedia(){const r=await sb.from("media_library").select("*").eq("active",true).order("created_at",{ascending:false});if(r.error)throw r.error;mediaRows=r.data||[];renderMedia();}
-function renderMedia(){const f=$("mediaFolderFilter").value,rows=mediaRows.filter(x=>!f||x.folder===f);$("mediaGrid").innerHTML=rows.length?rows.map(x=>"<article class=\"media-card\"><img src=\""+esc(normalizeImage(x.url))+"\" alt=\""+esc(x.alt_text||x.name||"")+"\"><div class=\"media-meta\"><strong>"+esc(x.name||"ملف صورة")+"</strong><small>"+esc(x.folder||"عام")+" · "+fmtSafeDate(x.created_at)+"</small><div class=\"table-actions\" style=\"margin-top:8px\"><button class=\"btn sm\" onclick=\"copyMediaUrl('"+encodeURIComponent(x.url)+"')\">نسخ الرابط</button><button class=\"btn sm danger\" onclick=\"archiveMedia('"+x.id+"')\">أرشفة</button></div></div></article>").join(""):"<div class=\"empty\">لا توجد وسائط في هذا المجلد</div>";}
-function copyMediaUrl(url){const v=decodeURIComponent(url);if(navigator.clipboard?.writeText)navigator.clipboard.writeText(v).then(()=>toast("تم نسخ الرابط")).catch(()=>toast("تعذر نسخ الرابط","err"));else toast("المتصفح لا يدعم النسخ التلقائي","err");}
-async function archiveMedia(id){if(!confirm("أرشفة هذا الملف؟ لن نحذف الصورة من التخزين حتى لا تنكسر الروابط."))return;const r=await sb.from("media_library").update({active:false,updated_at:new Date().toISOString()}).eq("id",id);if(r.error){toast(friendlyError(r.error),"err");return;}await loadMedia();toast("تمت الأرشفة");}
+let showArchivedMedia=false;
+
+async function loadMedia(){
+ const response=await sb.from("media_library").select("*").order("created_at",{ascending:false});
+ if(response.error)throw response.error;
+ mediaRows=response.data||[];
+ renderMedia();
+}
+
+function renderMedia(){
+ const folder=$("mediaFolderFilter").value;
+ const rows=mediaRows.filter(item=>(!folder||item.folder===folder)&&(item.active===false)===showArchivedMedia);
+ $("mediaGrid").innerHTML=rows.length?rows.map(item=>`<article class="media-card">
+  <img src="${esc(normalizeImage(item.url))}" alt="${esc(item.alt_text||"")}" loading="lazy">
+  <strong>${esc(item.title||item.original_name||"")}</strong>
+  <button class="btn sm" type="button" data-copy-media="${esc(item.id)}">نسخ الرابط</button>
+  <button class="btn sm" type="button" data-archive-media="${esc(item.id)}">${showArchivedMedia?"استرجاع":"أرشفة"}</button>
+ </article>`).join(""):'<p class="empty">لا توجد ملفات.</p>';
+}
+
+$("mediaGrid").addEventListener("click",async event=>{
+ const target=event.target?.closest?.("[data-copy-media],[data-archive-media]");
+ if(!target)return;
+ const item=mediaRows.find(row=>row.id===(target.dataset.copyMedia||target.dataset.archiveMedia));
+ if(!item)return;
+ if(target.dataset.copyMedia){
+  try{await navigator.clipboard.writeText(item.url);toast("تم نسخ الرابط.");}catch(_){toast("تعذّر نسخ الرابط","err");}
+  return;
+ }
+ if(!showArchivedMedia&&!confirm("هل تريدين أرشفة هذا الملف؟"))return;
+ const {error}=await sb.from("media_library").update({active:showArchivedMedia,updated_at:new Date().toISOString()}).eq("id",item.id);
+ if(error){toast(friendlyError(error),"err");return;}
+ await loadMedia();
+});
+
+$("toggleArchivedMedia").addEventListener("click",()=>{
+ showArchivedMedia=!showArchivedMedia;
+ $("toggleArchivedMedia").textContent=showArchivedMedia?"الملفات":"سلة المحذوفات";
+ renderMedia();
+});
+
 function openMediaUpload(){openSimpleModal("رفع صورة إلى المكتبة","<div class=\"field\"><label>الصورة</label><input class=\"text-input\" id=\"mediaFile\" type=\"file\" accept=\"image/*\"></div><div class=\"field\"><label>اسم/وصف بديل</label><input class=\"text-input\" id=\"mediaAlt\"></div><div class=\"field\"><label>المجلد</label><select class=\"text-input\" id=\"mediaFolder\"><option value=\"general\">عام</option><option value=\"products\">المنتجات</option><option value=\"sliders\">السلايدر</option><option value=\"feedback\">آراء الزبائن</option></select></div><button class=\"btn primary\" id=\"mediaUploadSave\">رفع وحفظ</button>");$("mediaUploadSave").onclick=uploadMedia;}
 async function uploadMedia(){const file=$("mediaFile")?.files?.[0];if(!file)return toast("اختر صورة أولًا","err");if(!file.type.startsWith("image/"))return toast("الملف يجب أن يكون صورة","err");if(file.size>12*1024*1024)return toast("حجم الصورة أكبر من 12MB","err");const path="media/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"-");const up=await sb.storage.from(STORAGE_BUCKET).upload(path,file,{upsert:false});if(up.error)return toast(friendlyError(up.error),"err");const url=sb.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl;const row=await sb.from("media_library").insert({kind:"image",url,storage_path:path,name:file.name,alt_text:$("mediaAlt").value.trim(),folder:$("mediaFolder").value||"general",active:true});if(row.error){toast(friendlyError(row.error),"err");return;}closeModal();await loadMedia();toast("تم رفع الصورة وإضافتها للمكتبة");}
 async function loadSiteSections(){const r=await sb.from("site_sections").select("*").order("sort_order",{ascending:true});if(r.error)throw r.error;siteSectionRows=r.data||[];renderSiteSections();}
 function renderSiteSections(){$("sectionsBody").innerHTML=siteSectionRows.length?siteSectionRows.map(x=>"<tr><td dir=\"ltr\">"+esc(x.section_key)+"</td><td>"+esc(x.title_ar||"—")+"</td><td dir=\"ltr\">"+esc(x.title_en||"—")+"</td><td>"+Number(x.sort_order||0)+"</td><td>"+(x.visible?"ظاهر":"مخفي")+"</td><td><button class=\"btn sm\" onclick=\"editSiteSection('"+x.id+"')\">تعديل</button></td></tr>").join(""):"<tr><td colspan=\"6\" class=\"empty\">لا توجد أقسام مهيأة في قاعدة البيانات بعد؛ بعض أقسام الصفحة مبرمجة مباشرة.</td></tr>";}
-const sectionTargetOptions=[{id:"intro",label:"المقدمة",target:"#introTitle"},{id:"feedback",label:"آراء الزبائن",target:"#feedbackTitle"},{id:"catalog",label:"تشكيلة المنتجات",target:"#collectionTitle"},{id:"trust",label:"قسم الثقة والمميزات",target:"#customerCounterCaption"},{id:"story",label:"قصة المتجر",target:"#storyTitle"},{id:"wishlistSection",label:"المفضلة",target:"#favoritesTitle"},{id:"publicWishesSection",label:"أمنيات الزبائن",target:"#publicWishesTitle"}];
+const sectionTargetOptions=[{id:"intro",label:"المقدمة",target:"#introTitle"},{id:"feedback",label:"آراء الزبائن",target:"#feedbackTitle"},{id:"catalog",label:"تشكيلة المنتجات",target:"#collectionTitle"},{id:"trust",label:"قسم الثقة والمميزات",target:"#featuresTagline"},{id:"story",label:"قصة المتجر",target:"#storyTitle"},{id:"wishlistSection",label:"المفضلة",target:"#favoritesTitle"},{id:"publicWishesSection",label:"أمنيات الزبائن",target:"#customerReviewsTitle"}];
 function editSiteSection(id){
  const x=id?siteSectionRows.find(a=>a.id===id):{section_key:"",title_ar:"",title_en:"",sort_order:siteSectionRows.length,visible:true,config:{}};
  if(!x)return;
@@ -1850,10 +2885,135 @@ $("mediaFolderFilter").addEventListener("change",renderMedia);
 
 /* ===================== Authentication / Security Gate ===================== */
 const ADMIN_EMAIL="ywsfjrt84@gmail.com";
+let adminMfaPending=null;
+
+async function verifiedAdminTotp(){
+  const {data,error}=await sb.auth.mfa.listFactors();
+  if(error)throw error;
+  return (data?.totp||[]).filter(factor=>factor.status==="verified");
+}
+
+async function adminMfaRequired(session){
+  const {data,error}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if(error)throw error;
+  if(data?.currentLevel==="aal2"||data?.nextLevel!=="aal2")return false;
+  const factors=await verifiedAdminTotp();
+  if(!factors.length)return false;
+  adminAuthSession=null;
+  adminMfaPending=session?.user?.id||session?.id;
+  delete $("adminMfaForm").dataset.recovery;
+  $("adminMfaFactor").replaceChildren(...factors.map((factor,index)=>new Option(factor.friendly_name||String(index+1),factor.id)));
+  $("adminMfaCode").value="";
+  $("adminMfaError").textContent="";
+  showAuthGate("");
+  $("adminLoginForm").hidden=true;
+  $("adminForgotPasswordBtn").hidden=true;
+  $("adminRecoveryPanel").hidden=true;
+  $("adminMfaForm").hidden=false;
+  $("adminMfaCode").focus();
+  return true;
+}
+
+$("adminMfaForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const form=event.currentTarget;
+  const button=$("adminMfaVerify");
+  const code=$("adminMfaCode").value.trim();
+  if(!adminMfaPending||!/^\d{6}$/.test(code))return;
+  button.disabled=true;
+  const status=$("adminMfaError");
+  try{
+    const {error}=await sb.auth.mfa.challengeAndVerify({factorId:$("adminMfaFactor").value,code});
+    if(error)throw error;
+    if(!await verifyAdminSession())throw new Error("تعذّر التحقق من الجلسة.");
+    const recovering=form.dataset.recovery==="true";
+    delete form.dataset.recovery;
+    adminMfaPending=null;
+    showAdminLogin();
+    if(recovering){showAdminRecovery("");return;}
+    hideAuthGate();
+    await loadAll();
+  }catch(_){status.textContent="تعذّر التحقق من الرمز. جرّبي الرمز الحالي من تطبيق المصادقة.";}
+  finally{button.disabled=false;}
+});
+$("adminMfaCancel").addEventListener("click",async()=>{
+  await sb.auth.signOut();
+  showAdminLogin();
+});
+
+let adminEnrollmentFactor;
+function discardEnrollment(){
+  if($("confirmAdminTotp").disabled)return;
+  $("adminMfaQr").removeAttribute("src");
+  $("adminMfaSecret").textContent="";
+  $("adminMfaSetupCode").value="";
+  $("adminMfaSetupForm").hidden=true;
+  const factorId=adminEnrollmentFactor;
+  adminEnrollmentFactor=null;
+  if(factorId)sb.auth.mfa.unenroll({factorId}).catch(()=>{});
+}
+
+async function openAdminSecurity(){
+  const dialog=$("adminSecurityDialog");
+  $("adminSecurityStatus").textContent="جارٍ التحميل…";
+  if(!dialog.open)dialog.showModal();
+  try{
+    await requireAdminSession();
+    const factors=await verifiedAdminTotp();
+    $("adminTotpRegistered").textContent=factors.length?"المصادقة الثنائية مفعّلة.":"لم تُفعّل المصادقة الثنائية بعد.";
+    $("adminSecurityStatus").textContent="";
+  }catch(error){$("adminSecurityStatus").textContent=friendlyError(error);}
+}
+$("openAdminSecurity").addEventListener("click",openAdminSecurity);
+$("closeAdminSecurity").addEventListener("click",()=>$("adminSecurityDialog").close());
+$("adminSecurityDialog").addEventListener("close",discardEnrollment);
+$("startAdminTotp").addEventListener("click",async event=>{
+  if(adminEnrollmentFactor)return;
+  const button=event.currentTarget;
+  const status=$("adminSecurityStatus");
+  button.disabled=true;
+  try{
+    await requireAdminSession();
+    const {data,error}=await sb.auth.mfa.enroll({factorType:"totp",issuer:"Espoza Fashion",friendlyName:"Espoza "+Date.now()});
+    if(error)throw error;
+    if(!$("adminSecurityDialog").open){
+      await sb.auth.mfa.unenroll({factorId:data.id});
+      return;
+    }
+    adminEnrollmentFactor=data.id;
+    $("adminMfaQr").src=data.totp.qr_code;
+    $("adminMfaSecret").textContent=data.totp.secret;
+    $("adminMfaSetupForm").hidden=false;
+    $("adminMfaSetupCode").focus();
+  }catch(error){status.textContent=friendlyError(error);}
+  finally{button.disabled=false;}
+});
+$("adminMfaSetupForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const code=$("adminMfaSetupCode").value.trim();
+  if(!adminEnrollmentFactor||!/^\d{6}$/.test(code))return;
+  const button=$("confirmAdminTotp");
+  const dialog=$("adminSecurityDialog");
+  button.disabled=true;
+  try{
+    const {error}=await sb.auth.mfa.challengeAndVerify({factorId:adminEnrollmentFactor,code});
+    if(error)throw error;
+    adminEnrollmentFactor=null;
+    button.disabled=false;
+    discardEnrollment();
+    if(dialog.open)await openAdminSecurity();
+  }catch(_){$("adminSecurityStatus").textContent="تعذّر التحقق من الرمز. جرّبي الرمز الحالي من تطبيق المصادقة.";}
+  finally{
+    button.disabled=false;
+    if(!dialog.open)discardEnrollment();
+  }
+});
+
 async function verifyAdminSession(){
   const {data,error}=await sb.auth.getSession(); if(error) throw error;
   const session=data?.session||null; if(!session) return false;
   if(String(session.user?.email||"").trim().toLowerCase()!==ADMIN_EMAIL){await sb.auth.signOut();return false;}
+  if(await adminMfaRequired(session))return false;
   const {data:adminRow,error:adminError}=await sb.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
   if(adminError) throw adminError; if(!adminRow){await sb.auth.signOut();return false;}
   adminAuthSession=session; return true;
@@ -1870,6 +3030,7 @@ $("adminLoginForm").addEventListener("submit",async e=>{
   try{
     if(email!==ADMIN_EMAIL) throw new Error("not_admin_email");
     const {data,error}=await sb.auth.signInWithPassword({email:ADMIN_EMAIL,password}); if(error) throw error;
+    if(await adminMfaRequired(data.session))return;
     const {data:adminRow,error:adminError}=await sb.from("admin_users").select("user_id").eq("user_id",data.user.id).maybeSingle();
     if(adminError) throw adminError; if(!adminRow){await sb.auth.signOut();throw new Error("not_admin");}
     adminAuthSession=data.session; loginAttempts=0; hideAuthGate(); await loadAll();
@@ -1884,6 +3045,7 @@ $("logoutBtn").addEventListener("click",async()=>{
  closeModal();renderOrders();renderProducts();renderDashboard();
 });
 function showAdminRecovery(message=""){
+ $("adminMfaForm").hidden=true;
  showAuthGate("");
  $("adminLoginForm").hidden=true;
  $("adminForgotPasswordBtn").hidden=true;
@@ -1891,6 +3053,8 @@ function showAdminRecovery(message=""){
  $("adminRecoveryError").textContent=message;
 }
 function showAdminLogin(){
+ adminMfaPending=null;
+ $("adminMfaForm").hidden=true;
  $("adminLoginForm").hidden=false;
  $("adminForgotPasswordBtn").hidden=false;
  $("adminRecoveryPanel").hidden=true;
@@ -1918,6 +3082,10 @@ $("adminRecoveryForm").addEventListener("submit",async e=>{
   const recoveryUser=sessionData?.session?.user;
   if(!recoveryUser)throw new Error("انتهت صلاحية رابط الاستعادة. اطلب رابطًا جديدًا.");
   if(String(recoveryUser.email||"").trim().toLowerCase()!==ADMIN_EMAIL)throw new Error("رابط الاستعادة لا يخص بريد الإدارة المعتمد.");
+  if(await adminMfaRequired(recoveryUser)){
+    $("adminMfaForm").dataset.recovery="true";
+    return;
+  }
   const {data:adminRow,error:adminError}=await sb.from("admin_users").select("user_id").eq("user_id",recoveryUser.id).maybeSingle();
   if(adminError)throw adminError;
   if(!adminRow){await sb.auth.signOut();throw new Error("هذا الحساب غير مصرح له كمدير.");}
@@ -1931,15 +3099,34 @@ $("adminRecoveryForm").addEventListener("submit",async e=>{
 });
 async function initAdminAuth(){
   if(window.location.hash.includes("type=recovery")){showAdminRecovery("جارٍ التحقق من رابط الاستعادة…");return;}
-  try{const ok=await verifyAdminSession(); if(ok){hideAuthGate();await loadAll();}else{showAdminLogin();showAuthGate("");}}
+  try{const ok=await verifyAdminSession(); if(ok){hideAuthGate();await loadAll();}else if(!adminMfaPending){showAdminLogin();showAuthGate("");}}
   catch(error){console.error(error);showAdminLogin();showAuthGate("تعذر التحقق من جلسة المدير. حاول مرة أخرى.");}
 }
 sb.auth.onAuthStateChange(async(event,session)=>{
  if(event==="PASSWORD_RECOVERY"){showAdminRecovery("");return;}
- if(!session){adminAuthSession=null;if(!$("adminRecoveryPanel").hidden)return;showAdminLogin();showAuthGate("");}
+ if(!session){adminAuthSession=null;knownOrderIds=null;if(!$("adminRecoveryPanel").hidden)return;showAdminLogin();showAuthGate("");}
 });
 /* ===================== Init ===================== */
 initAdminAuth();
+// فحص دوري للطلبات الجديدة: يبدأ بعد تسجيل دخول المدير وأول تحميل للطلبات.
+let orderNotificationPoll=null;
+const startOrderNotificationPolling=()=>{
+  if(orderNotificationPoll)clearInterval(orderNotificationPoll);
+  orderNotificationPoll=setInterval(async()=>{
+    if(!adminAuthSession)return;
+    try{
+      await requireAdminSession();
+      await loadOrders();
+      renderOrders();
+      renderDashboard();
+    }catch(error){console.warn("Order notification refresh failed:",error);}
+  },20000);
+};
+const originalLoadAll=loadAll;
+loadAll=async function(){
+  await originalLoadAll();
+  if(adminAuthSession)startOrderNotificationPolling();
+};
 </script>
 <script>
 if ("serviceWorker" in navigator && location.protocol === "https:") {

@@ -71,6 +71,30 @@ function storePaymentPolicy(settings: any[], language: string) {
   const legacy = language === "he" ? settingValue(settings, "payment_policy_he") : null;
   return typeof legacy === "string" && legacy.trim() ? cleanText(legacy, 500) : null;
 }
+function weightGuideAnswer(message: string, guide: any, language: string) {
+  const normalized = message.replace(/[٠-٩۰-۹]/g, (digit) => String(digit.charCodeAt(0) % 16));
+  const weightMatch = normalized.match(/(\d{2,3}(?:[.,٫]\d+)?)\s*(?:كغ|كجم|كيلو|kg\b|ק["״]?ג|קילו)/i);
+  if (!weightMatch) return null;
+  const weight = Number(weightMatch[1].replace(/[٫,]/, "."));
+  const rows = Array.isArray(guide?.rows) ? guide.rows : [];
+  const index = weight >= Number(guide?.minimum) ? rows.findIndex((row: any) => weight <= Number(row.upper)) : -1;
+  const row = rows[index];
+  const atBoundary = row && rows[index + 1] && weight === Number(row.upper);
+  if (language === "he") {
+    if (!row) return "אין המלצת מידה מאומתת למשקל הזה. השתמשי בטבלת המוצר.";
+    if (atBoundary) return "המשקל נמצא בגבול בין שתי מידות. השווי את היקפי החזה, המותניים והירכיים לטבלת המוצר.";
+    return "לפי מדריך המשקל, המידה המשוערת היא " + row.size + ". משקל לבדו אינו מבטיח התאמה. בדקי גם את טבלת המוצר.";
+  }
+  if (language === "en") {
+    if (!row) return "There is no verified suggestion for that weight. Use the product's size chart.";
+    if (atBoundary) return "That weight is between two sizes. Compare your bust, waist, and hip measurements with the product chart.";
+    return "The weight guide suggests size " + row.size + ". Weight alone cannot determine fit. Check the product's size chart too.";
+  }
+  if (!row) return "لا توجد توصية مؤكدة لهذا الوزن. استخدمي جدول قياسات المنتج.";
+  if (atBoundary) return "الوزن على الحد بين مقاسين. قارني قياسات الصدر والخصر والأرداف بجدول المنتج.";
+  return "المقاس الإرشادي حسب الوزن هو " + row.size + ". الوزن وحده لا يضمن الملاءمة. تحققي أيضًا من جدول قياسات المنتج.";
+}
+
 function reviewSummaryAnswer(reviews: any[], language: string, publishedCount: number) {
   const rows = Array.isArray(reviews) ? reviews : [];
   const count = Number.isFinite(publishedCount) ? Math.max(0, publishedCount) : rows.length;
@@ -98,8 +122,12 @@ function fallbackAnswerHebrew(message: string, products: any[], sizes: any[], co
   }
   if (/משלוח|שליח|דמי משלוח|עלות משלוח/.test(q)) {
     const areas = delivery.map((x) => (x.area_name_he || x.area_name || "") + ": " + Number(x.price || 0) + " ₪").join(" · ");
-    const time = settingValue(settings, "delivery_time_he") || "2–3 ימי עסקים";
-    return areas ? "דמי המשלוח לפי אזור: " + areas + ". זמן האספקה בדרך כלל " + String(time) + "." : "זמן האספקה בדרך כלל " + String(time) + ". דמי המשלוח נקבעים לפי אזור. אפשר לפנות אלינו בוואטסאפ כדי לקבל מחיר מדויק."; 
+    const time = settingValue(settings, "delivery_time_he") || settingValue(settings, "delivery_time");
+    const confirmedTime = typeof time === "string" && time.trim() ? cleanText(time, 180) : "";
+    return [
+      areas ? "דמי המשלוח לפי אזור: " + areas + "." : "לא נמצאו דמי משלוח מאומתים.",
+      confirmedTime ? "זמן אספקה שמופיע בחנות: " + confirmedTime + "." : ""
+    ].filter(Boolean).join(" ");
   }
   if (/צבע|צבעים/.test(q)) {
     const matches = products.filter((p) => [p.name_he, p.name_en, p.name].filter(Boolean).some((name) => q.includes(String(name).toLocaleLowerCase())));
@@ -108,7 +136,7 @@ function fallbackAnswerHebrew(message: string, products: any[], sizes: any[], co
   }
   if (/החלפה|החזרה|להחזיר|מדיניות/.test(q)) {
     const policy = settingValue(settings, "exchange_policy_he") || settingValue(settings, "return_policy_he");
-    return policy ? "לפי מדיניות החנות: " + String(policy) : "ניתן לבקש החלפה בתוך 24 שעות מקבלת ההזמנה, בתנאי שהפריט נשאר במצבו המקורי ולא נעשה בו שימוש. אין החזרות, למעט במקרה של פגם ייצור ברור."; 
+    return policy ? "לפי מדיניות החנות: " + cleanText(policy, 500) : "מדיניות ההחזרה לא זמינה כרגע. אפשר לפנות לחנות בוואטסאפ.";
   }
   if (/מבצע|הנחה|קופון|הנחות/.test(q)) {
     if (!offers.length) return "כרגע אין מבצעים אוטומטיים פעילים בחנות. כדאי לבדוק באתר או לפנות אלינו לגבי קוד הטבה."; 
@@ -260,7 +288,7 @@ Deno.serve(async (req: Request) => {
 
   const [productsRaw, settingsRaw, deliveryRaw, offersRaw, reviewsRaw] = await Promise.all([
     rest("products?select=id,name,name_en,name_he,category,price,old_price,stock,description,description_en,description_he,size_chart,size_chart_he&active=eq.true&order=sort_order.asc&limit=80"),
-    rest("store_settings?select=key,value&key=in.(store_name,whatsapp,welcome,welcome_he,delivery_time,delivery_time_he,exchange_policy,exchange_policy_he,return_policy_he,payment_policy_he,site_content_ar,site_content_en,site_content_he)"),
+    rest("store_settings?select=key,value&key=in.(store_name,whatsapp,welcome,welcome_he,delivery_time,delivery_time_he,exchange_policy,exchange_policy_he,return_policy_he,payment_policy_he,weight_size_guide,site_content_ar,site_content_en,site_content_he)"),
     rest("delivery_areas?select=area_name,area_name_ar,area_name_en,area_name_he,price&active=eq.true&order=sort_order.asc&limit=20"),
     rest("coupons?select=code,discount_type,discount_value,min_order,min_quantity,first_order_only,category_slugs,product_ids&active=eq.true&auto_apply=eq.true&limit=20"),
     rest("customer_reviews?select=reviewer_name,rating,review_text,created_at&active=eq.true&order=sort_order.asc,created_at.desc&limit=40"),
@@ -289,15 +317,37 @@ Deno.serve(async (req: Request) => {
     if (ids.length) {
       const encodedIds = encodeURIComponent(`(${ids.join(",")})`);
       const [sizesRaw, colorsRaw, imagesRaw] = await Promise.all([
-        rest(`product_sizes?select=product_id,size&product_id=in.${encodedIds}&order=sort_order.asc&limit=500`),
+        rest(`product_sizes?select=product_id,size,stock&product_id=in.${encodedIds}&order=sort_order.asc&limit=500`),
         rest(`product_colors?select=product_id,name,name_en,name_he,hex&product_id=in.${encodedIds}&order=sort_order.asc&limit=500`),
         rest(`product_images?select=product_id,image_url,alt_text,sort_order&product_id=in.${encodedIds}&order=sort_order.asc&limit=500`),
       ]);
-      sizes = Array.isArray(sizesRaw) ? sizesRaw : [];
+      sizes = Array.isArray(sizesRaw) ? sizesRaw.filter((row) => Number(row.stock) > 0) : [];
       colors = Array.isArray(colorsRaw) ? colorsRaw : [];
       images = Array.isArray(imagesRaw) ? imagesRaw : [];
     }
   }
+
+  const weightAnswer = weightGuideAnswer(message, settingValue(settings, "weight_size_guide"), fallbackLanguage);
+  if (weightAnswer) return reply({ answer: weightAnswer, mode: "faq", reason: "verified_weight_guide" }, 200, origin);
+
+  function storeAnswer(fallbackReason: string) {
+    const answer = fallbackLanguage === "he" ? fallbackAnswerHebrew(message, products, sizes, colors, settings, delivery, offers, reviews, publishedReviewsCount) : fallbackLanguage === "en" ? fallbackAnswerEnglish(message, products, sizes, colors, settings, delivery, offers, reviews, publishedReviewsCount) : fallbackAnswer(message, products, sizes, settings, delivery, offers, reviews, publishedReviewsCount);
+      const q = message.toLocaleLowerCase();
+    let fallbackMatches = products.filter((p) => [p.name, p.name_en, p.name_he].filter(Boolean).some((name) => String(name).length > 2 && (q.includes(String(name).toLocaleLowerCase()) || answer.toLocaleLowerCase().includes(String(name).toLocaleLowerCase()))));
+    if (!fallbackMatches.length && (/فساتين|فستان|dress/.test(q) || fallbackLanguage === "he" && /שמלות|שמלה/.test(q))) fallbackMatches = products.filter((p) => p.category === "dresses");
+    if (!fallbackMatches.length && (/أطقم|طقم|sets|set/.test(q) || fallbackLanguage === "he" && /חליפות|חליפה|סטים/.test(q))) fallbackMatches = products.filter((p) => ["sets","winter_sets"].includes(p.category));
+    const fallbackProducts = fallbackMatches.filter((p) => p.stock == null || Number(p.stock) > 0).slice(0, 4).map((p) => ({
+      id: p.id, name: p.name, name_en: p.name_en, name_he: p.name_he, price: p.price, old_price: p.old_price,
+      description: p.description, description_en: p.description_en, description_he: p.description_he,
+      sizes: [...new Set(sizes.filter((s) => String(s.product_id) === String(p.id)).map((s) => s.size).filter(Boolean))],
+      colors: colors.filter((c) => String(c.product_id) === String(p.id)).map((c) => ({ name: c.name, name_en: c.name_en, name_he: c.name_he, hex: c.hex })),
+      images: images.filter((img) => String(img.product_id) === String(p.id)).map((img) => ({ url: img.image_url, alt: img.alt_text || p.name })),
+    }));
+    return reply({ answer, mode: "faq", products: fallbackProducts, reason: fallbackReason }, 200, origin);
+  }
+
+  const storeQuestion = /توصيل|شحن|الدفع|استبدال|إرجاع|ارجاع|تقييم|المقاسات|مقاس|משלוח|תשלום|החזרה|החלפה|חוות דעת|מידה|\b(?:shipping|delivery|payments?|exchange|refund|sizes?|reviews?)\b/i;
+  if (storeQuestion.test(message)) return storeAnswer("verified_store_information");
 
   const apiKey = Deno.env.get("GEMINI_API_KEY");
   let fallbackReason = apiKey ? "provider_unavailable" : "missing_gemini_key";
@@ -526,17 +576,5 @@ Deno.serve(async (req: Request) => {
   }
 
 
-  const answer = fallbackLanguage === "he" ? fallbackAnswerHebrew(message, products, sizes, colors, settings, delivery, offers, reviews, publishedReviewsCount) : fallbackLanguage === "en" ? fallbackAnswerEnglish(message, products, sizes, colors, settings, delivery, offers, reviews, publishedReviewsCount) : fallbackAnswer(message, products, sizes, settings, delivery, offers, reviews, publishedReviewsCount);
-  const q = message.toLocaleLowerCase();
-  let fallbackMatches = products.filter((p) => [p.name, p.name_en, p.name_he].filter(Boolean).some((name) => String(name).length > 2 && (q.includes(String(name).toLocaleLowerCase()) || answer.toLocaleLowerCase().includes(String(name).toLocaleLowerCase()))));
-  if (!fallbackMatches.length && (/فساتين|فستان|dress/.test(q) || fallbackLanguage === "he" && /שמלות|שמלה/.test(q))) fallbackMatches = products.filter((p) => p.category === "dresses");
-  if (!fallbackMatches.length && (/أطقم|طقم|sets|set/.test(q) || fallbackLanguage === "he" && /חליפות|חליפה|סטים/.test(q))) fallbackMatches = products.filter((p) => ["sets","winter_sets"].includes(p.category));
-  const fallbackProducts = fallbackMatches.filter((p) => p.stock == null || Number(p.stock) > 0).slice(0, 4).map((p) => ({
-    id: p.id, name: p.name, name_en: p.name_en, name_he: p.name_he, price: p.price, old_price: p.old_price,
-    description: p.description, description_en: p.description_en, description_he: p.description_he,
-    sizes: [...new Set(sizes.filter((s) => String(s.product_id) === String(p.id)).map((s) => s.size).filter(Boolean))],
-    colors: colors.filter((c) => String(c.product_id) === String(p.id)).map((c) => ({ name: c.name, name_en: c.name_en, name_he: c.name_he, hex: c.hex })),
-    images: images.filter((img) => String(img.product_id) === String(p.id)).map((img) => ({ url: img.image_url, alt: img.alt_text || p.name })),
-  }));
-  return reply({ answer, mode: "faq", products: fallbackProducts, reason: fallbackReason }, 200, origin);
+  return storeAnswer(fallbackReason);
 });

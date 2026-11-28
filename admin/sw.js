@@ -1,4 +1,4 @@
-const CACHE_NAME = "espoza-admin-shell-v1";
+const CACHE_NAME = "espoza-admin-shell-v2";
 
 self.addEventListener("install", event => {
   self.skipWaiting();
@@ -18,4 +18,15 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
   if (new URL(request.url).origin !== self.location.origin) return;
   event.respondWith(fetch(request, { cache: "no-store" }));
+});
+
+self.addEventListener("notificationclick", event=>{
+  event.notification.close();
+  event.waitUntil((async()=>{
+    const adminUrl=self.registration.scope;
+    const windows=await self.clients.matchAll({type:"window",includeUncontrolled:true});
+    const existing=windows.find(client=>client.url.startsWith(adminUrl));
+    if(existing)await existing.focus();
+    else await self.clients.openWindow(adminUrl);
+  })());
 });
