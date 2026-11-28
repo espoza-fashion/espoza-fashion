@@ -207,3 +207,16 @@ html[dir=rtl] .esp-side-service::after { transform: rotate(-45deg); }
   .esp-side-head, .esp-side-body, .esp-side-footer { padding-inline: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { #espozaSidePanel[open] { animation: none; } }
+
+.esp-side-destinations { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+.esp-side-destination {
+  min-height: 44px;
+  flex: 1 0 auto;
+  padding: 5px 8px;
+  border: 1px solid #dfd0c8;
+  background: #fffdf8;
+  color: #641f34;
+  font-size: 12px;
+  font-weight: 700;
+}
+.esp-side-destination:hover { background: #eee4db; }

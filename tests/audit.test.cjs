@@ -89,6 +89,7 @@ test('failed catalog refresh preserves the last available catalog',async()=>{
 test('the catalog opens on categories and shows product results only when requested',()=>{
  const c=context(shop,['renderProducts'],{
   currentCategory:'all',lang:'en',
+  products:[{category:'sets'}],matchesShopCategory:(product,slug)=>product.category===slug,
   getShopCategories:()=>new Map([['sets','Sets']]),renderCustomerCategories(){},renderShopFilters(){},
   getShopCategoryImage:()=> './sets.webp',makeShopCategoryPhoto:src=>({src}),shopPhotoObserver:null,
   shopCatalogueText:{en:{title:'Shop by category',back:'All categories',search:'Search results',searchLabel:'Search products'}},

@@ -303,3 +303,26 @@ body:has(dialog.order-service-dialog[open]) { overflow: hidden; }
   animation: checkout-spin .8s linear infinite;
 }
 @keyframes checkout-spin { to { transform: rotate(360deg); } }
+
+.espoza-editorial[data-store-view="collection"] #storeMain > :not(#shopCatalogue) { display: none !important; }
+.espoza-editorial[data-store-view="collection"] #shopCatalogue { min-height: 64vh; padding-block-end: 44px !important; }
+.store-collection-home { display: none; }
+.espoza-editorial[data-store-view="collection"] .store-collection-home {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--wine);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.store-globe-icon,.store-bag-icon { position: relative; display: inline-block; flex-shrink: 0; color: inherit; }
+.store-globe-icon { width: 19px; height: 19px; border: 1.5px solid currentColor; border-radius: 50%; }
+.store-globe-icon::before { content: ""; position: absolute; inset: -1.5px 4px; border: 1px solid currentColor; border-radius: 50%; }
+.store-globe-icon::after { content: ""; position: absolute; inset: 7px 0 auto; border-top: 1px solid currentColor; }
+.store-bag-icon { width: 17px; height: 15px; margin-top: 4px; border: 1.5px solid currentColor; border-radius: 2px; }
+.store-bag-icon::before { content: ""; position: absolute; top: -6px; left: 3.5px; width: 7px; height: 7px; border: 1.5px solid currentColor; border-bottom: 0; border-radius: 6px 6px 0 0; }
+.espoza-editorial .store-language-dialog { max-width: 365px; }
+.store-language-options { display: grid; gap: 7px; margin-top: 14px; }
+.store-language-options button { min-height: 44px; padding-inline: 14px; text-align: start; border: 1px solid #dfd0c8; background: #fffdf8; color: var(--wine); font-weight: 700; }
+.store-language-options button[aria-pressed=true] { background: #eee4db; border-color: var(--wine); }

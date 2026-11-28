@@ -3517,7 +3517,7 @@ footer{
  #espozaAssistantPanel{height:calc(100dvh - 92px)!important;min-height:260px}
 }
 </style>
-<link rel="stylesheet" href="./customer-sidebar.css?v=5">
+<link rel="stylesheet" href="./customer-sidebar.css?v=6">
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <style id="espoza-customer-reviews">
 .customer-reviews-section{padding-top:8px!important;padding-bottom:42px!important}
@@ -3716,7 +3716,7 @@ body:has(#espozaNotificationSettings) #espozaTurnstile{z-index:2147483003!import
 @media(max-width:760px){.home-demo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.home-demo-image{height:205px}.home-new-tiles{grid-template-columns:1fr 1fr}.home-new-tile:first-child{grid-column:1/-1;height:220px}.home-new-tile{height:165px}.home-editorial{padding:25px 13px 8px}.home-editorial-head{align-items:start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.home-motion-panel:before,.home-motion-panel:after,.home-motion-title{animation:none!important}}
 </style>
-<link rel="stylesheet" href="./storefront.css?v=3">
+<link rel="stylesheet" href="./storefront.css?v=4">
 </head>
 
 <body class="espoza-editorial" id="storeTop">
@@ -3733,23 +3733,20 @@ body:has(#espozaNotificationSettings) #espozaTurnstile{z-index:2147483003!import
 <div class="nav">
 
 <nav class="store-head-links" id="storeHeadLinks" aria-label="التنقل الرئيسي">
- <a id="storeNavShop" href="#shopCatalogue">التشكيلة</a>
- <a id="storeNavNew" href="#homeNewArrivals">وصل حديثًا</a>
+ <a id="storeNavShop" href="?collection=categories">التشكيلة</a>
+ <a id="storeNavNew" href="?collection=latest">وصل حديثًا</a>
  <a id="storeNavTrack" href="#track-order">تتبّع الطلب</a>
 </nav>
 <div class="nav-side">
-<button
-class="icon-btn"
-id="langBtn"
-type="button">
-EN
+<button class="icon-btn" id="langBtn" type="button" aria-haspopup="dialog" aria-controls="storeLanguageDialog" aria-label="اختيار اللغة">
+ <span class="store-globe-icon" aria-hidden="true"></span>
 </button>
 
 </div>
 
 <a
 class="brand"
-href="#"
+href="./"
 aria-label="Espoza Fashion">
 
 <div
@@ -3782,7 +3779,7 @@ id="cartBtn"
 type="button"
 onclick="openCartModal()"
 aria-label="السلة">
-<span class="cart-btn-icon" aria-hidden="true">▢</span>
+<span class="store-bag-icon" aria-hidden="true"></span>
 <span class="cart-btn-label" id="cartBtnLabel">السلة</span>
 <span class="cart-badge" id="cartCount">0</span>
 </button>
@@ -3815,8 +3812,8 @@ rel="noopener">
       <h1 id="introTitle">أناقتك تبدأ هنا</h1>
       <p id="introText">اكتشفي تشكيلتنا من الفساتين والأطقم بتصاميم أنيقة ومقاسات متنوعة، واطلبي القطعة التي أحببتِها بسهولة.</p>
       <div class="store-hero-actions">
-        <a class="store-action" id="storeHeroShop" href="#shopCatalogue">تسوّقي التشكيلة</a>
-        <a class="store-quiet-link" id="storeHeroNew" href="#homeNewArrivals">وصل حديثًا</a>
+        <a class="store-action" id="storeHeroShop" href="?collection=categories">تسوّقي التشكيلة</a>
+        <a class="store-quiet-link" id="storeHeroNew" href="?collection=latest">وصل حديثًا</a>
       </div>
       <div class="store-hero-meta"><span id="productTotal">—</span> <span id="productsLabel">موديل متوفر</span><span id="ordersLabel" hidden>للتواصل والطلبات</span></div>
     </div>
@@ -3834,6 +3831,7 @@ rel="noopener">
 </section>
 
 <section class="catalog" id="shopCatalogue" aria-labelledby="collectionTitle">
+ <a class="store-collection-home" id="storeCollectionHome" href="./">الرئيسية</a>
 <div class="store-catalog-top">
 <section class="toolbar" id="shop">
 
@@ -4098,7 +4096,7 @@ id="feedbackShowcaseTrack">
 <nav id="mobileStoreNav" class="mobile-store-nav" aria-label="تنقل المتجر">
  <button type="button" data-store-tab="home"><span aria-hidden="true">⌂</span><span id="mobileHomeLabel">الرئيسية</span></button>
  <button type="button" data-store-tab="catalog"><span aria-hidden="true">▦</span><span id="mobileCatalogLabel">الأقسام</span></button>
- <button type="button" data-store-tab="cart" class="mobile-cart-tab"><span aria-hidden="true">▣</span><span id="mobileCartLabel">السلة</span><span id="mobileCartCount" aria-live="polite">0</span></button>
+ <button type="button" data-store-tab="cart" class="mobile-cart-tab"><span class="store-bag-icon" aria-hidden="true"></span><span id="mobileCartLabel">حقيبتي</span><span id="mobileCartCount" aria-live="polite">0</span></button>
  <button type="button" data-store-tab="wishlist"><span aria-hidden="true">♡</span><span id="mobileWishlistLabel">المفضلة</span></button>
  <button type="button" data-store-tab="account"><span aria-hidden="true">♙</span><span id="mobileAccountLabel">حسابي</span></button>
 </nav>
@@ -4694,6 +4692,19 @@ id="codNote">
    <button type="button" id="weightGuideClose" class="secondary" onclick="$('weightGuideDialog').close()"></button></div>
  </form>
  <p id="weightGuideResult" role="status"></p>
+</dialog>
+<dialog class="receipt-card order-service-dialog store-language-dialog" id="storeLanguageDialog" aria-labelledby="storeLanguageTitle">
+ <div class="order-service-content">
+  <div class="order-service-heading">
+   <h2 id="storeLanguageTitle">اختيار اللغة</h2>
+   <button class="order-service-close" id="storeLanguageClose" type="button" aria-label="إغلاق">×</button>
+  </div>
+  <div class="store-language-options">
+   <button type="button" lang="ar" data-store-language="ar">العربية</button>
+   <button type="button" lang="en" data-store-language="en">English</button>
+   <button type="button" lang="he" data-store-language="he">עברית</button>
+  </div>
+ </div>
 </dialog>
 <dialog class="receipt-card order-service-dialog" id="trackOrderDialog" aria-labelledby="trackOrderTitle">
  <div class="order-service-content">
@@ -8417,18 +8428,42 @@ observer.observe(box);
 }
 
 
+function readCollectionRoute(){
+ const value=new URL(location.href).searchParams.get("collection");
+ const route=/^[a-z0-9][a-z0-9_-]{0,63}$/i.test(value||"")?value:null;
+ document.body.dataset.storeView=route?"collection":"home";
+ currentCategory=!route||route==="categories"?"all":normalizeShopCategory(route);
+}
+
+function navigateCollection(route){
+ const url=new URL(location.href);
+ url.hash="";
+ url.searchParams.delete("product");
+ if(route)url.searchParams.set("collection",route);
+ else url.searchParams.delete("collection");
+ if(url.href!==location.href)history.pushState(history.state,"",url);
+ readCollectionRoute();
+}
+
 function goCategory(category){
-  const slug=normalizeShopCategory(category);
-  currentCategory=getShopCategories().has(slug)?slug:"all";
-  $("searchInput").value="";
-  clearShopFilters();
-  $("collectionTitle").focus({preventScroll:true});
-  smoothToSection("shopCatalogue");
+ const slug=normalizeShopCategory(category);
+ navigateCollection(slug==="all"||!slug?"categories":slug);
+ $("searchInput").value="";
+ clearShopFilters();
+ $("collectionTitle").focus({preventScroll:true});
+ smoothToSection("shopCatalogue");
+}
+
+function goStoreHome({scroll=true}={}){
+ navigateCollection("");
+ $("searchInput").value="";
+ clearShopFilters();
+ if(scroll)window.scrollTo({top:0,behavior:"smooth"});
 }
 
 function matchesShopCategory(product,category){
   const primary=normalizeShopCategory(product.category);
-  return category==="all" || primary===category ||
+  return ["all","all-products","latest"].includes(category) || primary===category ||
     (category==="offers" && !!product.offer) ||
     (Array.isArray(product.categorySlugs) &&
       product.categorySlugs.some(slug=>normalizeShopCategory(slug)===category));
@@ -8523,7 +8558,7 @@ function filteredProducts(){
   const needle=normalizeName($("searchInput").value);
   const offerKeywords=["عرض","عروض","عروضات","offer","offers","מבצע","מבצעים"];
   const isOfferSearch=!!needle && offerKeywords.some(word=>needle.includes(normalizeName(word)));
-  return products.filter(product=>{
+  const results=products.filter(product=>{
     if(!matchesShopCategory(product,currentCategory))return false;
     if(size&&!product.sizes?.includes(size))return false;
     if(color&&!product.colors?.includes(color))return false;
@@ -8538,6 +8573,7 @@ function filteredProducts(){
       colors.some(color=>[color.name,color.name_en,color.name_he]
         .some(value=>normalizeName(value||"").includes(needle)));
   });
+  return currentCategory==="latest"?results.sort((first,second)=>(Date.parse(second.createdAt)||0)-(Date.parse(first.createdAt)||0)):results;
 }
 
 /* ===== Wishlist moved from Demo ===== */
@@ -8681,6 +8717,7 @@ function toggleWishlistByProduct(id){
 }
 
 function scrollToWishlist(){
+if(document.body.dataset.storeView==="collection")goStoreHome({scroll:false});
 const el=$("wishlistSection"); if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
 updateWishlistUI();
 }
@@ -8816,13 +8853,13 @@ loadCustomerReviews();
 
 function renderProducts(){
 const categories=getShopCategories();
-if(!categories.has(currentCategory))currentCategory="all";
-renderCustomerCategories(categories);
+renderCustomerCategories(new Map([...categories].filter(([slug])=>products.some(product=>matchesShopCategory(product,slug)))));
 
 const search=$("searchInput");
 const text=shopCatalogueText[lang]||shopCatalogueText.ar;
+const preset=currentCategory==="all-products"?(lang==="en"?"All products":lang==="he"?"כל המוצרים":"جميع المنتجات"):currentCategory==="latest"?(lang==="en"?"New arrivals":lang==="he"?"חדש בחנות":"وصل حديثًا"):"";
 const selectedCategory=categories.get(currentCategory);
-const showProducts=!!selectedCategory || search.value.trim()!=="";
+const showProducts=currentCategory!=="all" || search.value.trim()!=="";
 $("shopFilters").hidden=!showProducts;
 if(showProducts)renderShopFilters();
 const grid=$("productsGrid");
@@ -8843,7 +8880,7 @@ if(coverSource&&cover.dataset.source!==coverSource){
   cover.replaceChildren(makeShopCategoryPhoto(coverSource));
 }
 $("shopSectionHead").dataset.view=coverSource?"category":showProducts?"products":"categories";
-$("collectionTitle").textContent=showProducts?(selectedCategory||text.search):text.title;
+$("collectionTitle").textContent=showProducts?(selectedCategory||preset||text.search):text.title;
 if(!showProducts){
   if(grid.childElementCount)grid.replaceChildren();
   count.textContent="";
@@ -11422,6 +11459,12 @@ function renderEditorialLanguage(){
  const [skip,navigation,shop,newItems,story,kicker,cta,offers,best,prev,next]=copy;
  [skip,shop,newItems,story,kicker,cta,offers,best].forEach((value,index)=>$(ids[index]).textContent=value);
  $("storeHeadLinks").setAttribute("aria-label",navigation);
+ const languageTitle=lang==="en"?"Choose language":lang==="he"?"בחירת שפה":"اختيار اللغة";
+ $("langBtn").setAttribute("aria-label",languageTitle);
+ $("storeLanguageTitle").textContent=languageTitle;
+ $("storeLanguageClose").setAttribute("aria-label",t().close);
+ $("storeLanguageDialog").querySelectorAll("[data-store-language]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.storeLanguage===lang)));
+ $("storeCollectionHome").textContent=lang==="en"?"Home":lang==="he"?"בית":"الرئيسية";
  $("storeHeroNew").textContent=newItems;
  $("storeNewTitle").textContent=newItems;
  $("storeSlidePrev").setAttribute("aria-label",prev);
@@ -11470,8 +11513,6 @@ lang!=="en" ? "feedbackShowcaseScrollRTL" : "feedbackShowcaseScroll",
 feedbackTrack.style.setProperty("animation-play-state","running","important");
 }
 
-$("langBtn")
-.textContent=lang==="ar"?"EN":lang==="en"?"HE":"AR";
 if($("cartBtnLabel"))$("cartBtnLabel").textContent=t().cart;
 if($("cartBtn"))$("cartBtn").setAttribute("aria-label",t().cart);
 if($("menuBtn")){$("menuBtn").setAttribute("aria-label",t().menuTitle);$("menuBtn").setAttribute("title",t().menuTitle);}
@@ -11738,9 +11779,9 @@ renderEditorialLanguage();
    ========================================== */
 
 function renderMobileNavigation(){
- const ar=["تنقل المتجر","الرئيسية","الأقسام","السلة","المفضلة","حسابي"];
- const en=["Store navigation","Home","Categories","Cart","Wishlist","My account"];
- const he=["ניווט בחנות","בית","קטגוריות","סל","מועדפים","החשבון שלי"];
+ const ar=["تنقل المتجر","الرئيسية","الأقسام","حقيبتي","المفضلة","حسابي"];
+ const en=["Store navigation","Home","Categories","My bag","Wishlist","My account"];
+ const he=["ניווט בחנות","בית","קטגוריות","תיק קניות","מועדפים","החשבון שלי"];
  const [name,...labels]=lang==="en"?en:lang==="he"?he:ar;
  $("mobileStoreNav").setAttribute("aria-label",name);
  ["Home","Catalog","Cart","Wishlist","Account"].forEach((key,index)=>$("mobile"+key+"Label").textContent=labels[index]);
@@ -11751,7 +11792,7 @@ function selectMobileTab(tab,source){
   if(button.dataset.storeTab===tab)button.setAttribute("aria-current","true");
   else button.removeAttribute("aria-current");
  }
- if(tab==="home")window.scrollTo({top:0,behavior:"smooth"});
+ if(tab==="home")goStoreHome();
  else if(tab==="catalog")goCategory("all");
  else if(tab==="cart")openCartModal();
  else if(tab==="wishlist")scrollToWishlist();
@@ -11790,7 +11831,25 @@ function setupEvents(){
  $("analyticsAllow").addEventListener("click",()=>setAnalyticsPreference(true));
  $("analyticsDecline").addEventListener("click",()=>setAnalyticsPreference(false));
 
-$("langBtn").addEventListener("click",()=>setStoreLanguage(lang==="ar"?"en":lang==="en"?"he":"ar"));
+$("langBtn").addEventListener("click",()=>$("storeLanguageDialog").showModal());
+$("storeLanguageClose").addEventListener("click",()=>$("storeLanguageDialog").close());
+$("storeLanguageDialog").querySelectorAll("[data-store-language]").forEach(button=>button.addEventListener("click",()=>{
+ setStoreLanguage(button.dataset.storeLanguage);
+ $("storeLanguageDialog").close();
+}));
+for(const [id,category] of [["storeNavShop","all"],["storeHeroShop","all"],["storeNavNew","latest"],["storeHeroNew","latest"],["storeCollectionHome",""]]){
+ $(id).addEventListener("click",event=>{
+  if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  if(category)goCategory(category);
+  else goStoreHome();
+ });
+}
+window.addEventListener("popstate",()=>{
+ readCollectionRoute();
+ $("searchInput").value="";
+ clearShopFilters();
+});
 $("storeNavTrack").addEventListener("click",event=>{
  if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
  event.preventDefault();
@@ -12029,6 +12088,7 @@ error
 
 try{
 
+readCollectionRoute();
 setupEvents();
 
 }catch(error){
@@ -12602,7 +12662,7 @@ applyAssistantLanguage();
 })();
 </script>
 <script src="./espoza-app.js" defer></script>
-<script src="./customer-sidebar.js?v=8" defer></script>
+<script src="./customer-sidebar.js?v=9" defer></script>
 
 <script id="espoza-turnstile-client">
 (function(){

@@ -17,6 +17,7 @@
       </div>
       <nav class="esp-side-body" aria-labelledby="sideMenuTitle">
         <h2 id="sideMenuTitle"></h2>
+        <div class="esp-side-destinations"></div>
         <div class="esp-side-primary"></div>
         <section class="esp-side-catalog" aria-labelledby="sideCatalogTitle">
           <div class="esp-side-section-top"><h3 id="sideCatalogTitle"></h3><button class="esp-side-all" type="button"></button></div>
@@ -75,6 +76,11 @@
     for (const button of panel.querySelectorAll("[data-language]")) {
       button.setAttribute("aria-pressed", String(button.dataset.language === document.documentElement.lang));
     }
+    panel.querySelector(".esp-side-destinations").replaceChildren(
+      actionButton("esp-side-destination",text("الرئيسية","Home","בית"),()=>window.goStoreHome()),
+      actionButton("esp-side-destination",text("جميع المنتجات","All products","כל המוצרים"),()=>window.goCategory("all-products")),
+      actionButton("esp-side-destination",text("وصل حديثًا","New arrivals","חדש בחנות"),()=>window.goCategory("latest"))
+    );
 
     const account = actionButton(
       "esp-side-primary-account",
@@ -94,7 +100,7 @@
 
     const categories = typeof getShopCategories === "function" ? getShopCategories() : new Map();
     panel.querySelector(".esp-side-categories").replaceChildren(
-      ...Array.from(categories, ([slug, name]) => {
+      ...Array.from(categories).filter(([slug])=>products.some(product=>matchesShopCategory(product,slug))).map(([slug, name]) => {
         const card = actionButton("esp-side-category", name, () => window.goCategory(slug));
         card.dataset.category = slug;
         card.setAttribute("aria-current", String(active === slug));
@@ -122,7 +128,10 @@
       service(text("المفضلة", "Wishlist", "מועדפים"), () => window.scrollToWishlist()),
       service(text("اختيار المقاس حسب الوزن", "Find a size by weight", "בחירת מידה לפי משקל"), () => window.openWeightGuide()),
       service(text("سياسات المتجر", "Store policies", "מדיניות החנות"), () => window.openModal("policiesModal")),
-      service(text("آراء عميلاتنا", "Customer reviews", "ביקורות לקוחות"), () => window.smoothToSection("publicWishesSection")),
+      service(text("آراء عميلاتنا", "Customer reviews", "ביקורות לקוחות"), () => {
+        if(document.body.dataset.storeView==="collection")window.goStoreHome({scroll:false});
+        window.smoothToSection("publicWishesSection");
+      }),
       service(text("إعدادات الخصوصية", "Privacy settings", "הגדרות פרטיות"), () => {
         $("analyticsNotice").hidden = false;
         $("analyticsDecline").focus();
