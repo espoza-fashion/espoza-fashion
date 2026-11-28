@@ -3716,7 +3716,7 @@ body:has(#espozaNotificationSettings) #espozaTurnstile{z-index:2147483003!import
 @media(max-width:760px){.home-demo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.home-demo-image{height:205px}.home-new-tiles{grid-template-columns:1fr 1fr}.home-new-tile:first-child{grid-column:1/-1;height:220px}.home-new-tile{height:165px}.home-editorial{padding:25px 13px 8px}.home-editorial-head{align-items:start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.home-motion-panel:before,.home-motion-panel:after,.home-motion-title{animation:none!important}}
 </style>
-<link rel="stylesheet" href="./storefront.css?v=4">
+<link rel="stylesheet" href="./storefront.css?v=5">
 </head>
 
 <body class="espoza-editorial" id="storeTop">
@@ -7264,7 +7264,7 @@ db.from("product_categories").select("product_id,category_id").in("product_id",i
 db.from("categories").select("id,slug,name_ar,name_en,name_he").eq("active",true),
 db.from("product_variant_inventory").select("product_id,size,color,stock").in("product_id",ids),
 db.from("products").select("id,editorial").in("id",ids),
-db.from("product_videos").select("product_id,object_path,titles").in("product_id",ids).eq("visible",true)
+db.from("product_videos").select("product_id,object_path,titles,poster_url,sort_order").in("product_id",ids).eq("visible",true)
 ]);
 
 const childData=(settled)=>{
@@ -8149,13 +8149,8 @@ if(
 return;
 
 
-const liveFeedback=(Array.isArray(adminFeedback)?adminFeedback:[])
-.map(x=>x&&x.image_url).filter(Boolean);
-const sourceFeedback=liveFeedback.length?liveFeedback:FEEDBACK_IMAGES;
-const doubled=[
-...sourceFeedback,
-...sourceFeedback
-];
+const sourceFeedback=Array.isArray(adminFeedback)?adminFeedback.map(row=>row?.image_url).filter(Boolean):FEEDBACK_IMAGES;
+const doubled=sourceFeedback.length>0?[...sourceFeedback,...sourceFeedback]:[];
 
 
 track.innerHTML=
@@ -9229,9 +9224,9 @@ document.body.style.overflow=
 
 
 const PRODUCT_DETAIL_LABELS={
- ar:{fabric:"تفاصيل القماش",design:"التصميم والخياطة",care:"العناية والغسيل",related:"أكملي إطلالتك",video:"فيديو المنتج",openVideo:"تشغيل الفيديو"},
- en:{fabric:"Fabric details",design:"Design and tailoring",care:"Care instructions",related:"Complete the look",video:"Product video",openVideo:"Play video"},
- he:{fabric:"פרטי בד",design:"עיצוב ותפירה",care:"הוראות טיפול",related:"השלימי את המראה",video:"סרטון מוצר",openVideo:"הפעלת סרטון"}
+ ar:{fabric:"تفاصيل القماش",photos:"صور القماش والخياطة",design:"التصميم والخياطة",care:"العناية والغسيل",related:"أكملي إطلالتك",video:"فيديو المنتج",openVideo:"تشغيل الفيديو"},
+ en:{fabric:"Fabric details",photos:"Fabric and stitching photos",design:"Design and tailoring",care:"Care instructions",related:"Complete the look",video:"Product video",openVideo:"Play video"},
+ he:{fabric:"פרטי בד",photos:"תמונות בד ותפירה",design:"עיצוב ותפירה",care:"הוראות טיפול",related:"השלימי את המראה",video:"סרטון מוצר",openVideo:"הפעלת סרטון"}
 };
 
 function waitingOptions(product){
@@ -9297,6 +9292,29 @@ function renderProductEditorial(product){
  const content=product.editorial||{};
  details.innerHTML=["fabric","design","care"].filter(key=>content[key]?.[lang]).map(key=>
   `<details><summary>${labels[key]}</summary><p dir="auto">${esc(content[key][lang])}</p></details>`).join("");
+ const photos=Array.isArray(content.fabricPhotos)?content.fabricPhotos.map(metadataImageUrl).filter(Boolean).slice(0,8):[];
+ if(photos.length){
+  const section=document.createElement("details");
+  const title=document.createElement("summary");
+  title.textContent=labels.photos;
+  const gallery=document.createElement("div");
+  gallery.className="product-fabric-gallery";
+  for(const [index,url] of photos.entries()){
+   const link=document.createElement("a");
+   link.href=url;
+   link.target="_blank";
+   link.rel="noopener noreferrer";
+   const image=document.createElement("img");
+   image.src=url;
+   image.alt=labels.photos+" "+(index+1);
+   image.loading="lazy";
+   image.decoding="async";
+   link.append(image);
+   gallery.append(link);
+  }
+  section.append(title,gallery);
+  details.append(section);
+ }
  const related=Array.isArray(content.related)?content.related.map(id=>products.find(item=>item.dbId===id&&item.available)).filter(Boolean):[];
  $("relatedProductTitle").textContent=labels.related;
  $("relatedProductSection").hidden=!related.length;
@@ -9316,7 +9334,8 @@ function renderStorePresentation(){
  const announcement=$("storeAnnouncement");
  announcement.hidden=!message;
  announcement.textContent=message||"";
- const videos=products.filter(product=>product.video&&product.images?.[0]?.url);
+ const videos=products.filter(product=>product.video&&(product.video.poster_url||product.images?.[0]?.url))
+  .sort((first,second)=>(first.video.sort_order||0)-(second.video.sort_order||0));
  const featured=videos.find(product=>product.dbId===settings.heroVideo);
  const hero=$("storeFeatureVideo");
  hero.hidden=!featured;
@@ -9335,7 +9354,7 @@ function presentationVideoPoster(product){
  const image=document.createElement("img");
  image.loading="lazy";
  image.alt="";
- image.src=product.images[0].url;
+ image.src=metadataImageUrl(product.video.poster_url)||product.images[0]?.url||PLACEHOLDER;
  const label=document.createElement("span");
  label.textContent="▶ "+(product.video.titles?.[lang]||productDisplayName(product));
  button.append(image,label);
@@ -9352,7 +9371,7 @@ function showProductVideo(){
  const source=getCustomerSupabase().storage.from("product-videos").getPublicUrl(currentProduct.video.object_path).data.publicUrl;
  $("storeVideoTitle").textContent=currentProduct.video.titles?.[lang]||PRODUCT_DETAIL_LABELS[lang].video;
  $("storeVideoClose").textContent=trackingText().close;
- video.poster=currentProduct.images[0]?.url||"";
+ video.poster=metadataImageUrl(currentProduct.video.poster_url)||currentProduct.images[0]?.url||"";
  video.src=source;
  $("storeVideoDialog").showModal();
 }

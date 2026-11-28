@@ -47,3 +47,9 @@ body.admin-editorial {
   .admin-editorial .auth-card { padding: 20px; }
   .admin-editorial .table-wrap { max-width: 100%; }
 }
+
+.admin-fabric-photos { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-fabric-photos > div { border: 1px solid var(--line); padding: 5px; }
+.admin-fabric-photos img { display: block; margin: 0 auto 5px; object-fit: cover; }
+.admin-fabric-photos .btn { min-height: 34px; min-width: 34px; padding: 3px; }
+#page-videos .panel-head label { min-width: min(200px, 100%); }

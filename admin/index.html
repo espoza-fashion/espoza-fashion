@@ -285,7 +285,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 #productVideoForm label{display:block;margin:8px 0}
 </style>
 <style id="customer-reviews-admin-style">.review-admin-summary{margin:0 0 14px;padding:10px 13px;background:var(--cream);border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:700;color:var(--wine)}.review-admin-card .pcard-body{display:flex;flex-direction:column;gap:8px}.review-admin-stars{color:var(--gold);letter-spacing:2px}.review-admin-card p{font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.review-active{color:var(--green);font-weight:700}.review-hidden{color:var(--muted);font-weight:700}#adminLanguageSelect{min-width:112px;background:#fff}</style>
-<link rel="stylesheet" href="./admin-design.css?v=1">
+<link rel="stylesheet" href="./admin-design.css?v=2">
 </head>
 <body class="admin-editorial">
 
@@ -307,6 +307,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
       <button class="nav-btn" data-page="categories"><span class="ico">◆</span> الأقسام والتصنيفات</button>
       <button class="nav-btn" data-page="coupons"><span class="ico">◆</span> كوبونات الخصم</button>
       <button class="nav-btn" data-page="accounts"><span class="ico">◆</span> حسابات الزبائن</button>
+      <button class="nav-btn" data-page="videos"><span class="ico">▶</span> الفيديوهات</button>
       <button class="nav-btn" data-page="media"><span class="ico">◆</span> مكتبة الوسائط</button>
       <button class="nav-btn" data-page="content"><span class="ico">◆</span> محتوى الموقع</button>
       <button class="nav-btn" data-page="slider"><span class="ico">◆</span> سلايدر الرئيسية</button>
@@ -345,6 +346,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
       <button class="nav-btn" data-page="accounts">الزبائن</button>
       <button class="nav-btn" data-page="carts">السلات</button>
       <button class="nav-btn" data-page="media">الصور</button>
+      <button class="nav-btn" data-page="videos">الفيديوهات</button>
       <button class="nav-btn" data-page="content">محتوى الموقع</button>
       <button class="nav-btn" data-page="slider">السلايدر</button>
       <button class="nav-btn" data-page="feedback">التقييمات</button>
@@ -440,6 +442,11 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
         <form id="productVideoForm" hidden>
          <label>فيديو MP4 أو WebM <input id="productVideoFile" type="file" accept="video/mp4,video/webm"></label>
          <div class="field-row"><label>العربية <input name="ar" maxlength="120"></label><label>English <input name="en" maxlength="120"></label><label>עברית <input name="he" maxlength="120"></label></div>
+         <div class="field-row">
+          <label>الصورة المصغّرة <input type="file" id="productVideoPoster" accept="image/jpeg,image/png,image/webp,image/avif"></label>
+          <label>ترتيب العرض <input name="sort_order" type="number" min="0" max="99999" step="1" value="0" required></label>
+         </div>
+         <label id="removeVideoPosterOption" hidden><input name="remove_poster" type="checkbox"> إزالة الصورة المصغّرة</label>
          <label><input name="visible" type="checkbox"> نشر الفيديو في المتجر</label>
          <div class="panel-head"><button type="submit" class="btn" id="saveProductVideo">حفظ الفيديو</button>
           <button type="button" class="btn danger" id="archiveProductVideo" hidden>أرشفة الفيديو</button></div>
@@ -566,6 +573,18 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
         <div class="panel-head"><div><div class="panel-title">كوبونات وعروض الخصم</div><div class="hint">إدارة أكواد الخصم وشروط استخدامها وتفعيلها.</div></div><button class="btn primary" id="addCouponBtn">+ كوبون جديد</button></div>
         <div class="table-wrap"><table><thead><tr><th>الكود</th><th>نوع الخصم</th><th>القيمة</th><th>الحد الأدنى</th><th>الاستخدام</th><th>الحالة</th><th></th></tr></thead><tbody id="couponsBody"></tbody></table></div>
       </div></section>
+      <section id="page-videos" class="hidden"><div class="panel">
+       <div class="panel-head">
+        <label>المنتج <select class="text-input" id="videoProductSelect"></select></label>
+        <button class="btn primary" type="button" id="editVideoProduct">إضافة أو تعديل فيديو</button>
+        <button class="btn" type="button" id="refreshVideoList">تحديث الفيديوهات</button>
+       </div>
+       <p id="videoListStatus" role="status"></p>
+       <div class="table-wrap"><table>
+        <thead><tr><th>المنتج</th><th>عنوان الفيديو</th><th>ترتيب العرض</th><th>الحالة</th><th></th></tr></thead>
+        <tbody id="videoListBody"></tbody>
+       </table></div>
+      </div></section>
       <section id="page-media" class="hidden"><div class="panel">
         <div class="panel-head"><div><div class="panel-title">مكتبة الصور والوسائط</div><div class="hint">رفع الصور وتنظيمها وإدارة النصوص البديلة. الأرشفة لا تحذف ملفات التخزين حتى لا تنكسر الروابط.</div></div><button class="btn primary" id="uploadMediaBtn">+ رفع صورة</button></div>
         <button id="toggleArchivedMedia" type="button" class="btn">سلة المحذوفات</button>
@@ -677,6 +696,21 @@ const PLACEHOLDER = "https://placehold.co/400x500?text=Espoza";
 
 /* ===================== Admin interface languages ===================== */
 const ADMIN_I18N={
+"الفيديوهات":["Videos", "סרטונים"],
+"إدارة فيديوهات المنتجات وترتيب عرضها":["Manage and order product videos", "ניהול וסידור סרטוני מוצרים"],
+"صور القماش والخياطة":["Fabric and stitching photos", "תמונות בד ותפירה"],
+"إضافة أو تعديل فيديو":["Add or edit a video", "הוספה או עריכת סרטון"],
+"تحديث الفيديوهات":["Refresh videos", "רענון סרטונים"],
+"الصورة المصغّرة":["Thumbnail", "תמונה ממוזערת"],
+"إزالة الصورة المصغّرة":["Remove thumbnail", "הסרת תמונה ממוזערת"],
+"عنوان الفيديو":["Video title", "כותרת הסרטון"],
+"عرض وتعديل":["View and edit", "הצגה ועריכה"],
+"لا توجد فيديوهات بعد.":["No videos yet.", "עדיין אין סרטונים."],
+"تم رفع الصور. احفظي المنتج لنشرها.":["Photos uploaded. Save the product to publish them.", "התמונות הועלו. שמרי את המוצר כדי לפרסם אותן."],
+"نقل للأعلى":["Move up", "העברה למעלה"],
+"نقل للأسفل":["Move down", "העברה למטה"],
+"إزالة الصورة":["Remove photo", "הסרת תמונה"],
+
 "لوحة التحكم":["Dashboard","לוח ניהול"],
 "نظرة عامة":["Overview","סקירה כללית"],
 "السلات المتروكة":["Abandoned carts","עגלות נטושות"],
@@ -1001,6 +1035,7 @@ const PAGE_META = {
   coupons:{title:"كوبونات الخصم",sub:"العروض والأكواد وشروط الاستخدام"},
   accounts:{title:"حسابات الزبائن",sub:"الحسابات المسجلة والبريد وآخر دخول"},
   media:{title:"مكتبة الوسائط",sub:"الصور والملفات المستخدمة في المتجر"},
+  videos:{title:"الفيديوهات",sub:"إدارة فيديوهات المنتجات وترتيب عرضها"},
   content:{title:"محتوى الموقع",sub:"التحكم بالأقسام والعناوين والظهور"},
   slider:{title:"سلايدر الرئيسية", sub:"الشرائح الظاهرة في أعلى الموقع"},
   feedback:{title:"آراء الزبائن",sub:"إدارة صور وتقييمات عميلات المتجر"},
@@ -1059,6 +1094,7 @@ function goPage(page){
   if(page==="orders")refreshOrders();
   if(page==="sources")openSourceReport();
   if(page==="waitlist")loadStockWaitlist();
+  if(page==="videos")loadAdminVideos();
   if(page==="dashboard"&&adminAuthSession)loadAdminStockAndUsage();
 }
 $("menuBtn").addEventListener("click",()=>$("sidebar").classList.toggle("open"));
@@ -1739,6 +1775,7 @@ function readProductEditorial(existing){
   for(const key of Object.keys(PRODUCT_EDITORIAL_FIELDS)){
     editorial[key]=Object.fromEntries(["ar","en","he"].map(language=>[language,$("editorial_"+key+"_"+language).value.trim()]));
   }
+  editorial.fabricPhotos=window._pfState.fabricPhotos.slice();
   editorial.related=Array.from($("editorial_related").selectedOptions,option=>option.value).slice(0,6);
   editorial.sizeChartEn=parseProductSizeChart($("editorial_chart_en").value);
   return editorial;
@@ -1812,6 +1849,12 @@ function openProductModal(id){
           <div class="hint">يمكنك لصق رابط صورة مباشرة، أو رفع صورة من جهازك (يتطلب صلاحية رفع في مخزن Supabase).</div>
           <div id="pf_images_list"></div>
         </div>
+        <div class="field">
+          <label for="pf_fabric_files">صور القماش والخياطة</label>
+          <input type="file" id="pf_fabric_files" accept="image/jpeg,image/png,image/webp,image/avif" multiple>
+          <p id="pf_fabric_status" role="status"></p>
+          <div class="admin-fabric-photos" id="pf_fabric_photos"></div>
+        </div>
 
         <div class="toggle-row"><div class="t-label">متوفر للطلب</div><label class="switch"><input type="checkbox" id="pf_available" ${p?.is_available!==false?"checked":""}><span class="slider-tgl"></span></label></div>
         <div class="toggle-row"><div class="t-label">إظهار في قسم العروضات</div><label class="switch"><input type="checkbox" id="pf_offer" ${p?.is_offer?"checked":""}><span class="slider-tgl"></span></label></div>
@@ -1824,6 +1867,7 @@ function openProductModal(id){
     </div>
   </div>`;
   $("modalRoot").innerHTML = html;
+  state.fabricPhotos=Array.isArray(p?.editorial?.fabricPhotos)?p.editorial.fabricPhotos.slice(0,8):[];
   window._pfState = state;
   window._pfEditingId = id;
   renderModalChips();
@@ -1831,6 +1875,8 @@ function openProductModal(id){
 
   $("pf_save").addEventListener("click",()=>saveProduct(id));
   $("pf_image_file").addEventListener("change",handleImageFiles);
+  $("pf_fabric_files").addEventListener("change",handleFabricPhotos);
+  renderFabricPhotos();
 }
 function closeModal(){ $("modalRoot").innerHTML=""; }
 
@@ -1894,6 +1940,62 @@ async function requireAdminSession(){
   return session;
 }
 
+function renderFabricPhotos(){
+  const target=$("pf_fabric_photos");
+  if(!target)return;
+  const photos=window._pfState.fabricPhotos;
+  target.innerHTML=photos.map((path,index)=>`<div>
+    <img src="${esc(normalizeImage(path))}" alt="" width="72" height="64" loading="lazy">
+    <div><button type="button" class="btn sm" data-photo="${index}" data-move="-1" aria-label="نقل للأعلى" ${index===0?"disabled":""}>↑</button>
+     <button type="button" class="btn sm" data-photo="${index}" data-move="1" aria-label="نقل للأسفل" ${index+1===photos.length?"disabled":""}>↓</button>
+     <button type="button" class="btn sm" data-photo="${index}" aria-label="إزالة الصورة">×</button></div>
+    </div>`).join("");
+  target.onclick=event=>{
+    const button=event.target.closest("button[data-photo]");
+    if(!button)return;
+    const index=Number(button.dataset.photo);
+    const item=photos.splice(index,1)[0];
+    if(button.dataset.move)photos.splice(index+Number(button.dataset.move),0,item);
+    renderFabricPhotos();
+  };
+}
+
+async function uploadProductImage(file){
+  if(!file?.type.startsWith("image/"))throw new Error("الملف المختار ليس صورة.");
+  if(file.size>10*1024*1024)throw new Error("حجم الصورة أكبر من 10MB.");
+  const extension=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+  const path=`products/${crypto.randomUUID()}.${extension}`;
+  const bucket=sb.storage.from(STORAGE_BUCKET);
+  const {error}=await bucket.upload(path,file,{upsert:false,contentType:file.type,cacheControl:"31536000"});
+  if(error)throw error;
+  const url=bucket.getPublicUrl(path).data?.publicUrl;
+  if(!url)throw new Error("تم رفع الصورة لكن تعذر إنشاء رابطها العام.");
+  return url;
+}
+
+async function handleFabricPhotos(event){
+  const input=event.target;
+  const files=Array.from(input.files||[]);
+  if(!files.length)return;
+  const state=window._pfState;
+  const status=$("pf_fabric_status");
+  if(state.fabricPhotos.length+files.length>8){status.textContent="يمكن إضافة ثماني صور للقماش لكل منتج.";input.value="";return;}
+  input.disabled=true;
+  try{
+    await requireAdminSession();
+    status.textContent="جاري رفع الصور…";
+    for(const file of files){
+      if(!["image/jpeg","image/png","image/webp","image/avif"].includes(file.type))throw new Error("اختاري صور JPG أو PNG أو WebP أو AVIF.");
+      const url=await uploadProductImage(file);
+      if(window._pfState!==state||!input.isConnected)return;
+      state.fabricPhotos.push(url);
+      renderFabricPhotos();
+    }
+    status.textContent="تم رفع الصور. احفظي المنتج لنشرها.";
+  }catch(error){status.textContent=friendlyError(error);}
+  finally{input.value="";input.disabled=false;}
+}
+
 async function handleImageFiles(e){
   const files = Array.from(e.target.files||[]);
   if(!files.length) return;
@@ -1901,16 +2003,7 @@ async function handleImageFiles(e){
     await requireAdminSession();
     toast("جاري رفع الصور…");
     for(const file of files){
-      if(!file.type || !file.type.startsWith("image/")) throw new Error("الملف المختار ليس صورة.");
-      if(file.size > 10 * 1024 * 1024) throw new Error("حجم الصورة أكبر من 10MB.");
-      const ext = (file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"") || "jpg";
-      const path = `products/${crypto.randomUUID()}.${ext}`;
-      const {error} = await sb.storage.from(STORAGE_BUCKET).upload(path,file,{upsert:false,contentType:file.type,cacheControl:"31536000"});
-      if(error) throw error;
-      const {data:urlData}=sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
-      const publicUrl=urlData?.publicUrl;
-      if(!publicUrl) throw new Error("تم رفع الصورة لكن تعذر إنشاء رابطها العام.");
-      window._pfState.images.push(publicUrl);
+      window._pfState.images.push(await uploadProductImage(file));
       renderModalImages();
     }
     toast("تم رفع الصور بنجاح");
@@ -2265,6 +2358,41 @@ $("confirmProductImport").addEventListener("click",async event=>{
   }catch(error){$("productImportStatus").textContent=friendlyError(error);button.disabled=false;}
 });
 
+let adminVideos=[];
+async function loadAdminVideos(){
+  const status=$("videoListStatus");
+  const button=$("refreshVideoList");
+  button.disabled=true;
+  status.textContent="جارٍ التحميل…";
+  try{
+    await requireAdminSession();
+    const {data,error}=await sb.from("product_videos").select("*").order("sort_order",{ascending:true});
+    if(error)throw error;
+    adminVideos=data||[];
+    const select=$("videoProductSelect");
+    const current=select.value;
+    const active=products.filter(product=>!product.archived_at);
+    select.replaceChildren(...active.map(product=>new Option(product.name,product.id)));
+    if(active.some(product=>product.id===current))select.value=current;
+    $("editVideoProduct").disabled=!select.value;
+    $("videoListBody").innerHTML=adminVideos.map(video=>{
+      const product=products.find(row=>row.id===video.product_id);
+      const title=video.titles?.[adminLanguage]||video.titles?.ar||"—";
+      const statusLabel=video.archived_at?"مؤرشف":video.visible?"منشور":"مخفي";
+      return `<tr><td>${esc(product?.name||"—")}</td><td>${esc(title)}</td><td>${Number(video.sort_order)||0}</td>
+        <td>${statusLabel}</td><td><button class="btn sm" type="button" data-edit-video="${esc(video.product_id)}">عرض وتعديل</button></td></tr>`;
+    }).join("");
+    status.textContent=adminVideos.length?"":"لا توجد فيديوهات بعد.";
+  }catch(error){status.textContent=friendlyError(error);}
+  finally{button.disabled=false;}
+}
+$("editVideoProduct").addEventListener("click",()=>{if($("videoProductSelect").value)openProductVideo($("videoProductSelect").value);});
+$("refreshVideoList").addEventListener("click",loadAdminVideos);
+$("videoListBody").addEventListener("click",event=>{
+  const productId=event.target.closest("[data-edit-video]")?.dataset.editVideo;
+  if(productId)openProductVideo(productId);
+});
+
 let editingProductVideo;
 let videoPreviewUrl;
 const PRODUCT_VIDEO_BUCKET="product-videos";
@@ -2289,6 +2417,7 @@ async function openProductVideo(productId){
   form.dataset.productId=productId;
   editingProductVideo=null;
   previewProductVideo("");
+  $("productVideoPreview").removeAttribute("poster");
   $("productVideoStatus").textContent="جارٍ التحميل…";
   if(!dialog.open)dialog.showModal();
   try{
@@ -2296,6 +2425,9 @@ async function openProductVideo(productId){
     if(error)throw error;
     if(form.dataset.productId!==productId||!dialog.open)return;
     editingProductVideo=data;
+    form.elements.sort_order.value=data?.sort_order??0;
+    $("removeVideoPosterOption").hidden=!data?.poster_url;
+    if(data?.poster_url)$("productVideoPreview").poster=normalizeImage(data.poster_url);
     for(const language of ["ar","en","he"])form.elements[language].value=data?.titles?.[language]||"";
     form.elements.visible.checked=!!data?.visible&&!data?.archived_at;
     $("archiveProductVideo").hidden=!data||!!data.archived_at;
@@ -2331,9 +2463,16 @@ $("productVideoForm").addEventListener("submit",async event=>{
   const status=$("productVideoStatus");
   const submit=$("saveProductVideo");
   const file=$("productVideoFile").files[0];
+  if(!file&&!current?.object_path){status.textContent="اختاري ملف فيديو أولًا.";return;}
   submit.disabled=true;
   try{
     let objectPath=current?.object_path;
+    let posterUrl=form.elements.remove_poster.checked?null:current?.poster_url||null;
+    const poster=$("productVideoPoster").files[0];
+    if(poster){
+      if(!["image/jpeg","image/png","image/webp","image/avif"].includes(poster.type))throw new Error("اختاري صور JPG أو PNG أو WebP أو AVIF.");
+      posterUrl=await uploadProductImage(poster);
+    }
     if(file){
       if(!allowedVideo(file))throw new Error("اختاري فيديو MP4 أو WebM بحجم لا يتجاوز 12 MiB.");
       const extension=file.type==="video/mp4"?"mp4":"webm";
@@ -2341,10 +2480,10 @@ $("productVideoForm").addEventListener("submit",async event=>{
       const {error}=await sb.storage.from(PRODUCT_VIDEO_BUCKET).upload(objectPath,file,{contentType:file.type});
       if(error)throw error;
     }
-    if(!objectPath){status.textContent="اختاري ملف فيديو أولًا.";return;}
     const titles=Object.fromEntries(["ar","en","he"].map(language=>[language,form.elements[language].value.trim()]));
     const {error}=await sb.from("product_videos").upsert({
       product_id:productId,object_path:objectPath,titles,visible:form.elements.visible.checked,
+      poster_url:posterUrl,sort_order:Number(form.elements.sort_order.value),
       archived_at:null,updated_at:new Date().toISOString()
     },{onConflict:"product_id"});
     if(error)throw error;
@@ -2352,6 +2491,7 @@ $("productVideoForm").addEventListener("submit",async event=>{
       await openProductVideo(productId);
       status.textContent="تم حفظ الفيديو.";
     }
+    if(currentPage==="videos")loadAdminVideos();
   }catch(error){if(form.dataset.productId===productId)status.textContent=friendlyError(error);}
   finally{submit.disabled=false;}
 });
@@ -2362,6 +2502,7 @@ $("archiveProductVideo").addEventListener("click",async()=>{
   const {error}=await sb.from("product_videos").update({visible:false,archived_at:new Date().toISOString()}).eq("product_id",productId);
   if(error){$("productVideoStatus").textContent=friendlyError(error);return;}
   await openProductVideo(productId);
+  if(currentPage==="videos")loadAdminVideos();
 });
 
 /* ===================== Slider ===================== */

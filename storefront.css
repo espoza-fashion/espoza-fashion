@@ -326,3 +326,11 @@ body:has(dialog.order-service-dialog[open]) { overflow: hidden; }
 .store-language-options { display: grid; gap: 7px; margin-top: 14px; }
 .store-language-options button { min-height: 44px; padding-inline: 14px; text-align: start; border: 1px solid #dfd0c8; background: #fffdf8; color: var(--wine); font-weight: 700; }
 .store-language-options button[aria-pressed=true] { background: #eee4db; border-color: var(--wine); }
+
+.product-fabric-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
+  gap: 7px;
+  margin-top: 9px;
+}
+.product-fabric-gallery img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #eee4db; }
