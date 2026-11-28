@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="theme-color" content="#641f34">
+ <meta name="referrer" content="no-referrer">
+ <meta name="robots" content="noindex">
+ <title>تتبّعي طلبك · Espoza Fashion</title>
+ <link rel="icon" href="../icons/espoza-luxe-emblem.svg" type="image/svg+xml">
+ <link rel="stylesheet" href="../storefront.css?v=6">
+ <script src="../store-config.js?v=1" defer></script>
+ <script src="../tracking-shared.js?v=1" defer></script>
+ <script src="./page.js?v=1" defer></script>
+</head>
+<body class="standalone-tracking">
+ <header class="track-page-header">
+  <a class="track-brand" href="../" lang="en" aria-label="Espoza Fashion">ESPOZA <small>FASHION</small></a>
+  <a id="trackHomeLink" href="../">العودة للمتجر</a>
+ </header>
+ <main class="track-page-main">
+  <section aria-labelledby="trackOrderTitle" class="track-page-card">
+   <div class="track-page-heading">
+    <h1 id="trackOrderTitle">تتبّعي طلبك</h1>
+    <label id="trackPageLanguageLabel" class="track-language" for="trackPageLanguage">
+     <span id="trackLanguageCopy">اللغة</span>
+     <select id="trackPageLanguage">
+      <option value="ar" lang="ar">العربية</option>
+      <option value="en" lang="en">English</option>
+      <option value="he" lang="he">עברית</option>
+     </select>
+    </label>
+   </div>
+   <p id="trackOrderHint">بتلاقي الرمز أو الرقم على إيصال طلبك.</p>
+   <form id="trackOrderForm">
+    <label id="trackOrderLabel" for="trackOrderCode">رمز التتبّع أو رقم الطلب</label>
+    <div class="track-order-fields">
+     <input id="trackOrderCode" type="text" maxlength="64" required dir="ltr" autocapitalize="off" autocomplete="off" spellcheck="false">
+     <button class="order-service-primary" id="trackOrderSubmit" type="submit">عرض الحالة</button>
+    </div>
+   </form>
+   <p id="trackOrderMessage" class="track-order-message" role="status" hidden></p>
+   <div id="trackOrderResult" aria-live="polite"></div>
+  </section>
+ </main>
+</body>
+</html>

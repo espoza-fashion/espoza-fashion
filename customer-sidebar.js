@@ -93,7 +93,7 @@
     const tracking = actionButton(
       "esp-side-primary-track",
       text("تتبّع طلبي", "Track my order", "מעקב אחר ההזמנה"),
-      () => window.openOrderTracking(),
+      () => window.openTrackingPage(),
       text("عرض آخر تحديث للطلب", "See the latest status", "הצגת עדכון ההזמנה האחרון")
     );
     panel.querySelector(".esp-side-primary").replaceChildren(account, tracking);

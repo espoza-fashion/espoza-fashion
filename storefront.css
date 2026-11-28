@@ -334,3 +334,19 @@ body:has(dialog.order-service-dialog[open]) { overflow: hidden; }
   margin-top: 9px;
 }
 .product-fabric-gallery img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #eee4db; }
+
+.standalone-tracking { --wine: #641f34; margin: 0; background: #fbf8f3; color: #321722; font: 16px/1.55 system-ui, sans-serif; }
+.standalone-tracking *, .standalone-tracking *::before, .standalone-tracking *::after { box-sizing: border-box; }
+.standalone-tracking [hidden] { display: none !important; }
+.standalone-tracking :focus-visible { outline: 2px solid #8d6b36; outline-offset: 3px; }
+.track-page-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #dfd0c8; padding: 14px clamp(16px, 5vw, 58px); }
+.track-page-header a { display: inline-flex; align-items: center; min-height: 44px; color: #641f34; }
+.track-brand { gap: 7px; text-decoration: none; font: 600 25px/1 Georgia, serif; letter-spacing: .1em; }
+.track-brand small { font: 650 8px/1 sans-serif; letter-spacing: .14em; }
+.track-page-main { padding: clamp(22px, 8vw, 90px) 14px; }
+.track-page-card { width: min(100%, 590px); margin: auto; padding: clamp(15px, 4vw, 31px); background: #fffdfa; border: 1px solid #dfd0c8; }
+.track-page-heading { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 7px 13px; }
+.track-page-heading h1 { color: #641f34; font-size: clamp(23px, 5vw, 36px); margin: 0; }
+.track-page-card > p { color: #6f555d; margin: 9px 0 18px; }
+.track-language { display: flex; align-items: center; gap: 7px; font-size: 13px; }
+.track-language select, .standalone-tracking #trackOrderCode { border: 1px solid #bfa79a; background: #fffdf8; color: #321722; padding: 7px 9px; min-height: 44px; }

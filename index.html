@@ -3716,7 +3716,9 @@ body:has(#espozaNotificationSettings) #espozaTurnstile{z-index:2147483003!import
 @media(max-width:760px){.home-demo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.home-demo-image{height:205px}.home-new-tiles{grid-template-columns:1fr 1fr}.home-new-tile:first-child{grid-column:1/-1;height:220px}.home-new-tile{height:165px}.home-editorial{padding:25px 13px 8px}.home-editorial-head{align-items:start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.home-motion-panel:before,.home-motion-panel:after,.home-motion-title{animation:none!important}}
 </style>
-<link rel="stylesheet" href="./storefront.css?v=5">
+<link rel="stylesheet" href="./storefront.css?v=6">
+<script src="./store-config.js?v=1"></script>
+<script src="./tracking-shared.js?v=1"></script>
 </head>
 
 <body class="espoza-editorial" id="storeTop">
@@ -3735,7 +3737,7 @@ body:has(#espozaNotificationSettings) #espozaTurnstile{z-index:2147483003!import
 <nav class="store-head-links" id="storeHeadLinks" aria-label="التنقل الرئيسي">
  <a id="storeNavShop" href="?collection=categories">التشكيلة</a>
  <a id="storeNavNew" href="?collection=latest">وصل حديثًا</a>
- <a id="storeNavTrack" href="#track-order">تتبّع الطلب</a>
+ <a id="storeNavTrack" href="./track/">تتبّع الطلب</a>
 </nav>
 <div class="nav-side">
 <button class="icon-btn" id="langBtn" type="button" aria-haspopup="dialog" aria-controls="storeLanguageDialog" aria-label="اختيار اللغة">
@@ -4085,7 +4087,7 @@ id="feedbackShowcaseTrack">
 <button class="quick-link" type="button" onclick="scrollToPublicWishes()">✦ <span id="quickWishesLabel">آراء عميلاتنا</span></button>
 <button class="quick-link" type="button" onclick="smoothToSection('feedback')"><span id="quickFeedbackLabel">آراء الزبائن</span></button>
 <button class="quick-link" type="button" aria-haspopup="dialog" aria-controls="policiesModal" onclick="openModal('policiesModal')"><span id="quickPoliciesLabel">سياسات المتجر</span></button>
-<button class="quick-link" type="button" id="quickTrackOrderBtn" onclick="openOrderTracking()">تتبع طلبي</button>
+<button class="quick-link" type="button" id="quickTrackOrderBtn" onclick="openTrackingPage()">تتبع طلبي</button>
 <button class="quick-link" type="button" onclick="openCartModal()">🛍️ <span id="quickCartLabel">السلة والطلب</span> <span id="quickCartCount">0</span></button>
 </div>
 </section>
@@ -6750,8 +6752,8 @@ staticProductToView
    ربط موقع الزبائن بلوحة الإدارة — Supabase
    الموقع العام يقرأ البيانات فقط ولا يعدّلها.
    ========================================== */
-const CUSTOMER_SUPABASE_URL="https://opqbcfxqtmyebxsafeea.supabase.co";
-const CUSTOMER_SUPABASE_KEY="sb_publishable_ur00aFQQv5SvMdGbv2G9Zg_fBpXEUlX";
+const CUSTOMER_SUPABASE_URL=window.EspozaStoreConfig.url;
+const CUSTOMER_SUPABASE_KEY=window.EspozaStoreConfig.key;
 let customerSupabase=null;
 let customerProfile=null;
 let customerAuthListenerReady=false;
@@ -10585,14 +10587,7 @@ function loadCheckoutAttribution(){
  return {first_touch:data.first?.channel||"direct",last_touch:data.last?.channel||"direct"};
 }
 
-function trackingText(){
- const translations={
-  ar:{title:"تتبّعي طلبك",code:"رمز التتبّع",label:"رمز التتبّع أو رقم الطلب",hint:"بتلاقي الرمز أو الرقم على إيصال طلبك.",find:"عرض الحالة",close:"إغلاق",loading:"جارٍ البحث عن الطلب…",missing:"لم نجد طلبًا بهذا الرمز. راجعي الإيصال وحاولي مرة ثانية.",invalid:"أدخلي الرمز كاملًا كما يظهر في الإيصال.",error:"تعذّر تحميل حالة الطلب. أعيدي المحاولة.",copied:"تم نسخ رمز التتبّع.",copyError:"تم تحديد الرمز. انسخيه يدويًا.",receiptNote:"احتفظي برقم الطلب للرجوع إليه.",current:"الحالة الحالية",history:"تحديثات الطلب",unknown:"الحالة غير متاحة",statuses:{new:"تم استلام الطلب",confirmed:"تم تأكيد الطلب",preparing:"قيد التجهيز",shipped:"تم الشحن",completed:"تم التسليم",cancelled:"تم إلغاء الطلب"}},
-  en:{title:"Track your order",code:"Tracking code",label:"Tracking code or order number",hint:"You can find either one on your order receipt.",find:"Show status",close:"Close",loading:"Looking up your order…",missing:"No order matched this code. Check your receipt and try again.",invalid:"Enter the full code as shown on your receipt.",error:"Could not load the order status. Please try again.",copied:"Tracking code copied.",copyError:"The code is selected. Copy it manually.",receiptNote:"Keep the order number for your records.",current:"Current status",history:"Order updates",unknown:"Status unavailable",statuses:{new:"Order received",confirmed:"Order confirmed",preparing:"Preparing",shipped:"Shipped",completed:"Delivered",cancelled:"Cancelled"}},
-  he:{title:"מעקב אחר ההזמנה",code:"קוד מעקב",label:"קוד מעקב או מספר הזמנה",hint:"שניהם מופיעים באישור ההזמנה.",find:"הצגת סטטוס",close:"סגירה",loading:"מחפשים את ההזמנה…",missing:"לא נמצאה הזמנה. בדקי את הקוד באישור ההזמנה ונסי שוב.",invalid:"הזיני את הקוד המלא כפי שהוא מופיע באישור ההזמנה.",error:"לא ניתן לטעון את מצב ההזמנה. נא לנסות שוב.",copied:"קוד המעקב הועתק.",copyError:"הקוד מסומן. העתיקי אותו ידנית.",receiptNote:"שמרי את מספר ההזמנה לעיון בהמשך.",current:"מצב נוכחי",history:"עדכוני הזמנה",unknown:"הסטטוס אינו זמין",statuses:{new:"ההזמנה התקבלה",confirmed:"ההזמנה אושרה",preparing:"בהכנה",shipped:"נשלחה",completed:"נמסרה",cancelled:"בוטלה"}}
- };
- return translations[lang]||translations.ar;
-}
+function trackingText(){return window.EspozaTracking.text(lang);}
 
 let trackingLookup=0;
 
@@ -10601,6 +10596,8 @@ function setTrackingMessage(message=""){
  status.textContent=message;
  status.hidden=!message;
 }
+
+function openTrackingPage(){window.location.assign("./track/?lang="+lang);}
 
 function openOrderTracking(code=""){
  const labels=trackingText();
@@ -10619,48 +10616,6 @@ function openOrderTracking(code=""){
  if(code)$("trackOrderForm").requestSubmit();
 }
 
-function renderTrackingResult(order,labels){
- const result=$("trackOrderResult");
- const status=document.createElement("section");
- status.className="tracking-overview";
- if(order.status==="cancelled")status.classList.add("tracking-cancelled");
- const caption=document.createElement("span");
- caption.textContent=labels.current;
- const title=document.createElement("h3");
- title.textContent=labels.statuses[order.status]||labels.unknown;
- status.append(caption,title);
- result.replaceChildren(status);
-
- const history=Array.isArray(order.history)?order.history.slice().reverse():[];
- if(!history.length&&order.created_at&&order.status==="new")history.push({status:order.status,changed_at:order.created_at});
- if(!history.length)return;
- const historyTitle=document.createElement("h3");
- historyTitle.className="tracking-history-title";
- historyTitle.textContent=labels.history;
- const timeline=document.createElement("ol");
- timeline.className="tracking-timeline";
- for(const entry of history){
-  const row=document.createElement("li");
-  const label=document.createElement("strong");
-  label.textContent=labels.statuses[entry.status]||labels.unknown;
-  row.append(label);
-  const formatted=formatOrderDate(entry.changed_at);
-  if(formatted){
-   const moment=document.createElement("time");
-   moment.dateTime=entry.changed_at;
-   moment.textContent=formatted;
-   row.append(moment);
-  }
-  if(entry.note){
-   const note=document.createElement("p");
-   note.textContent=entry.note;
-   row.append(note);
-  }
-  timeline.append(row);
- }
- result.append(historyTitle,timeline);
-}
-
 async function lookupOrderTracking(event){
  event.preventDefault();
  const labels=trackingText();
@@ -10670,7 +10625,7 @@ async function lookupOrderTracking(event){
  const code=$("trackOrderCode").value.trim();
  const request=++trackingLookup;
  result.replaceChildren();
- if(!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(code)){
+ if(!window.EspozaTracking.validCode(code)){
   setTrackingMessage(labels.invalid);
   $("trackOrderCode").focus();
   return;
@@ -10683,7 +10638,7 @@ async function lookupOrderTracking(event){
   if(response.error)throw response.error;
   if(!response.data){setTrackingMessage(labels.missing);return;}
   setTrackingMessage();
-  renderTrackingResult(response.data,labels);
+  window.EspozaTracking.render(result,response.data,labels,lang);
  }catch(_){
   if(request===trackingLookup&&$("trackOrderDialog").open)setTrackingMessage(labels.error);
  }finally{
@@ -11484,6 +11439,7 @@ function renderEditorialLanguage(){
  $("storeLanguageClose").setAttribute("aria-label",t().close);
  $("storeLanguageDialog").querySelectorAll("[data-store-language]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.storeLanguage===lang)));
  $("storeCollectionHome").textContent=lang==="en"?"Home":lang==="he"?"בית":"الرئيسية";
+ $("storeNavTrack").href="./track/?lang="+lang;
  $("storeHeroNew").textContent=newItems;
  $("storeNewTitle").textContent=newItems;
  $("storeSlidePrev").setAttribute("aria-label",prev);
@@ -11868,11 +11824,6 @@ window.addEventListener("popstate",()=>{
  readCollectionRoute();
  $("searchInput").value="";
  clearShopFilters();
-});
-$("storeNavTrack").addEventListener("click",event=>{
- if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
- event.preventDefault();
- openOrderTracking();
 });
 $("checkoutNext").addEventListener("click",()=>{if(validCheckoutContact())setCheckoutStage(1,{focus:true});});
 $("checkoutBack").addEventListener("click",()=>{
@@ -12681,7 +12632,7 @@ applyAssistantLanguage();
 })();
 </script>
 <script src="./espoza-app.js" defer></script>
-<script src="./customer-sidebar.js?v=9" defer></script>
+<script src="./customer-sidebar.js?v=10" defer></script>
 
 <script id="espoza-turnstile-client">
 (function(){
