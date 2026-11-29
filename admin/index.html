@@ -257,9 +257,6 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 #adminFulfillmentForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
 #adminFulfillmentForm[hidden]{display:none}
 #moreAdminActivity[hidden]{display:none}
-#elaraFaqRows fieldset{min-width:0}
-#elaraFaqRows [data-elara-language]{align-items:start;margin-block-end:10px}
-#elaraFaqRows label{display:grid;gap:4px;min-width:0}
 #commerceReportFigures[hidden]{display:none}
 #storePoliciesFields [hidden]{display:none}
 #storePoliciesFields textarea{resize:vertical;width:100%}
@@ -339,7 +336,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
         <button class="nav-btn" type="button" data-page="content">محتوى الموقع</button>
         <button class="nav-btn" type="button" data-page="slider">سلايدر الرئيسية</button>
         <button class="nav-btn" type="button" data-page="feedback">آراء الزبائن</button>
-        <button class="nav-btn" type="button" data-page="elara">إيلارا</button>
+        <button class="nav-btn" type="button" data-page="sizeGuide">دليل المقاسات</button>
         <button class="nav-btn" type="button" data-page="delivery">مناطق التوصيل</button>
       </div>
       <div class="admin-nav-group" role="group" aria-labelledby="nav-group-reports">
@@ -379,7 +376,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
       <button class="nav-btn" type="button" data-page="orders">الطلبات</button>
       <button class="nav-btn" type="button" data-page="videos">الفيديوهات</button>
       <button class="nav-btn" type="button" data-page="feedback">Feedback</button>
-      <button class="nav-btn" type="button" data-page="elara">إيلارا</button>
+      <button class="nav-btn" type="button" data-page="sizeGuide">دليل المقاسات</button>
       <button class="nav-btn" type="button" data-page="settings">الإعدادات</button>
     </nav>
 
@@ -421,7 +418,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
               <button class="nav-btn admin-hub-card" type="button" data-page="feedback"><span class="admin-hub-icon">★</span><strong>آراء الزبائن</strong><small>إضافة صور Feedback والتقييمات</small></button>
               <button class="nav-btn admin-hub-card" type="button" data-page="content"><span class="admin-hub-icon">Aa</span><strong>محتوى الموقع</strong><small>العناوين والأقسام وظهورها</small></button>
               <button class="nav-btn admin-hub-card" type="button" data-page="delivery"><span class="admin-hub-icon">⌂</span><strong>التوصيل</strong><small>المناطق ورسوم التوصيل</small></button>
-              <button class="nav-btn admin-hub-card" type="button" data-page="elara"><span class="admin-hub-icon">✦</span><strong>إيلارا</strong><small>الأسئلة والأجوبة ودليل المقاسات</small></button>
+              <button class="nav-btn admin-hub-card" type="button" data-page="sizeGuide"><span class="admin-hub-icon">📏</span><strong>دليل المقاسات</strong><small>إدارة نطاقات الوزن والمقاسات</small></button>
             </div>
           </div>
           <div class="admin-hub-group">
@@ -678,7 +675,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
       <section id="page-feedback" class="hidden">
         <div class="panel"><div class="panel-head"><div class="panel-title">صور آراء الزبائن</div><button class="btn primary" onclick="openFeedbackModal(null)">+ إضافة صورة</button></div><div class="card-grid" id="feedbackGrid"></div></div>
         <div class="panel">
-          <div class="panel-head"><div><div class="panel-title">التقييمات النصية — آراء عميلاتنا</div><div class="hint">هذه التقييمات تظهر في القسم المختصر بالموقع، وتستطيع إيلارا قراءتها للإجابة عن أسئلة الزبائن.</div></div><button class="btn primary" onclick="openCustomerReviewModal(null)">+ إضافة تقييم نصي</button></div>
+          <div class="panel-head"><div><div class="panel-title">التقييمات النصية — آراء عميلاتنا</div><div class="hint">هذه التقييمات تظهر في القسم المختصر بالموقع للزائرات.</div></div><button class="btn primary" onclick="openCustomerReviewModal(null)">+ إضافة تقييم نصي</button></div>
           <div class="review-admin-summary" id="customerReviewsAdminSummary">جارٍ تحميل التقييمات…</div>
           <div class="card-grid" id="customerReviewsAdminGrid"></div>
         </div>
@@ -811,19 +808,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
           </form>
         </div>
       </section>
-      <section id="page-elara" class="hidden">
-        <div class="panel">
-          <div class="panel-head"><h3>أسئلة إيلارا الشائعة</h3></div>
-          <form id="elaraFaqForm">
-            <p class="panel-head hint">تظهر الأسئلة المنشورة وإجاباتها للزبونات باللغة التي أضفتِها.</p>
-            <div id="elaraFaqRows"></div>
-            <div class="panel-head">
-              <button class="btn" id="addElaraFaq" type="button">إضافة سؤال</button>
-              <button class="btn primary" id="saveElaraFaq" type="submit">نشر الأسئلة</button>
-              <span id="elaraFaqStatus" role="status"></span>
-            </div>
-          </form>
-        </div>
+      <section id="page-sizeGuide" class="hidden">
         <div class="panel">
           <div class="panel-head"><h3>دليل المقاسات حسب الوزن</h3></div>
           <form id="sizeWeightForm">
@@ -926,7 +911,6 @@ const ADMIN_I18N={
 "صور آراء الزبائن":["Customer review images","תמונות ביקורות לקוחות"],
 "+ إضافة صورة":["+ Add image","+ הוספת תמונה"],
 "التقييمات النصية — آراء عميلاتنا":["Written reviews — Customer feedback","ביקורות כתובות — חוות דעת לקוחות"],
-"هذه التقييمات تظهر في القسم المختصر بالموقع، وتستطيع إيلارا قراءتها للإجابة عن أسئلة الزبائن.":["These reviews appear on the website and Elara can use them to answer customer questions.","ביקורות אלו מוצגות באתר ואלארה יכולה להיעזר בהן כדי לענות ללקוחות."],
 "+ إضافة تقييم نصي":["+ Add written review","+ הוספת ביקורת כתובה"],
 "جارٍ تحميل التقييمات…":["Loading reviews…","טוען ביקורות…"],
 "لا توجد تقييمات نصية بعد.":["No written reviews yet.","עדיין אין ביקורות כתובות."],
@@ -942,7 +926,7 @@ const ADMIN_I18N={
 "التقييم بالنجوم":["Star rating","דירוג כוכבים"],
 "نص التقييم":["Review text","תוכן הביקורת"],
 "ترتيب الظهور":["Display order","סדר תצוגה"],
-"نشر التقييم للزبائن وإتاحته لإيلارا":["Publish review and make it available to Elara","פרסום הביקורת והנגשתה לאלארה"],
+"نشر التقييم للزبائن":["Publish review","פרסום הביקורת ללקוחות"],
 "حفظ التقييم":["Save review","שמירת ביקורת"],
 "منشور للزبائن":["Published","מפורסם"],
 "تم حفظ التقييم":["Review saved","הביקורת נשמרה"],
@@ -1201,13 +1185,10 @@ Object.assign(ADMIN_I18N,{
  "تعذّر تحميل التقرير. جرّبي مرة أخرى.":["Could not load the report. Try again.","טעינת הדוח נכשלה. נסי שוב."]
 });
 Object.assign(ADMIN_I18N,{
- "إيلارا":["Elara","אלארה"],"الأسئلة والأجوبة ودليل المقاسات":["Questions, answers, and sizing","שאלות, תשובות ומידות"],
- "أسئلة إيلارا الشائعة":["Elara FAQs","השאלות הנפוצות של אלארה"],
  "تظهر الأسئلة المنشورة وإجاباتها للزبونات باللغة التي أضفتِها.":["Published questions and answers appear in the language you entered.","השאלות והתשובות שפורסמו מופיעות בשפה שהזנת."],
  "إضافة سؤال":["Add question","הוספת שאלה"],"نشر الأسئلة":["Publish questions","פרסום שאלות"],
  "السؤال":["Question","שאלה"],"الإجابة":["Answer","תשובה"],"حذف السؤال":["Remove question","הסרת שאלה"],
  "أكملي السؤال والإجابة معًا، وتحققي من عدم تكرار السؤال.":["Complete the question and answer together and check for duplicate questions.","יש למלא שאלה ותשובה יחד ולבדוק שאין שאלות כפולות."],
- "تم نشر أسئلة إيلارا.":["Elara FAQs published.","השאלות של אלארה פורסמו."]
 });
 Object.assign(ADMIN_I18N,{
  "سجل عمليات الإدارة":["Admin activity log","יומן פעילות מנהלים"],"آخر عمليات الإدارة":["Recent admin activity","פעילות מנהלים אחרונה"],
@@ -1310,7 +1291,7 @@ const PAGE_META = {
   slider:{title:"سلايدر الرئيسية", sub:"الشرائح الظاهرة في أعلى الموقع"},
   feedback:{title:"آراء الزبائن",sub:"إدارة صور وتقييمات عميلات المتجر"},
   delivery:{title:"مناطق التوصيل", sub:"إدارة أسعار التوصيل حسب المنطقة"},
-  elara:{title:"إيلارا",sub:"الأسئلة والأجوبة ودليل المقاسات"},
+  sizeGuide:{title:"دليل المقاسات",sub:"إدارة نطاقات الوزن والمقاسات"},
   activity:{title:"سجل عمليات الإدارة", sub:"التعديلات المهمة في المتجر والطلبات"},
   settings:{title:"إعدادات المتجر", sub:"معلومات المتجر وحسابات التواصل"}
 };
@@ -3344,7 +3325,7 @@ function openCustomerReviewModal(id){
   '<div class="field"><label>التقييم بالنجوم</label><select class="text-input" id="crRating">'+stars+'</select></div>'+
   '<div class="field"><label>نص التقييم</label><textarea class="text-input" id="crText" rows="4" maxlength="1200" placeholder="أدخلي نص التقييم كما ورد من العميلة">'+esc(row?.review_text||"")+'</textarea></div>'+
   '<div class="field"><label>ترتيب الظهور</label><input class="text-input" id="crSort" type="number" value="'+Number(row?.sort_order||0)+'"></div>'+
-  '<label><input type="checkbox" id="crActive" '+(row?.active===true?'checked':'')+'> نشر التقييم للزبائن وإتاحته لإيلارا</label>'+
+  '<label><input type="checkbox" id="crActive" '+(row?.active===true?'checked':'')+'> نشر التقييم للزبائن</label>'+
   '<div class="table-actions" style="margin-top:16px"><button class="btn primary" id="crSave">حفظ التقييم</button>'+(row?'<button class="btn danger" id="crDelete">حذف</button>':'')+'</div>');
  $("crSave").onclick=async()=>{
   const button=$("crSave");button.disabled=true;
@@ -3526,7 +3507,6 @@ $("storePoliciesForm").addEventListener("submit",async event=>{
 function renderSettingsForm(){
   renderPresentationSettings();
   renderWeightGuideSettings();
-  renderElaraFaq();
   renderStorePoliciesForm();
   const d = storeSettings || {};
   $("s_store_name").value = d.store_name || "";
@@ -3676,78 +3656,6 @@ function renderWeightGuideSettings(){
   $("sizeWeightRows").replaceChildren();
   for(const entry of guide?.rows||[])appendWeightGuideRow(entry);
 }
-
-const ELARA_LANGUAGES={ar:"العربية",en:"English",he:"עברית"};
-const MAX_ELARA_QUESTIONS=15;
-function updateElaraAddButton(){
-  $("addElaraFaq").disabled=$("elaraFaqRows").children.length>=MAX_ELARA_QUESTIONS;
-}
-function appendElaraFaq(entry={}){
-  const row=document.createElement("fieldset");
-  row.className="panel";
-  for(const [language,label] of Object.entries(ELARA_LANGUAGES)){
-    const field=document.createElement("div");
-    field.className="settings-grid";
-    field.dataset.elaraLanguage=language;
-    field.innerHTML='<b>'+label+'</b><label><span>السؤال</span><input class="text-input" data-question maxlength="150" dir="auto"></label>'+
-      '<label><span>الإجابة</span><textarea class="text-input" data-answer maxlength="850" rows="3" dir="auto"></textarea></label>';
-    field.querySelector("[data-question]").value=entry?.[language]?.question||"";
-    field.querySelector("[data-answer]").value=entry?.[language]?.answer||"";
-    row.append(field);
-  }
-  const remove=document.createElement("button");
-  remove.className="btn sm";
-  remove.type="button";
-  remove.textContent="حذف السؤال";
-  remove.addEventListener("click",()=>{row.remove();updateElaraAddButton();});
-  row.append(remove);
-  $("elaraFaqRows").append(row);
-  updateElaraAddButton();
-}
-function renderElaraFaq(){
-  $("elaraFaqRows").replaceChildren();
-  const entries=storeSettings?.elara_faq;
-  if(Array.isArray(entries))entries.slice(0,MAX_ELARA_QUESTIONS).forEach(appendElaraFaq);
-  updateElaraAddButton();
-}
-$("addElaraFaq").addEventListener("click",()=>{
-  appendElaraFaq();
-  $("elaraFaqRows").lastElementChild.querySelector("[data-question]").focus();
-});
-$("elaraFaqForm").addEventListener("submit",async event=>{
-  event.preventDefault();
-  const status=$("elaraFaqStatus"), button=$("saveElaraFaq");
-  const questions=new Set();
-  const value=[];
-  for(const row of $("elaraFaqRows").children){
-    const entry={};
-    for(const field of row.querySelectorAll("[data-elara-language]")){
-      const question=field.querySelector("[data-question]").value.trim();
-      const answer=field.querySelector("[data-answer]").value.trim();
-      if(!question&&!answer)continue;
-      const language=field.dataset.elaraLanguage;
-      const normalized=question.normalize("NFKC").toLowerCase().replace(/[\p{P}\p{M}]/gu,"").replace(/\s+/g," ").trim();
-      const key=language+":"+normalized;
-      if(!normalized||!answer||questions.has(key)){
-        status.textContent="أكملي السؤال والإجابة معًا، وتحققي من عدم تكرار السؤال.";
-        return;
-      }
-      questions.add(key);
-      entry[language]={question,answer};
-    }
-    if(Object.keys(entry).length)value.push(entry);
-  }
-  button.disabled=true;
-  try{
-    await requireAdminSession();
-    const {error}=await sb.from("store_settings").upsert({key:"elara_faq",value},{onConflict:"key"});
-    if(error)throw error;
-    storeSettings??={};
-    storeSettings.elara_faq=value;
-    status.textContent="تم نشر أسئلة إيلارا.";
-  }catch(error){status.textContent=friendlyError(error);}
-  finally{button.disabled=false;}
-});
 
 function appendWeightGuideRow(entry={}){
   const row=document.createElement("tr");
