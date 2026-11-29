@@ -1,4 +1,4 @@
-const CACHE_NAME = "espoza-admin-shell-v2";
+const CACHE_NAME = "espoza-admin-shell-v3";
 
 self.addEventListener("install", event => {
   self.skipWaiting();
@@ -18,6 +18,25 @@ self.addEventListener("fetch", event => {
   if (request.method !== "GET") return;
   if (new URL(request.url).origin !== self.location.origin) return;
   event.respondWith(fetch(request, { cache: "no-store" }));
+});
+
+self.addEventListener("push", event => {
+  let payload = {};
+  try {
+    payload = event.data ? event.data.json() : {};
+  } catch (_) {
+    payload = { body: event.data ? event.data.text() : "" };
+  }
+  const title = payload.title || "Espoza Fashion · طلب جديد";
+  const options = {
+    body: payload.body || "وصلك طلب جديد إلى المتجر.",
+    icon: "./icons/admin-emblem.svg",
+    badge: "./icons/admin-emblem.svg",
+    tag: payload.orderId ? "espoza-order-" + payload.orderId : "espoza-admin-order",
+    renotify: true,
+    data: { orderId: payload.orderId || null, url: payload.url || null }
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
 });
 
 self.addEventListener("notificationclick", event=>{
