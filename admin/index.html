@@ -2736,7 +2736,7 @@ async function saveProduct(id){
       description_en: $("pf_description_en").value.trim() || null,
       description_he: $("pf_description_he").value.trim() || null,
       editorial: readProductEditorial(existing?.editorial),
-      size_chart: parseProductSizeChart($("editorial_chart_ar").value),
+      size_chart: parseProductSizeChart($("editorial_chart_ar").value) || {headers:[],rows:[]},
       size_chart_he: parseProductSizeChart($("editorial_chart_he").value),
       active: $("pf_active").checked,
       featured: $("pf_offer").checked,
