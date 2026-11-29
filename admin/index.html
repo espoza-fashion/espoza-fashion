@@ -1624,42 +1624,117 @@ $("cartSearch").addEventListener("input",renderCarts);
 $("cartAgeFilter").addEventListener("change",renderCarts);
 setInterval(()=>{if(currentPage==="carts")renderCarts();},60000);
 
+try{
+  if(localStorage.getItem("espoza_admin_push_version")!=="1"){
+    localStorage.removeItem("espoza_admin_order_notifications");
+    localStorage.setItem("espoza_admin_push_version","1");
+  }
+}catch(_){}
+
 function orderNotificationsEnabled(){
   try{return localStorage.getItem("espoza_admin_order_notifications")==="yes";}catch(_){return false;}
 }
 
 function renderOrderNotificationButton(){
-  $("adminOrderNotifications").textContent=orderNotificationsEnabled()?"إيقاف تنبيهات الطلبات":"تفعيل تنبيهات الطلبات";
+  const button=$("adminOrderNotifications");
+  if(!button)return;
+  const enabled=orderNotificationsEnabled();
+  button.textContent=adminLanguage==="en"
+    ?(enabled?"Disable order alerts":"Enable order alerts")
+    :adminLanguage==="he"
+      ?(enabled?"כיבוי התראות הזמנות":"הפעלת התראות הזמנות")
+      :(enabled?"إيقاف تنبيهات الطلبات":"تفعيل تنبيهات الطلبات");
+}
+
+function pushBase64ToBytes(value){
+  const padding="=".repeat((4-value.length%4)%4);
+  const base64=(value+padding).replace(/-/g,"+").replace(/_/g,"/");
+  const raw=atob(base64);
+  return Uint8Array.from(raw,char=>char.charCodeAt(0));
+}
+
+async function callAdminPush(payload,session){
+  const response=await fetch(SUPABASE_URL+"/functions/v1/espoza-admin-push",{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "apikey":SUPABASE_KEY,
+      "Authorization":"Bearer "+session.access_token
+    },
+    body:JSON.stringify(payload)
+  });
+  let result={};
+  try{result=await response.json();}catch(_){}
+  if(!response.ok)throw new Error(result.error||"تعذّر حفظ إعدادات الإشعارات.");
+  return result;
+}
+
+async function enableAdminPush(){
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){
+    throw new Error("هذا الجهاز لا يدعم إشعارات الويب.");
+  }
+  const standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  if(!standalone){
+    throw new Error("افتح تطبيق الإدارة المثبّت على الشاشة الرئيسية، وليس Safari.");
+  }
+  let permission=Notification.permission;
+  if(permission!=="granted")permission=await Notification.requestPermission();
+  if(permission!=="granted")throw new Error("لم تسمح بإرسال الإشعارات. افحص إعدادات إشعارات التطبيق في الآيفون.");
+  const session=await requireAdminSession();
+  const registration=await navigator.serviceWorker.ready;
+  if(!registration.pushManager)throw new Error("خدمة الإشعارات غير متاحة في هذا الإصدار من النظام.");
+  let subscription=await registration.pushManager.getSubscription();
+  if(!subscription){
+    subscription=await registration.pushManager.subscribe({
+      userVisibleOnly:true,
+      applicationServerKey:pushBase64ToBytes("BK6Zk55Gb41dK9lEnv8SqP_dX0P3dNRr46s-NWKaHzdAh2HO_-oW_IURnJmUvHv2SdmGFNYTcSZ_J9nNk-tyMYE")
+    });
+  }
+  await callAdminPush({action:"subscribe",subscription:subscription.toJSON()},session);
+  localStorage.setItem("espoza_admin_order_notifications","yes");
+  renderOrderNotificationButton();
+  await registration.showNotification("Espoza Fashion",{
+    body:"تم تفعيل إشعارات الطلبات على هذا الجهاز.",
+    tag:"espoza-admin-push-ready"
+  });
+}
+
+async function disableAdminPush(){
+  const session=await requireAdminSession();
+  const registration=await navigator.serviceWorker.ready;
+  const subscription=await registration.pushManager?.getSubscription();
+  if(subscription){
+    await callAdminPush({action:"unsubscribe",endpoint:subscription.endpoint},session);
+    await subscription.unsubscribe();
+  }
+  localStorage.removeItem("espoza_admin_order_notifications");
+  renderOrderNotificationButton();
 }
 
 $("adminOrderNotifications").addEventListener("click",async()=>{
+  const button=$("adminOrderNotifications");
   if(!adminAuthSession)return;
-  if(orderNotificationsEnabled()){
-    localStorage.removeItem("espoza_admin_order_notifications");
-    renderOrderNotificationButton();
-    return;
-  }
-  if(!("Notification" in window)){toast("متصفحك لا يدعم تنبيهات الطلبات.","err");return;}
-  let permission;
-  try{permission=await Notification.requestPermission();}catch(_){permission=null;}
-  if(permission!=="granted"){toast("لم يُسمح بتنبيهات الطلبات.","err");return;}
-  localStorage.setItem("espoza_admin_order_notifications","yes");
-  renderOrderNotificationButton();
-});
-
-async function notifyAdminOrder(order){
-  if(!document.hidden||!orderNotificationsEnabled()||!("Notification" in window)||Notification.permission!=="granted")return;
-  const title=adminLanguage==="en"?"Espoza Fashion · New order":adminLanguage==="he"?"Espoza Fashion · הזמנה חדשה":"Espoza Fashion · طلب جديد";
-  const options={body:"#"+String(order.id).slice(0,8),tag:"espoza-admin-"+order.id,data:{orderId:order.id}};
+  button.disabled=true;
   try{
-    const registration=await navigator.serviceWorker?.getRegistration(location.href);
-    if(registration&&new URL(registration.scope).pathname.includes("/admin/"))await registration.showNotification(title,options);
-    else {
-      const notification=new Notification(title,options);
-      notification.onclick=()=>{window.focus();openAdminOrder(order.id);notification.close();};
+    if(orderNotificationsEnabled()){
+      await disableAdminPush();
+      toast("تم إيقاف إشعارات الطلبات.");
+    }else{
+      await enableAdminPush();
+      toast("تم تفعيل إشعارات الطلبات على هذا الجهاز.","ok");
     }
-  }catch(_){}
-}
+  }catch(error){
+    console.error("Admin push setup failed:",error);
+    toast(error.message||"تعذّر تفعيل إشعارات الطلبات.","err");
+  }finally{
+    button.disabled=false;
+    renderOrderNotificationButton();
+  }
+});
+renderOrderNotificationButton();
+
+// New-order delivery is handled by the server push endpoint, including when this page is closed.
+async function notifyAdminOrder(_order){}
 
 let orderLoadInFlight;
 function loadOrders(){
