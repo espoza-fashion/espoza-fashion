@@ -7328,16 +7328,18 @@ db.from("products").select("id,editorial").in("id",ids),
 db.from("product_videos").select("product_id,object_path,titles,poster_url,sort_order").in("product_id",ids).eq("visible",true)
 ]);
 
-const childData=(settled)=>{
+const childData=(settled,label)=>{
 if(settled.status==="fulfilled" && !settled.value.error)return settled.value.data||[];
-throw (settled.status==="rejected"?settled.reason:settled.value.error);
+console.warn("Some product details could not be loaded; keeping active products visible:",label,
+ settled.status==="rejected"?settled.reason:settled.value.error);
+return[];
 };
 
-const sizes=childData(sizesResult);
-const colors=childData(colorsResult);
-const images=childData(imagesResult);
-const productCategoryLinks=childData(productCategoriesResult);
-const availableCategories=childData(categoriesResult);
+const sizes=childData(sizesResult,"product_sizes");
+const colors=childData(colorsResult,"product_colors");
+const images=childData(imagesResult,"product_images");
+const productCategoryLinks=childData(productCategoriesResult,"product_categories");
+const availableCategories=childData(categoriesResult,"categories");
 const categorySlugById=new Map(availableCategories.map(row=>[row.id,String(row.slug||"").replace(/^winter_sets$/,"winter-sets")]));
 const variantsBy=new Map();
 if(variantResult.status==="fulfilled"&&!variantResult.value.error){
