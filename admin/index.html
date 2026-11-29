@@ -1754,30 +1754,32 @@ async function loadProducts(){
   const {data,error} = await sb.from("products").select("*").order("created_at",{ascending:false});
   if(error) throw error;
   products = (data||[]).map(p=>({
-    ...p,
-    is_active: p.active !== false,
-    is_offer: !!p.featured,
-    is_available: p.stock == null ? true : Number(p.stock) > 0,
-    category_ids: []
+    ...p,is_active:p.active!==false,is_offer:!!p.featured,
+    is_available:p.stock==null?true:Number(p.stock)>0,category_ids:[],video:null
   }));
-  const ids = products.map(p=>p.id);
-  if(!ids.length){ productImages=[]; productSizes=[]; productColors=[]; return; }
-  const [imgRes,sizeRes,colorRes,categoryRes] = await Promise.all([
+  const ids=products.map(p=>p.id);
+  if(!ids.length){productImages=[];productSizes=[];productColors=[];return;}
+  const results=await Promise.allSettled([
     sb.from("product_images").select("*").in("product_id",ids).order("sort_order",{ascending:true}),
     sb.from("product_sizes").select("*").in("product_id",ids).order("sort_order",{ascending:true}),
     sb.from("product_colors").select("*").in("product_id",ids).order("sort_order",{ascending:true}),
-    sb.from("product_categories").select("product_id,category_id").in("product_id",ids)
+    sb.from("product_categories").select("product_id,category_id").in("product_id",ids),
+    sb.from("product_videos").select("*").in("product_id",ids)
   ]);
-  if(imgRes.error) throw imgRes.error;
-  if(sizeRes.error) throw sizeRes.error;
-  if(colorRes.error) throw colorRes.error;
-  if(categoryRes.error) throw categoryRes.error;
+  const rows=(index,label)=>{
+    const result=results[index];
+    if(result.status==="fulfilled"&&!result.value.error)return result.value.data||[];
+    console.warn("Admin product details unavailable:",label,result.status==="rejected"?result.reason:result.value.error);
+    return[];
+  };
+  const imageRows=rows(0,"product_images"),sizeRows=rows(1,"product_sizes");
+  const colorRows=rows(2,"product_colors"),categoryLinks=rows(3,"product_categories");
+  const videoRows=rows(4,"product_videos");
   const categoryMap=new Map();
-  (categoryRes.data||[]).forEach(row=>{if(!categoryMap.has(row.product_id))categoryMap.set(row.product_id,[]);categoryMap.get(row.product_id).push(row.category_id);});
-  products=products.map(p=>({...p,category_ids:categoryMap.get(p.id)||[]}));
-  productImages = imgRes.data||[];
-  productSizes = sizeRes.data||[];
-  productColors = colorRes.data||[];
+  categoryLinks.forEach(row=>{if(!categoryMap.has(row.product_id))categoryMap.set(row.product_id,[]);categoryMap.get(row.product_id).push(row.category_id);});
+  const videoMap=new Map(videoRows.map(row=>[row.product_id,row]));
+  products=products.map(p=>({...p,category_ids:categoryMap.get(p.id)||[],video:videoMap.get(p.id)||null}));
+  productImages=imageRows;productSizes=sizeRows;productColors=colorRows;
 }
 async function loadSlider(){
   const {data,error} = await sb.from("sliders").select("*").order("sort_order",{ascending:true});
@@ -2322,6 +2324,8 @@ function openProductModal(id){
   const imgs = id ? productImages.filter(i=>String(i.product_id)===String(id)).map(i=>i.image_url) : [];
   const sizes = id ? productSizes.filter(s=>String(s.product_id)===String(id)).map(s=>s.size) : [];
   const colors = id ? productColors.filter(c=>String(c.product_id)===String(id)).map(c=>({name:c.name||"",name_en:c.name_en||""})) : [];
+  const currentVideo=p?.video||null;
+  const currentVideoUrl=currentVideo?.object_path?sb.storage.from(PRODUCT_VIDEO_BUCKET).getPublicUrl(currentVideo.object_path).data?.publicUrl||"": "";
   const legacyCategory=categoryRows.find(c=>c.slug===(p?.category||"dresses"));
   const selectedCategoryIds = id ? ((p?.category_ids?.length?p.category_ids:(legacyCategory?[legacyCategory.id]:[]))) : (categoryRows.find(c=>c.slug==="dresses")?[categoryRows.find(c=>c.slug==="dresses").id]:[]);
 
@@ -2391,6 +2395,22 @@ function openProductModal(id){
           <p id="pf_fabric_status" role="status"></p>
           <div class="admin-fabric-photos" id="pf_fabric_photos"></div>
         </div>
+        <div class="field product-video-editor">
+          <label for="pf_video_file">فيديو المنتج (اختياري)</label>
+          <input type="file" id="pf_video_file" accept="video/mp4,video/webm">
+          <div class="hint">MP4 أو WebM، بحد أقصى 12 ميغابايت. سيُحفظ الفيديو مع المنتج نفسه.</div>
+          <video id="pf_video_preview" controls playsinline preload="metadata" ${currentVideoUrl?"":"hidden"} style="width:100%;max-height:220px;border-radius:10px" ${currentVideoUrl?`src="${esc(currentVideoUrl)}"`:""}></video>
+          <div class="field-row">
+            <label>عنوان الفيديو بالعربية <input class="text-input" id="pf_video_title_ar" maxlength="120" value="${esc(currentVideo?.titles?.ar||"")}"></label>
+            <label>English video title <input class="text-input" id="pf_video_title_en" maxlength="120" dir="ltr" value="${esc(currentVideo?.titles?.en||"")}"></label>
+            <label>כותרת הסרטון <input class="text-input" id="pf_video_title_he" maxlength="120" dir="rtl" value="${esc(currentVideo?.titles?.he||"")}"></label>
+          </div>
+          <label for="pf_video_poster">الصورة المصغّرة للفيديو (اختياري)</label>
+          <input type="file" id="pf_video_poster" accept="image/jpeg,image/png,image/webp,image/avif">
+          <label class="toggle-row"><span class="t-label">نشر الفيديو للزبائن في صفحة المنتج</span><input type="checkbox" id="pf_video_visible" ${currentVideo?.visible&&!currentVideo?.archived_at?"checked":""}></label>
+          <label>ترتيب الفيديو <input class="text-input" type="number" id="pf_video_sort_order" min="0" max="99999" step="1" value="${currentVideo?.sort_order??0}"></label>
+          <p id="pf_video_status" role="status"></p>
+        </div>
 
         <div class="toggle-row"><div class="t-label">متوفر للطلب</div><label class="switch"><input type="checkbox" id="pf_available" ${p?.is_available!==false?"checked":""}><span class="slider-tgl"></span></label></div>
         <div class="toggle-row"><div class="t-label">إظهار في قسم العروضات</div><label class="switch"><input type="checkbox" id="pf_offer" ${p?.is_offer?"checked":""}><span class="slider-tgl"></span></label></div>
@@ -2412,6 +2432,18 @@ function openProductModal(id){
   $("pf_save").addEventListener("click",()=>saveProduct(id));
   $("pf_image_file").addEventListener("change",handleImageFiles);
   $("pf_fabric_files").addEventListener("change",handleFabricPhotos);
+  $("pf_video_file").addEventListener("change",event=>{
+    const file=event.target.files[0],preview=$("pf_video_preview");
+    if(!file){if(!currentVideoUrl){preview.removeAttribute("src");preview.hidden=true;}return;}
+    if(!allowedVideo(file)){
+      $("pf_video_status").textContent="اختاري فيديو MP4 أو WebM بحجم لا يتجاوز 12 ميغابايت.";
+      event.target.value="";return;
+    }
+    $("pf_video_status").textContent="الفيديو جاهز. اضغطي حفظ المنتج لرفعه ونشره.";
+    if(window._pfVideoPreviewUrl)URL.revokeObjectURL(window._pfVideoPreviewUrl);
+    window._pfVideoPreviewUrl=URL.createObjectURL(file);
+    preview.src=window._pfVideoPreviewUrl;preview.hidden=false;preview.load();
+  });
   renderFabricPhotos();
 }
 function closeModal(){ $("modalRoot").innerHTML=""; }
@@ -2633,6 +2665,38 @@ async function syncProductColors(productId,values,previous){
     throw new Error("فشل التحقق من الألوان بعد الحفظ. أعد المحاولة، ولم يتم تأكيد اكتمال حفظ قائمة الألوان.");
   }
 }
+async function saveProductVideoFromEditor(productId,current){
+  const file=$("pf_video_file")?.files?.[0]||null;
+  const poster=$("pf_video_poster")?.files?.[0]||null;
+  const titles=Object.fromEntries(["ar","en","he"].map(language=>[language,$("pf_video_title_"+language).value.trim()]));
+  const visible=$("pf_video_visible").checked;
+  const sortOrder=Number($("pf_video_sort_order").value||0);
+  if(!file&&!current?.object_path&&!poster&&!titles.ar&&!titles.en&&!titles.he&&!visible)return;
+  if(!file&&!current?.object_path)throw new Error("اختاري فيديو قبل حفظ بيانات الفيديو.");
+  if(file&&!allowedVideo(file))throw new Error("اختاري فيديو MP4 أو WebM بحجم لا يتجاوز 12 ميغابايت.");
+  if(poster&&(!["image/jpeg","image/png","image/webp","image/avif"].includes(poster.type)||poster.size>10*1024*1024))throw new Error("اختاري صورة مصغّرة صالحة بحجم لا يتجاوز 10 ميغابايت.");
+  if(!Number.isInteger(sortOrder)||sortOrder<0||sortOrder>99999)throw new Error("ترتيب الفيديو غير صالح.");
+  let objectPath=current?.object_path||null,uploadedPath=null,posterUrl=current?.poster_url||null;
+  try{
+    if(file){
+      uploadedPath=productId+"/"+crypto.randomUUID()+"."+(file.type==="video/mp4"?"mp4":"webm");
+      const {error}=await sb.storage.from(PRODUCT_VIDEO_BUCKET).upload(uploadedPath,file,{contentType:file.type});
+      if(error)throw error;
+      objectPath=uploadedPath;
+    }
+    if(poster)posterUrl=await uploadProductImage(poster);
+    const {error}=await sb.from("product_videos").upsert({
+      product_id:productId,object_path:objectPath,titles,visible,poster_url:posterUrl,
+      sort_order:sortOrder,archived_at:visible?null:(current?.archived_at||null),
+      updated_at:new Date().toISOString()
+    },{onConflict:"product_id"});
+    if(error)throw error;
+  }catch(error){
+    if(uploadedPath)await sb.storage.from(PRODUCT_VIDEO_BUCKET).remove([uploadedPath]).catch(()=>{});
+    throw error;
+  }
+}
+
 async function saveProduct(id){
   const btn = $("pf_save");
   btn.disabled = true;
@@ -2704,6 +2768,7 @@ async function saveProduct(id){
     await syncProductChildren("product_sizes",productId,"size",st.sizes,oldChildren?.sizes||[]);
     await syncProductColors(productId,st.colors,oldChildren?.colors||[]);
     await syncProductChildren("product_images",productId,"image_url",st.images,oldChildren?.images||[]);
+    await saveProductVideoFromEditor(productId,existing?.video||null);
 
     toast(id?"تم تحديث المنتج":"تم إضافة المنتج");
     closeModal();
