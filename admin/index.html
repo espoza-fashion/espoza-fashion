@@ -1691,12 +1691,10 @@ async function enableAdminPush(){
     });
   }
   await callAdminPush({action:"subscribe",subscription:subscription.toJSON()},session);
+  const test=await callAdminPush({action:"test"},session);
+  if(!test.sent)throw new Error("لم يصل إشعار الاختبار إلى خدمة الإشعارات.");
   localStorage.setItem("espoza_admin_order_notifications","yes");
   renderOrderNotificationButton();
-  await registration.showNotification("Espoza Fashion",{
-    body:"تم تفعيل إشعارات الطلبات على هذا الجهاز.",
-    tag:"espoza-admin-push-ready"
-  });
 }
 
 async function disableAdminPush(){
