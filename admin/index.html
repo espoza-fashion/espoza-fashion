@@ -1653,6 +1653,15 @@ function pushBase64ToBytes(value){
   return Uint8Array.from(raw,char=>char.charCodeAt(0));
 }
 
+function pushSubscriptionUsesKey(subscription,expectedKey){
+  try{
+    const current=subscription?.options?.applicationServerKey;
+    if(!current)return false;
+    const actual=new Uint8Array(current);
+    return actual.length===expectedKey.length&&actual.every((value,index)=>value===expectedKey[index]);
+  }catch(_){return false;}
+}
+
 async function callAdminPush(payload,session){
   const response=await fetch(SUPABASE_URL+"/functions/v1/espoza-admin-push",{
     method:"POST",
@@ -1683,11 +1692,17 @@ async function enableAdminPush(){
   const session=await requireAdminSession();
   const registration=await navigator.serviceWorker.ready;
   if(!registration.pushManager)throw new Error("خدمة الإشعارات غير متاحة في هذا الإصدار من النظام.");
+  const applicationServerKey=pushBase64ToBytes("BK6Zk55Gb41dK9lEnv8SqP_dX0P3dNRr46s-NWKaHzdAIdhzv_qFvyFEZyZlLx79knZhhTWE3EmfyfZzZPrcjGA");
   let subscription=await registration.pushManager.getSubscription();
+  if(subscription&&!pushSubscriptionUsesKey(subscription,applicationServerKey)){
+    await callAdminPush({action:"unsubscribe",endpoint:subscription.endpoint},session);
+    await subscription.unsubscribe();
+    subscription=null;
+  }
   if(!subscription){
     subscription=await registration.pushManager.subscribe({
       userVisibleOnly:true,
-      applicationServerKey:pushBase64ToBytes("BK6Zk55Gb41dK9lEnv8SqP_dX0P3dNRr46s-NWKaHzdAh2HO_-oW_IURnJmUvHv2SdmGFNYTcSZ_J9nNk-tyMYE")
+      applicationServerKey
     });
   }
   await callAdminPush({action:"subscribe",subscription:subscription.toJSON()},session);
