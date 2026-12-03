@@ -1,4 +1,1 @@
----
-layout: null
----
-self.espozaRelease = {{ site.time | date: "%s" | jsonify }};
+self.espozaRelease = "1796308799";
