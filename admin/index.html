@@ -339,7 +339,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
         <button class="nav-btn" type="button" data-page="content">محتوى الموقع</button>
         <button class="nav-btn" type="button" data-page="slider">سلايدر الرئيسية</button>
         <button class="nav-btn" type="button" data-page="feedback">آراء الزبائن</button>
-        <button class="nav-btn" type="button" data-page="elara">إيلارا</button>
+        <button class="nav-btn" type="button" data-page="sizeGuide">دليل المقاسات</button>
         <button class="nav-btn" type="button" data-page="delivery">مناطق التوصيل</button>
       </div>
       <div class="admin-nav-group" role="group" aria-labelledby="nav-group-reports">
@@ -379,7 +379,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
       <button class="nav-btn" type="button" data-page="orders">الطلبات</button>
       <button class="nav-btn" type="button" data-page="videos">الفيديوهات</button>
       <button class="nav-btn" type="button" data-page="feedback">Feedback</button>
-      <button class="nav-btn" type="button" data-page="elara">إيلارا</button>
+      <button class="nav-btn" type="button" data-page="sizeGuide">دليل المقاسات</button>
       <button class="nav-btn" type="button" data-page="settings">الإعدادات</button>
     </nav>
 
@@ -421,7 +421,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
               <button class="nav-btn admin-hub-card" type="button" data-page="feedback"><span class="admin-hub-icon">★</span><strong>آراء الزبائن</strong><small>إضافة صور Feedback والتقييمات</small></button>
               <button class="nav-btn admin-hub-card" type="button" data-page="content"><span class="admin-hub-icon">Aa</span><strong>محتوى الموقع</strong><small>العناوين والأقسام وظهورها</small></button>
               <button class="nav-btn admin-hub-card" type="button" data-page="delivery"><span class="admin-hub-icon">⌂</span><strong>التوصيل</strong><small>المناطق ورسوم التوصيل</small></button>
-              <button class="nav-btn admin-hub-card" type="button" data-page="elara"><span class="admin-hub-icon">✦</span><strong>إيلارا</strong><small>الأسئلة والأجوبة ودليل المقاسات</small></button>
+              <button class="nav-btn admin-hub-card" type="button" data-page="sizeGuide"><span class="admin-hub-icon">📏</span><strong>دليل المقاسات</strong><small>إدارة نطاقات الوزن والمقاسات</small></button>
             </div>
           </div>
           <div class="admin-hub-group">
@@ -810,8 +810,6 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
               <span id="storePoliciesStatus" role="status"></span></div>
           </form>
         </div>
-      </section>
-      <section id="page-elara" class="hidden">
         <div class="panel">
           <div class="panel-head"><h3>أسئلة إيلارا الشائعة</h3></div>
           <form id="elaraFaqForm">
@@ -824,6 +822,8 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
             </div>
           </form>
         </div>
+      </section>
+      <section id="page-sizeGuide" class="hidden">
         <div class="panel">
           <div class="panel-head"><h3>دليل المقاسات حسب الوزن</h3></div>
           <form id="sizeWeightForm">
@@ -1201,7 +1201,6 @@ Object.assign(ADMIN_I18N,{
  "تعذّر تحميل التقرير. جرّبي مرة أخرى.":["Could not load the report. Try again.","טעינת הדוח נכשלה. נסי שוב."]
 });
 Object.assign(ADMIN_I18N,{
- "إيلارا":["Elara","אלארה"],"الأسئلة والأجوبة ودليل المقاسات":["Questions, answers, and sizing","שאלות, תשובות ומידות"],
  "أسئلة إيلارا الشائعة":["Elara FAQs","השאלות הנפוצות של אלארה"],
  "تظهر الأسئلة المنشورة وإجاباتها للزبونات باللغة التي أضفتِها.":["Published questions and answers appear in the language you entered.","השאלות והתשובות שפורסמו מופיעות בשפה שהזנת."],
  "إضافة سؤال":["Add question","הוספת שאלה"],"نشر الأسئلة":["Publish questions","פרסום שאלות"],
@@ -1310,7 +1309,7 @@ const PAGE_META = {
   slider:{title:"سلايدر الرئيسية", sub:"الشرائح الظاهرة في أعلى الموقع"},
   feedback:{title:"آراء الزبائن",sub:"إدارة صور وتقييمات عميلات المتجر"},
   delivery:{title:"مناطق التوصيل", sub:"إدارة أسعار التوصيل حسب المنطقة"},
-  elara:{title:"إيلارا",sub:"الأسئلة والأجوبة ودليل المقاسات"},
+  sizeGuide:{title:"دليل المقاسات",sub:"إدارة نطاقات الوزن والمقاسات"},
   activity:{title:"سجل عمليات الإدارة", sub:"التعديلات المهمة في المتجر والطلبات"},
   settings:{title:"إعدادات المتجر", sub:"معلومات المتجر وحسابات التواصل"}
 };
