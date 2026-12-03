@@ -285,7 +285,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 #productVideoForm label{display:block;margin:8px 0}
 </style>
 <style id="customer-reviews-admin-style">.review-admin-summary{margin:0 0 14px;padding:10px 13px;background:var(--cream);border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:700;color:var(--wine)}.review-admin-card .pcard-body{display:flex;flex-direction:column;gap:8px}.review-admin-stars{color:var(--gold);letter-spacing:2px}.review-admin-card p{font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.review-active{color:var(--green);font-weight:700}.review-hidden{color:var(--muted);font-weight:700}#adminLanguageSelect{min-width:112px;background:#fff}</style>
-<link rel="stylesheet" href="./admin-design.css?v=4">
+<link rel="stylesheet" href="./admin-design.css?v=5">
 </head>
 <body class="admin-editorial">
 
@@ -305,51 +305,70 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 </section>
 </div></div><div class="shell" inert>
 
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="admin-icon-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-7h6v7"/></symbol>
+  <symbol id="admin-icon-orders" viewBox="0 0 24 24"><path d="M6 7h12l2 14H4zM9 9V6a3 3 0 0 1 6 0v3"/></symbol>
+  <symbol id="admin-icon-box" viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5m-9 5v8"/></symbol>
+  <symbol id="admin-icon-content" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="m3 17 5-5 4 4 3-3 6 6"/><circle cx="9" cy="8" r="1"/></symbol>
+  <symbol id="admin-icon-tag" viewBox="0 0 24 24"><path d="M20 13 13 20a2 2 0 0 1-3 0l-7-7V4h9l8 6a2 2 0 0 1 0 3z"/><path d="M7.5 8h.01"/></symbol>
+  <symbol id="admin-icon-reports" viewBox="0 0 24 24"><path d="M3 3v18h18M8 16v-3m5 3V8m5 8V5"/></symbol>
+  <symbol id="admin-icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></symbol>
+  <symbol id="admin-icon-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="admin-icon-panel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+  <symbol id="admin-icon-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  </svg>
   <aside class="sidebar" id="sidebar" aria-label="قائمة لوحة الإدارة">
     <div class="brand">
-      <div class="brand-main">ESPOZA</div>
+      <div class="brand-main"><img src="./icons/admin-emblem.svg" width="36" height="36" alt=""><span>ESPOZA</span></div>
       <div class="brand-sub">لوحة التحكم</div>
       <button id="closeAdminMenu" class="admin-menu-close" type="button" aria-label="إغلاق القائمة">×</button>
     </div>
+    <button id="collapseAdminSidebar" class="btn" type="button" aria-controls="sidebar" aria-pressed="false" title="تصغير القائمة"><svg class="admin-nav-icon" aria-hidden="true"><use href="#admin-icon-panel"></use></svg><span class="admin-collapse-label">تصغير القائمة</span></button>
     <nav class="nav" id="navList" aria-label="أقسام لوحة التحكم">
-      <button class="nav-btn active" type="button" data-page="dashboard" aria-current="page">نظرة عامة</button>
-      <div class="admin-nav-group" role="group" aria-labelledby="nav-group-fulfillment">
-        <p id="nav-group-fulfillment">الطلبات والزبائن</p>
-        <button class="nav-btn" type="button" data-page="newOrders">الطلبات الجديدة</button>
-        <button class="nav-btn" type="button" data-page="orders">جميع الطلبات</button>
-        <button class="nav-btn" type="button" data-page="invoices">الفواتير</button>
-        <button class="nav-btn" type="button" data-page="tracking">تتبّع الطلبات</button>
-        <button class="nav-btn" type="button" data-page="carts">السلات المتروكة</button>
-        <button class="nav-btn" type="button" data-page="accounts">حسابات الزبائن</button>
-      </div>
-      <div class="admin-nav-group" role="group" aria-labelledby="nav-group-catalog">
-        <p id="nav-group-catalog">الكتالوج</p>
-        <button class="nav-btn" type="button" data-page="products">المنتجات</button>
-        <button class="nav-btn" type="button" data-page="categories">الأقسام والتصنيفات</button>
-        <button class="nav-btn" type="button" data-page="waitlist">انتظار التوفر</button>
-        <button class="nav-btn" type="button" data-page="coupons">كوبونات الخصم</button>
-        <button class="nav-btn" type="button" data-page="videos">الفيديوهات</button>
-        <button class="nav-btn" type="button" data-page="media">مكتبة الوسائط</button>
-      </div>
-      <div class="admin-nav-group" role="group" aria-labelledby="nav-group-content">
-        <p id="nav-group-content">واجهة المتجر</p>
-        <button class="nav-btn" type="button" data-page="content">محتوى الموقع</button>
-        <button class="nav-btn" type="button" data-page="slider">سلايدر الرئيسية</button>
-        <button class="nav-btn" type="button" data-page="feedback">آراء الزبائن</button>
-        <button class="nav-btn" type="button" data-page="sizeGuide">دليل المقاسات</button>
-        <button class="nav-btn" type="button" data-page="delivery">مناطق التوصيل</button>
-      </div>
-      <div class="admin-nav-group" role="group" aria-labelledby="nav-group-reports">
-        <p id="nav-group-reports">التقارير والإعدادات</p>
-        <button class="nav-btn" type="button" data-page="reports">التقارير</button>
-        <button class="nav-btn" type="button" data-page="sources">مصادر الزبائن</button>
-        <button class="nav-btn" type="button" data-page="activity">سجل عمليات الإدارة</button>
-        <button class="nav-btn" type="button" data-page="settings">إعدادات المتجر</button>
-      </div>
+      <button class="nav-btn admin-nav-home active" type="button" data-page="dashboard" aria-current="page" title="نظرة عامة"><svg class="admin-nav-icon" aria-hidden="true"><use href="#admin-icon-home"></use></svg><span>نظرة عامة</span></button>
+      <details class="admin-nav-group" open>
+        <summary title="الطلبات والزبائن"><svg class="admin-nav-icon" aria-hidden="true"><use href="#admin-icon-orders"></use></svg><span>الطلبات والزبائن</span><svg class="admin-nav-icon" aria-hidden="true"><use href="#admin-icon-chevron"></use></svg></summary>
+        <button class="nav-btn" type="button" data-page="newOrders" title="الطلبات الجديدة"><span>الطلبات الجديدة</span><span id="adminNewOrderBadge" class="admin-nav-badge" hidden></span></button>
+        <button class="nav-btn" type="button" data-page="orders" title="جميع الطلبات"><span>جميع الطلبات</span></button>
+        <button class="nav-btn" type="button" data-page="invoices" title="الفواتير"><span>الفواتير</span></button>
+        <button class="nav-btn" type="button" data-page="tracking" title="تتبّع الطلبات"><span>تتبّع الطلبات</span></button>
+        <button class="nav-btn" type="button" data-page="carts" title="السلات المتروكة"><span>السلات المتروكة</span></button>
+        <button class="nav-btn" type="button" data-page="accounts" title="حسابات الزبائن"><span>حسابات الزبائن</span></button>
+      </details>
+      <details class="admin-nav-group" open>
+        <summary title="المنتجات والمخزون"><svg class="admin-nav-icon" aria-hidden="true"><use href="#admin-icon-box"></use></svg><span>المنتجات والمخزون</span><svg class="admin-nav-icon" aria-hidden="true"><use href="#admin-icon-chevron"></use></svg></summary>
+        <button class="nav-btn" type="button" data-page="products" title="المنتجات"><span>المنتجات</span><span id="adminStockBadge" class="admin-nav-stock" title="مخزون منخفض" hidden></span></button>
+        <button class="nav-btn" type="button" data-page="categories" title="الأقسام والتصنيفات"><span>الأقسام والتصنيفات</span></button>
+        <button class="nav-btn" type="button" data-page="waitlist" title="انتظار التوفر"><span>انتظار التوفر</span></button>
+        <button class="nav-btn" type="button" data-page="videos" title="الفيديوهات"><span>الفيديوهات</span></button>
+        <button class="nav-btn" type="button" data-page="media" title="مكتبة الوسائط"><span>مكتبة الوسائط</span></button>
+      </details>
+      <details class="admin-nav-group" >
+        <summary title="واجهة المتجر"><svg class="admin-nav-icon" aria-hidden="true"><use href="#admin-icon-content"></use></svg><span>واجهة المتجر</span><svg class="admin-nav-icon" aria-hidden="true"><use href="#admin-icon-chevron"></use></svg></summary>
+        <button class="nav-btn" type="button" data-page="content" title="محتوى الموقع"><span>محتوى الموقع</span></button>
+        <button class="nav-btn" type="button" data-page="slider" title="سلايدر الرئيسية"><span>سلايدر الرئيسية</span></button>
+        <button class="nav-btn" type="button" data-page="feedback" title="آراء الزبائن"><span>آراء الزبائن</span></button>
+        <button class="nav-btn" type="button" data-page="sizeGuide" title="دليل المقاسات"><span>دليل المقاسات</span></button>
+        <button class="nav-btn" type="button" data-page="delivery" title="مناطق التوصيل"><span>مناطق التوصيل</span></button>
+      </details>
+      <details class="admin-nav-group" >
+        <summary title="التسويق"><svg class="admin-nav-icon" aria-hidden="true"><use href="#admin-icon-tag"></use></svg><span>التسويق</span><svg class="admin-nav-icon" aria-hidden="true"><use href="#admin-icon-chevron"></use></svg></summary>
+        <button class="nav-btn" type="button" data-page="coupons" title="كوبونات الخصم"><span>كوبونات الخصم</span></button>
+      </details>
+      <details class="admin-nav-group" >
+        <summary title="التقارير"><svg class="admin-nav-icon" aria-hidden="true"><use href="#admin-icon-reports"></use></svg><span>التقارير</span><svg class="admin-nav-icon" aria-hidden="true"><use href="#admin-icon-chevron"></use></svg></summary>
+        <button class="nav-btn" type="button" data-page="reports" title="التقارير"><span>التقارير</span></button>
+        <button class="nav-btn" type="button" data-page="sources" title="مصادر الزبائن"><span>مصادر الزبائن</span></button>
+        <button class="nav-btn" type="button" data-page="activity" title="سجل عمليات الإدارة"><span>سجل عمليات الإدارة</span></button>
+      </details>
+      <details class="admin-nav-group" >
+        <summary title="الإعدادات"><svg class="admin-nav-icon" aria-hidden="true"><use href="#admin-icon-settings"></use></svg><span>الإعدادات</span><svg class="admin-nav-icon" aria-hidden="true"><use href="#admin-icon-chevron"></use></svg></summary>
+        <button class="nav-btn" type="button" data-page="settings" title="إعدادات المتجر"><span>إعدادات المتجر</span></button>
+      </details>
     </nav>
     <div class="sidebar-foot">
       <div><span class="dot" id="connDot"></span><span id="connText">جاري الاتصال…</span></div>
-      <div style="margin-top:6px">متصلة بقاعدة بيانات المتجر مباشرة</div>
+      <div class="admin-sidebar-account"><span id="adminSidebarAccount"></span><button class="btn" id="sidebarLogoutBtn" type="button">تسجيل الخروج</button></div>
     </div>
   </aside>
 
@@ -370,14 +389,10 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
     </div>
 
     <nav class="mobile-admin-nav" id="mobileAdminNav" aria-label="اختصارات لوحة الإدارة">
-      <button class="nav-btn active" type="button" data-page="dashboard" aria-current="page">الرئيسية</button>
-      <button class="nav-btn" type="button" data-page="products">المنتجات</button>
-      <button class="nav-btn" type="button" data-page="newOrders">طلبات جديدة</button>
-      <button class="nav-btn" type="button" data-page="orders">الطلبات</button>
-      <button class="nav-btn" type="button" data-page="videos">الفيديوهات</button>
-      <button class="nav-btn" type="button" data-page="feedback">Feedback</button>
-      <button class="nav-btn" type="button" data-page="sizeGuide">دليل المقاسات</button>
-      <button class="nav-btn" type="button" data-page="settings">الإعدادات</button>
+      <button class="nav-btn active" type="button" data-page="dashboard" aria-current="page"><svg class="admin-nav-icon" aria-hidden="true"><use href="#admin-icon-home"></use></svg><span>الرئيسية</span></button>
+      <button class="nav-btn" type="button" data-page="orders"><svg class="admin-nav-icon" aria-hidden="true"><use href="#admin-icon-orders"></use></svg><span>الطلبات</span></button>
+      <button class="nav-btn" type="button" data-page="products"><svg class="admin-nav-icon" aria-hidden="true"><use href="#admin-icon-box"></use></svg><span>المنتجات</span></button>
+      <button class="nav-btn" id="adminMoreBtn" type="button" aria-controls="sidebar" aria-expanded="false"><svg class="admin-nav-icon" aria-hidden="true"><use href="#admin-icon-menu"></use></svg><span>المزيد</span></button>
     </nav>
 
     <div class="content">
@@ -1205,6 +1220,16 @@ Object.assign(ADMIN_I18N,{
  "تقييمات المتجر":["Store reviews","ביקורות החנות"],"تفاصيل التوصيل":["Delivery details","פרטי משלוח"]
 });
 
+Object.assign(ADMIN_I18N,{
+ "المنتجات والمخزون":["Products and inventory","מוצרים ומלאי"],
+ "التسويق":["Marketing","שיווק"],
+ "الإعدادات":["Settings","הגדרות"],
+ "المزيد":["More","עוד"],
+ "تصغير القائمة":["Collapse sidebar","כיווץ התפריט"],
+ "توسيع القائمة":["Expand sidebar","הרחבת התפריט"],
+ "مخزون منخفض":["Low stock","מלאי נמוך"]
+});
+
 const adminOriginalText=new WeakMap();
 const adminOriginalAttributes=new WeakMap();
 const adminLastText=new WeakMap();
@@ -1244,6 +1269,7 @@ function setAdminLanguage(language){
  if(select)select.value=adminLanguage;
  document.querySelectorAll("time[data-admin-activity]").forEach(el=>{el.textContent=formatActivityDate(el.dateTime);});
  translateAdminTree(document.body);
+ updateAdminCollapseTitle();
 }
 const adminLanguageObserver=new MutationObserver(records=>{
  records.forEach(record=>{
@@ -1343,6 +1369,48 @@ function fmtDate(d){
 
 /* ===================== Navigation ===================== */
 const adminMobileMenu=matchMedia("(max-width: 900px)");
+const sidebarCollapseKey="espoza_admin_sidebar_collapsed";
+const collapseAdminSidebar=$("collapseAdminSidebar");
+function updateAdminCollapseTitle(){
+  const label=collapseAdminSidebar.getAttribute("aria-pressed")==="true"?"توسيع القائمة":"تصغير القائمة";
+  collapseAdminSidebar.title=adminLanguage==="ar"?label:ADMIN_I18N[label][adminLanguage==="en"?0:1];
+}
+function setAdminSidebarCollapsed(collapsed){
+  document.body.classList.toggle("admin-sidebar-collapsed",collapsed);
+  collapseAdminSidebar.setAttribute("aria-pressed",String(collapsed));
+  const label=collapsed?"توسيع القائمة":"تصغير القائمة";
+  collapseAdminSidebar.querySelector("span").textContent=label;
+  updateAdminCollapseTitle();
+  translateAdminTree($("sidebar"));
+}
+setAdminSidebarCollapsed(localStorage.getItem(sidebarCollapseKey)==="true");
+collapseAdminSidebar.addEventListener("click",()=>{
+  const collapsed=collapseAdminSidebar.getAttribute("aria-pressed")!=="true";
+  localStorage.setItem(sidebarCollapseKey,String(collapsed));
+  setAdminSidebarCollapsed(collapsed);
+});
+$("navList").addEventListener("click",event=>{
+  if(adminMobileMenu.matches||!document.body.classList.contains("admin-sidebar-collapsed")||!event.target.closest("summary"))return;
+  event.preventDefault();
+  collapseAdminSidebar.click();
+  event.target.closest("details").open=true;
+});
+let adminMenuOpener;
+let adminMenuTouch;
+$("sidebar").addEventListener("touchstart",event=>{
+  if(event.touches.length!==1)return;
+  const {clientX,clientY}=event.touches[0];
+  adminMenuTouch={clientX,clientY};
+},{passive:true});
+$("sidebar").addEventListener("touchend",event=>{
+  if(!adminMenuTouch)return;
+  const dx=event.changedTouches[0].clientX-adminMenuTouch.clientX;
+  const dy=event.changedTouches[0].clientY-adminMenuTouch.clientY;
+  adminMenuTouch=null;
+  const towardEdge=document.documentElement.dir==="rtl"?dx:-dx;
+  if(towardEdge>65&&towardEdge>Math.abs(dy)*1.5)setAdminMenu(false,true);
+},{passive:true});
+$("sidebar").addEventListener("touchcancel",()=>{adminMenuTouch=null;},{passive:true});
 function setAdminMenu(open,restoreFocus=false){
   const drawerOpen=adminMobileMenu.matches&&open;
   const sidebar=$("sidebar");
@@ -1353,10 +1421,14 @@ function setAdminMenu(open,restoreFocus=false){
   $("adminMenuBackdrop").hidden=!drawerOpen;
   document.body.classList.toggle("admin-menu-open",drawerOpen);
   trigger.setAttribute("aria-expanded",String(drawerOpen));
+  $("adminMoreBtn").setAttribute("aria-expanded",String(drawerOpen));
   if(drawerOpen)$("closeAdminMenu").focus();
-  else if(restoreFocus&&adminMobileMenu.matches)trigger.focus();
+  else if(restoreFocus&&adminMobileMenu.matches)(adminMenuOpener||trigger).focus();
 }
-$("menuBtn").addEventListener("click",()=>setAdminMenu(true));
+for(const opener of [$("menuBtn"),$("adminMoreBtn")]){
+  opener.addEventListener("click",()=>{adminMenuOpener=opener;setAdminMenu(true);});
+}
+$("sidebarLogoutBtn").addEventListener("click",()=>$("logoutBtn").click());
 $("closeAdminMenu").addEventListener("click",()=>setAdminMenu(false,true));
 $("adminMenuBackdrop").addEventListener("click",()=>setAdminMenu(false,true));
 adminMobileMenu.addEventListener("change",()=>setAdminMenu(false));
@@ -1368,7 +1440,7 @@ document.addEventListener("keydown",event=>{
 });
 setAdminMenu(false);
 
-document.querySelectorAll(".nav-btn").forEach(btn=>{
+document.querySelectorAll(".nav-btn[data-page]").forEach(btn=>{
   btn.addEventListener("click",()=>goPage(btn.dataset.page));
 });
 
@@ -1376,7 +1448,8 @@ function goPage(page){
   const drawerWasOpen=$("sidebar").classList.contains("open");
   currentPage=page;
   document.querySelectorAll(".nav-btn").forEach(button=>{
-    const selected=button.dataset.page===page;
+    const selected=button.dataset.page===page || (button.closest("#mobileAdminNav")&&button.dataset.page==="orders"&&ORDER_PAGES.has(page));
+    if(selected&&button.closest("details"))button.closest("details").open=true;
     button.classList.toggle("active",selected);
     if(selected)button.setAttribute("aria-current","page");
     else button.removeAttribute("aria-current");
@@ -1862,6 +1935,8 @@ function renderDashboard(){
   const totalOrders=orders.length;
   const statusOf=order=>order.status||"new";
   const newOrders=orders.filter(order=>statusOf(order)==="new").length;
+  $("adminNewOrderBadge").textContent=String(newOrders);
+  $("adminNewOrderBadge").hidden=!newOrders;
   const preparing=orders.filter(order=>["preparing","processing"].includes(statusOf(order))).length;
   const shipped=orders.filter(order=>["shipped","in_transit"].includes(statusOf(order))).length;
   const completed=orders.filter(order=>statusOf(order)==="completed");
@@ -1931,6 +2006,7 @@ async function loadAdminStockAndUsage(){
     const {data,error}=await sb.rpc("espoza_admin_stock_and_usage");
     if(error||!data)throw error||new Error("تعذّر تحميل المؤشرات.");
     $("lowStockThreshold").value=data.threshold;
+    $("adminStockBadge").hidden=!data.stock?.length;
     body.innerHTML=(data.stock||[]).map(row=>`<tr><td>${esc(row.name)}</td><td>${esc(row.size||"—")}</td><td>${esc(row.color||"—")}</td><td>${esc(row.stock)}</td></tr>`).join("");
     status.textContent=data.stock?.length?"":"مخزون المنتجات أعلى من حد التنبيه.";
     for(const [key,bytes,limit] of [["database",data.database_bytes,500000000],["storage",data.storage_bytes,1000000000]]){
@@ -1941,6 +2017,7 @@ async function loadAdminStockAndUsage(){
     }
   }catch(error){
     body.replaceChildren();
+    $("adminStockBadge").hidden=true;
     status.textContent=friendlyError(error);
     for(const key of ["database","storage"]){
       $(key+"UsageMeter").removeAttribute("value");
@@ -4099,8 +4176,8 @@ async function verifyAdminSession(){
   if(adminError) throw adminError; if(!adminRow){await sb.auth.signOut();return false;}
   adminAuthSession=session; return true;
 }
-function showAuthGate(message=""){setAdminMenu(false);document.querySelector(".shell").inert=true; $("authGate").classList.remove("hidden"); $("adminLoginError").textContent=message; }
-function hideAuthGate(){ document.querySelector(".shell").inert=false; $("authGate").classList.add("hidden"); $("adminLoginError").textContent=""; }
+function showAuthGate(message=""){$("adminSidebarAccount").textContent="";setAdminMenu(false);document.querySelector(".shell").inert=true; $("authGate").classList.remove("hidden"); $("adminLoginError").textContent=message; }
+function hideAuthGate(){ $("adminSidebarAccount").textContent=adminAuthSession?.user?.email||""; document.querySelector(".shell").inert=false; $("authGate").classList.add("hidden"); $("adminLoginError").textContent=""; }
 function setLoginLocked(seconds){
   loginLockedUntil=Date.now()+seconds*1000;
   const tick=()=>{const left=Math.max(0,Math.ceil((loginLockedUntil-Date.now())/1000)); $("adminLoginLock").textContent=left ? "محاولات الدخول متوقفة مؤقتًا: "+left+" ثانية" : ""; $("adminLoginBtn").disabled=left>0; if(left) setTimeout(tick,250);}; tick();
