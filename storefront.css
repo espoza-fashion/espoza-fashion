@@ -368,3 +368,18 @@ body:has(dialog.order-service-dialog[open]) { overflow: hidden; }
 
 .customer-order-card [data-customer-receipt] { display: block; min-height: 42px; margin-top: 8px; }
 #customerOrderStatus:empty { display: none; }
+
+.espoza-editorial .store-carousel-controls[hidden] { display: none; }
+.espoza-editorial .store-carousel-controls #storeSlideRotation { width: 44px; display: grid; place-items: center; }
+#storeSlideRotation span { display: block; width: 9px; height: 12px; border-inline: 2px solid currentColor; }
+#storeSlideRotation[data-playing=false] span {
+  width: 0; height: 0; border: 0; border-block: 5px solid transparent; border-left: 8px solid currentColor;
+}
+.espoza-editorial .store-hero-gallery .hero-copy { max-width: calc(100% - 178px) !important; }
+@media (max-width: 760px) {
+  .espoza-editorial .store-carousel-controls {
+    position: static; justify-content: center; padding-block: 6px; color: #641f34;
+  }
+  .espoza-editorial .store-carousel-controls button { background: #fbf9f5; color: #641f34; border: 1px solid #e1cbc9; border-radius: 50%; }
+  .espoza-editorial .store-hero-gallery .hero-copy { max-width: 100% !important; }
+}

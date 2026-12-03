@@ -12,13 +12,17 @@
   panel.innerHTML = `
     <div class="esp-side-shell">
       <div class="esp-side-head">
-        <div class="esp-side-brand" dir="ltr">ESPOZA <span>FASHION</span></div>
+        <div class="esp-side-brand" dir="ltr">
+          <img src="./icons/espoza-luxe-emblem.svg" width="40" height="40" alt="">
+          <div>ESPOZA <span>FASHION</span></div>
+        </div>
         <button class="esp-side-close" type="button" autofocus>×</button>
       </div>
       <nav class="esp-side-body" aria-labelledby="sideMenuTitle">
-        <h2 id="sideMenuTitle"></h2>
-        <div class="esp-side-destinations"></div>
+        <h2 id="sideMenuTitle" class="esp-side-sr"></h2>
         <div class="esp-side-primary"></div>
+        <div class="esp-side-shortcuts"></div>
+        <div class="esp-side-destinations"></div>
         <section class="esp-side-catalog" aria-labelledby="sideCatalogTitle">
           <div class="esp-side-section-top"><h3 id="sideCatalogTitle"></h3><button class="esp-side-all" type="button"></button></div>
           <div class="esp-side-categories"></div>
@@ -42,6 +46,7 @@
   const body = panel.querySelector(".esp-side-body");
   let opener;
   let restoreOpener;
+  let touchStart;
 
   function navigate(action) {
     restoreOpener = false;
@@ -79,16 +84,14 @@
     panel.querySelector(".esp-side-destinations").replaceChildren(
       actionButton("esp-side-destination",text("الرئيسية","Home","בית"),()=>window.goStoreHome()),
       actionButton("esp-side-destination",text("جميع المنتجات","All products","כל המוצרים"),()=>window.goCategory("all-products")),
-      actionButton("esp-side-destination",text("وصل حديثًا","New arrivals","חדש בחנות"),()=>window.goCategory("latest"))
+      actionButton("esp-side-destination",text("وصل حديثًا","New arrivals","חדש בחנות"),()=>window.goCategory("latest")),
+      actionButton("esp-side-destination",text("العروض","Offers","מבצעים"),()=>window.goCategory("offers"))
     );
 
     const account = actionButton(
       "esp-side-primary-account",
       text("حسابي", "My account", "החשבון שלי"),
-      () => window.openCustomerAccount(),
-      typeof customerProfile !== "undefined" && customerProfile
-        ? text("عرض بيانات الحساب", "View account details", "הצגת פרטי החשבון")
-        : text("الدخول أو إنشاء حساب", "Sign in or create an account", "התחברות או יצירת חשבון")
+      () => window.openCustomerAccount()
     );
     const tracking = actionButton(
       "esp-side-primary-track",
@@ -96,7 +99,12 @@
       () => window.openTrackingPage(),
       text("عرض آخر تحديث للطلب", "See the latest status", "הצגת עדכון ההזמנה האחרון")
     );
-    panel.querySelector(".esp-side-primary").replaceChildren(account, tracking);
+    panel.querySelector(".esp-side-primary").replaceChildren(tracking);
+    panel.querySelector(".esp-side-shortcuts").replaceChildren(
+      account,
+      actionButton("esp-side-shortcut", text("المفضلة", "Wishlist", "מועדפים"), () => window.scrollToWishlist()),
+      actionButton("esp-side-shortcut", text("السلة", "Shopping bag", "סל הקניות"), () => window.openCartModal())
+    );
 
     const categories = typeof getShopCategories === "function" ? getShopCategories() : new Map();
     panel.querySelector(".esp-side-categories").replaceChildren(
@@ -124,8 +132,6 @@
     const services = panel.querySelector(".esp-side-services");
     const service = (name, action) => actionButton("esp-side-service", name, action);
     services.replaceChildren(
-      service(text("سلة التسوق", "Shopping bag", "סל הקניות"), () => window.openCartModal()),
-      service(text("المفضلة", "Wishlist", "מועדפים"), () => window.scrollToWishlist()),
       service(text("اختيار المقاس حسب الوزن", "Find a size by weight", "בחירת מידה לפי משקל"), () => window.openWeightGuide()),
       service(text("سياسات المتجر", "Store policies", "מדיניות החנות"), () => window.openModal("policiesModal")),
       service(text("آراء عميلاتنا", "Customer reviews", "ביקורות לקוחות"), () => {
@@ -156,6 +162,19 @@
 
   panel.querySelector(".esp-side-all").addEventListener("click", () => navigate(() => window.goCategory("all")));
   closeButton.addEventListener("click", () => panel.close());
+  body.addEventListener("touchstart", event => {
+    touchStart = event.touches.length === 1 ? event.touches[0] : null;
+  }, { passive: true });
+  body.addEventListener("touchend", event => {
+    if (!touchStart) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - touchStart.clientX;
+    const dy = end.clientY - touchStart.clientY;
+    touchStart = null;
+    const towardEdge = document.dir === "rtl" ? dx : -dx;
+    if (towardEdge > 65 && towardEdge > Math.abs(dy) * 1.5) panel.close();
+  }, { passive: true });
+  body.addEventListener("touchcancel", () => { touchStart = null; }, { passive: true });
   panel.addEventListener("click", event => {
     if (event.target === panel) panel.close();
     const language = event.target.closest("button[data-language]")?.dataset.language;

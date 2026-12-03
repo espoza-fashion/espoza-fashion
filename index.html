@@ -3401,7 +3401,7 @@ footer{
   #menuBtn{min-width:34px;padding:7px 9px!important}
 }
 </style>
-<link rel="stylesheet" href="./customer-sidebar.css?v=6">
+<link rel="stylesheet" href="./customer-sidebar.css?v=7">
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <style id="espoza-customer-reviews">
 .customer-reviews-section{padding-top:8px!important;padding-bottom:42px!important}
@@ -3600,7 +3600,7 @@ body:has(#espozaNotificationSettings) #espozaTurnstile{z-index:2147483003!import
 @media(max-width:760px){.home-demo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.home-demo-image{height:205px}.home-new-tiles{grid-template-columns:1fr 1fr}.home-new-tile:first-child{grid-column:1/-1;height:220px}.home-new-tile{height:165px}.home-editorial{padding:25px 13px 8px}.home-editorial-head{align-items:start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.home-motion-panel:before,.home-motion-panel:after,.home-motion-title{animation:none!important}}
 </style>
-<link rel="stylesheet" href="./storefront.css?v=9">
+<link rel="stylesheet" href="./storefront.css?v=10">
 <script src="./store-config.js?v=1"></script>
 <script src="./tracking-shared.js?v=2"></script>
 <script src="./slider-destination.js?v=1"></script>
@@ -3713,6 +3713,7 @@ rel="noopener">
     <div class="store-carousel-controls" id="storeCarouselControls" hidden>
       <button id="storeSlidePrev" type="button" onclick="moveSlide(-1)" aria-label="الصورة السابقة"><span aria-hidden="true">‹</span></button>
       <span id="storeSlideCount" dir="ltr"></span>
+      <button id="storeSlideRotation" type="button" aria-label="إيقاف الحركة التلقائية" data-playing="true"><span aria-hidden="true"></span></button>
       <button id="storeSlideNext" type="button" onclick="moveSlide(1)" aria-label="الصورة التالية"><span aria-hidden="true">›</span></button>
     </div>
   </div>
@@ -4893,6 +4894,11 @@ let cartRestoration=null;
 let cartRevision=0;
 
 let sliderIndex=0;
+let sliderTimer;
+let sliderVisible=false;
+let sliderHovered=false;
+let sliderRotationOverride;
+const sliderReducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
 
 
 let featuresIndex=0;
@@ -7811,6 +7817,8 @@ function renderSlider(){
   track.replaceChildren(...list.map(createSliderSlide));
  }
  updateSliderTransform();
+ updateSliderRotationLabel();
+ scheduleSliderRotation();
 }
 function updateSliderTransform(){
  const track=$("slidesTrack");
@@ -7821,19 +7829,80 @@ function updateSliderTransform(){
   slide.inert=!current;
   slide.setAttribute("aria-hidden",String(!current));
   const image=slide.querySelector("img[data-slide-url]");
-  if(current&&image&&!image.hasAttribute("src")){
-   image.fetchPriority=index===0?"high":"auto";
+  const next=index===(sliderIndex+1)%track.children.length;
+  if((current||next)&&image&&!image.hasAttribute("src")){
+   image.fetchPriority=current&&index===0?"high":"auto";
    image.src=image.dataset.slideUrl;
   }
  });
 }
 
 function moveSlide(delta){
- const length=activeSlides().length;
+ const length=$("slidesTrack").children.length;
  if(length<2)return;
  sliderIndex=(sliderIndex+delta+length)%length;
  updateSliderTransform();
+ scheduleSliderRotation();
 }
+
+function sliderRotationEnabled(){
+ return sliderRotationOverride??!sliderReducedMotion.matches;
+}
+
+function updateSliderRotationLabel(){
+ const button=$("storeSlideRotation");
+ const [pause,play]={
+  ar:["إيقاف الحركة التلقائية","تشغيل الحركة التلقائية"],
+  en:["Pause slideshow","Play slideshow"],
+  he:["השהיית המצגת","הפעלת המצגת"]
+ }[lang];
+ const enabled=sliderRotationEnabled();
+ button.setAttribute("aria-label",enabled?pause:play);
+ button.title=enabled?pause:play;
+ button.dataset.playing=String(enabled);
+}
+
+function scheduleSliderRotation(){
+ clearTimeout(sliderTimer);
+ const gallery=$("storeHeroGallery");
+ const focused=gallery.contains(document.activeElement)&&document.activeElement!==$("storeSlideRotation");
+ if(!sliderRotationEnabled()||!sliderVisible||sliderHovered||focused||document.hidden||$("slidesTrack").children.length<2)return;
+ sliderTimer=setTimeout(()=>moveSlide(1),6000);
+}
+
+function initializeSliderRotation(){
+ const gallery=$("storeHeroGallery");
+ const rotation=$("storeSlideRotation");
+ rotation.addEventListener("click",()=>{
+  sliderRotationOverride=!sliderRotationEnabled();
+  updateSliderRotationLabel();
+  scheduleSliderRotation();
+ });
+ gallery.addEventListener("pointerenter",event=>{
+  if(event.pointerType==="mouse"){sliderHovered=true;scheduleSliderRotation();}
+ });
+ gallery.addEventListener("pointerleave",()=>{
+  sliderHovered=false;
+  scheduleSliderRotation();
+ });
+ gallery.addEventListener("focusin",scheduleSliderRotation);
+ gallery.addEventListener("focusout",()=>requestAnimationFrame(scheduleSliderRotation));
+ document.addEventListener("visibilitychange",scheduleSliderRotation);
+ sliderReducedMotion.addEventListener("change",()=>{
+  updateSliderRotationLabel();
+  scheduleSliderRotation();
+ });
+ if(typeof IntersectionObserver==="function"){
+  new IntersectionObserver(([entry])=>{
+   sliderVisible=entry.isIntersecting;
+   scheduleSliderRotation();
+  }).observe(gallery);
+ }else{
+  sliderVisible=true;
+  scheduleSliderRotation();
+ }
+}
+initializeSliderRotation();
 
 /* ==========================================
    سلايدر المميزات (Fast Delivery, Trust, etc)
@@ -12227,7 +12296,7 @@ const splashHideTimer=setTimeout(()=>{const s=document.getElementById("espozaSpl
 })();
 </script>
 <script src="./espoza-app.js" defer></script>
-<script src="./customer-sidebar.js?v=10" defer></script>
+<script src="./customer-sidebar.js?v=11" defer></script>
 
 <script id="espoza-turnstile-client">
 (function(){
