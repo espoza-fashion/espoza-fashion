@@ -5919,9 +5919,9 @@ cartSyncError:"ההזמנה נשמרה, אך לא ניתן לעדכן את הס�
 
 
 
-Object.assign(TEXT.ar,{inStock:"متوفر",soldOut:"نفد"});
-Object.assign(TEXT.en,{inStock:"In stock",soldOut:"Sold out"});
-Object.assign(TEXT.he,{inStock:"במלאי",soldOut:"אזל"});
+Object.assign(TEXT.ar,{inStock:"متوفر",soldOut:"نفد",lastStock:"آخر قطعة",restocked:"رجع المقاس"});
+Object.assign(TEXT.en,{inStock:"In stock",soldOut:"Sold out",lastStock:"Last piece",restocked:"Size back in stock"});
+Object.assign(TEXT.he,{inStock:"במלאי",soldOut:"אזל",lastStock:"פריט אחרון",restocked:"המידה חזרה למלאי"});
 Object.assign(TEXT.ar,{sizeGuideUnavailable:"دليل المقاسات غير متوفر لهذا المنتج حاليًا. تواصلي معنا وسنساعدك في اختيار المقاس المناسب."});
 Object.assign(TEXT.en,{sizeGuideUnavailable:"A size guide is not available for this item yet. Contact us and we'll help you choose the right size."});
 Object.assign(TEXT.he,{sizeGuideUnavailable:"מדריך המידות עדיין אינו זמין לפריט הזה. אפשר לפנות אלינו ונשמח לעזור בבחירת המידה המתאימה."});
@@ -7149,6 +7149,13 @@ const images=(p.product_images||[]).slice().sort((a,b)=>Number(a.sort_order||0)-
 const oldStatic=STATIC_PRODUCTS.find(x=>x.name===p.name);
 return{id:oldStatic?oldStatic.id:"db-"+p.id,dbId:p.id,source:"supabase",name:p.name,name_en:p.name_en||"",name_he:p.name_he||"",sku:p.sku||"ESP-"+String(index+1).padStart(3,"0"),description:p.description||"",description_en:p.description_en||"",description_he:p.description_he||"",category:p.category||"dresses",categorySlugs:Array.isArray(p.category_slugs)?p.category_slugs:[],price:Number(p.price||0),oldPrice:p.old_price==null?null:Number(p.old_price),offer:!!p.featured,available:p.active!==false&&(sizes.length?Object.values(sizeStockBySize).some(stock=>stock>0):(p.stock==null||Number(p.stock)>0)),active:p.active!==false,images:images.length?images:[{id:p.id+"-placeholder",url:PLACEHOLDER,color:""}],sizes,colors:[...new Set(colors)],colorsData:colorRows.map(x=>({name:String(x.name||""),name_en:String(x.name_en||""),name_he:String(x.name_he||"")})),sizeChart:p.size_chart||null,sizeChartHe:p.size_chart_he||null,sizeStockBySize,editorial:p.editorial||{},video:p.video||null,variants:p.product_variants||[],createdAt:p.created_at||null};
 }
+async function loadPublicVariantRows(db,ids){
+ const result=await db.from("product_variant_inventory").select("product_id,size,color,stock,restocked_until").in("product_id",ids);
+ if(result.error?.code==="42703"||result.error?.code==="PGRST204"){
+  return db.from("product_variant_inventory").select("product_id,size,color,stock").in("product_id",ids);
+ }
+ return result;
+}
 async function loadSupabaseProducts(){
 const db=getCustomerSupabase();
 
@@ -7171,7 +7178,7 @@ db.from("product_colors").select("*").in("product_id",ids).order("sort_order",{a
 db.from("product_images").select("*").in("product_id",ids).order("sort_order",{ascending:true}),
 db.from("product_categories").select("product_id,category_id").in("product_id",ids),
 db.from("categories").select("id,slug,name_ar,name_en,name_he").eq("active",true),
-db.from("product_variant_inventory").select("product_id,size,color,stock").in("product_id",ids),
+loadPublicVariantRows(db,ids),
 db.from("products").select("id,editorial").in("id",ids),
 db.from("product_videos").select("product_id,object_path,titles,poster_url,sort_order").in("product_id",ids).eq("visible",true)
 ]);
@@ -9354,10 +9361,14 @@ $("sizeSection")
 $("detailSizes")
 .innerHTML=
 currentProduct.sizes.map(size=>{
- const available=getProductSizeStock(currentProduct,size,currentColor)>0;
+ const stock=getProductSizeStock(currentProduct,size,currentColor);
+ const available=stock>0;
+ const option=currentProduct.variants?.find(row=>row.size===size&&row.color===(currentColor||""));
+ const restocked=available&&option?.restocked_until&&Date.parse(option.restocked_until)>Date.now();
  return `
 <button class="chip clickable ${size===currentSize?"active":""} ${available?"":"size-sold-out"}" type="button" ${available?"":"disabled"} onclick="selectSize(${esc(JSON.stringify(size))})">
-${esc(size)} <small>${available?t().inStock:t().soldOut}</small></button>`;
+${esc(size)} <small>${!available?t().soldOut:stock===1?t().lastStock:t().inStock}</small>
+${restocked?`<small>${t().restocked}</small>`:""}</button>`;
 }).join("");
 
 
@@ -9519,10 +9530,11 @@ refreshProductModal();
 
 
 function productColorAvailable(product,color){
- return !product.variants?.length||product.variants.some(variant=>variant.color===color&&variant.stock>0);
+ return !product.variants?.length||product.variants.some(variant=>variant.color===color&&variant.stock>0&&product.sizes.includes(variant.size))
+  ||product.sizes.some(size=>!product.variants.some(variant=>variant.size===size)&&getProductSizeStock(product,size)>0);
 }
 function getProductSizeStock(product,size,color){
- if(product?.variants?.length&&color){
+ if(color&&product?.variants?.some(variant=>variant.size===String(size))){
   return Number(product.variants.find(variant=>variant.size===String(size)&&variant.color===color)?.stock||0);
  }
  if(!product||!Array.isArray(product.sizes)||!product.sizes.length)return Infinity;
@@ -12128,7 +12140,7 @@ const splashHideTimer=setTimeout(()=>{const s=document.getElementById("espozaSpl
     }
 
     const catchUp = () => scheduleRefresh("products", "content", "orders");
-    const productTables = ["products","product_sizes","product_colors","product_images","product_categories"];
+    const productTables = ["products","product_sizes","product_colors","product_images","product_categories","product_variant_inventory"];
     const contentTables = ["categories","site_sections","coupons","sliders","feedback","store_settings","delivery_areas","customer_reviews"];
     let channel = db.channel("espoza-storefront-live-sync");
     for(const table of productTables){

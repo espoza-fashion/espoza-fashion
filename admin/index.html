@@ -283,6 +283,8 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 #productVideoPreview{display:block;width:100%;max-height:50dvh;background:#431321}
 #productVideoPreview[hidden]{display:none}
 #productVideoForm label{display:block;margin:8px 0}
+.variant-stock-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.variant-stock-actions input{width:6em}
 </style>
 <style id="customer-reviews-admin-style">.review-admin-summary{margin:0 0 14px;padding:10px 13px;background:var(--cream);border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:700;color:var(--wine)}.review-admin-card .pcard-body{display:flex;flex-direction:column;gap:8px}.review-admin-stars{color:var(--gold);letter-spacing:2px}.review-admin-card p{font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.review-active{color:var(--green);font-weight:700}.review-hidden{color:var(--muted);font-weight:700}#adminLanguageSelect{min-width:112px;background:#fff}</style>
 <link rel="stylesheet" href="./admin-design.css?v=4">
@@ -588,8 +590,25 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
         <p class="panel-head" id="variantInventoryStatus" role="status"></p>
         <form id="variantInventoryForm">
           <div class="table-wrap"><table><thead><tr><th>المقاس</th><th>اللون</th><th>الكمية</th></tr></thead><tbody id="variantInventoryBody"></tbody></table></div>
-          <div class="panel-head"><button class="btn" type="submit" id="saveVariantInventory">حفظ المخزون</button></div>
+          <div class="panel-head">
+            <label><input type="checkbox" id="variantRestockBadge"> إظهار شارة عودة المقاس لمدة 7 أيام</label>
+            <button class="btn" type="submit" id="saveVariantInventory">حفظ المخزون</button>
+          </div>
           <h3>سجل حركة المخزون</h3><ol id="variantStockHistory"></ol>
+        </form>
+      </dialog>
+      <dialog id="bulkStockDialog" aria-labelledby="bulkStockTitle">
+        <div class="panel-head"><h2 id="bulkStockTitle">إرجاع مقاس بالجملة</h2><button class="btn" id="closeBulkStock" type="button">إغلاق</button></div>
+        <form id="bulkStockForm">
+          <div class="panel-head">
+            <label>المقاس <select name="size" required></select></label>
+            <label>الكمية <input type="number" name="quantity" min="1" max="100000" required value="2"></label>
+            <label><input type="checkbox" name="badge"> إظهار شارة عودة المقاس لمدة 7 أيام</label>
+            <button class="btn" type="submit">معاينة التغييرات</button>
+          </div>
+          <p id="bulkStockStatus" role="status"></p>
+          <ul id="bulkStockPreview"></ul>
+          <button class="btn primary" id="applyBulkStock" type="button" hidden>تأكيد إرجاع المقاس</button>
         </form>
       </dialog>
       <dialog id="adminOrderDialog" aria-labelledby="adminOrderTitle">
@@ -653,6 +672,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
             <div class="filters" id="productFilters"></div>
             <div style="display:flex;gap:10px;flex-wrap:wrap">
               <div class="search-wrap"><span class="ico">⌕</span><input class="search-input" id="productSearch" placeholder="بحث عن منتج…"></div>
+              <button class="btn" id="openBulkStock" type="button">إرجاع مقاس بالجملة</button>
               <button class="btn" id="openProductImport" type="button">استيراد CSV</button>
               <button class="btn" id="showArchivedProducts" type="button">سلة المحذوفات</button>
               <button class="btn primary" id="addProductBtn">+ منتج جديد</button>
@@ -843,6 +863,18 @@ const PLACEHOLDER = "https://placehold.co/400x500?text=Espoza";
 
 /* ===================== Admin interface languages ===================== */
 const ADMIN_I18N={
+ "إرجاع مقاس بالجملة":["Bulk size restock","החזרת מידה במרוכז"],
+ "معاينة التغييرات":["Preview changes","תצוגה מקדימה של השינויים"],
+ "تأكيد إرجاع المقاس":["Confirm restock","אישור החזרה למלאי"],
+ "لا توجد خيارات نافدة لهذا المقاس.":["No sold-out options for this size.","אין אפשרויות שאזלו במידה זו."],
+ "تم إرجاع المقاس للمخزون.":["The size is back in stock.","המידה חזרה למלאי."],
+ "رجع للمخزون":["Restock","החזרה למלאי"],
+ "زيادة الكمية":["Increase quantity","הגדלת הכמות"],
+ "تقليل الكمية":["Decrease quantity","הקטנת הכמות"],
+ "إظهار شارة عودة المقاس لمدة 7 أيام":["Show the restock badge for 7 days","הצגת תג חזרה למלאי למשך 7 ימים"],
+ "بيع":["Sale","מכירה"],
+ "إرجاع بعد الإلغاء":["Restored on cancellation","הוחזר עקב ביטול"],
+ "إرجاع يدوي":["Restocked","הוחזר למלאי"],
  "نسخ رابط التتبع":["Copy tracking link","העתקת קישור למעקב"],
 "عرض الطلبات":["View orders","הצגת הזמנות"],
 "عرض طلبات كل الزبائن":["Show orders for all customers","הצגת הזמנות של כל הלקוחות"],
@@ -2669,7 +2701,9 @@ async function syncProductChildren(table,productId,key,values,previous){
         if(result.error)throw result.error;
       }
     }else{
-      const result=await sb.from(table).insert({product_id:productId,[key]:value,sort_order});
+      const row={product_id:productId,[key]:value,sort_order};
+      if(table==="product_sizes")row.stock=2;
+      const result=await sb.from(table).insert(row);
       if(result.error)throw result.error;
     }
   }
@@ -2884,8 +2918,9 @@ async function openVariantInventory(productId){
   if(!dialog.open)dialog.showModal();
   const sizes=[...new Set(productSizes.filter(row=>row.product_id===productId).map(row=>row.size))];
   const colors=[...new Set(productColors.filter(row=>row.product_id===productId).map(row=>row.name))];
-  if(!sizes.length||!colors.length){
-    status.textContent="أضيفي مقاسًا ولونًا للمنتج أولًا.";
+  if(!colors.length)colors.push("");
+  if(!sizes.length){
+    status.textContent="أضيفي مقاسًا للمنتج أولًا.";
     return;
   }
   status.textContent="جارٍ التحميل…";
@@ -2900,13 +2935,19 @@ async function openVariantInventory(productId){
     form.dataset.expected=JSON.stringify(current);
     const variants=new Map(current.map(row=>[JSON.stringify([row.size,row.color]),row.stock]));
     $("variantInventoryBody").innerHTML=sizes.flatMap(size=>colors.map(color=>{
-      const stock=variants.get(JSON.stringify([size,color]))??"";
-      return `<tr><td>${esc(size)}</td><td>${esc(color)}</td>
-      <td><input required type="number" min="0" max="100000" inputmode="numeric" value="${esc(stock)}" data-size="${esc(size)}" data-color="${esc(color)}" aria-label="${esc(size+" / "+color)}"></td>`;
+      const stock=variants.get(JSON.stringify([size,color]));
+      return `<tr><td>${esc(size)}</td><td>${esc(color||"—")}</td>
+      <td><div class="variant-stock-actions">
+        <button class="btn sm" type="button" data-inventory-step="-1" aria-label="تقليل الكمية">−</button>
+        <input required type="number" min="0" max="100000" inputmode="numeric" value="${esc(stock??2)}" data-size="${esc(size)}" data-color="${esc(color)}" aria-label="${esc(size+" / "+color)}">
+        <button class="btn sm" type="button" data-inventory-step="1" aria-label="زيادة الكمية">+</button>
+        <button class="btn sm" type="button" data-inventory-restock ${stock===undefined?"disabled":""}>رجع للمخزون</button>
+      </div></td></tr>`;
     })).join("");
     $("variantStockHistory").innerHTML=(history.data||[]).map(row=>{
-      const action=row.reason==="sale"?"بيع":"تعديل المخزون";
-      return `<li><span>${action}</span> · ${esc(row.size)} / ${esc(row.color)} · <b dir="ltr">${esc(row.delta)}</b> · ${esc(fmtDate(row.recorded_at))}</li>`;
+      const action={sale:"بيع",sale_size:"بيع",cancellation:"إرجاع بعد الإلغاء",restock:"إرجاع يدوي"}[row.reason]||"تعديل المخزون";
+      const quantity=row.stock_before==null||row.stock_after==null?row.delta:`${row.stock_before} → ${row.stock_after}`;
+      return `<li><span>${action}</span> · ${esc(row.size)} / ${esc(row.color||"—")} · <b dir="ltr">${esc(quantity)}</b> · ${esc(fmtDate(row.recorded_at))}</li>`;
     }).join("");
     form.hidden=false;
     status.textContent="";
@@ -2937,8 +2978,104 @@ async function saveVariantInventory(event){
   }finally{submit.disabled=false;}
 }
 
+$("variantInventoryBody").addEventListener("click",async event=>{
+  const button=event.target.closest("button");
+  if(!button)return;
+  const input=button.closest("tr").querySelector("input[data-size]");
+  if(button.dataset.inventoryStep){
+    const quantity=Number.isFinite(input.valueAsNumber)?input.valueAsNumber:0;
+    input.value=String(Math.min(100000,Math.max(0,quantity+Number(button.dataset.inventoryStep))));
+    return;
+  }
+  if(!button.hasAttribute("data-inventory-restock"))return;
+  const form=$("variantInventoryForm");
+  const productId=form.dataset.productId;
+  const current=JSON.parse(form.dataset.expected).find(row=>row.size===input.dataset.size&&row.color===input.dataset.color);
+  if(!current)return;
+  const stock=current.stock===0&&input.valueAsNumber===0?2:input.valueAsNumber;
+  if(!Number.isInteger(stock)||stock<1||stock>100000){
+    input.focus();
+    return;
+  }
+  button.disabled=true;
+  try{
+    const {error}=await sb.rpc("espoza_change_variant_stock",{
+      p_product:productId,p_size:current.size,p_color:current.color,p_expected:current.stock,
+      p_stock:stock,p_badge:$("variantRestockBadge").checked
+    });
+    if(error)throw error;
+    if(form.dataset.productId===productId)await openVariantInventory(productId);
+    await loadAdminStockAndUsage();
+  }catch(error){
+    if(form.dataset.productId===productId)$("variantInventoryStatus").textContent=friendlyError(error);
+  }finally{button.disabled=false;}
+});
 $("variantInventoryForm").addEventListener("submit",saveVariantInventory);
 $("closeVariantInventory").addEventListener("click",()=>$("variantInventoryDialog").close());
+
+const bulkStockForm=$("bulkStockForm");
+let bulkStockPreview;
+function clearBulkStockPreview(){
+  bulkStockPreview=null;
+  $("bulkStockPreview").replaceChildren();
+  $("bulkStockStatus").textContent="";
+  $("applyBulkStock").hidden=true;
+}
+$("openBulkStock").addEventListener("click",()=>{
+  bulkStockForm.reset();
+  clearBulkStockPreview();
+  const sizes=[...new Set(productSizes.map(row=>row.size))].sort();
+  bulkStockForm.elements.size.replaceChildren(...sizes.map(size=>new Option(size,size)));
+  $("bulkStockDialog").showModal();
+});
+$("closeBulkStock").addEventListener("click",()=>$("bulkStockDialog").close());
+bulkStockForm.addEventListener("input",clearBulkStockPreview);
+bulkStockForm.addEventListener("submit",async event=>{
+  event.preventDefault();
+  clearBulkStockPreview();
+  const size=bulkStockForm.elements.size.value;
+  const quantity=bulkStockForm.elements.quantity.valueAsNumber;
+  const submit=event.submitter;
+  submit.disabled=true;
+  try{
+    await requireAdminSession();
+    const names=new Map(products.filter(row=>row.active).map(row=>[row.id,row.name]));
+    const {data,error}=await sb.from("product_variant_inventory").select("product_id,size,color,stock")
+      .eq("size",size).eq("stock",0).order("product_id").order("color");
+    if(error)throw error;
+    if(!$("bulkStockDialog").open||bulkStockForm.elements.size.value!==size||bulkStockForm.elements.quantity.valueAsNumber!==quantity)return;
+    const options=(data||[]).filter(row=>names.has(row.product_id));
+    if(!options.length){
+      $("bulkStockStatus").textContent="لا توجد خيارات نافدة لهذا المقاس.";
+      return;
+    }
+    bulkStockPreview={options,quantity,badge:bulkStockForm.elements.badge.checked};
+    const items=options.map(row=>{
+      const item=document.createElement("li");
+      item.textContent=[names.get(row.product_id),row.size,row.color,`0 → ${quantity}`].filter(Boolean).join(" · ");
+      return item;
+    });
+    $("bulkStockPreview").replaceChildren(...items);
+    $("applyBulkStock").hidden=false;
+  }catch(error){$("bulkStockStatus").textContent=friendlyError(error);}
+  finally{submit.disabled=false;}
+});
+$("applyBulkStock").addEventListener("click",async event=>{
+  if(!bulkStockPreview)return;
+  const button=event.currentTarget;
+  const {options,quantity,badge}=bulkStockPreview;
+  button.disabled=true;
+  try{
+    const {error}=await sb.rpc("espoza_restock_empty_variants",{p_options:options,p_quantity:quantity,p_badge:badge});
+    if(error)throw error;
+    clearBulkStockPreview();
+    $("bulkStockStatus").textContent="تم إرجاع المقاس للمخزون.";
+    await loadAdminStockAndUsage();
+  }catch(error){
+    clearBulkStockPreview();
+    $("bulkStockStatus").textContent=friendlyError(error);
+  }finally{button.disabled=false;}
+});
 
 function parseProductCsv(text){
   const rows=[];
