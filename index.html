@@ -3600,9 +3600,9 @@ body:has(#espozaNotificationSettings) #espozaTurnstile{z-index:2147483003!import
 @media(max-width:760px){.home-demo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.home-demo-image{height:205px}.home-new-tiles{grid-template-columns:1fr 1fr}.home-new-tile:first-child{grid-column:1/-1;height:220px}.home-new-tile{height:165px}.home-editorial{padding:25px 13px 8px}.home-editorial-head{align-items:start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.home-motion-panel:before,.home-motion-panel:after,.home-motion-title{animation:none!important}}
 </style>
-<link rel="stylesheet" href="./storefront.css?v=9">
+<link rel="stylesheet" href="./storefront.css?v=10">
 <script src="./store-config.js?v=1"></script>
-<script src="./tracking-shared.js?v=2"></script>
+<script src="./tracking-shared.js?v=3"></script>
 <script src="./slider-destination.js?v=1"></script>
 <script src="./catalog-previews.js?v=1"></script>
 </head>
@@ -4599,24 +4599,6 @@ id="codNote">
    <button type="button" lang="en" data-store-language="en">English</button>
    <button type="button" lang="he" data-store-language="he">עברית</button>
   </div>
- </div>
-</dialog>
-<dialog class="receipt-card order-service-dialog" id="trackOrderDialog" aria-labelledby="trackOrderTitle">
- <div class="order-service-content">
-  <div class="order-service-heading">
-   <h2 id="trackOrderTitle">تتبّع طلبي</h2>
-   <button class="order-service-close" id="trackOrderClose" type="button" onclick="$('trackOrderDialog').close()">×</button>
-  </div>
-  <p class="order-service-intro" id="trackOrderHint"></p>
-  <form id="trackOrderForm">
-   <label id="trackOrderLabel" for="trackOrderCode"></label>
-   <div class="track-order-fields">
-    <input class="field" id="trackOrderCode" type="text" required dir="ltr" autocapitalize="off" autocomplete="off" spellcheck="false" autofocus>
-    <button id="trackOrderSubmit" class="order-service-primary" type="submit"></button>
-   </div>
-  </form>
-  <p id="trackOrderMessage" class="track-order-message" role="status" hidden></p>
-  <div id="trackOrderResult" aria-live="polite"></div>
  </div>
 </dialog>
 
@@ -10369,7 +10351,7 @@ function normalizedCheckoutPhone(value,selected){
  const international=digits.match(/^\+(970|972)(\d+)$/);
  const countryCode=international?"+"+international[1]:selected;
  const national=(international?international[2]:digits).replace(/^0/,"");
- return ["+970","+972"].includes(countryCode)&&/^\d{8,9}$/.test(national)?{countryCode,phone:countryCode+national}:null;
+ return ["+970","+972"].includes(countryCode)&&/^5\d{8}$/.test(national)?{countryCode,phone:countryCode+national}:null;
 }
 function checkoutPhone(){
  const result=normalizedCheckoutPhone($("customerPhone").value,$("orderCountryCode").value);
@@ -10417,61 +10399,13 @@ function loadCheckoutAttribution(){
 
 function trackingText(){return window.EspozaTracking.text(lang);}
 
-let trackingLookup=0;
-
-function setTrackingMessage(message=""){
- const status=$("trackOrderMessage");
- status.textContent=message;
- status.hidden=!message;
-}
-
-function openTrackingPage(){window.location.assign("./track/?lang="+lang);}
+function openTrackingPage(){openOrderTracking();}
 
 function openOrderTracking(code=""){
- const labels=trackingText();
- $("trackOrderTitle").textContent=labels.title;
- $("trackOrderLabel").textContent=labels.label;
- $("trackOrderHint").textContent=labels.hint;
- $("trackOrderSubmit").textContent=labels.find;
- $("trackOrderClose").setAttribute("aria-label",labels.close);
- $("trackOrderCode").value=code;
- $("trackOrderResult").replaceChildren();
- $("trackOrderSubmit").disabled=false;
- trackingLookup++;
- setTrackingMessage();
- const dialog=$("trackOrderDialog");
- if(!dialog.open)dialog.showModal();
- if(code)$("trackOrderForm").requestSubmit();
-}
-
-async function lookupOrderTracking(event){
- event.preventDefault();
- const labels=trackingText();
- const result=$("trackOrderResult");
- const button=$("trackOrderSubmit");
- if(button.disabled)return;
- const code=$("trackOrderCode").value.trim();
- const request=++trackingLookup;
- result.replaceChildren();
- if(!window.EspozaTracking.validCode(code)){
-  setTrackingMessage(labels.invalid);
-  $("trackOrderCode").focus();
-  return;
- }
- button.disabled=true;
- setTrackingMessage(labels.loading);
- try{
-  const response=await getCustomerSupabase().rpc("espoza_track_order",{p_code:code});
-  if(request!==trackingLookup||!$("trackOrderDialog").open)return;
-  if(response.error)throw response.error;
-  if(!response.data){setTrackingMessage(labels.missing);return;}
-  setTrackingMessage();
-  window.EspozaTracking.render(result,response.data,labels,lang);
- }catch(_){
-  if(request===trackingLookup&&$("trackOrderDialog").open)setTrackingMessage(labels.error);
- }finally{
-  if(request===trackingLookup)button.disabled=false;
- }
+ const url=new URL("./track/",location.href);
+ url.searchParams.set("lang",lang);
+ if(code)url.hash=new URLSearchParams({code}).toString();
+ window.location.assign(url.href);
 }
 
 let checkoutAttribution={};
@@ -11685,7 +11619,6 @@ $("deliverySelect")
 
 
 $("sendOrderBtn").addEventListener("click",reviewOrder);
-$("trackOrderForm").addEventListener("submit",lookupOrderTracking);
 $("orderConfirmation").addEventListener("close",event=>{
  renderCheckoutStage();
  if(event.currentTarget.returnValue==="confirm")sendOrder();

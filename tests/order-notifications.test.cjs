@@ -60,6 +60,7 @@ test("email uses an idempotency key and Telegram omits the customer's private in
   assert.equal(email.headers["Idempotency-Key"], "espoza-order/" + id);
   assert.deepEqual(email.body.to, ["buyer@fixture.test"]);
   assert.match(email.body.text, /Tracking code: tracking-fixture/);
+  assert.match(email.body.text, /track\/\?lang=en#code=tracking-fixture/);
   const completed = calls.filter(call => call.url.endsWith("espoza_finish_order_notification"));
   assert.equal(completed[0].body.p_sent, true);
   assert.equal(completed[1].body.p_sent, false);

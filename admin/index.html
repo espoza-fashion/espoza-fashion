@@ -604,6 +604,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
             <button type="submit" class="btn">حفظ التفاصيل</button>
             <button class="btn" id="copyAdminOrderId" type="button">نسخ رقم الطلب</button>
             <button class="btn" id="copyAdminTrackingCode" type="button" hidden>نسخ رمز التتبّع</button>
+            <button class="btn" id="copyAdminTrackingLink" type="button" hidden>نسخ رابط التتبع</button>
             <button id="printAdminOrder" type="button" class="btn">طباعة / حفظ PDF</button>
           </div>
         </form>
@@ -842,6 +843,7 @@ const PLACEHOLDER = "https://placehold.co/400x500?text=Espoza";
 
 /* ===================== Admin interface languages ===================== */
 const ADMIN_I18N={
+ "نسخ رابط التتبع":["Copy tracking link","העתקת קישור למעקב"],
 "عرض الطلبات":["View orders","הצגת הזמנות"],
 "عرض طلبات كل الزبائن":["Show orders for all customers","הצגת הזמנות של כל הלקוחות"],
 "الطلبات الجديدة":["New orders", "הזמנות חדשות"],
@@ -2045,7 +2047,7 @@ $("ordersBody").addEventListener("click",event=>{
   if(button)openAdminOrder(button.dataset.orderId);
 });
 $("closeAdminOrder").addEventListener("click",()=>$("adminOrderDialog").close());
-for(const id of ["copyAdminOrderId","copyAdminTrackingCode"]){
+for(const id of ["copyAdminOrderId","copyAdminTrackingCode","copyAdminTrackingLink"]){
   $(id).addEventListener("click",async()=>{
     const value=$(id).dataset.copy;
     if(!value)return;
@@ -2083,7 +2085,7 @@ function exportVisibleOrders(){
 function renderAdminOrderSnapshot(order,details){
   const items=Array.isArray(order.items)?order.items:[];
   const metadata=[
-    ["رقم الطلب",order.id],["رمز التتبع",details?.tracking_code],["التاريخ",fmtDate(order.created_at)],
+    ["رقم الطلب",details?.order_number?"#ESP-"+details.order_number:order.id],["رمز التتبع",details?.tracking_code],["التاريخ",fmtDate(order.created_at)],
     ["الزبونة",order.customer_name],["الهاتف",order.phone],["البريد",details?.email],
     ["المدينة",details?.city],["المنطقة",order.region],["العنوان",order.address],["ملاحظات الزبونة",order.notes],
     ["المصدر الأول",details?.first_touch],["المصدر الأخير",details?.last_touch]
@@ -2112,6 +2114,8 @@ async function openAdminOrder(id){
   $("copyAdminOrderId").dataset.copy=id;
   $("copyAdminTrackingCode").dataset.copy="";
   $("copyAdminTrackingCode").hidden=true;
+  $("copyAdminTrackingLink").hidden=true;
+  $("copyAdminTrackingLink").dataset.copy="";
   form.reset();
   form.hidden=true;
   status.textContent="جارٍ تحميل التفاصيل…";
@@ -2125,6 +2129,14 @@ async function openAdminOrder(id){
     const trackingCode=data?.tracking_code||"";
     $("copyAdminTrackingCode").dataset.copy=trackingCode;
     $("copyAdminTrackingCode").hidden=!trackingCode;
+    $("copyAdminOrderId").dataset.copy=data?.order_number?"#ESP-"+data.order_number:id;
+    if(trackingCode){
+      const trackingUrl=new URL("../track/",location.href);
+      trackingUrl.searchParams.set("lang",adminLanguage);
+      trackingUrl.hash=new URLSearchParams({code:trackingCode}).toString();
+      $("copyAdminTrackingLink").dataset.copy=trackingUrl.href;
+      $("copyAdminTrackingLink").hidden=false;
+    }
     for(const name of ["carrier","shipment_number","internal_note","customer_note"])form.elements[name].value=data?.[name]||"";
     form.hidden=false;
     status.textContent="";

@@ -72,9 +72,9 @@ async function deliver(job: Job, config: {
   if (!job.email || !job.tracking_code) return new Response(null, { status: 400 });
   const language = job.language === "he" || job.language === "en" ? job.language : "ar";
   const copy = text[language];
-  const tracking = new URL(config.storefront);
+  const tracking = new URL("track/", config.storefront);
   tracking.searchParams.set("lang", language);
-  tracking.hash = "track-order";
+  tracking.hash = "code=" + encodeURIComponent(job.tracking_code);
   return await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {

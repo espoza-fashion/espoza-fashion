@@ -368,3 +368,11 @@ body:has(dialog.order-service-dialog[open]) { overflow: hidden; }
 
 .customer-order-card [data-customer-receipt] { display: block; min-height: 42px; margin-top: 8px; }
 #customerOrderStatus:empty { display: none; }
+
+#trackOrderForm { display: grid; gap: 9px; }
+#trackOrderForm select { min-height: 46px; border: 1px solid #dbc6cd; border-radius: 10px; background: #fbf9f5; color: #641f34; padding-inline: 8px; }
+#trackOrderSubmit { justify-self: start; margin-block-start: 4px; }
+.tracking-progress { list-style: none; margin: 14px 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; color: #6b5d62; }
+.tracking-progress li { padding-block-start: 8px; border-block-start: 3px solid #e5d7db; font-size: .8rem; }
+.tracking-progress .reached { border-color: #b9985a; color: #641f34; }
+.tracking-progress [aria-current="step"] { font-weight: 700; border-color: #641f34; }

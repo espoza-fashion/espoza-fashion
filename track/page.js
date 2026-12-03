@@ -8,6 +8,10 @@
  const languageControl = $("trackPageLanguage");
  const form = $("trackOrderForm");
  const input = $("trackOrderCode");
+ const phone = $("trackPhone");
+ const country = $("trackCountry");
+ const sharedCode = new URLSearchParams(location.hash.slice(1)).get("code");
+ if (sharedCode && tracking.validCode(sharedCode)) input.value = sharedCode;
  const submit = $("trackOrderSubmit");
  const result = $("trackOrderResult");
  const message = $("trackOrderMessage");
@@ -41,6 +45,8 @@
   $("trackOrderTitle").textContent = copy.title;
   $("trackOrderLabel").textContent = copy.label;
   $("trackOrderHint").textContent = copy.hint;
+  $("trackPhoneLabel").textContent = copy.phone;
+  country.setAttribute("aria-label",copy.country);
   submit.textContent = copy.find;
   announce(messageKey);
   if (shownOrder) tracking.render(result, shownOrder, copy, language);
@@ -71,10 +77,10 @@
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
-   const response = await fetch(config.url + "/rest/v1/rpc/espoza_track_order", {
+   const response = await fetch(config.url + "/rest/v1/rpc/espoza_track_order_verified", {
     method: "POST",
     headers: {"Content-Type": "application/json", apikey: config.key, Authorization: "Bearer " + config.key},
-    body: JSON.stringify({p_code: code}),
+    body: JSON.stringify({p_code: code, p_phone: phone.value.trim(), p_country: country.value}),
     signal: controller.signal
    });
    if (!response.ok) throw new Error("Tracking request failed");
