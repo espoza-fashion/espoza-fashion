@@ -107,7 +107,7 @@ Deno.serve(async (request: Request) => {
     chat: setting("ESPOZA_TELEGRAM_CHAT_ID"),
     mailKey: setting("ESPOZA_RESEND_API_KEY"),
     sender: setting("ESPOZA_ORDER_EMAIL_FROM"),
-    storefront: setting("ESPOZA_STOREFRONT_URL") || "https://espoza-fashion.github.io/espoza-fashion/",
+    storefront: setting("ESPOZA_STOREFRONT_URL") || "https://espoza-fashion.pages.dev/",
   };
   const channels: Channel[] = [];
   if (config.bot && /^\d+:[\w-]+$/.test(config.bot) && config.chat && /^-?\d+$/.test(config.chat)) channels.push("telegram");

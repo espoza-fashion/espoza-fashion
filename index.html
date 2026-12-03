@@ -10,9 +10,9 @@
 <meta property="og:type" content="website">
 <meta property="og:title" id="storeOgTitle" content="Espoza Fashion">
 <meta property="og:description" id="storeOgDescription" content="فساتين وأطقم نسائية من Espoza Fashion">
-<meta property="og:image" id="storeOgImage" content="https://espoza-fashion.github.io/espoza-fashion/icons/espoza-app-512.png">
-<meta property="og:url" id="storeOgUrl" content="https://espoza-fashion.github.io/espoza-fashion/">
-<link rel="canonical" id="storeCanonical" href="https://espoza-fashion.github.io/espoza-fashion/">
+<meta property="og:image" id="storeOgImage" content="https://espoza-fashion.pages.dev/icons/espoza-app-512.png">
+<meta property="og:url" id="storeOgUrl" content="https://espoza-fashion.pages.dev/">
+<link rel="canonical" id="storeCanonical" href="https://espoza-fashion.pages.dev/">
 <script type="application/ld+json" id="storeProductSchema"></script>
 <meta name="twitter:card" content="summary">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -3401,6 +3401,124 @@ footer{
   #menuBtn{min-width:34px;padding:7px 9px!important}
 }
 </style>
+<style id="espoza-assistant-widget-style">
+#espozaAssistantWidget{position:fixed;left:18px;bottom:20px;z-index:1200;font-family:"Cairo",Arial,sans-serif;direction:inherit}
+#espozaAssistantLauncher{border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:12px 18px 12px 20px;background:linear-gradient(135deg,#7a2d45 0%,#431321 75%);color:#fff;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:9px;box-shadow:0 12px 30px rgba(67,19,33,.25),inset 0 1px 0 rgba(255,255,255,.16);transition:transform .25s ease,box-shadow .25s ease}
+#espozaAssistantLauncher:hover{transform:translateY(-3px);box-shadow:0 17px 38px rgba(67,19,33,.3)}
+.elyra-launcher-mark{width:27px;height:27px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.14);color:#e6c78b;font-size:17px}
+#espozaAssistantPanel{position:absolute;left:0;bottom:68px;width:min(390px,calc(100vw - 30px));height:min(570px,calc(100dvh - 108px));background:linear-gradient(180deg,#fffdfa 0%,#faf7f2 100%);border:1px solid rgba(185,152,90,.35);border-radius:24px;overflow:hidden;box-shadow:0 28px 80px rgba(45,16,26,.28),0 3px 12px rgba(45,16,26,.08);display:flex;flex-direction:column;transform-origin:bottom left;animation:elyraPanelIn .28s cubic-bezier(.2,.8,.2,1) both}
+#espozaAssistantLauncher{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+#espozaAssistantPanel.hidden{display:none!important}
+@keyframes elyraPanelIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.espoza-assistant-head{background:linear-gradient(125deg,#35101e 0%,#641f34 70%,#7b3448 100%);color:#fff;padding:16px 17px;display:flex;align-items:center;gap:12px;position:relative}
+.espoza-assistant-head:after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,#d4b16c,transparent)}
+.elyra-avatar{flex:0 0 43px;width:43px;height:43px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(230,199,139,.7);background:linear-gradient(145deg,#9b6b46,#5b2638);color:#fff;font:700 21px "Playfair Display",serif;box-shadow:0 3px 12px rgba(0,0,0,.16)}
+.elyra-head-copy{min-width:0;flex:1}
+.espoza-assistant-head b{display:block;font-size:15px;letter-spacing:.7px}
+.espoza-assistant-head small{display:block;color:#f1dfe4;font-size:11px;margin-top:2px}
+.elyra-online{display:inline-flex;align-items:center;gap:5px;color:#e8d6c1;font-size:10px;margin-top:4px}
+.elyra-online i{width:6px;height:6px;border-radius:50%;background:#80c99a;box-shadow:0 0 0 3px rgba(128,201,154,.13)}
+.espoza-assistant-head .elyra-close{border:1px solid rgba(255,255,255,.23);background:rgba(255,255,255,.08);color:#fff;border-radius:50%;width:33px;height:33px;font-size:22px;line-height:1;cursor:pointer;transition:background .2s}
+.espoza-assistant-head .elyra-close:hover{background:rgba(255,255,255,.18)}
+#espozaAssistantMessages{flex:1;overflow:auto;padding:17px 15px 18px;display:flex;flex-direction:column;gap:11px;scroll-behavior:smooth;background:radial-gradient(ellipse at 10% 0%,rgba(185,152,90,.07),transparent 45%)}
+#espozaAssistantMessages::-webkit-scrollbar{width:5px}
+#espozaAssistantMessages::-webkit-scrollbar-thumb{background:#ddcbd0;border-radius:8px}
+.espoza-assistant-quick-wrap{display:flex;flex-wrap:wrap;gap:7px;max-width:100%;align-self:flex-start;margin-top:2px}
+.espoza-assistant-quick-wrap button{border:1px solid #e6d5d9;background:rgba(255,255,255,.92);color:#641f34;border-radius:999px;padding:7px 11px;font:700 11px Cairo,Arial,sans-serif;cursor:pointer;box-shadow:0 2px 7px rgba(67,19,33,.035);transition:border-color .2s,background .2s,transform .2s}
+.espoza-assistant-quick-wrap button:hover{border-color:#b9985a;background:#fffaf2;transform:translateY(-1px)}
+#espozaAssistantFaq summary{cursor:pointer;color:#641f34;font-weight:700;font-size:13px;margin-block:3px 6px}
+#espozaAssistantFaq[hidden]{display:none}
+.espoza-assistant-bubble{max-width:88%;padding:11px 14px;border-radius:17px;font-size:13px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 3px 12px rgba(45,16,26,.035);animation:elyraBubbleIn .2s ease both}
+@keyframes elyraBubbleIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.espoza-assistant-bubble.assistant{align-self:flex-start;background:#fff;border:1px solid #eee4e5;color:#32151f;border-bottom-inline-start-radius:5px}
+.espoza-assistant-bubble.user{align-self:flex-end;background:linear-gradient(135deg,#70283f,#4a1728);color:#fff;border:1px solid rgba(255,255,255,.12);border-bottom-inline-end-radius:5px}
+#espozaAssistantForm{display:flex;gap:8px;padding:12px 13px;border-top:1px solid #eee3e5;background:rgba(255,255,255,.96);align-items:center}
+#espozaAssistantInput{flex:1;min-width:0;border:1px solid #e7dadd;border-radius:14px;padding:11px 13px;outline:none;background:#fcfaf8;font:inherit;font-size:13px;transition:border-color .2s,box-shadow .2s}
+#espozaAssistantInput:focus{border-color:#b9985a;box-shadow:0 0 0 3px rgba(185,152,90,.13);background:#fff}
+#espozaAssistantSend{border:0;border-radius:13px;padding:0 17px;min-height:42px;background:linear-gradient(135deg,#70283f,#431321);color:#fff;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(67,19,33,.15);transition:transform .2s}
+#espozaAssistantSend:hover{transform:translateY(-1px)}
+#espozaAssistantSend:disabled{opacity:.55;cursor:wait;transform:none}
+.espoza-assistant-foot{padding:0 12px 10px;color:#8b7b80;font-size:10px;text-align:center;background:#fff}
+.espoza-assistant-products{display:flex;flex-direction:column;gap:12px;width:100%;max-width:96%;align-self:flex-start}
+.espoza-assistant-product-card{display:flex;flex-direction:column;align-items:stretch;gap:10px;width:100%;background:#fff;border:1px solid #eadfe1;border-radius:16px;overflow:hidden;box-shadow:0 5px 16px rgba(45,16,26,.07);color:#32151f;padding:10px;box-sizing:border-box}
+.espoza-assistant-product-card img{display:block;width:100%;height:260px;max-height:42vh;object-fit:contain;object-position:center;background:#f8f5f2;border-radius:12px}
+.espoza-assistant-product-info{flex:1;min-width:0;padding:3px 2px;display:flex;flex-direction:column;gap:5px;font-size:11px;line-height:1.55;overflow-wrap:anywhere}
+.espoza-assistant-product-name{font-size:14px;font-weight:800;color:#431321}
+.espoza-assistant-product-price{font-size:13px;font-weight:800;color:#641f34}
+.espoza-assistant-product-old-price{text-decoration:line-through;color:#8d8185;font-weight:400;margin-inline-start:6px;font-size:11px}
+.espoza-assistant-product-detail{font-size:10.5px;color:#55464b}
+.espoza-assistant-product-colors{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.espoza-assistant-product-color{display:inline-flex;align-items:center;gap:4px;background:#fbf9f5;border:1px solid #eee5e7;border-radius:20px;padding:3px 8px}
+.espoza-assistant-product-swatch{width:11px;height:11px;border-radius:50%;border:1px solid #ccc;display:inline-block}
+@media(max-width:430px){#espozaAssistantWidget{left:10px;bottom:12px}#espozaAssistantLauncher{padding:10px 13px;font-size:12px}#espozaAssistantPanel{bottom:60px;width:calc(100vw - 20px);height:min(540px,calc(100dvh - 92px));border-radius:21px}.espoza-assistant-products{max-width:100%}.espoza-assistant-product-card{gap:8px;padding:8px}.espoza-assistant-product-card img{width:100%;height:230px;max-height:38vh}}
+@media(prefers-reduced-motion:reduce){#espozaAssistantMessages{scroll-behavior:auto}.espoza-assistant-bubble,#espozaAssistantPanel{animation:none!important}}
+
+/* Elara chat: refined storefront styling */
+#espozaAssistantPanel{width:min(392px,calc(100vw - 28px));height:min(590px,calc(100dvh - 104px));border:1px solid rgba(185,152,90,.32);border-radius:24px;background:#fbf9f5;box-shadow:0 28px 80px rgba(48,16,29,.30);isolation:isolate}
+.espoza-assistant-head{min-height:76px;padding:15px 17px;background:radial-gradient(circle at 10% 0%,rgba(185,152,90,.22),transparent 40%),linear-gradient(125deg,#35101e,#641f34 72%,#7b354a)}
+.elyra-avatar{width:42px;height:42px;flex:0 0 42px;border:1px solid rgba(232,207,159,.75);border-radius:15px;display:grid;place-items:center;background:linear-gradient(145deg,#c7a96a,#8f6c37);color:#fff;font-family:Georgia,serif;font-size:23px;box-shadow:0 5px 16px rgba(0,0,0,.16)}
+.elyra-head-copy{flex:1;min-width:0}
+.elyra-head-copy b{font-family:Georgia,"Times New Roman",serif;letter-spacing:.6px;font-size:15px}
+.elyra-online{display:inline-flex;align-items:center;gap:6px;margin-top:5px;color:#f1dfe4;font-size:10px}
+.elyra-online i{width:6px;height:6px;border-radius:50%;background:#9bd3a7;box-shadow:0 0 0 3px rgba(155,211,167,.13)}
+#espozaAssistantMessages{padding:17px 14px 14px;background:linear-gradient(180deg,#fbf9f5,#f7f1ee);gap:12px}
+.espoza-assistant-bubble{max-width:88%;padding:11px 14px;border-radius:17px;font-size:13px;line-height:1.85;box-shadow:0 3px 12px rgba(56,22,34,.045)}
+.espoza-assistant-bubble.assistant{border:1px solid #eee3e1;border-bottom-inline-start-radius:5px;background:rgba(255,255,255,.96)}
+.espoza-assistant-bubble.user{border:1px solid #6d2b40;border-bottom-inline-end-radius:5px;background:linear-gradient(135deg,#6b263e,#431321);box-shadow:0 5px 14px rgba(67,19,33,.13)}
+.espoza-assistant-quick-wrap{gap:8px;padding:2px 1px}
+.espoza-assistant-quick-wrap button{padding:8px 11px;border-radius:13px;border-color:#e6d5d3;background:#fff;color:#5c2035;transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.espoza-assistant-quick-wrap button:hover{transform:translateY(-1px);border-color:#b9985a;background:#fffdf9}
+#espozaAssistantForm{padding:12px;border-top:1px solid #eee3e1;background:rgba(255,255,255,.97);align-items:center}
+#espozaAssistantInput{min-height:44px;border-radius:14px;background:#fbf9f5;border-color:#e9dcda;padding:10px 13px}
+#espozaAssistantSend{min-width:64px;min-height:44px;border-radius:14px;background:linear-gradient(135deg,#641f34,#431321);box-shadow:0 5px 13px rgba(67,19,33,.16);cursor:pointer;transition:transform .18s ease,opacity .18s ease}
+#espozaAssistantSend:not(:disabled):active{transform:scale(.97)}
+.espoza-assistant-foot{padding:2px 12px 11px;background:#fff;color:#988b8b;letter-spacing:.1px}
+.espoza-assistant-product-card{border-radius:16px;border-color:#e9dedc;box-shadow:0 7px 20px rgba(45,16,26,.07)}
+.espoza-assistant-product-card img{background:#f4eeea}
+@media(max-width:430px){#espozaAssistantPanel{width:calc(100vw - 20px);height:min(570px,calc(100dvh - 90px));border-radius:21px}#espozaAssistantMessages{padding:14px 11px}.espoza-assistant-bubble{max-width:92%}}
+@media(prefers-reduced-motion:reduce){.espoza-assistant-quick-wrap button,#espozaAssistantSend{transition:none}}
+
+/* Responsive ELARA layout: keep the launcher and chat available on desktop,
+   laptop, tablet and mobile instead of inheriting phone-only sizing. */
+#espozaAssistantWidget{
+ position:fixed!important;left:max(16px,env(safe-area-inset-left))!important;
+ right:auto!important;bottom:max(16px,env(safe-area-inset-bottom))!important;
+ z-index:2147483000!important;display:block!important;visibility:visible!important;
+ opacity:1!important;pointer-events:auto!important;
+}
+#espozaAssistantPanel{
+ position:absolute!important;left:0!important;right:auto!important;
+ bottom:calc(100% + 14px)!important;width:min(430px,calc(100vw - 32px))!important;
+ height:min(650px,calc(100dvh - 112px))!important;max-height:calc(100vh - 112px)!important;
+ min-height:320px;
+}
+#espozaAssistantPanel.hidden{display:none!important}
+#espozaAssistantMessages{min-height:0;overscroll-behavior:contain}
+#espozaAssistantForm{flex:0 0 auto}
+#espozaAssistantInput{width:100%;box-sizing:border-box}
+#espozaAssistantSend{flex:0 0 auto;white-space:nowrap}
+.espoza-assistant-products,.espoza-assistant-product-card,.espoza-assistant-product-info{min-width:0}
+@media(min-width:768px){
+ #espozaAssistantPanel{width:min(460px,calc(100vw - 48px))!important;height:min(700px,calc(100dvh - 120px))!important;bottom:calc(100% + 16px)!important;border-radius:25px}
+ #espozaAssistantMessages{padding:20px 18px;gap:13px}
+ .espoza-assistant-bubble{font-size:14px;max-width:90%}
+ #espozaAssistantInput{font-size:14px;min-height:48px}
+ #espozaAssistantSend{min-height:48px;padding-inline:20px}
+}
+@media(max-width:767px){
+ #espozaAssistantWidget{left:max(10px,env(safe-area-inset-left))!important;bottom:max(12px,env(safe-area-inset-bottom))!important}
+ #espozaAssistantPanel{width:calc(100vw - 20px)!important;height:min(620px,calc(100dvh - 100px))!important;max-height:calc(100vh - 100px)!important;bottom:calc(100% + 10px)!important}
+}
+@media(max-width:380px){
+ #espozaAssistantPanel{width:calc(100vw - 16px)!important}
+ #espozaAssistantForm{gap:6px;padding:9px}
+ #espozaAssistantSend{min-width:52px;padding-inline:10px}
+ .espoza-assistant-product-card img{flex-basis:auto;width:100%;height:210px;max-height:34vh}
+}
+@media(min-width:768px) and (max-height:600px){
+ #espozaAssistantPanel{height:calc(100dvh - 92px)!important;min-height:260px}
+}
+</style>
 <link rel="stylesheet" href="./customer-sidebar.css?v=6">
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <style id="espoza-customer-reviews">
@@ -5779,6 +5897,16 @@ favorites:"מועדפים",wishList:"רשימת משאלות",reviews:"חוות 
 cartOrder:"סל והזמנה",quickLinks:"קישורים מהירים",
 splashTag:"הסגנון שלך, הזוהר שלך",close:"סגירה",
 sizeGuide:"מדריך מידות",sizeGuideNote:"המידות בסנטימטרים, אלא אם צוין אחרת.",
+assistantLauncher:"שיחה עם ELARA AI",
+assistantSubtitle:"העוזרת האישית שלך",
+assistantWelcome:"שלום! אני ELARA ✨ אשמח לעזור לך לבחור פריטים, לבדוק מידות, צבעים ומחירים, ולענות על שאלות. לגבי פרטי החנות אסתמך רק על מידע מאומת.",
+assistantQuickSets:"🛍️ אילו חליפות זמינות?",assistantQuickDresses:"👗 הציגי לי שמלות זמינות",
+assistantQuickSizes:"📏 אילו מידות זמינות?",assistantQuickDelivery:"🚚 כמה עולה המשלוח?",
+assistantPlaceholder:"כתבי את שאלתך...",assistantSend:"שליחה",
+assistantFoot:"ELARA AI · פרטי החנות מוצגים לפי המידע הזמין.",
+assistantTyping:"ELARA חושבת ומנתחת",assistantOffline:"אירעה תקלה טכנית. היא תטופל בהקדם האפשרי. לבירורים, ניתן לפנות אלינו דרך WhatsApp.",
+assistantError:"אירעה תקלה טכנית. היא תטופל בהקדם האפשרי. לבירורים, ניתן לפנות אלינו דרך WhatsApp.",
+assistantTimeout:"אירעה תקלה טכנית. היא תטופל בהקדם האפשרי. לבירורים, ניתן לפנות אלינו דרך WhatsApp.",
 priceLabel:"מחיר",colorsLabel:"צבעים",sizesLabel:"מידות",
 discountLabel:"מבצע אוטומטי",totalAfterDiscount:"סה״כ לאחר ההנחה",
 remove:"הסרה",closeModal:"סגירה",emptySearch:"לא נמצאו תוצאות",
@@ -5795,6 +5923,8 @@ wishlistTitle:"المفضلة",wishlistSubtitle:"القطع التي حفظته�
 wishTitle:"✨ أمنيتك القادمة مع Espoza Fashion؟",wishIntro:"أخبرينا بالقطعة التي تتمنين توفرها لدينا، فقد تكون فكرتك هي القطعة القادمة التي نضيفها 🤍",wishPlaceholder:"اكتبي أمنيتك هنا...",wishSubmit:"إرسال الأمنية",wishPublic:"عام 🌍 — يمكن لجميع زوار المتجر الاطلاع عليها",wishPrivate:"خاص 🔒 — لا يمكن الاطلاع عليها إلا من قِبل مالك المتجر",
 wishEmpty:"لسه ما في أمنيات. كوني أول من يشارك أمنيتك ✨",wishUnavailable:"قائمة الأمنيات غير متاحة مؤقتًا.",wishPlease:"اكتبي أمنيتك أولاً 🤍",wishPrivateSent:"تم إرسال أمنيتك بشكل خاص للمتجر ✨",wishPublicSent:"تمت إضافة أمنيتك للجميع ✨",wishError:"ما قدرنا نضيف الأمنية حاليًا، حاولي مرة ثانية.",
 footerContactNote:"للطلب والاستفسار، تواصلي معنا مباشرة أو اختاري منصتك المفضلة.",sizeGuide:"دليل المقاسات",sizeGuideNote:"القياسات بالسنتيمتر ما لم يُذكر غير ذلك.",
+assistantLauncher:"تحدثي مع إيلارا",assistantSubtitle:"مساعدتك الذكية",assistantWelcome:"مرحبًا! أنا إيلارا ✨ أساعدك في التسوق واختيار المنتجات والإجابة عن أسئلتك. أعتمد في معلومات المتجر على البيانات المؤكدة فقط.",
+assistantQuickSets:"🛍️ شو عندكم أطقم؟",assistantQuickDresses:"👗 الفساتين المتوفرة",assistantQuickSizes:"📏 المقاسات المتوفرة",assistantQuickDelivery:"🚚 تكلفة التوصيل",assistantPlaceholder:"اكتبي سؤالك...",assistantSend:"إرسال",assistantFoot:"إيلارا · معلومات المتجر حسب البيانات المتاحة.",assistantTyping:"إيلارا تفكر وتُحلّل",assistantOffline:"هناك عطلٌ فني، سوف يتم إصلاحه بأقرب وقت. للاستفسار، يُرجى التواصل عبر رقم الواتساب.",assistantError:"هناك عطلٌ فني، سوف يتم إصلاحه بأقرب وقت. للاستفسار، يُرجى التواصل عبر رقم الواتساب.",assistantTimeout:"هناك عطلٌ فني، سوف يتم إصلاحه بأقرب وقت. للاستفسار، يُرجى التواصل عبر رقم الواتساب.",
 priceLabel:"السعر",colorsLabel:"الألوان",sizesLabel:"المقاسات",close:"إغلاق",cartLimit:"الحد الأقصى 4 قطع من نفس الموديل، مع احتساب جميع الألوان والمقاسات."
 });
 Object.assign(TEXT.en,{
@@ -5803,6 +5933,8 @@ wishlistTitle:"Favorites",wishlistSubtitle:"Pieces you saved",wishlistEmpty:"You
 wishTitle:"✨ What is your next wish from Espoza Fashion?",wishIntro:"Tell us what piece you wish we offered — your idea could become our next addition 🤍",wishPlaceholder:"Write your wish here...",wishSubmit:"Share your wish",wishPublic:"Public 🌍 — Visible to all store visitors",wishPrivate:"Private 🔒 — Only the store owner can view it",
 wishEmpty:"No wishes yet. Be the first to share yours ✨",wishUnavailable:"Wishes are temporarily unavailable.",wishPlease:"Please write your wish first.",wishPrivateSent:"Your private wish was sent to the store ✨",wishPublicSent:"Your wish was shared with everyone ✨",wishError:"We couldn't add the wish right now. Please try again.",
 footerContactNote:"For orders and questions, contact us directly or choose your preferred platform.",sizeGuide:"Size guide",sizeGuideNote:"Measurements are in centimeters unless noted otherwise.",
+assistantLauncher:"Chat with ELARA AI",assistantSubtitle:"Your intelligent companion",assistantWelcome:"Hello! I'm ELARA ✨ I can help you shop, choose products and answer questions. Store information is based on confirmed details only.",
+assistantQuickSets:"🛍️ Which sets are available?",assistantQuickDresses:"👗 Show available dresses",assistantQuickSizes:"📏 Which sizes are available?",assistantQuickDelivery:"🚚 How much is delivery?",assistantPlaceholder:"Type your question...",assistantSend:"Send",assistantFoot:"ELARA AI · Store information is shown according to available data.",assistantTyping:"ELARA is thinking",assistantOffline:"A technical issue has occurred. It will be fixed as soon as possible. For inquiries, please contact us via WhatsApp.",assistantError:"A technical issue has occurred. It will be fixed as soon as possible. For inquiries, please contact us via WhatsApp.",assistantTimeout:"A technical issue has occurred. It will be fixed as soon as possible. For inquiries, please contact us via WhatsApp.",
 priceLabel:"Price",colorsLabel:"Colors",sizesLabel:"Sizes",close:"Close",cartLimit:"The limit is 4 pieces of the same model across all colors and sizes."
 });
 
@@ -6886,7 +7018,7 @@ function setCustomerAuthMode(mode){
 }
 function customerRedirectUrl(){
  const localHost=location.protocol==="file:"||location.hostname==="localhost"||location.hostname==="127.0.0.1";
- return localHost?"https://espoza-fashion.github.io/espoza-fashion/":location.origin+location.pathname;
+ return localHost?"https://espoza-fashion.pages.dev/":location.origin+location.pathname;
 }
 async function submitCustomerAuth(){
  const email=$("customerEmail").value.trim().toLowerCase();
@@ -7052,7 +7184,7 @@ style.textContent="@media(min-width:1001px){.products-grid{grid-template-columns
 async function loadAdminStoreData(){
 const db=getCustomerSupabase();
 const [settingsResult,deliveryResult,sliderResult,feedbackResult,reviewResult,categoryResult,sectionResult,hiddenSectionResult]=await Promise.all([
-db.from("store_settings").select("key,value").in("key",["store_name","whatsapp","welcome","welcome_he","delivery_time","exchange_policy","site_credit","facebook","instagram","tiktok","snapchat","facebook_followers","instagram_followers","tiktok_followers","snapchat_followers","site_content_ar","site_content_en","site_content_he","theme_wine","theme_gold","theme_cream","theme_dark","theme_columns","theme_radius","weight_size_guide","store_presentation","store_policies"]),
+db.from("store_settings").select("key,value").in("key",["store_name","whatsapp","welcome","welcome_he","delivery_time","exchange_policy","site_credit","facebook","instagram","tiktok","snapchat","facebook_followers","instagram_followers","tiktok_followers","snapchat_followers","site_content_ar","site_content_en","site_content_he","theme_wine","theme_gold","theme_cream","theme_dark","theme_columns","theme_radius","weight_size_guide","store_presentation","elara_faq","store_policies"]),
 db.from("delivery_areas").select("*").eq("active",true).order("sort_order",{ascending:true}),
 db.from("sliders").select("id,image_url,title,title_ar,title_en,title_he,subtitle,subtitle_ar,subtitle_en,subtitle_he,button_text_ar,button_text_en,button_text_he,link_url,active,sort_order,created_at").eq("active",true).order("sort_order",{ascending:true}).order("created_at",{ascending:false}),
 db.from("feedback").select("id,image_url,title,alt_text,active,sort_order,created_at").eq("active",true).order("sort_order",{ascending:true}).order("created_at",{ascending:true}),
@@ -7085,6 +7217,8 @@ if(!settingsResult.error){
  weightSizeGuide=settings.weight_size_guide||null;
  storePresentation=settings.store_presentation||null;
  storePolicyOverrides=settings.store_policies||null;
+ elaraFaqEntries=Array.isArray(settings.elara_faq)?settings.elara_faq:[];
+ if(typeof renderElaraFaqQuestions==="function")renderElaraFaqQuestions();
  renderStorePresentation();
 }
 applyThemeFromAdmin(settings);
@@ -10327,6 +10461,7 @@ function forgetCheckoutRequest(storageKey){
 }
 
 let weightSizeGuide;
+let elaraFaqEntries=[];
 
 function weightGuideText(){
  const ar={title:"اختيار المقاس حسب الوزن",kg:"الوزن بالكيلوغرام",result:"المقاس الإرشادي",calculate:"عرض المقاس",caveat:"الوزن وحده لا يضمن المقاس. قارني قياسات الصدر والخصر والأرداف والطول بجدول المنتج.",unknown:"لا توجد توصية مؤكدة لهذا الوزن. استخدمي قياساتك ودليل المنتج.",boundary:"وزنك على الحد بين مقاسين. استخدمي قياساتك لاختيار الأنسب."};
@@ -12160,6 +12295,249 @@ const splashHideTimer=setTimeout(()=>{const s=document.getElementById("espozaSpl
 
 
 <div id="espozaTurnstile" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:300px;min-height:65px;z-index:99999;background:transparent;padding:4px;visibility:hidden"></div>
+<div id="espozaAssistantWidget" dir="rtl" lang="ar">
+  <button id="espozaAssistantLauncher" type="button" onclick="toggleEspozaAssistant()" aria-controls="espozaAssistantPanel" aria-expanded="false"><span class="elyra-launcher-mark">✦</span><span id="espozaAssistantLauncherText">تحدثي مع ELARA AI</span></button>
+  <section id="espozaAssistantPanel" class="hidden" role="dialog" aria-label="ELARA AI" aria-modal="false">
+    <div class="espoza-assistant-head">
+      <div class="elyra-avatar" aria-hidden="true">E</div>
+      <div class="elyra-head-copy"><b>ELARA AI</b><small id="espozaAssistantSubtitle">مساعدتك الذكية</small><span class="elyra-online"><i></i><span id="elyraOnlineText">متاحة الآن</span></span></div>
+      <button class="elyra-close" type="button" onclick="toggleEspozaAssistant(false)" aria-label="إغلاق">×</button>
+    </div>
+    <div id="espozaAssistantMessages" aria-live="polite" aria-relevant="additions text">
+      <div id="espozaAssistantWelcome" class="espoza-assistant-bubble assistant" dir="auto">مرحبًا! أنا ELARA ✨ أساعدك في التسوق واختيار المنتجات والإجابة عن أسئلتك.</div>
+      <div id="espozaAssistantQuickQuestions" class="espoza-assistant-quick-wrap" aria-label="أسئلة سريعة"><button id="elyraQuickSets" type="button">🛍️ شو عندكم أطقم؟</button><button id="elyraQuickDresses" type="button">👗 الفساتين المتوفرة</button><button id="elyraQuickSizes" type="button">📏 المقاسات المتوفرة</button><button id="elyraQuickDelivery" type="button">🚚 تكلفة التوصيل</button></div>
+      <details id="espozaAssistantFaq" hidden><summary>الأسئلة الشائعة</summary><div class="espoza-assistant-quick-wrap"></div></details>
+    </div>
+    <form id="espozaAssistantForm" onsubmit="submitElaraMessage(event)">
+      <input id="espozaAssistantInput" type="text" maxlength="500" autocomplete="off" placeholder="اكتبي سؤالك..." aria-label="سؤالك" dir="auto">
+      <button id="espozaAssistantSend" type="submit">إرسال</button>
+    </form>
+    <div id="espozaAssistantFoot" class="espoza-assistant-foot">ELARA AI · معلومات المتجر حسب البيانات المتاحة.</div>
+  </section>
+</div>
+<script id="espoza-assistant-widget-script">
+const espozaAssistantHistory=[];
+function applyAssistantLanguage(){
+ const x=t();
+ const widget=document.getElementById("espozaAssistantWidget");
+ if(widget){widget.dir=x.dir;widget.lang=lang;}
+ const set=(id,value)=>{const el=document.getElementById(id);if(el&&value!=null)el.textContent=value;};
+ set("espozaAssistantLauncherText",x.assistantLauncher);
+ set("espozaAssistantSubtitle",x.assistantSubtitle);
+ set("espozaAssistantWelcome",x.assistantWelcome);
+ set("elyraOnlineText",lang==="he"?"זמינה כעת":lang==="en"?"Online now":"متاحة الآن");
+ set("elyraQuickSets",x.assistantQuickSets);
+ set("elyraQuickDresses",x.assistantQuickDresses);
+ set("elyraQuickSizes",x.assistantQuickSizes);
+ set("elyraQuickDelivery",x.assistantQuickDelivery);
+ set("espozaAssistantInput",null);
+ const input=document.getElementById("espozaAssistantInput");
+ if(input){input.placeholder=x.assistantPlaceholder;input.setAttribute("aria-label",x.assistantPlaceholder);input.dir="auto";}
+ set("espozaAssistantSend",x.assistantSend);
+ set("espozaAssistantFoot",x.assistantFoot);
+ const close=document.querySelector("#espozaAssistantPanel .elyra-close");
+ if(close)close.setAttribute("aria-label",x.close);
+ const panel=document.getElementById("espozaAssistantPanel");if(panel)panel.setAttribute("aria-label",lang==="he"?"ELARA AI — עוזרת קניות":lang==="en"?"ELARA AI shopping assistant":"إيلارا — مساعدة التسوق");
+ const quick=document.getElementById("espozaAssistantQuickQuestions");
+ if(quick){
+  const bind=(id,message)=>{const button=document.getElementById(id);if(button)button.onclick=()=>sendEspozaQuickQuestion(message);};
+  bind("elyraQuickSets",lang==="he"?"אילו חליפות זמינות?":lang==="en"?"What sets are available?":"شو عندكم أطقم؟");
+  bind("elyraQuickDresses",lang==="he"?"הציגי לי שמלות זמינות":lang==="en"?"Show me available dresses":"بدي أشوف الفساتين المتوفرة");
+  bind("elyraQuickSizes",lang==="he"?"אילו מידות זמינות?":lang==="en"?"Which sizes are available?":"شو المقاسات المتوفرة؟");
+  bind("elyraQuickDelivery",lang==="he"?"כמה עולה המשלוח?":lang==="en"?"How much is delivery?":"كم تكلفة التوصيل؟");
+ }
+ renderElaraFaqQuestions();
+}
+function renderElaraFaqQuestions(){
+ const faq=document.getElementById("espozaAssistantFaq");
+ if(!faq)return;
+ const list=faq.querySelector("div");
+ const entries=elaraFaqEntries.slice(0,15).map(row=>row?.[lang]).filter(item=>
+  typeof item?.question==="string"&&item.question.trim()&&typeof item?.answer==="string"&&item.answer.trim());
+ faq.hidden=!entries.length;
+ faq.querySelector("summary").textContent=lang==="he"?"שאלות נפוצות":lang==="en"?"Frequently asked questions":"الأسئلة الشائعة";
+ list.replaceChildren(...entries.map(({question,answer})=>{
+  const button=document.createElement("button");
+  button.type="button";
+  button.dir="auto";
+  button.textContent=question.slice(0,150);
+  button.addEventListener("click",()=>{
+   if(document.getElementById("espozaAssistantSend").disabled)return;
+   showLocalElaraReply(question.slice(0,150),{answer:answer.slice(0,850)});
+  });
+  return button;
+ }));
+}
+function appendElaraTrackingLink(bubble){
+ const link=document.createElement("a");
+ const url=new URL("track/",document.baseURI);
+ url.searchParams.set("lang",lang);
+ link.href=url.href;
+ link.textContent=lang==="he"?"מעקב הזמנה":lang==="en"?"Track your order":"تتبّعي طلبك";
+ bubble.append(document.createElement("br"),link);
+}
+function showLocalElaraReply(message,{answer,tracking,sizing}){
+ addEspozaAssistantBubble("user",tracking?message.replace(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/gi,"…"):message);
+ const bubble=addEspozaAssistantBubble("assistant",answer);
+ if(tracking){appendElaraTrackingLink(bubble);return;}
+ if(sizing)return;
+ espozaAssistantHistory.push({role:"user",content:message},{role:"assistant",content:answer});
+ if(espozaAssistantHistory.length>12)espozaAssistantHistory.splice(0,espozaAssistantHistory.length-12);
+}
+function verifiedElaraReply(message){
+ const copy=(ar,en,he)=>lang==="he"?he:lang==="en"?en:ar;
+ if(/تتبّ?ع|متابعة طلبي|وين طلبي|أين طلبي|מעקב|איפה ההזמנה|\b(?:track(?:ing)?(?: my| an| the)? order|order tracking|tracking code|where is my order)\b|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/i.test(message)){
+  return {tracking:true,answer:copy("أدخلي الرمز الموجود على الإيصال في صفحة التتبّع لتشوفي حالة طلبك وآخر تحديث.","Enter the code from your receipt on the tracking page to see your order status and its latest update.","הזיני את הקוד מהקבלה בעמוד המעקב כדי לראות את מצב ההזמנה ואת העדכון האחרון.")};
+ }
+ if(/كيف (?:ب?أطلب|اطلب|ب?قدم الطلب)|طريقة الطلب|איך (?:מזמינים|מבצעים הזמנה)|\bhow (?:do|can) i (?:order|place an order)\b/i.test(message)){
+  return {answer:copy("اختاري القطعة والمقاس واللون وضيفيها للسلة. أدخلي معلومات التوصيل وراجعي الطلب ورسوم التوصيل قبل التأكيد. بعدها بتقدري تحفظي الإيصال ورمز التتبّع.","Choose an item, size and color and add it to your bag. Enter your delivery details and review the items and delivery fee before confirming. Then save your receipt and tracking code.","בחרי פריט, מידה וצבע והוסיפי לסל. הזיני פרטי משלוח ובדקי את הפריטים ואת דמי המשלוח לפני האישור. לאחר מכן תוכלי לשמור את הקבלה ואת קוד המעקב.")};
+ }
+ const normalize=value=>value.normalize("NFKC").toLowerCase().replace(/[\p{P}\p{M}]/gu,"").replace(/\s+/g," ").trim();
+ const question=normalize(message);
+ const faq=elaraFaqEntries.slice(0,15).map(row=>row?.[lang]).find(item=>question&&typeof item?.question==="string"&&normalize(item.question)===question&&typeof item?.answer==="string"&&item.answer.trim());
+ if(faq)return {answer:faq.answer.trim().slice(0,850)};
+ const policyQuestions=[
+  ["07",/الخصوصية|بياناتي|פרטיות|\bprivacy\b/i],
+  ["05",/إلغاء (?:ال)?طلب|الغاء (?:ال)?طلب|بدي ألغي|ביטול הזמנה|\b(?:cancel(?:ling)? (?:my|an|the) order|order cancellation)\b/i],
+  ["06",/إرجاع|ارجاع|ترجيع|החזרה|להחזיר|\b(?:returns?|refunds?)\b/i],
+  ["01",/استبدال|تبديل|החלפה|\bexchanges?\b/i],
+  ["08",/الدفع|كيف (?:أ|ا|ب)?دفع|تدفع|תשלום|אשראי|\b(?:payments?|cash on delivery|how (?:do|can) i pay)\b/i],
+  ["04",/مدة (?:التوصيل|الشحن)|متى (?:بوصل|بيوصل|بصل)|זמן אספקה|\b(?:delivery time|shipping time|when (?:does|will) (?:my|the) order arrive)\b/i]
+ ];
+ const policyCode=policyQuestions.find(([,pattern])=>pattern.test(message))?.[0];
+ if(policyCode){
+  const edited=storePolicyOverrides?.[lang];
+  const list=Array.isArray(edited)?edited:t().policyItems;
+  const details=Array.isArray(list)?list.find(item=>Array.isArray(item)&&item[0]===policyCode)?.[2]:null;
+  if(typeof details==="string"&&details.trim())return {answer:details.trim()};
+ }
+ const westernDigits=message.replace(/[٠-٩۰-۹]/g,digit=>String(digit.charCodeAt(0)%16));
+ const weightText=westernDigits.match(/(?:^|[^\d])(\d{2,3}(?:[.,٫]\d+)?)\s*(?:كغ|كجم|كيلو|kg\b|ק["״]?ג|קילו)/i);
+ if(!weightText||!Array.isArray(weightSizeGuide?.rows))return null;
+ const weight=Number(weightText[1].replace(/[٫,]/g,"."));
+ const row=weight>=Number(weightSizeGuide.minimum)?weightSizeGuide.rows.find(item=>weight<=Number(item?.upper)):null;
+ const size=typeof row?.size==="string"?row.size.trim().slice(0,20):"";
+ if(!size)return {sizing:true,answer:copy("الجدول ما بيغطي هذا الوزن. قارني قياسات الصدر والخصر والأرداف والطول بجدول القطعة أو تواصلي معنا للمساعدة.","The size guide does not cover that weight. Compare your bust, waist, hip and height measurements with the item's size chart, or contact us for help.","מדריך המידות אינו מכסה את המשקל הזה. השווי את מידות החזה, המותניים, הירכיים והגובה לטבלת המוצר או פני אלינו לעזרה.")};
+ const labels=weightGuideText();
+ return {sizing:true,answer:labels.result+" "+size+". "+labels.caveat};
+}
+function submitElaraMessage(event){
+ event.preventDefault();
+ const input=document.getElementById("espozaAssistantInput");
+ const message=input.value.trim();
+ if(!message||document.getElementById("espozaAssistantSend").disabled)return;
+ const response=verifiedElaraReply(message);
+ if(!response){sendEspozaAssistant(event);return;}
+ input.value="";
+ showLocalElaraReply(message,response);
+ input.focus();
+}
+function toggleEspozaAssistant(force){
+ const panel=document.getElementById("espozaAssistantPanel");
+ const launcher=document.getElementById("espozaAssistantLauncher");
+ const open=typeof force==="boolean"?force:panel.classList.contains("hidden");
+ panel.classList.toggle("hidden",!open);
+ launcher.setAttribute("aria-expanded",String(open));
+ if(open)setTimeout(()=>document.getElementById("espozaAssistantInput")?.focus(),40);
+}
+function sendEspozaQuickQuestion(message){
+ const input=document.getElementById("espozaAssistantInput");
+ const form=document.getElementById("espozaAssistantForm");
+ const quick=document.getElementById("espozaAssistantQuickQuestions");
+ if(!input||!form||document.getElementById("espozaAssistantSend")?.disabled)return;
+ input.value=message;
+ if(quick)quick.remove();
+ form.requestSubmit();
+}
+function addEspozaAssistantBubble(role,text){
+ const box=document.getElementById("espozaAssistantMessages");
+ const bubble=document.createElement("div");
+ bubble.className="espoza-assistant-bubble "+(role==="user"?"user":"assistant");
+ bubble.textContent=String(text||"");
+ bubble.dir="auto";
+ box.appendChild(bubble);
+ box.scrollTop=box.scrollHeight;
+ return bubble;
+}
+function renderElyraRecommendedProducts(products){
+ const box=document.getElementById("espozaAssistantMessages");
+ if(!box||!Array.isArray(products)||!products.length)return;
+ const group=document.createElement("div");group.className="espoza-assistant-products";
+ products.slice(0,4).forEach((product)=>{
+  const card=document.createElement("article");card.className="espoza-assistant-product-card";
+  const images=Array.isArray(product.images)?product.images:[];
+  const image=images.find((item)=>item&&item.url);
+  if(image){try{const url=new URL(String(image.url),window.location.href);if(url.protocol==="https:"||url.protocol==="http:"){const img=document.createElement("img");img.dataset.original=url.href;img.src=catalogPreviewUrl(url.href);img.addEventListener("error",()=>restoreCatalogOriginal(img));img.alt=String(image.alt||product.name||"صورة المنتج");img.loading="lazy";img.decoding="async";card.appendChild(img);}}catch(_){}}
+  const info=document.createElement("div");info.className="espoza-assistant-product-info";
+  const name=document.createElement("div");name.className="espoza-assistant-product-name";name.textContent=productDisplayName(product)||t().product;info.appendChild(name);
+  const price=document.createElement("div");price.className="espoza-assistant-product-price";price.textContent=t().priceLabel+": "+String(product.price??"—")+" ₪";
+  if(product.old_price&&Number(product.old_price)>Number(product.price)){const old=document.createElement("span");old.className="espoza-assistant-product-old-price";old.textContent=String(product.old_price)+" ₪";price.appendChild(old);}
+  info.appendChild(price);
+  if(product.description_he||product.description_en||product.description){const desc=document.createElement("div");desc.className="espoza-assistant-product-detail";desc.textContent=String(lang==="he"?(product.description_he||t().desc):lang==="en"?(product.description_en||t().desc):(product.description||t().desc));info.appendChild(desc);}
+  const colors=Array.isArray(product.colors)?product.colors:[];
+  if(colors.length){const line=document.createElement("div");line.className="espoza-assistant-product-detail";const label=document.createElement("strong");label.textContent=t().colorsLabel+": ";line.appendChild(label);const chips=document.createElement("span");chips.className="espoza-assistant-product-colors";
+   colors.forEach((color)=>{const chip=document.createElement("span");chip.className="espoza-assistant-product-color";if(color.hex&&/^#[0-9a-f]{3,8}$/i.test(String(color.hex))){const swatch=document.createElement("i");swatch.className="espoza-assistant-product-swatch";swatch.style.backgroundColor=String(color.hex);chip.appendChild(swatch);}chip.appendChild(document.createTextNode(lang==="he"?(color.name_he||productColorDisplayName(color.name)):lang==="en"?(color.name_en||productColorDisplayName(color.name)):String(color.name||"")));chips.appendChild(chip);});
+   line.appendChild(chips);info.appendChild(line);}
+  const sizes=Array.isArray(product.sizes)?product.sizes.filter(Boolean):[];
+  if(sizes.length){const line=document.createElement("div");line.className="espoza-assistant-product-detail";line.textContent=t().sizesLabel+": "+sizes.join(lang==="he"?", ":"، ");info.appendChild(line);}
+  card.appendChild(info);group.appendChild(card);
+ });
+ box.appendChild(group);box.scrollTop=box.scrollHeight;
+}
+function setElyraTyping(bubble){
+ bubble.textContent=t().assistantTyping;
+ bubble.setAttribute("aria-label",t().assistantTyping);
+ let dots=0;
+ const timer=window.setInterval(()=>{if(!bubble.isConnected){window.clearInterval(timer);return;}dots=(dots+1)%4;bubble.textContent=t().assistantTyping+".".repeat(dots);},450);
+ return ()=>window.clearInterval(timer);
+}
+async function sendEspozaAssistant(event){
+ event.preventDefault();
+ const input=document.getElementById("espozaAssistantInput");
+ const button=document.getElementById("espozaAssistantSend");
+ const message=input.value.trim();
+ if(!message||button.disabled)return;
+ if(!navigator.onLine){addEspozaAssistantBubble("assistant",t().assistantOffline);return;}
+ addEspozaAssistantBubble("user",message);
+ const history=espozaAssistantHistory.slice(-6);
+ input.value="";
+ button.disabled=true;
+ const pending=addEspozaAssistantBubble("assistant","");
+ const stopTyping=setElyraTyping(pending);
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),30000);
+ try{
+  const requestAssistant=async(retry=false)=>{
+   const token=await getEspozaTurnstileToken("elyra");
+   if(typeof token!=="string"||token.length<10)throw new Error(t().assistantError);
+   const response=await fetch(CUSTOMER_SUPABASE_URL+"/functions/v1/espoza-assistant",{
+    method:"POST",signal:controller.signal,
+    headers:{"apikey":CUSTOMER_SUPABASE_KEY,"Content-Type":"application/json"},
+    body:JSON.stringify({message,history,language:lang,turnstileToken:token,verifiedStoreOnly:true})
+   });
+   const data=await response.json().catch(()=>({}));
+   if(response.status===403&&!retry&&/security|verification|אימות|تحقق|الأمني/i.test(String(data.error||""))){
+    return requestAssistant(true);
+   }
+   if(!response.ok||!data.answer)throw new Error(data.error||"تعذّر الحصول على إجابة");
+   return data;
+  };
+  const data=await requestAssistant();
+  stopTyping();
+  const storeOnly=lang==="en"?"Store information only":lang==="he"?"מידע החנות בלבד":"معلومات المتجر فقط";
+  pending.textContent=data.mode==="faq"?storeOnly+" · "+data.answer:data.answer;
+  if(data.action==="track_order")appendElaraTrackingLink(pending);
+  if(Array.isArray(data.products)&&data.products.length)renderElyraRecommendedProducts(data.products);
+  espozaAssistantHistory.push({role:"user",content:message},{role:"assistant",content:data.answer});
+  if(espozaAssistantHistory.length>12)espozaAssistantHistory.splice(0,espozaAssistantHistory.length-12);
+ }catch(error){
+  stopTyping();
+  pending.textContent=error.name==="AbortError"?t().assistantTimeout:t().assistantError;
+  input.value=message;
+ }
+ finally{clearTimeout(timeout);stopTyping();button.disabled=false;input.focus();}
+}
+applyAssistantLanguage();
 </script>
 <script>
 /* Keep the storefront current after changes and after returning to a suspended tab or app. */

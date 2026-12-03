@@ -1,4 +1,4 @@
-import { catalogueQuery, escapeMarkup, languages, storeUrl, uuid } from "./catalogue.js";
+import { catalogueConfig, catalogueQuery, escapeMarkup, languages, storeUrl, uuid } from "./catalogue.js";
 
 function sitemapEntry(request, productId) {
   return languages.map(language => {
@@ -12,12 +12,13 @@ function sitemapEntry(request, productId) {
 
 export async function onRequestGet({ request, env }) {
   try {
+    const config = await catalogueConfig({ request, env });
     const entries = [sitemapEntry(request)];
     let cursor;
     for (let page = 0; page < 10; page++) {
       const filters = { select: "id", active: "eq.true", order: "id.asc", limit: "500" };
       if (cursor) filters.id = "gt." + cursor;
-      const rows = await catalogueQuery(env, "products", filters);
+      const rows = await catalogueQuery(config, "products", filters);
       for (const row of rows) {
         if (uuid.test(row.id)) entries.push(sitemapEntry(request, row.id));
       }

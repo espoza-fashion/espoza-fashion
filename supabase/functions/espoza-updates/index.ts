@@ -2,8 +2,10 @@ import "jsr:@supabase/functions-js@2.119.2/edge-runtime.d.ts";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import webpush from "npm:web-push@3.6.7";
 
-const origin = "https://espoza-fashion.github.io";
-const store = origin + "/espoza-fashion/";
+const origin = "https://espoza-fashion.pages.dev";
+const legacyOrigin = "https://espoza-fashion.github.io";
+const allowedOrigins = new Set([origin, legacyOrigin]);
+const store = Deno.env.get("ESPOZA_STOREFRONT_URL") || origin + "/";
 const serviceUrl = Deno.env.get("SUPABASE_URL");
 const serviceKey = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}").default ||
   Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -12,9 +14,9 @@ type Subscription = { endpoint: string; p256dh: string; client_auth: string };
 type Recipient = Subscription & { id: string; locale: string };
 type Credentials = { publicKey: string; privateKey: string; dispatchToken: string };
 
-function reply(body: unknown, status = 200) {
+function reply(body: unknown, status = 200, requestOrigin = origin) {
   const headers = {
-    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Origin": requestOrigin,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "apikey, content-type",
     "Cache-Control": "no-store",
@@ -74,7 +76,7 @@ function parseSubscription(value: any): Subscription | null {
   }
 }
 
-async function checkTurnstile(token: unknown) {
+async function checkTurnstile(token: unknown, requestOrigin: string) {
   const secret = Deno.env.get("TURNSTILE_SECRET_KEY");
   if (!secret || typeof token !== "string" || token.length < 10 || token.length > 2048) return false;
   const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
@@ -84,12 +86,12 @@ async function checkTurnstile(token: unknown) {
   });
   if (!response.ok) return false;
   const result = await response.json();
-  return result.success === true && result.hostname === "espoza-fashion.github.io" &&
+  return result.success === true && result.hostname === new URL(requestOrigin).hostname &&
     result.action === "update_subscription";
 }
 
-async function publishedRelease() {
-  const url = new URL("app-release.js", store);
+async function publishedRelease(site = store) {
+  const url = new URL("app-release.js", site);
   url.searchParams.set("check", String(Math.floor(Date.now() / 60000)));
   const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(6000) });
   if (!response.ok) throw new Error("Release marker is unavailable");
@@ -151,6 +153,9 @@ async function dispatch(keys: Credentials) {
 }
 
 Deno.serve(async request => {
+  const requestOrigin = request.headers.get("Origin") || "";
+  const allowed = allowedOrigins.has(requestOrigin);
+  const respond = (body: unknown, status = 200) => reply(body, status, allowed ? requestOrigin : origin);
   try {
     const signature = request.headers.get("X-Espoza-Dispatch-Signature");
     if (signature !== null) {
@@ -158,27 +163,27 @@ Deno.serve(async request => {
       if (request.method !== "POST" || !/^[0-9a-f]{64}$/.test(signature) ||
           !/^\d{10,12}$/.test(timestamp) ||
           Math.abs(Date.now() / 1000 - Number(timestamp)) > 90) {
-        return reply({ error: "Forbidden" }, 403);
+        return respond({ error: "Forbidden" }, 403);
       }
       const keys = await credentials();
       const expected = createHmac("sha256", keys.dispatchToken).update("espoza-release:" + timestamp).digest("hex");
       if (!signaturesMatch(signature, expected)) {
-        return reply({ error: "Forbidden" }, 403);
+        return respond({ error: "Forbidden" }, 403);
       }
       return await dispatch(keys);
     }
 
-    if (request.headers.get("Origin") !== origin) return reply({ error: "Forbidden" }, 403);
-    if (request.method === "OPTIONS") return reply(null, 204);
-    if (request.method === "GET") return reply({ publicKey: (await credentials()).publicKey });
-    if (request.method !== "POST") return reply({ error: "Method not allowed" }, 405);
+    if (!allowed) return respond({ error: "Forbidden" }, 403);
+    if (request.method === "OPTIONS") return respond(null, 204);
+    if (request.method === "GET") return respond({ publicKey: (await credentials()).publicKey });
+    if (request.method !== "POST") return respond({ error: "Method not allowed" }, 405);
 
     const data = await request.text();
-    if (data.length > 6144) return reply({ error: "Invalid request" }, 400);
+    if (data.length > 6144) return respond({ error: "Invalid request" }, 400);
     let body: any;
-    try { body = JSON.parse(data); } catch { return reply({ error: "Invalid request" }, 400); }
+    try { body = JSON.parse(data); } catch { return respond({ error: "Invalid request" }, 400); }
     const subscription = parseSubscription(body?.subscription);
-    if (!subscription) return reply({ error: "Invalid subscription" }, 400);
+    if (!subscription) return respond({ error: "Invalid subscription" }, 400);
 
     if (body.action === "unsubscribe") {
       const filter = new URLSearchParams({
@@ -186,18 +191,18 @@ Deno.serve(async request => {
         client_auth: "eq." + subscription.client_auth
       });
       await database("espoza_update_subscriptions?" + filter, "DELETE", undefined, "return=minimal");
-      return reply({ ok: true });
+      return respond({ ok: true });
     }
-    if (body.action !== "subscribe") return reply({ error: "Invalid subscription action" }, 400);
-    if (!await checkTurnstile(body.turnstileToken)) return reply({ error: "Verification failed" }, 403);
+    if (body.action !== "subscribe") return respond({ error: "Invalid subscription action" }, 400);
+    if (!await checkTurnstile(body.turnstileToken, requestOrigin)) return respond({ error: "Verification failed" }, 403);
 
     const locale = ["ar", "en", "he"].includes(body.locale) ? body.locale : "ar";
     await database("espoza_update_subscriptions?on_conflict=endpoint", "POST", {
-      ...subscription, locale, last_release: Number(await publishedRelease())
+      ...subscription, locale, last_release: Number(await publishedRelease(requestOrigin === legacyOrigin ? legacyOrigin + "/espoza-fashion/" : origin + "/"))
     }, "resolution=ignore-duplicates,return=minimal");
-    return reply({ ok: true });
+    return respond({ ok: true });
   } catch (error) {
     console.error("Espoza update notifications failed:", error instanceof Error ? error.message : "Unknown error");
-    return reply({ error: "Update notifications unavailable" }, 503);
+    return respond({ error: "Update notifications unavailable" }, 503);
   }
 });

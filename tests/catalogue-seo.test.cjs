@@ -80,3 +80,19 @@ test("product sharing metadata is rendered before the storefront script runs", a
   assert.equal(recorded["#storeOgImage"].content, "https://img.example/cover.webp");
   assert.match(recorded["#storeCanonical"].after, /hreflang="he"/);
 });
+
+test("Pages uses the deployed public storefront config when catalogue variables are unset", async t => {
+  const { onRequestGet } = await import("../functions/sitemap.xml.js");
+  const asset = 'window.EspozaStoreConfig=Object.freeze({url:"https://fixture.supabase.co",key:"sb_publishable_test"});';
+  const request = new Request("https://preview.example/sitemap.xml");
+  t.mock.method(globalThis, "fetch", async (url, { headers }) => {
+    assert.equal(url.origin, "https://fixture.supabase.co");
+    assert.equal(headers.apikey, "sb_publishable_test");
+    return Response.json([]);
+  });
+  const env = { ASSETS: { fetch: async url => {
+    assert.equal(url.href, "https://preview.example/store-config.js");
+    return new Response(asset);
+  } } };
+  assert.equal((await onRequestGet({ request, env })).status, 200);
+});

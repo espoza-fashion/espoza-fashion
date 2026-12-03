@@ -7,6 +7,19 @@ export function escapeMarkup(value) {
   })[char]);
 }
 
+export async function catalogueConfig({ env, request }) {
+  if (env.ESPOZA_CATALOGUE_URL && env.ESPOZA_CATALOGUE_PUBLISHABLE_KEY) return env;
+
+  // Pages can use the same public config asset as the storefront when no bindings are set.
+  const asset = await env.ASSETS?.fetch(new URL("/store-config.js", request.url));
+  if (!asset?.ok) throw new Error("The public catalogue is not configured.");
+  const source = await asset.text();
+  const url = source.match(/\burl\s*:\s*"(https:\/\/[a-z0-9]+\.supabase\.co)"/)?.[1];
+  const key = source.match(/\bkey\s*:\s*"(sb_publishable_[A-Za-z0-9_-]+)"/)?.[1];
+  if (!url || !key) throw new Error("The public catalogue config asset is invalid.");
+  return { ESPOZA_CATALOGUE_URL: url, ESPOZA_CATALOGUE_PUBLISHABLE_KEY: key };
+}
+
 export async function catalogueQuery(env, table, params) {
   if (!env.ESPOZA_CATALOGUE_URL || !env.ESPOZA_CATALOGUE_PUBLISHABLE_KEY) {
     throw new Error("The public catalogue is not configured.");

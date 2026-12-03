@@ -1,6 +1,8 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
+const STORE_ORIGIN = "https://espoza-fashion.pages.dev";
 const ALLOWED_ORIGINS = new Set([
+  STORE_ORIGIN,
   "https://espoza-fashion.github.io",
   "http://localhost:3000",
   "http://127.0.0.1:3000",
@@ -9,20 +11,20 @@ const rateMap = new Map<string, { count: number; resetAt: number }>();
 
 function cors(origin: string) {
   return {
-    "Access-Control-Allow-Origin": ALLOWED_ORIGINS.has(origin) ? origin : "https://espoza-fashion.github.io",
+    "Access-Control-Allow-Origin": ALLOWED_ORIGINS.has(origin) ? origin : STORE_ORIGIN,
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
     "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Vary": "Origin",
   };
 }
-function reply(body: unknown, status = 200, origin = "https://espoza-fashion.github.io") {
+function reply(body: unknown, status = 200, origin = STORE_ORIGIN) {
   return new Response(JSON.stringify(body), {
     status,
     headers: { ...cors(origin), "Content-Type": "application/json; charset=utf-8" },
   });
 }
 
-async function verifyTurnstile(token: unknown, action: string, ip: string) {
+async function verifyTurnstile(token: unknown, action: string, ip: string, origin: string) {
   const secret = Deno.env.get("TURNSTILE_SECRET_KEY");
   if (!secret || typeof token !== "string" || token.length < 10 || token.length > 2048) return false;
   try {
@@ -38,7 +40,7 @@ async function verifyTurnstile(token: unknown, action: string, ip: string) {
     if (!response.ok) return false;
     const result = await response.json();
     return result.success === true &&
-      result.hostname === "espoza-fashion.github.io" &&
+      result.hostname === new URL(origin || STORE_ORIGIN).hostname &&
       result.action === action;
   } catch {
     return false;
@@ -292,7 +294,7 @@ Deno.serve(async (req: Request) => {
   try { body = await req.json(); } catch { return reply({ error: "Invalid JSON" }, 400, origin); }
   const responseLanguage = ["ar", "en", "he"].includes(body?.language) ? body.language : "auto";
   const localized = (ar: string, en: string, he: string) => responseLanguage === "he" ? he : responseLanguage === "en" ? en : ar;
-  if (!(await verifyTurnstile(body?.turnstileToken, "elyra", ip))) return reply({ error: localized("فشل التحقق الأمني. حاولي مرة أخرى.", "Security verification failed. Please try again.", "האימות נכשל. נסי שוב.") }, 403, origin);
+  if (!(await verifyTurnstile(body?.turnstileToken, "elyra", ip, origin))) return reply({ error: localized("فشل التحقق الأمني. حاولي مرة أخرى.", "Security verification failed. Please try again.", "האימות נכשל. נסי שוב.") }, 403, origin);
   const language = ["ar", "en", "he"].includes(body?.language) ? body.language : "auto";
   const message = cleanText(body?.message, 500);
   if (!message) return reply({ error: localized("اكتبي سؤالك أولًا.", "Please enter your question first.", "כתבי את שאלתך תחילה.") }, 400, origin);
@@ -416,6 +418,8 @@ Deno.serve(async (req: Request) => {
 
   const storeQuestion = /توصيل|شحن|الدفع|استبدال|إرجاع|ارجاع|تقييم|المقاسات|مقاس|משלוח|תשלום|החזרה|החלפה|חוות דעת|מידה|\b(?:shipping|delivery|payments?|exchange|return|refund|sizes?|reviews?)\b/i;
   if (storeQuestion.test(message)) return storeAnswer("verified_store_information");
+
+  if (body?.verifiedStoreOnly === true) return storeAnswer("verified_store_information");
 
   const apiKey = Deno.env.get("GEMINI_API_KEY");
   let fallbackReason = apiKey ? "provider_unavailable" : "missing_gemini_key";
