@@ -9,7 +9,7 @@ try {
 
 const CACHE_PREFIX = "espoza-shell-";
 const RELEASE = String(self.espozaRelease || "local");
-const CACHE_NAME = CACHE_PREFIX + "v25-" + RELEASE;
+const CACHE_NAME = CACHE_PREFIX + "v26-" + RELEASE;
 const releaseParameter = "espoza-release";
 const scope = new URL(self.registration.scope);
 const home = scope.href;
@@ -26,7 +26,7 @@ self.addEventListener("install", event => {
   const shellFiles = [
     "./", "./espoza-app.js", "./storefront.css?v=9", "./customer-sidebar.js?v=10", "./customer-sidebar.css?v=6",
     "./store-config.js?v=1", "./tracking-shared.js?v=2", "./slider-destination.js?v=1", "./catalog-previews.js?v=1",
-    "./manifest.webmanifest", "./icons/espoza-luxe-emblem.svg", "./icons/espoza-app-192.png"
+    "./manifest.webmanifest", "./clothing-runway.css?v=1", "./clothing-runway.js?v=1", "./icons/espoza-luxe-emblem.svg", "./icons/espoza-app-192.png"
   ];
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(
     shellFiles.map(file => new Request(new URL(file, scope), { cache: "reload" }))
