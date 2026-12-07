@@ -3606,6 +3606,8 @@ body:has(#espozaNotificationSettings) #espozaTurnstile{z-index:2147483003!import
 <script src="./slider-destination.js?v=1"></script>
 <script src="./catalog-previews.js?v=1"></script>
   <link rel="stylesheet" href="./clothing-runway.css?v=1">
+  <link rel="stylesheet" href="./christmas-theme.css?v=1">
+  <link rel="stylesheet" href="./elara.css?v=1">
 </head>
 
 <body class="espoza-editorial" id="storeTop">
@@ -8055,8 +8057,32 @@ function localizeFeedbackGallery(){
 function loadFeedbackPreview(image){
  image.src=image.dataset.preview;
 }
+
 function refreshFeedbackGalleryState(){
- const count=$("feedbackShowcaseTrack").childElementCount;
+ const track=$("feedbackShowcaseTrack");
+ track.querySelectorAll("[data-feedback-clone]").forEach(node=>node.remove());
+ const originals=Array.from(track.children).filter(node=>!node.hasAttribute("data-feedback-clone"));
+ const count=originals.length;
+ track.dataset.realCount=String(count);
+ track.dataset.looping=String(count>1);
+ if(count>1){
+  const clones=originals.map(frame=>{
+   const clone=frame.cloneNode(true);
+   clone.dataset.feedbackClone="true";
+   clone.setAttribute("aria-hidden","true");
+   clone.tabIndex=-1;
+   clone.style.pointerEvents="none";
+   clone.querySelectorAll("img").forEach(img=>{
+    img.alt="";
+    img.loading="lazy";
+    const source=img.dataset.preview||img.getAttribute("src");
+    if(source)img.src=source;
+   });
+   clone.querySelectorAll("button,a,[tabindex]").forEach(item=>{item.tabIndex=-1;item.setAttribute("aria-hidden","true");});
+   return clone;
+  });
+  track.append(...clones);
+ }
  $("feedbackShowcase").hidden=!count;
  $("feedbackCounterBox").hidden=!count;
  $("feedbackEmpty").hidden=!!count;
@@ -8064,6 +8090,7 @@ function refreshFeedbackGalleryState(){
  else if(count)setupFeedbackCounter();
  requestAnimationFrame(updateFeedbackControls);
 }
+
 function renderFeedback(){
  const track=$("feedbackShowcaseTrack");
  const source=Array.isArray(adminFeedback)?adminFeedback:FEEDBACK_IMAGES.map(image_url=>({image_url}));
@@ -8149,7 +8176,8 @@ performance.now();
 
 
 function tick(now){
-const target=$("feedbackShowcaseTrack").childElementCount;
+const feedbackTrack=$("feedbackShowcaseTrack");
+const target=Number(feedbackTrack.dataset.realCount)||feedbackTrack.childElementCount;
 
 const progress=
 Math.min(
@@ -12161,6 +12189,28 @@ const splashHideTimer=setTimeout(()=>{const s=document.getElementById("espozaSpl
 
 
 <div id="espozaTurnstile" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:300px;min-height:65px;z-index:99999;background:transparent;padding:4px;visibility:hidden"></div>
+
+<div id="espozaAssistantWidget" dir="rtl" lang="ar">
+  <button id="espozaAssistantLauncher" type="button" onclick="toggleEspozaAssistant()" aria-controls="espozaAssistantPanel" aria-expanded="false"><span class="elyra-launcher-mark">✦</span><span id="espozaAssistantLauncherText">تحدثي مع ELARA AI</span></button>
+  <section id="espozaAssistantPanel" class="hidden" role="dialog" aria-label="ELARA AI" aria-modal="false">
+    <div class="espoza-assistant-head">
+      <div class="elyra-avatar" aria-hidden="true">E</div>
+      <div class="elyra-head-copy"><b>ELARA AI</b><small id="espozaAssistantSubtitle">مساعدتك الذكية</small><span class="elyra-online"><i></i><span id="elyraOnlineText">متاحة الآن</span></span></div>
+      <button class="elyra-close" type="button" onclick="toggleEspozaAssistant(false)" aria-label="إغلاق">×</button>
+    </div>
+    <div id="espozaAssistantMessages" aria-live="polite" aria-relevant="additions text">
+      <div id="espozaAssistantWelcome" class="espoza-assistant-bubble assistant" dir="auto">مرحبًا! أنا ELARA ✨ أساعدك في التسوق واختيار المنتجات والإجابة عن أسئلتك.</div>
+      <div id="espozaAssistantQuickQuestions" class="espoza-assistant-quick-wrap" aria-label="أسئلة سريعة"><button id="elyraQuickSets" type="button">🛍️ شو عندكم أطقم؟</button><button id="elyraQuickDresses" type="button">👗 الفساتين المتوفرة</button><button id="elyraQuickSizes" type="button">📏 المقاسات المتوفرة</button><button id="elyraQuickDelivery" type="button">🚚 تكلفة التوصيل</button></div>
+      <details id="espozaAssistantFaq" hidden><summary>الأسئلة الشائعة</summary><div class="espoza-assistant-quick-wrap"></div></details>
+    </div>
+    <form id="espozaAssistantForm" onsubmit="submitElaraMessage(event)">
+      <input id="espozaAssistantInput" type="text" maxlength="500" autocomplete="off" placeholder="اكتبي سؤالك..." aria-label="سؤالك" dir="auto">
+      <button id="espozaAssistantSend" type="submit">إرسال</button>
+    </form>
+    <div id="espozaAssistantFoot" class="espoza-assistant-foot">ELARA AI · معلومات المتجر حسب البيانات المتاحة.</div>
+  </section>
+</div>
+
 </script>
 <script>
 /* Keep the storefront current after changes and after returning to a suspended tab or app. */
@@ -12281,5 +12331,7 @@ const splashHideTimer=setTimeout(()=>{const s=document.getElementById("espozaSpl
 </script>
 
   <script src="./clothing-runway.js?v=1" defer></script>
+  <script src="./christmas-theme.js?v=1" defer></script>
+  <script src="./elara.js?v=1" defer></script>
 </body>
 </html>
