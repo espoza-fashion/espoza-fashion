@@ -114,3 +114,55 @@
 @media(min-width:768px) and (max-height:600px){
  #espozaAssistantPanel{height:calc(100dvh - 92px)!important;min-height:260px}
 }
+
+
+/* Strategic fixed placement: keep Elara and WhatsApp above the mobile store bar. */
+#espozaAssistantWidget{
+  position:fixed!important;
+  left:max(16px,env(safe-area-inset-left))!important;
+  right:auto!important;
+  bottom:24px!important;
+  z-index:930!important;
+}
+#espozaAssistantPanel{
+  left:0!important;
+  right:auto!important;
+  bottom:calc(100% + 14px)!important;
+  max-width:calc(100vw - 24px)!important;
+}
+@media(max-width:1024px){
+  #espozaAssistantWidget{
+    left:max(12px,env(safe-area-inset-left))!important;
+    right:auto!important;
+    bottom:calc(78px + env(safe-area-inset-bottom))!important;
+    z-index:930!important;
+  }
+  #espozaAssistantPanel{
+    left:0!important;
+    right:auto!important;
+    bottom:calc(100% + 12px)!important;
+    width:min(420px,calc(100vw - 24px))!important;
+    height:min(560px,calc(100dvh - 170px))!important;
+    max-height:calc(100dvh - 170px)!important;
+  }
+  #mobileWhatsApp:not([hidden]){
+    bottom:calc(78px + env(safe-area-inset-bottom))!important;
+    inset-inline-end:max(12px,env(safe-area-inset-right))!important;
+    z-index:929!important;
+    min-height:44px!important;
+  }
+  /* Do not leave two floating contact controls competing for attention while chat is open. */
+  body:has(#espozaAssistantPanel:not(.hidden)) #mobileWhatsApp{
+    opacity:0!important;
+    visibility:hidden!important;
+    pointer-events:none!important;
+  }
+}
+@media(max-width:380px){
+  #espozaAssistantLauncher{padding:9px 11px!important;gap:7px!important;font-size:11px!important}
+  #espozaAssistantPanel{width:calc(100vw - 20px)!important}
+  #mobileWhatsApp:not([hidden]){padding-inline:9px!important;font-size:10px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #espozaAssistantLauncher{transition:none!important}
+}
