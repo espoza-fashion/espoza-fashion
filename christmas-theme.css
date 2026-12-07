@@ -144,3 +144,30 @@ body.espoza-editorial.espoza-christmas .esp-side-all{
 body.espoza-editorial.espoza-christmas .esp-side-services{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px
 }
+
+/* All galleries use automatic motion and direct touch gestures, not navigation arrows. */
+body.espoza-editorial.espoza-christmas #storeCarouselControls,
+body.espoza-editorial.espoza-christmas #feedbackGalleryNav,
+body.espoza-editorial.espoza-christmas #espozaClothingRunway .cr-controls{
+  display:none!important
+}
+body.espoza-editorial.espoza-christmas .feedback-showcase{
+  overflow:hidden!important;touch-action:pan-y!important
+}
+body.espoza-editorial.espoza-christmas .feedback-showcase-track{
+  width:max-content;will-change:transform;animation-name:feedbackShowcaseScroll!important
+}
+body.espoza-editorial.espoza-christmas .iphone-frame{
+  user-select:none;-webkit-user-select:none;-webkit-user-drag:none
+}
+body.espoza-editorial.espoza-christmas #espozaClothingRunway .cr-viewport{
+  cursor:grab;-webkit-overflow-scrolling:touch
+}
+body.espoza-editorial.espoza-christmas #espozaClothingRunway .cr-viewport:active{cursor:grabbing}
+body.espoza-editorial.espoza-christmas .detail-main{
+  touch-action:pan-y pinch-zoom
+}
+body.espoza-editorial.espoza-christmas .thumbs{
+  scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:none
+}
+body.espoza-editorial.espoza-christmas .thumbs::-webkit-scrollbar{display:none}
