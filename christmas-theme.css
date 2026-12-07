@@ -106,3 +106,41 @@ body.espoza-editorial.espoza-christmas .esp-side-footer{
 @media(prefers-reduced-motion:reduce){
   body.espoza-editorial.espoza-christmas .feedback-showcase-track{animation:none!important}
 }
+
+body.espoza-editorial.espoza-christmas #espozaSplash.hide{
+  opacity:0!important;visibility:hidden!important;pointer-events:none!important
+}
+body.espoza-editorial.espoza-christmas .slides-track{
+  transition:transform .92s cubic-bezier(.22,.72,.18,1)!important;will-change:transform
+}
+body.espoza-editorial.espoza-christmas .hero-slide img{
+  transition:transform 1.1s cubic-bezier(.22,.72,.18,1),opacity .65s ease
+}
+body.espoza-editorial.espoza-christmas .esp-side-destinations{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:18px
+}
+body.espoza-editorial.espoza-christmas .esp-side-destination{
+  justify-content:center;text-align:center;font-size:11px;font-weight:800
+}
+body.espoza-editorial.espoza-christmas .esp-side-primary{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:22px
+}
+body.espoza-editorial.espoza-christmas .esp-side-primary button{
+  display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:start;gap:5px
+}
+body.espoza-editorial.espoza-christmas .esp-side-primary button small{
+  color:inherit;opacity:.72;font-size:10px;font-weight:500
+}
+body.espoza-editorial.espoza-christmas .esp-side-catalog,
+body.espoza-editorial.espoza-christmas .esp-side-body section[aria-labelledby="sideServiceTitle"]{
+  padding-top:16px;margin-top:14px;border-top:1px solid rgba(185,152,90,.22)
+}
+body.espoza-editorial.espoza-christmas .esp-side-section-top{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px
+}
+body.espoza-editorial.espoza-christmas .esp-side-all{
+  min-height:34px;padding:5px 10px;border-radius:999px;background:#174638;color:#fff;border:0;font-size:11px
+}
+body.espoza-editorial.espoza-christmas .esp-side-services{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px
+}
