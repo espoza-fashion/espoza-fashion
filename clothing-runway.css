@@ -1,0 +1,45 @@
+#espozaClothingRunway{--cr-wine:var(--wine,#641f34);--cr-dark:var(--dark,#431321);--cr-gold:var(--gold,#b9985a);max-width:1440px;margin:clamp(30px,5vw,68px) auto;padding:0 clamp(12px,3vw,38px);color:#2c1820}
+#espozaClothingRunway[hidden]{display:none!important}#espozaClothingRunway *{box-sizing:border-box}
+#espozaClothingRunway .cr-intro{text-align:center;margin:0 auto 34px;max-width:760px}
+#espozaClothingRunway .cr-eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--cr-gold);font:700 10px 'Playfair Display',serif;letter-spacing:3px}
+#espozaClothingRunway .cr-eyebrow:before,#espozaClothingRunway .cr-eyebrow:after{content:"";width:34px;height:1px;background:var(--cr-gold)}
+#espozaClothingRunway .cr-intro h2{margin:9px 0 5px;color:var(--cr-wine);font:700 clamp(27px,4vw,46px)/1.25 'Playfair Display','Cairo',serif}
+#espozaClothingRunway .cr-intro p,#espozaClothingRunway .cr-heading p{margin:0;color:#897a7d;font-size:11px;line-height:1.9}
+#espozaClothingRunway .cr-block{margin:0 0 clamp(34px,5vw,62px)}
+#espozaClothingRunway .cr-heading{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:0 0 15px}
+#espozaClothingRunway .cr-kicker{display:block;color:var(--cr-gold);font:700 9px 'Playfair Display',serif;letter-spacing:2.4px}
+#espozaClothingRunway .cr-heading h3{margin:4px 0;color:var(--cr-dark);font:700 clamp(19px,2.6vw,27px) 'Cairo',sans-serif}
+#espozaClothingRunway .cr-controls{display:flex;gap:7px;direction:ltr}
+#espozaClothingRunway .cr-arrow{display:grid;place-items:center;width:37px;height:37px;border:1px solid #e8dfe0;border-radius:50%;background:#fff;color:var(--cr-wine);font-size:21px;cursor:pointer}
+#espozaClothingRunway .cr-arrow:hover{background:var(--cr-wine);color:#fff}
+#espozaClothingRunway .cr-viewport{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;overscroll-behavior-inline:contain;touch-action:pan-x pan-y;direction:ltr;padding:4px 2px 15px}
+#espozaClothingRunway .cr-viewport::-webkit-scrollbar{display:none}
+#espozaClothingRunway .cr-track{display:flex;gap:clamp(10px,1.5vw,18px);width:max-content;min-width:100%}
+#espozaClothingRunway .cr-card{display:flex;flex:0 0 clamp(180px,21vw,260px);flex-direction:column;overflow:hidden;scroll-snap-align:start;border:1px solid #641f3418;background:#fff;box-shadow:0 10px 28px #4313210e;text-align:start;cursor:pointer;transition:transform .3s,box-shadow .3s}
+#espozaClothingRunway .cr-card:hover{transform:translateY(-5px);box-shadow:0 20px 42px #43132120}
+#espozaClothingRunway .cr-runway-card{border-radius:145px 145px 12px 12px;padding:8px 8px 0;background:linear-gradient(#f4ece8,#fff 78%)}
+#espozaClothingRunway .cr-runway-image{height:clamp(240px,30vw,360px);overflow:hidden;border-radius:140px 140px 7px 7px;background:linear-gradient(160deg,#eee3df,#faf7f3)}
+#espozaClothingRunway .cr-runway-image img,#espozaClothingRunway .cr-rail-image img{width:100%;height:100%;object-fit:contain;transition:transform .6s}
+#espozaClothingRunway .cr-card:hover img{transform:scale(1.045)}
+#espozaClothingRunway .cr-card-info{padding:12px 11px 15px;text-align:center}
+#espozaClothingRunway .cr-card-name{display:block;overflow:hidden;color:var(--cr-dark);font-size:12px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}
+#espozaClothingRunway .cr-card-price{display:block;margin-top:4px;color:var(--cr-wine);font:700 13px 'Playfair Display','Cairo',serif}
+#espozaClothingRunway .cr-rail{position:relative;padding-top:17px}
+#espozaClothingRunway .cr-rail:before{content:"";position:absolute;top:8px;left:12px;right:12px;height:3px;border-radius:10px;background:linear-gradient(90deg,#d9c8a8,#b9985a,#d9c8a8)}
+#espozaClothingRunway .cr-rail-card{position:relative;flex-basis:clamp(150px,17vw,210px);padding-top:9px;border:0;background:transparent;box-shadow:none}
+#espozaClothingRunway .cr-rail-card:before{content:"";position:absolute;top:-8px;left:50%;width:19px;height:18px;border:2px solid #b9985a;border-bottom:0;border-radius:12px 12px 0 0;transform:translateX(-50%)}
+#espozaClothingRunway .cr-rail-image{height:clamp(180px,23vw,265px);overflow:hidden;border:1px solid #eee4df;border-radius:5px;background:linear-gradient(145deg,#f4efeb,#fff)}
+#espozaClothingRunway .cr-rail-card .cr-card-info{padding:10px 3px}
+#espozaClothingRunway .cr-spotlight{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(16px,3vw,36px);align-items:center;padding:clamp(15px,3vw,32px);border:1px solid #b9985a44;border-radius:18px;background:radial-gradient(circle at 8% 15%,#b9985a1f,transparent 32%),linear-gradient(120deg,#fffdfa,#f4ece8);box-shadow:0 16px 45px #43132112}
+#espozaClothingRunway .cr-spotlight-visual{display:grid;place-items:center;min-height:280px;overflow:hidden;border-radius:12px;background:linear-gradient(145deg,#eee3df,#fbf8f4)}
+#espozaClothingRunway .cr-spotlight-visual img{width:100%;max-height:430px;object-fit:contain}
+#espozaClothingRunway .cr-spotlight-copy{text-align:start;padding:8px}
+#espozaClothingRunway .cr-spotlight-copy h4{margin:8px 0;color:var(--cr-wine);font:700 clamp(23px,3vw,38px) 'Cairo',sans-serif}
+#espozaClothingRunway .cr-spotlight-copy p{color:#7f7075;font-size:12px;line-height:1.9}
+#espozaClothingRunway .cr-spotlight-price{display:block;margin:15px 0;color:var(--cr-wine);font:700 21px 'Playfair Display','Cairo',serif}
+#espozaClothingRunway .cr-view-product{min-height:43px;padding:0 23px;border:0;border-radius:999px;background:linear-gradient(120deg,var(--cr-wine),var(--cr-dark));color:#fff;font-weight:800;cursor:pointer}
+#espozaClothingRunway .cr-spotlight-nav{display:flex;gap:6px;margin-top:17px;direction:ltr}
+#espozaClothingRunway .cr-dot{width:7px;height:7px;border:0;border-radius:9px;background:#d9c9c3;padding:0}
+#espozaClothingRunway .cr-dot[aria-current=true]{width:21px;background:var(--cr-gold)}
+@media(max-width:700px){#espozaClothingRunway{padding-inline:10px;margin-block:30px}#espozaClothingRunway .cr-heading{align-items:center}#espozaClothingRunway .cr-arrow{width:33px;height:33px}#espozaClothingRunway .cr-card{flex-basis:clamp(154px,54vw,205px)}#espozaClothingRunway .cr-runway-image{height:clamp(215px,72vw,285px)}#espozaClothingRunway .cr-rail-card{flex-basis:clamp(132px,43vw,170px)}#espozaClothingRunway .cr-rail-image{height:clamp(165px,54vw,215px)}#espozaClothingRunway .cr-spotlight{grid-template-columns:1fr;gap:12px;padding:12px}#espozaClothingRunway .cr-spotlight-visual{min-height:260px;max-height:360px}}
+@media(prefers-reduced-motion:reduce){#espozaClothingRunway *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
