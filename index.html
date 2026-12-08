@@ -6903,6 +6903,7 @@ function customerRedirectUrl(){
 
 const ESPOZA_GOOGLE_CLIENT_ID="1050495766485-btep8fp7tdtp6mvdbvdb5pk0se04pai2.apps.googleusercontent.com";
 let googleOneTapInitialized=false;
+let googleOneTapAttempts=0;
 let googleAuthPending=false;
 function googleAuthMessage(key){
  const messages={
@@ -6951,7 +6952,11 @@ async function signInWithGoogle(){
  }
 }
 async function setupGoogleOneTap(){
- if(googleOneTapInitialized||!window.google?.accounts?.id)return;
+ if(googleOneTapInitialized)return;
+ if(!window.google?.accounts?.id||!window.supabase?.createClient){
+  if(googleOneTapAttempts++<24)window.setTimeout(setupGoogleOneTap,250);
+  return;
+ }
  try{
   const {data,error}=await getCustomerSupabase().auth.getSession();
   if(error)throw error;
