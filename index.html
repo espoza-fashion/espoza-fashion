@@ -3559,6 +3559,12 @@ body:has(#espozaNotificationSettings) #espozaTurnstile{z-index:2147483003!import
 #customerAccountModal .field input{width:100%;border:0;outline:0;background:transparent;color:#24171c;font-size:15px}
 #customerAccountModal #customerAuthSubmit{min-height:52px;border-radius:16px;background:linear-gradient(120deg,#641f34,#431321);box-shadow:0 9px 20px rgba(67,19,33,.16);font-size:16px;font-weight:800}
 #customerAccountModal .auth-mode-switch{display:block;margin:13px auto 8px;border:0;background:transparent;color:#8c6c39;text-decoration:underline;text-underline-offset:4px;font-size:13px;font-weight:800}
+#customerAccountModal .google-auth-btn{width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid #d8dce2;border-radius:12px;background:#fff;color:#292d32;font-weight:800;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.04);transition:border-color .2s,box-shadow .2s}
+#customerAccountModal .google-auth-btn:hover{border-color:#b9985a;box-shadow:0 5px 16px rgba(67,19,33,.09)}
+#customerAccountModal .google-auth-btn:disabled{opacity:.65;cursor:wait}
+#customerAccountModal .google-auth-btn svg{width:19px;height:19px;flex:0 0 19px}
+#customerAccountModal .auth-divider{display:flex;align-items:center;gap:12px;margin:15px 0;color:var(--muted);font-size:12px}
+#customerAccountModal .auth-divider:before,#customerAccountModal .auth-divider:after{content:"";height:1px;flex:1;background:var(--line)}
 #customerAccountModal #customerResetPassword,#customerAccountModal #customerResendConfirmation{border-radius:13px;border-color:#eadfe1;color:#641f34;background:#fff;min-height:42px}
 #customerAccountModal .close-btn{width:38px;height:38px;border-radius:50%;background:#f6eff0;color:#641f34;border:1px solid #eadfe1}
 @media(max-width:600px){#customerAccountModal .modal-box{padding:23px!important;border-radius:24px}#customerAccountModal h2{font-size:22px}}
@@ -4294,6 +4300,7 @@ onclick="changeQty(1)">
     <div id="customerAccountLoggedOut">
       <div class="field"><label id="customerEmailLabel" for="customerEmail">البريد الإلكتروني</label><input id="customerEmail" type="email" autocomplete="email" placeholder="name@example.com" required></div>
       <div class="field"><label id="customerPasswordLabel" for="customerPassword">كلمة السر</label><input id="customerPassword" type="password" autocomplete="current-password" minlength="8" placeholder="8 أحرف على الأقل" required></div>
+      <div id="customerGoogleAuthArea" style="margin:0 0 4px"><button id="customerGoogleSignIn" class="google-auth-btn" type="button" onclick="signInWithGoogle()"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6C44.42 37.95 46.98 31.87 46.98 24.55Z"/><path fill="#FBBC05" d="M10.54 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.56 10.78l7.98-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.44-4.88 2.3-8.18 2.3-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg><span id="customerGoogleSignInLabel">المتابعة باستخدام Google</span></button><div id="customerGoogleDivider" class="auth-divider">أو باستخدام البريد الإلكتروني</div></div>
       <button id="customerAuthSwitch" class="auth-mode-switch" type="button" onclick="setCustomerAuthMode(customerAuthMode==='signup'?'login':'signup')">ليس لديك حساب؟ أنشئي حساباً</button>
       <button id="customerAuthSubmit" class="order-btn" type="button" style="width:100%" onclick="submitCustomerAuth()">تسجيل الدخول</button>
       <button id="customerResetPassword" class="btn ghost" type="button" style="width:100%;margin-top:8px" onclick="resetCustomerPassword()">نسيت كلمة السر؟</button>
@@ -4670,6 +4677,7 @@ id="toast">
 
 
 <script id="espoza-supabase-script" async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2" integrity="sha384-7i/4BYWz4Mn+lJfg2HWfEPfZQ7tmFKF3CTSKlXBpxWjNlLjcg+T6smpHG4gLmU1u" crossorigin="anonymous"></script>
+<script id="google-identity-services" async defer src="https://accounts.google.com/gsi/client" onload="setupGoogleOneTap()"></script>
 
 
 <script>
@@ -6880,6 +6888,7 @@ function setCustomerAuthMode(mode){
  if(switcher){switcher.classList.toggle("hidden",customerAuthMode==="recovery");switcher.textContent=customerAuthMode==="signup"?(lang==="en"?"Already have an account? Sign in":lang==="he"?"כבר יש לך חשבון? התחברי":"لديك حساب؟ سجّلي الدخول"):(lang==="en"?"New here? Create an account":lang==="he"?"חדשה כאן? צרי חשבון":"ليس لديك حساب؟ أنشئي حساباً");}
  if(submit)submit.textContent=customerAuthMode==="signup"?t().signupSubmit:customerAuthMode==="recovery"?t().recoverySubmit:t().login;
  const recovery=customerAuthMode==="recovery";
+ const googleArea=$("customerGoogleAuthArea");if(googleArea)googleArea.classList.toggle("hidden",recovery);
  $("customerEmail").closest(".field").classList.toggle("hidden",recovery);
  $("customerResetPassword").classList.toggle("hidden",recovery);
  $("customerResendConfirmation").classList.toggle("hidden",recovery);
@@ -6889,7 +6898,73 @@ function setCustomerAuthMode(mode){
 }
 function customerRedirectUrl(){
  const localHost=location.protocol==="file:"||location.hostname==="localhost"||location.hostname==="127.0.0.1";
- return localHost?"https://espoza-fashion.github.io/espoza-fashion/":location.origin+location.pathname;
+ return localHost?"https://espoza-fashion.pages.dev/":location.origin+location.pathname;
+}
+
+const ESPOZA_GOOGLE_CLIENT_ID="1050495766485-btep8fp7tdtp6mvdbvdb5pk0se04pai2.apps.googleusercontent.com";
+let googleOneTapInitialized=false;
+let googleOneTapAttempts=0;
+let googleAuthPending=false;
+function googleAuthMessage(key){
+ const messages={
+  ar:{loading:"جارٍ الاتصال بحساب Google…",error:"تعذّر تسجيل الدخول باستخدام Google. حاولي مرة أخرى."},
+  en:{loading:"Connecting to Google…",error:"Google sign-in failed. Please try again."},
+  he:{loading:"מתחברים לחשבון Google…",error:"ההתחברות באמצעות Google נכשלה. נסי שוב."}
+ };
+ return (messages[lang]||messages.ar)[key];
+}
+async function completeGoogleCredential(credential){
+ if(!credential||googleAuthPending)return;
+ googleAuthPending=true;
+ const button=$("customerGoogleSignIn"),msg=$("customerAuthMsg");
+ if(button)button.disabled=true;
+ if(msg)msg.textContent=googleAuthMessage("loading");
+ try{
+  const {data,error}=await getCustomerSupabase().auth.signInWithIdToken({provider:"google",token:credential});
+  if(error)throw error;
+  if(data?.user){
+   await refreshCustomerAccount();
+   if(msg)msg.textContent=lang==="en"?"Signed in successfully with Google.":lang==="he"?"התחברת בהצלחה באמצעות Google.":"تم تسجيل الدخول بنجاح باستخدام Google.";
+  }
+ }catch(error){
+  console.warn("Google sign-in failed:",error);
+  if(msg)msg.textContent=googleAuthMessage("error");
+ }finally{
+  googleAuthPending=false;
+  if(button)button.disabled=false;
+ }
+}
+window.handleEspozaGoogleCredential=function(response){completeGoogleCredential(response?.credential);};
+async function signInWithGoogle(){
+ const button=$("customerGoogleSignIn"),msg=$("customerAuthMsg");
+ if(googleAuthPending)return;
+ if(button)button.disabled=true;
+ if(msg)msg.textContent=googleAuthMessage("loading");
+ try{
+  const {data,error}=await getCustomerSupabase().auth.signInWithOAuth({provider:"google",options:{redirectTo:customerRedirectUrl(),queryParams:{prompt:"select_account"}}});
+  if(error)throw error;
+  if(data?.url)location.assign(data.url);
+  else throw new Error("Google OAuth did not return a redirect URL");
+ }catch(error){
+  console.warn("Google OAuth start failed:",error);
+  if(msg)msg.textContent=googleAuthMessage("error");
+  if(button)button.disabled=false;
+ }
+}
+async function setupGoogleOneTap(){
+ if(googleOneTapInitialized)return;
+ if(!window.google?.accounts?.id||!window.supabase?.createClient){
+  if(googleOneTapAttempts++<24)window.setTimeout(setupGoogleOneTap,250);
+  return;
+ }
+ try{
+  const {data,error}=await getCustomerSupabase().auth.getSession();
+  if(error)throw error;
+  if(data.session)return;
+  window.google.accounts.id.initialize({client_id:ESPOZA_GOOGLE_CLIENT_ID,callback:window.handleEspozaGoogleCredential,auto_select:false,cancel_on_tap_outside:true,context:"signin"});
+  googleOneTapInitialized=true;
+  window.google.accounts.id.prompt();
+ }catch(error){console.warn("Google One Tap unavailable:",error);}
 }
 async function submitCustomerAuth(){
  const email=$("customerEmail").value.trim().toLowerCase();
@@ -11535,6 +11610,8 @@ uiText.forEach(([id,key])=>{const el=$(id);if(el)el.textContent=x[key]||"";});
 if($("customerAuthSwitch"))$("customerAuthSwitch").textContent=customerAuthMode==="signup"?(lang==="en"?"Already have an account? Sign in":lang==="he"?"כבר יש לך חשבון? התחברי":"لديك حساب؟ سجّلي الدخول"):(lang==="en"?"New here? Create an account":lang==="he"?"חדשה כאן? צרי חשבון":"ليس لديك حساب؟ أنشئي حساباً");
 document.querySelectorAll(".modal .close-btn, .modal [data-close-modal]").forEach(el=>el.setAttribute("aria-label",x.close));
 if($("customerPassword"))$("customerPassword").placeholder=x.passwordHint;
+if($("customerGoogleSignInLabel"))$("customerGoogleSignInLabel").textContent=lang==="en"?"Continue with Google":lang==="he"?"המשך באמצעות Google":"المتابعة باستخدام Google";
+if($("customerGoogleDivider"))$("customerGoogleDivider").textContent=lang==="en"?"or continue with email":lang==="he"?"או המשך באמצעות דוא״ל":"أو باستخدام البريد الإلكتروني";
 if($("cartCouponCode"))$("cartCouponCode").placeholder=x.couponPlaceholder;
 if($("customerAddress"))$("customerAddress").placeholder=x.addressPlaceholder;
 if($("cartCouponRemove"))$("cartCouponRemove").setAttribute("aria-label",x.couponRemove);
