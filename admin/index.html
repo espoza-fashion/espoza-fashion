@@ -571,7 +571,8 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
         <video id="productVideoPreview" controls playsinline preload="none" hidden></video>
         <p id="productVideoStatus" role="status"></p>
         <form id="productVideoForm" hidden>
-         <label>فيديو MP4 أو WebM <input id="productVideoFile" type="file" accept="video/mp4,video/webm"></label>
+         <label>ملف الفيديو <input id="productVideoFile" type="file" accept="video/*,.mov,.mkv,.m4v"></label>
+         <p class="hint">يُضغط الفيديو تلقائيًا قبل الرفع، وتُنشأ صورة مصغّرة عند عدم اختيار واحدة.</p>
          <div class="field-row"><label>العربية <input name="ar" maxlength="120"></label><label>English <input name="en" maxlength="120"></label><label>עברית <input name="he" maxlength="120"></label></div>
          <div class="field-row">
           <label>الصورة المصغّرة <input type="file" id="productVideoPoster" accept="image/jpeg,image/png,image/webp,image/avif"></label>
@@ -708,13 +709,14 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
       </div></section>
       <section id="page-videos" class="hidden"><div class="panel">
        <div class="panel-head">
-        <label>المنتج <select class="text-input" id="videoProductSelect"></select></label>
+        <label>مكان عرض الفيديو <select class="text-input" id="videoDestination"><option value="product">معرض صور منتج</option><option value="reel">قسم الريلز</option></select></label>
+        <label id="videoProductField">المنتج <select class="text-input" id="videoProductSelect"></select></label>
         <button class="btn primary" type="button" id="editVideoProduct">إضافة أو تعديل فيديو</button>
         <button class="btn" type="button" id="refreshVideoList">تحديث الفيديوهات</button>
        </div>
        <p id="videoListStatus" role="status"></p>
        <div class="table-wrap"><table>
-        <thead><tr><th>المنتج</th><th>عنوان الفيديو</th><th>ترتيب العرض</th><th>الحالة</th><th></th></tr></thead>
+        <thead><tr><th>مكان العرض</th><th>عنوان الفيديو</th><th>ترتيب العرض</th><th>الحالة</th><th></th></tr></thead>
         <tbody id="videoListBody"></tbody>
        </table></div>
       </div></section>
@@ -736,7 +738,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
              <label>العربية <input name="ar" maxlength="140"></label><label>English <input name="en" maxlength="140"></label><label>עברית <input name="he" maxlength="140"></label>
             </div>
             <div class="panel-head"><label>فيديو مميز في الرئيسية <select name="hero_video"></select></label>
-             <label><input type="checkbox" name="reels_enabled"> عرض الفيديوهات القصيرة</label><span class="hint" id="presentationVideoStatus" role="status"></span>
+             <label><input type="checkbox" name="reels_enabled"> عرض قسم الريلز</label><span class="hint" id="presentationVideoStatus" role="status"></span>
             </div>
             <div class="panel-head"><label>العنابي <input type="color" name="theme_wine"></label>
               <label>الكريمي <input type="color" name="theme_cream"></label><label>اللمسة الذهبية <input type="color" name="theme_gold"></label>
@@ -2491,8 +2493,8 @@ function openProductModal(id){
         </div>
         <div class="field product-video-editor">
           <label for="pf_video_file">فيديو المنتج (اختياري)</label>
-          <input type="file" id="pf_video_file" accept="video/mp4,video/webm">
-          <div class="hint">MP4 أو WebM، بحد أقصى 12 ميغابايت. سيُحفظ الفيديو مع المنتج نفسه.</div>
+          <input type="file" id="pf_video_file" accept="video/*,.mov,.mkv,.m4v">
+          <div class="hint">سيُضغط الفيديو تلقائيًا ويظهر ضمن معرض صور المنتج لكل الألوان.</div>
           <video id="pf_video_preview" controls playsinline preload="metadata" ${currentVideoUrl?"":"hidden"} style="width:100%;max-height:220px;border-radius:10px" ${currentVideoUrl?`src="${esc(currentVideoUrl)}"`:""}></video>
           <div class="field-row">
             <label>عنوان الفيديو بالعربية <input class="text-input" id="pf_video_title_ar" maxlength="120" value="${esc(currentVideo?.titles?.ar||"")}"></label>
@@ -2528,11 +2530,19 @@ function openProductModal(id){
   $("pf_fabric_files").addEventListener("change",handleFabricPhotos);
   $("pf_video_file").addEventListener("change",event=>{
     const file=event.target.files[0],preview=$("pf_video_preview");
-    if(!file){if(!currentVideoUrl){preview.removeAttribute("src");preview.hidden=true;}return;}
+    if(!file){
+      if(!currentVideo){
+        $("pf_video_visible").checked=false;
+        preview.removeAttribute("src");
+        preview.hidden=true;
+      }
+      return;
+    }
     if(!allowedVideo(file)){
-      $("pf_video_status").textContent="اختاري فيديو MP4 أو WebM بحجم لا يتجاوز 12 ميغابايت.";
+      $("pf_video_status").textContent="اختاري ملف فيديو صالحًا بحجم لا يتجاوز 250 ميغابايت.";
       event.target.value="";return;
     }
+    if(!currentVideo)$("pf_video_visible").checked=true;
     $("pf_video_status").textContent="الفيديو جاهز. اضغطي حفظ المنتج لرفعه ونشره.";
     if(window._pfVideoPreviewUrl)URL.revokeObjectURL(window._pfVideoPreviewUrl);
     window._pfVideoPreviewUrl=URL.createObjectURL(file);
@@ -2540,7 +2550,13 @@ function openProductModal(id){
   });
   renderFabricPhotos();
 }
-function closeModal(){ $("modalRoot").innerHTML=""; }
+function closeModal(){
+  if(window._pfVideoPreviewUrl){
+    URL.revokeObjectURL(window._pfVideoPreviewUrl);
+    window._pfVideoPreviewUrl=null;
+  }
+  $("modalRoot").innerHTML="";
+}
 
 function renderModalChips(){
   const st = window._pfState;
@@ -2767,28 +2783,11 @@ async function saveProductVideoFromEditor(productId,current){
   const sortOrder=Number($("pf_video_sort_order").value||0);
   if(!file&&!current?.object_path&&!poster&&!titles.ar&&!titles.en&&!titles.he&&!visible)return;
   if(!file&&!current?.object_path)throw new Error("اختاري فيديو قبل حفظ بيانات الفيديو.");
-  if(file&&!allowedVideo(file))throw new Error("اختاري فيديو MP4 أو WebM بحجم لا يتجاوز 12 ميغابايت.");
+  if(file&&!allowedVideo(file))throw new Error("اختاري ملف فيديو صالحًا بحجم لا يتجاوز 250 ميغابايت.");
   if(poster&&(!["image/jpeg","image/png","image/webp","image/avif"].includes(poster.type)||poster.size>10*1024*1024))throw new Error("اختاري صورة مصغّرة صالحة بحجم لا يتجاوز 10 ميغابايت.");
   if(!Number.isInteger(sortOrder)||sortOrder<0||sortOrder>99999)throw new Error("ترتيب الفيديو غير صالح.");
-  let objectPath=current?.object_path||null,uploadedPath=null,posterUrl=current?.poster_url||null;
-  try{
-    if(file){
-      uploadedPath=productId+"/"+crypto.randomUUID()+"."+(file.type==="video/mp4"?"mp4":"webm");
-      const {error}=await sb.storage.from(PRODUCT_VIDEO_BUCKET).upload(uploadedPath,file,{contentType:file.type});
-      if(error)throw error;
-      objectPath=uploadedPath;
-    }
-    if(poster)posterUrl=await uploadProductImage(poster);
-    const {error}=await sb.from("product_videos").upsert({
-      product_id:productId,object_path:objectPath,titles,visible,poster_url:posterUrl,
-      sort_order:sortOrder,archived_at:visible?null:(current?.archived_at||null),
-      updated_at:new Date().toISOString()
-    },{onConflict:"product_id"});
-    if(error)throw error;
-  }catch(error){
-    if(uploadedPath)await sb.storage.from(PRODUCT_VIDEO_BUCKET).remove([uploadedPath]).catch(()=>{});
-    throw error;
-  }
+  await persistStoreVideo("product",productId,current,{file,poster,titles,visible,sortOrder,
+    archivedAt:visible?null:(current?.archived_at||null)},$("pf_video_status"));
 }
 
 async function saveProduct(id){
@@ -3060,7 +3059,21 @@ $("confirmProductImport").addEventListener("click",async event=>{
   }catch(error){$("productImportStatus").textContent=friendlyError(error);button.disabled=false;}
 });
 
-let adminVideos=[];
+const PRODUCT_VIDEO_BUCKET="product-videos";
+const VIDEO_DESTINATIONS={
+  product:{table:"product_videos",key:"product_id",title:"فيديو المنتج"},
+  reel:{table:"store_reels",key:"id",title:"فيديو ريلز"}
+};
+let editingVideo;
+let videoPreviewUrl;
+
+function updateVideoDestination(){
+  const product=$("videoDestination").value==="product";
+  $("videoProductField").hidden=!product;
+  $("editVideoProduct").disabled=product&&!$("videoProductSelect").value;
+  $("editVideoProduct").textContent=product?"إضافة أو تعديل فيديو المنتج":"+ إضافة ريلز";
+}
+
 async function loadAdminVideos(){
   const status=$("videoListStatus");
   const button=$("refreshVideoList");
@@ -3068,36 +3081,49 @@ async function loadAdminVideos(){
   status.textContent="جارٍ التحميل…";
   try{
     await requireAdminSession();
-    const {data,error}=await sb.from("product_videos").select("*").order("sort_order",{ascending:true});
-    if(error)throw error;
-    adminVideos=data||[];
+    const [productVideos,reels]=await Promise.all([
+      sb.from("product_videos").select("*").order("sort_order"),
+      sb.from("store_reels").select("*").order("sort_order")
+    ]);
+    if(productVideos.error)throw productVideos.error;
+    if(reels.error)throw reels.error;
     const select=$("videoProductSelect");
     const current=select.value;
     const active=products.filter(product=>!product.archived_at);
     select.replaceChildren(...active.map(product=>new Option(product.name,product.id)));
     if(active.some(product=>product.id===current))select.value=current;
-    $("editVideoProduct").disabled=!select.value;
-    $("videoListBody").innerHTML=adminVideos.map(video=>{
-      const product=products.find(row=>row.id===video.product_id);
-      const title=video.titles?.[adminLanguage]||video.titles?.ar||"—";
+    updateVideoDestination();
+    const entries=[
+      ...(productVideos.data||[]).map(video=>({video,id:video.product_id,destination:"product",
+        location:products.find(product=>product.id===video.product_id)?.name||"منتج"})),
+      ...(reels.data||[]).map(video=>({video,id:video.id,destination:"reel",location:"الريلز"}))
+    ];
+    $("videoListBody").innerHTML=entries.map(({video,id,destination,location})=>{
+      const title=video.titles?.[adminLanguage]||video.titles?.ar||video.titles?.en||video.titles?.he||"—";
       const statusLabel=video.archived_at?"مؤرشف":video.visible?"منشور":"مخفي";
-      return `<tr><td>${esc(product?.name||"—")}</td><td>${esc(title)}</td><td>${Number(video.sort_order)||0}</td>
-        <td>${statusLabel}</td><td><button class="btn sm" type="button" data-edit-video="${esc(video.product_id)}">عرض وتعديل</button></td></tr>`;
+      return `<tr><td>${esc(location)}</td><td>${esc(title)}</td><td>${video.sort_order}</td>
+        <td>${statusLabel}</td><td><button class="btn sm" type="button" data-edit-video="${esc(id)}" data-video-destination="${destination}">عرض وتعديل</button></td></tr>`;
     }).join("");
-    status.textContent=adminVideos.length?"":"لا توجد فيديوهات بعد.";
+    status.textContent=entries.length?"":"لا توجد فيديوهات بعد.";
   }catch(error){status.textContent=friendlyError(error);}
   finally{button.disabled=false;}
 }
-$("editVideoProduct").addEventListener("click",()=>{if($("videoProductSelect").value)openProductVideo($("videoProductSelect").value);});
+
+$("videoDestination").addEventListener("change",updateVideoDestination);
+$("videoProductSelect").addEventListener("change",updateVideoDestination);
+$("editVideoProduct").addEventListener("click",()=>{
+  if($("videoDestination").value==="reel")openVideoEditor("reel",null);
+  else if($("videoProductSelect").value)openProductVideo($("videoProductSelect").value);
+});
 $("refreshVideoList").addEventListener("click",loadAdminVideos);
 $("videoListBody").addEventListener("click",event=>{
-  const productId=event.target.closest("[data-edit-video]")?.dataset.editVideo;
-  if(productId)openProductVideo(productId);
+  const button=event.target.closest("[data-edit-video]");
+  if(button)openVideoEditor(button.dataset.videoDestination,button.dataset.editVideo);
 });
 
-let editingProductVideo;
-let videoPreviewUrl;
-const PRODUCT_VIDEO_BUCKET="product-videos";
+function openProductVideo(productId){
+  return openVideoEditor("product",productId);
+}
 
 function previewProductVideo(source){
   const preview=$("productVideoPreview");
@@ -3111,100 +3137,149 @@ function previewProductVideo(source){
   preview.load();
 }
 
-async function openProductVideo(productId){
+async function openVideoEditor(destination,id){
+  const config=VIDEO_DESTINATIONS[destination];
   const dialog=$("productVideoDialog");
   const form=$("productVideoForm");
+  const editor={destination,id:id||crypto.randomUUID(),current:null};
+  editingVideo=editor;
+  $("productVideoTitle").textContent=destination==="reel"?config.title:
+    config.title+" — "+(products.find(product=>product.id===id)?.name||"");
   form.reset();
   form.hidden=true;
-  form.dataset.productId=productId;
-  editingProductVideo=null;
   previewProductVideo("");
   $("productVideoPreview").removeAttribute("poster");
   $("productVideoStatus").textContent="جارٍ التحميل…";
   if(!dialog.open)dialog.showModal();
   try{
-    const {data,error}=await sb.from("product_videos").select("*").eq("product_id",productId).maybeSingle();
-    if(error)throw error;
-    if(form.dataset.productId!==productId||!dialog.open)return;
-    editingProductVideo=data;
+    const result=id?await sb.from(config.table).select("*").eq(config.key,id).maybeSingle():null;
+    if(result?.error)throw result.error;
+    if(editingVideo!==editor||!dialog.open)return;
+    const data=result?.data;
+    editor.current=data;
     form.elements.sort_order.value=data?.sort_order??0;
     $("removeVideoPosterOption").hidden=!data?.poster_url;
     if(data?.poster_url)$("productVideoPreview").poster=normalizeImage(data.poster_url);
     for(const language of ["ar","en","he"])form.elements[language].value=data?.titles?.[language]||"";
-    form.elements.visible.checked=!!data?.visible&&!data?.archived_at;
+    form.elements.visible.checked=!data||!!data.visible&&!data.archived_at;
     $("archiveProductVideo").hidden=!data||!!data.archived_at;
     if(data?.object_path)previewProductVideo(sb.storage.from(PRODUCT_VIDEO_BUCKET).getPublicUrl(data.object_path).data.publicUrl);
     form.hidden=false;
     $("productVideoStatus").textContent=data?.archived_at?"الفيديو مؤرشف. يمكنك استرجاعه بالحفظ.":"";
   }catch(error){
-    if(form.dataset.productId===productId)$("productVideoStatus").textContent=friendlyError(error);
+    if(editingVideo===editor)$("productVideoStatus").textContent=friendlyError(error);
   }
 }
 
 function allowedVideo(file){
-  return file&&["video/mp4","video/webm"].includes(file.type)&&file.size>0&&file.size<=12*1024*1024;
+  return file&&file.size>0&&file.size<=250*1024*1024&&
+    (file.type.startsWith("video/")||/\.(mp4|webm|mov|m4v|mkv|avi|mpeg|mpg)$/i.test(file.name));
+}
+
+async function persistStoreVideo(destination,id,current,options,status){
+  const {file,poster,titles,visible,sortOrder,archivedAt,removePoster}=options;
+  const config=VIDEO_DESTINATIONS[destination];
+  if(!file&&!current?.object_path)throw new Error("اختاري ملف فيديو أولًا.");
+  if(file&&!allowedVideo(file))throw new Error("اختاري ملف فيديو صالحًا بحجم لا يتجاوز 250 ميغابايت.");
+  if(poster&&!["image/jpeg","image/png","image/webp","image/avif"].includes(poster.type))throw new Error("اختاري صورة JPG أو PNG أو WebP أو AVIF.");
+  if(!Number.isInteger(sortOrder)||sortOrder<0||sortOrder>99999)throw new Error("ترتيب الفيديو غير صالح.");
+  const bucket=sb.storage.from(PRODUCT_VIDEO_BUCKET);
+  let objectPath=current?.object_path;
+  let posterUrl=removePoster?null:current?.poster_url||null;
+  let generatedPoster;
+  let uploadedPath;
+  try{
+    if(file){
+      status.textContent="جارٍ تجهيز معالج الفيديو…";
+      const {compressStoreVideo}=await import("./video-compressor.js?v=1");
+      const result=await compressStoreVideo(file,percent=>{
+        status.textContent="جارٍ ضغط الفيديو… "+percent+"%";
+      });
+      status.textContent="جارٍ رفع الفيديو المضغوط…";
+      const prefix=destination==="reel"?"reels/":"";
+      const path=prefix+id+"/"+crypto.randomUUID()+".mp4";
+      const {error}=await bucket.upload(path,result.video,{contentType:"video/mp4",cacheControl:"31536000"});
+      if(error)throw error;
+      uploadedPath=path;
+      objectPath=path;
+      generatedPoster=result.poster;
+    }
+    const nextPoster=poster||(!removePoster&&generatedPoster);
+    if(nextPoster)posterUrl=await uploadProductImage(nextPoster);
+    const {error}=await sb.from(config.table).upsert({
+      [config.key]:id,object_path:objectPath,titles,visible,poster_url:posterUrl,
+      sort_order:sortOrder,archived_at:archivedAt||null,updated_at:new Date().toISOString()
+    },{onConflict:config.key});
+    if(error)throw error;
+  }catch(error){
+    if(uploadedPath)await bucket.remove([uploadedPath]).catch(()=>{});
+    throw error;
+  }
+  if(uploadedPath&&current?.object_path&&current.object_path!==uploadedPath){
+    await bucket.remove([current.object_path]).catch(()=>{});
+  }
 }
 
 $("productVideoFile").addEventListener("change",event=>{
   const file=event.target.files[0];
+  if(!file)return;
   if(!allowedVideo(file)){
-    $("productVideoStatus").textContent="اختاري فيديو MP4 أو WebM بحجم لا يتجاوز 12 MiB.";
+    $("productVideoStatus").textContent="اختاري ملف فيديو صالحًا بحجم لا يتجاوز 250 ميغابايت.";
     event.target.value="";
     return;
   }
-  $("productVideoStatus").textContent="";
+  $("productVideoStatus").textContent="سيُضغط الفيديو عند الحفظ.";
   previewProductVideo(file);
 });
 $("closeProductVideo").addEventListener("click",()=>$("productVideoDialog").close());
+$("productVideoDialog").addEventListener("cancel",event=>{
+  if($("saveProductVideo").disabled)event.preventDefault();
+});
 $("productVideoDialog").addEventListener("close",()=>previewProductVideo(""));
 $("productVideoForm").addEventListener("submit",async event=>{
   event.preventDefault();
   const form=event.currentTarget;
-  const productId=form.dataset.productId;
-  const current=editingProductVideo;
+  const editor=editingVideo;
   const status=$("productVideoStatus");
   const submit=$("saveProductVideo");
-  const file=$("productVideoFile").files[0];
-  if(!file&&!current?.object_path){status.textContent="اختاري ملف فيديو أولًا.";return;}
+  if(submit.disabled)return;
+  const options={
+    file:$("productVideoFile").files[0],poster:$("productVideoPoster").files[0],
+    removePoster:form.elements.remove_poster.checked,visible:form.elements.visible.checked,
+    sortOrder:Number(form.elements.sort_order.value),
+    titles:Object.fromEntries(["ar","en","he"].map(language=>[language,form.elements[language].value.trim()]))
+  };
   submit.disabled=true;
+  $("closeProductVideo").disabled=true;
+  $("archiveProductVideo").disabled=true;
   try{
-    let objectPath=current?.object_path;
-    let posterUrl=form.elements.remove_poster.checked?null:current?.poster_url||null;
-    const poster=$("productVideoPoster").files[0];
-    if(poster){
-      if(!["image/jpeg","image/png","image/webp","image/avif"].includes(poster.type))throw new Error("اختاري صور JPG أو PNG أو WebP أو AVIF.");
-      posterUrl=await uploadProductImage(poster);
-    }
-    if(file){
-      if(!allowedVideo(file))throw new Error("اختاري فيديو MP4 أو WebM بحجم لا يتجاوز 12 MiB.");
-      const extension=file.type==="video/mp4"?"mp4":"webm";
-      objectPath=productId+"/"+crypto.randomUUID()+"."+extension;
-      const {error}=await sb.storage.from(PRODUCT_VIDEO_BUCKET).upload(objectPath,file,{contentType:file.type});
-      if(error)throw error;
-    }
-    const titles=Object.fromEntries(["ar","en","he"].map(language=>[language,form.elements[language].value.trim()]));
-    const {error}=await sb.from("product_videos").upsert({
-      product_id:productId,object_path:objectPath,titles,visible:form.elements.visible.checked,
-      poster_url:posterUrl,sort_order:Number(form.elements.sort_order.value),
-      archived_at:null,updated_at:new Date().toISOString()
-    },{onConflict:"product_id"});
-    if(error)throw error;
-    if(form.dataset.productId===productId&&$("productVideoDialog").open){
-      await openProductVideo(productId);
-      status.textContent="تم حفظ الفيديو.";
-    }
+    await requireAdminSession();
+    await persistStoreVideo(editor.destination,editor.id,editor.current,options,status);
+    await openVideoEditor(editor.destination,editor.id);
+    status.textContent="تم حفظ الفيديو.";
     if(currentPage==="videos")loadAdminVideos();
-  }catch(error){if(form.dataset.productId===productId)status.textContent=friendlyError(error);}
-  finally{submit.disabled=false;}
+  }catch(error){status.textContent=friendlyError(error);}
+  finally{
+    submit.disabled=false;
+    $("closeProductVideo").disabled=false;
+    $("archiveProductVideo").disabled=false;
+  }
 });
 
-$("archiveProductVideo").addEventListener("click",async()=>{
-  const productId=$("productVideoForm").dataset.productId;
+$("archiveProductVideo").addEventListener("click",async event=>{
+  const editor=editingVideo;
+  const config=VIDEO_DESTINATIONS[editor.destination];
   if(!confirm("هل تريدين أرشفة الفيديو؟"))return;
-  const {error}=await sb.from("product_videos").update({visible:false,archived_at:new Date().toISOString()}).eq("product_id",productId);
-  if(error){$("productVideoStatus").textContent=friendlyError(error);return;}
-  await openProductVideo(productId);
-  if(currentPage==="videos")loadAdminVideos();
+  const button=event.currentTarget;
+  button.disabled=true;
+  try{
+    await requireAdminSession();
+    const {error}=await sb.from(config.table).update({visible:false,archived_at:new Date().toISOString()}).eq(config.key,editor.id);
+    if(error)throw error;
+    if(editingVideo===editor&&$("productVideoDialog").open)await openVideoEditor(editor.destination,editor.id);
+    if(currentPage==="videos")loadAdminVideos();
+  }catch(error){$("productVideoStatus").textContent=friendlyError(error);}
+  finally{button.disabled=false;}
 });
 
 /* ===================== Slider ===================== */
@@ -3725,7 +3800,7 @@ function renderPresentationSettings(){
   const form=$("storePresentationForm");
   for(const key of ["ar","en","he"])form.elements[key].value=config.announcement?.[key]||"";
   form.elements.announcement_enabled.checked=!!config.announcementEnabled;
-  form.elements.reels_enabled.checked=!!config.reelsEnabled;
+  form.elements.reels_enabled.checked=config.reelsEnabled!==false;
   renderPresentationVideoOptions(config.heroVideo||"");
   const colors={theme_wine:"#641f34",theme_cream:"#faf7f2",theme_gold:"#b9985a"};
   for(const [key,fallback] of Object.entries(colors)){

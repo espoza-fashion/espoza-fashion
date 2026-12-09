@@ -2451,7 +2451,15 @@ body.modal-lock{overflow:hidden!important;touch-action:none}
 #storeReelPosters{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory}
 .video-poster{position:relative;isolation:isolate;overflow:hidden;min-height:155px;border:1px solid var(--line);border-radius:14px;padding:0;background:var(--cream);color:#fff;text-align:start}
 #storeFeatureVideo .video-poster{width:100%;max-height:420px;aspect-ratio:16 / 6}
-#storeReelPosters .video-poster{flex:0 0 clamp(136px,24vw,260px);aspect-ratio:3 / 4;scroll-snap-align:start}
+#storeReels{scroll-margin-block-start:90px}
+#storeNavReels[hidden]{display:none}
+#storeReelPosters .video-poster{flex:0 0 clamp(144px,24vw,250px);aspect-ratio:9 / 16;scroll-snap-align:start}
+#detailVideoPoster,#detailGalleryVideo{position:absolute;inset:0;width:100%;height:100%;border:0;background-color:#431321}
+#detailVideoPoster{display:grid;place-items:center;background-position:center;background-size:cover;color:white;cursor:pointer}
+#detailVideoPoster span{padding:10px 18px;border-radius:24px;background:#431321e8}
+#detailGalleryVideo{object-fit:contain}
+#detailVideoPoster[hidden],#detailGalleryVideo[hidden],#detailImage[hidden]{display:none}
+#detailThumbs .video-thumb{display:grid;place-items:center;flex:none;color:#fff;background:#641f34;font-size:19px}
 .video-poster img{width:100%;height:100%;object-fit:cover;object-position:center}
 .video-poster span{position:absolute;inset:auto 0 0;padding:10px;background:#431321dd}
 </style>
@@ -3632,6 +3640,7 @@ body:has(#espozaNotificationSettings) #espozaTurnstile{z-index:2147483003!import
 <nav class="store-head-links" id="storeHeadLinks" aria-label="التنقل الرئيسي">
  <a id="storeNavShop" href="?collection=categories">التشكيلة</a>
  <a id="storeNavNew" href="?collection=latest">وصل حديثًا</a>
+ <a id="storeNavReels" href="#storeReels" hidden>الريلز</a>
  <a id="storeNavTrack" href="./track/">تتبّع الطلب</a>
 </nav>
 <div class="nav-side">
@@ -3789,7 +3798,7 @@ placeholder="">
  </div>
 </section>
 <section id="storeFeatureVideo" class="home-editorial" hidden></section>
-<section id="storeReels" class="home-editorial" hidden aria-labelledby="storeReelsTitle"><h2 id="storeReelsTitle"></h2><div id="storeReelPosters"></div></section>
+<section id="storeReels" class="home-editorial" hidden aria-labelledby="storeReelsTitle"><div class="home-editorial-head"><h2 id="storeReelsTitle"></h2></div><div id="storeReelPosters"></div></section>
 <script id="espoza-home-real-products">
 function renderHomeProductSections(){
  const list=(Array.isArray(products)?products:[]).filter(p=>p&&p.active!==false&&p.images&&p.images[0]&&p.images[0].url&&!String(p.images[0].url).includes("placeholder"));
@@ -4145,6 +4154,8 @@ onclick="openProductImageViewer()"
 role="button"
 tabindex="0"
 aria-label="تكبير صورة المنتج">
+<button id="detailVideoPoster" type="button" hidden><span></span></button>
+<video id="detailGalleryVideo" controls playsinline preload="none" hidden></video>
 
 </div>
 
@@ -4242,7 +4253,7 @@ onclick="changeQty(1)">
 <div class="detail-actions">
  <button id="shareProductBtn" class="chip clickable" type="button" onclick="shareCurrentProduct()">مشاركة المنتج</button>
  <button id="openWaitlistBtn" class="chip clickable" type="button" onclick="openStockWaitlist()" hidden>أخبروني عند التوفر</button>
- <button id="viewProductVideo" class="chip clickable" type="button" onclick="showProductVideo()" hidden>تشغيل الفيديو</button>
+ <button id="viewProductVideo" class="chip clickable" type="button" onclick="setProductImage(currentProduct.images.length);playProductGalleryVideo()" hidden>تشغيل الفيديو</button>
 </div>
 
 </div>
@@ -6112,8 +6123,18 @@ if(!el)
 return;
 
 
-const threshold=
-40;
+const threshold=40;
+let suppressClickUntil=0;
+el.addEventListener("click",event=>{
+ if(performance.now()<suppressClickUntil){event.preventDefault();event.stopImmediatePropagation();}
+},true);
+el.addEventListener("keydown",event=>{
+ if(event.target.id==="detailGalleryVideo")return;
+ if(event.key==="ArrowRight"||event.key==="ArrowLeft"){
+  event.preventDefault();
+  changeProductImage(event.key==="ArrowLeft"?1:-1);
+ }
+});
 
 
 let lastTapTime=
@@ -6161,6 +6182,12 @@ e=>{
 
 try{
 
+if(e.target.closest("video"))return;
+if(e.target.closest("#detailVideoPoster")) {
+ gestureMode=e.touches.length===1?"swipe":null;
+ startX=e.touches[0]?.clientX||0;
+ return;
+}
 if(
 e.touches.length===2
 ){
@@ -6324,6 +6351,7 @@ if(
 Math.abs(diff)>threshold
 ){
 
+suppressClickUntil=performance.now()+300;
 if(diff<0)
 changeProductImage(1);
 else
@@ -6387,11 +6415,11 @@ zoomState.scale>1.02
 
 el.addEventListener(
 "dblclick",
-()=>{
+event=>{
 
 try{
 
-toggleZoom();
+if(event.target.id==="detailImage")toggleZoom();
 
 }catch(err){}
 
@@ -6405,7 +6433,8 @@ e=>{
 
 try{
 
-e.preventDefault();
+if(e.target.closest("video"))return;
+if(e.target.id==="detailImage")e.preventDefault();
 
 
 if(
@@ -6473,6 +6502,7 @@ if(
 Math.abs(diff)>threshold
 ){
 
+suppressClickUntil=performance.now()+300;
 if(diff<0)
 changeProductImage(1);
 else
@@ -7361,7 +7391,7 @@ async function setupProducts(){
 products=staticViewProducts;
 renderProducts();
 
-await refreshSupabaseProducts();
+await Promise.all([refreshSupabaseProducts(),refreshStoreReels()]);
 refreshBestSellers();
 
 /* Keep the customer catalogue synced with Admin/Supabase while the page
@@ -7369,6 +7399,7 @@ refreshBestSellers();
 if(!window.__espozaProductRefreshTimer){
 const refreshStorefrontData=()=>{
 refreshSupabaseProducts();
+refreshStoreReels();
 if(typeof loadAdminStoreData==="function"){
 loadAdminStoreData().catch(error=>console.warn("Store content refresh failed:",error));
 }
@@ -9094,6 +9125,7 @@ revealObserver.observe(el)
 
 function openProduct(id){
 
+stopProductGalleryVideo();
 currentProduct=
 products.find(
 p=>
@@ -9259,6 +9291,18 @@ function renderProductEditorial(product){
 
 let storePresentation;
 let storePolicyOverrides;
+let publishedReels=[];
+
+async function refreshStoreReels(){
+ try{
+  const {data,error}=await getCustomerSupabase().from("store_reels")
+   .select("id,object_path,titles,poster_url").eq("visible",true).is("archived_at",null)
+   .order("sort_order").order("updated_at",{ascending:false}).order("id");
+  if(error)throw error;
+  publishedReels=data||[];
+  renderStorePresentation();
+ }catch(error){console.warn("Store reels unavailable:",error);}
+}
 
 function renderStorePresentation(){
  const settings=storePresentation||{};
@@ -9266,49 +9310,106 @@ function renderStorePresentation(){
  const announcement=$("storeAnnouncement");
  announcement.hidden=!message;
  announcement.textContent=message||"";
- const videos=products.filter(product=>product.video&&(product.video.poster_url||product.images?.[0]?.url))
-  .sort((first,second)=>(first.video.sort_order||0)-(second.video.sort_order||0));
- const featured=videos.find(product=>product.dbId===settings.heroVideo);
+ const featured=products.find(product=>product.video&&product.dbId===settings.heroVideo);
  const hero=$("storeFeatureVideo");
  hero.hidden=!featured;
  hero.replaceChildren();
- if(featured)hero.append(presentationVideoPoster(featured));
+ if(featured){
+  const title=featured.video.titles?.[lang]||productDisplayName(featured);
+  hero.append(presentationVideoPoster(featured.video,title,featured.images[0]?.url,()=>{
+   openProduct(featured.id);
+   openStoreVideo(featured.video,title,featured.images[0]?.url);
+  }));
+ }
  const reels=$("storeReels");
- reels.hidden=!settings.reelsEnabled||!videos.length;
- $("storeReelsTitle").textContent=lang==="en"?"Short videos":lang==="he"?"סרטונים קצרים":"فيديوهات قصيرة";
- $("storeReelPosters").replaceChildren(...(reels.hidden?[]:videos.slice(0,12).map(presentationVideoPoster)));
+ const heading=lang==="en"?"Reels":lang==="he"?"רילס":"الريلز";
+ const nav=$("storeNavReels");
+ reels.hidden=settings.reelsEnabled===false||!publishedReels.length;
+ nav.hidden=reels.hidden;
+ nav.textContent=heading;
+ $("storeReelsTitle").textContent=heading;
+ $("storeReelPosters").replaceChildren(...(reels.hidden?[]:publishedReels.map(reel=>{
+  const title=reel.titles?.[lang]||reel.titles?.ar||reel.titles?.en||reel.titles?.he||heading;
+  return presentationVideoPoster(reel,title,"icons/espoza-app-512.png",()=>openStoreVideo(reel,title));
+ })));
 }
 
-function presentationVideoPoster(product){
+function storeVideoUrl(record){
+ return getCustomerSupabase().storage.from("product-videos").getPublicUrl(record.object_path).data.publicUrl;
+}
+
+function presentationVideoPoster(record,title,fallbackImage,open){
  const button=document.createElement("button");
  button.type="button";
  button.className="video-poster";
  const image=document.createElement("img");
  image.loading="lazy";
+ image.decoding="async";
  image.alt="";
- image.src=metadataImageUrl(product.video.poster_url)||product.images[0]?.url||PLACEHOLDER;
+ image.src=metadataImageUrl(record.poster_url)||fallbackImage||PLACEHOLDER;
  const label=document.createElement("span");
- label.textContent="▶ "+(product.video.titles?.[lang]||productDisplayName(product));
+ label.textContent="▶ "+title;
  button.append(image,label);
- button.addEventListener("click",()=>{
-  openProduct(product.id);
-  showProductVideo();
- });
+ button.addEventListener("click",open);
  return button;
 }
 
-function showProductVideo(){
- if(!currentProduct?.video)return;
+function openStoreVideo(record,title,fallbackImage){
  const video=$("storeProductVideo");
- const source=getCustomerSupabase().storage.from("product-videos").getPublicUrl(currentProduct.video.object_path).data.publicUrl;
- $("storeVideoTitle").textContent=currentProduct.video.titles?.[lang]||PRODUCT_DETAIL_LABELS[lang].video;
+ $("storeVideoTitle").textContent=title;
  $("storeVideoClose").textContent=trackingText().close;
- video.poster=metadataImageUrl(currentProduct.video.poster_url)||currentProduct.images[0]?.url||"";
- video.src=source;
+ video.poster=metadataImageUrl(record.poster_url)||fallbackImage||"";
+ video.src=storeVideoUrl(record);
  $("storeVideoDialog").showModal();
+ video.play().catch(()=>{});
+}
+
+function stopProductGalleryVideo(){
+ const video=$("detailGalleryVideo");
+ video.hidden=true;
+ if(!video.hasAttribute("src"))return;
+ video.pause();
+ video.removeAttribute("src");
+ video.load();
+}
+
+function playProductGalleryVideo(){
+ if(!currentProduct?.video||currentImageIndex!==currentProduct.images.length)return;
+ const video=$("detailGalleryVideo");
+ const poster=$("detailVideoPoster");
+ video.src=storeVideoUrl(currentProduct.video);
+ video.hidden=false;
+ poster.hidden=true;
+ video.play().catch(()=>{});
+}
+
+function renderProductGallery(){
+ const product=currentProduct;
+ const videoIndex=product.images.length;
+ const isVideo=!!product.video&&currentImageIndex===videoIndex;
+ const image=$("detailImage");
+ const poster=$("detailVideoPoster");
+ image.hidden=isVideo;
+ poster.hidden=!isVideo||!$("detailGalleryVideo").hidden;
+ if(isVideo){
+  const url=metadataImageUrl(product.video.poster_url)||product.images[0]?.url;
+  poster.style.backgroundImage=url?'url('+JSON.stringify(url)+')':"";
+  poster.firstElementChild.textContent="▶ "+PRODUCT_DETAIL_LABELS[lang].openVideo;
+ }else{
+  stopProductGalleryVideo();
+  const picture=product.images[currentImageIndex]||product.images[0];
+  image.src=picture?.url||PLACEHOLDER;
+  image.alt=productDisplayName(product);
+ }
+ const photos=product.images.map((image,index)=>`<img class="thumb ${index===currentImageIndex?"active":""}"
+  src="${esc(image.url)}" alt="" onclick="setProductImage(${index})" onerror="this.src='${PLACEHOLDER}'">`);
+ if(product.video)photos.push(`<button type="button" class="thumb video-thumb ${isVideo?"active":""}"
+  aria-label="${esc(PRODUCT_DETAIL_LABELS[lang].video)}" onclick="setProductImage(${videoIndex})">▶</button>`);
+ $("detailThumbs").innerHTML=photos.length>1?photos.join(""):"";
 }
 
 function metadataImageUrl(value){
+ if(typeof value!=="string"||!value.trim())return "";
  try{
   const url=new URL(value,location.href);
   return ["https:","http:"].includes(url.protocol)?url.href:"";
@@ -9350,27 +9451,7 @@ resetZoom();
 renderProductEditorial(currentProduct);
 updateProductMetadata(currentProduct);
 
-const image=
-currentProduct.images[
-currentImageIndex
-]
-
-||
-
-currentProduct.images[0];
-
-
-$("detailImage")
-.src=
-image?.url
-||
-PLACEHOLDER;
-
-
-$("detailImage")
-.alt=
-productDisplayName(currentProduct);
-
+renderProductGallery();
 
 $("detailName")
 .textContent=
@@ -9401,37 +9482,6 @@ $("detailDescription")
 (lang==="he" ? (currentProduct.description_he || t().desc) : lang==="en" ? (currentProduct.description_en || t().desc) : (currentProduct.description || t().desc))
 ||
 t().desc;
-
-
-$("detailThumbs")
-.innerHTML=
-
-currentProduct.images.length>1
-
-?
-
-currentProduct.images
-.map(
-(img,i)=>
-`
-<img
-class="thumb ${
-i===currentImageIndex
-?
-"active"
-:
-""
-}"
-src="${esc(img.url)}"
-onclick="setProductImage(${i})"
-onerror="this.src='${PLACEHOLDER}'">
-`
-)
-.join("")
-
-:
-
-"";
 
 
 $("colorSection")
@@ -9539,76 +9589,20 @@ document.body.style.overflow="hidden";
 }
 
 function setProductImage(index){
-
-if(
-!currentProduct
-||
-index<0
-||
-index>=currentProduct.images.length
-)
-return;
-
-
-currentImageIndex=
-index;
-
-
-const linkedColor=
-currentProduct.images[index]?.color;
-
-
-if(
-linkedColor
-)
-currentColor=
-linkedColor;
-
-
-refreshProductModal();
-
+ if(!currentProduct)return;
+ const mediaCount=currentProduct.images.length+(currentProduct.video?1:0);
+ if(index<0||index>=mediaCount)return;
+ currentImageIndex=index;
+ const linkedColor=currentProduct.images[index]?.color;
+ if(linkedColor)currentColor=linkedColor;
+ refreshProductModal();
 }
-
 
 function changeProductImage(delta){
-
-if(
-!currentProduct
-||
-!currentProduct.images.length
-)
-return;
-
-
-currentImageIndex=
-(
-currentImageIndex
-+
-delta
-+
-currentProduct.images.length
-)
-%
-currentProduct.images.length;
-
-
-const linkedColor=
-currentProduct.images[
-currentImageIndex
-]?.color;
-
-
-if(
-linkedColor
-)
-currentColor=
-linkedColor;
-
-
-refreshProductModal();
-
+ if(!currentProduct)return;
+ const mediaCount=currentProduct.images.length+(currentProduct.video?1:0);
+ if(mediaCount>1)setProductImage((currentImageIndex+delta+mediaCount)%mediaCount);
 }
-
 
 function selectColor(color){
 if(!productColorAvailable(currentProduct,color))return;
@@ -11186,6 +11180,7 @@ return;
 }
 
 if(id==="productModal"){
+ stopProductGalleryVideo();
  currentProduct=null;
  updateProductMetadata(null);
 }
@@ -11732,6 +11727,7 @@ function setupEvents(){
   if(tab)selectMobileTab(tab.dataset.storeTab,tab);
  });
  $("stockWaitlistForm").addEventListener("submit",submitStockWaitlist);
+ $("detailVideoPoster").addEventListener("click",playProductGalleryVideo);
  $("storeVideoDialog").addEventListener("close",()=>{
   const video=$("storeProductVideo");
   video.pause();

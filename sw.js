@@ -9,7 +9,7 @@ try {
 
 const CACHE_PREFIX = "espoza-shell-";
 const RELEASE = String(self.espozaRelease || "local");
-const CACHE_NAME = CACHE_PREFIX + "v27-" + RELEASE;
+const CACHE_NAME = CACHE_PREFIX + "v28-" + RELEASE;
 const releaseParameter = "espoza-release";
 const scope = new URL(self.registration.scope);
 const home = scope.href;
