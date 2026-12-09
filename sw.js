@@ -9,7 +9,7 @@ try {
 
 const CACHE_PREFIX = "espoza-shell-";
 const RELEASE = String(self.espozaRelease || "local");
-const CACHE_NAME = CACHE_PREFIX + "v29-" + RELEASE;
+const CACHE_NAME = CACHE_PREFIX + "v30-" + RELEASE;
 const releaseParameter = "espoza-release";
 const scope = new URL(self.registration.scope);
 const home = scope.href;
@@ -24,8 +24,8 @@ function previousShellCaches() {
 
 self.addEventListener("install", event => {
   const shellFiles = [
-    "./", "./espoza-app.js", "./storefront.css?v=10", "./customer-sidebar.js?v=10", "./customer-sidebar.css?v=6",
-    "./store-config.js?v=1", "./tracking-shared.js?v=3", "./slider-destination.js?v=1", "./catalog-previews.js?v=1",
+    "./", "./espoza-app.js", "./storefront.css?v=10", "./customer-sidebar.js?v=11", "./customer-sidebar.css?v=7",
+    "./storefront-reels.css?v=1", "./storefront-reels.js?v=1", "./storefront-motion.js?v=1", "./store-config.js?v=1", "./tracking-shared.js?v=3", "./slider-destination.js?v=1", "./catalog-previews.js?v=1",
     "./manifest.webmanifest", "./clothing-runway.css?v=1", "./clothing-runway.js?v=1", "./christmas-theme.css?v=1", "./seasons.js?v=1", "./seasons.css?v=1", "./images/eid-adha-banner.webp", "./elara.css?v=1", "./elara.js?v=1", "./icons/espoza-luxe-emblem.svg", "./icons/espoza-app-192.png"
   ];
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(

@@ -455,7 +455,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
         <div class="panel">
           <div class="panel-head">
             <div class="panel-title">أحدث الطلبات</div>
-            <button id="adminOrderNotifications" type="button" class="btn sm">تفعيل تنبيهات الطلبات</button>
+            <button id="adminOrderNotifications" type="button" class="btn sm">تفعيل إشعارات الإدارة</button>
             <button class="btn sm" onclick="goPage('orders')">عرض الكل</button>
           </div>
           <div class="table-wrap"><table>
@@ -1197,7 +1197,7 @@ Object.assign(ADMIN_I18N,{
 });
 
 Object.assign(ADMIN_I18N,{
- "تفعيل تنبيهات الطلبات":["Enable order notifications","הפעלת התראות הזמנה"],"إيقاف تنبيهات الطلبات":["Disable order notifications","כיבוי התראות הזמנה"],
+ "تفعيل إشعارات الإدارة":["Enable admin alerts","הפעלת התראות ניהול"],"إيقاف إشعارات الإدارة":["Disable admin alerts","כיבוי התראות ניהול"],
  "متصفحك لا يدعم تنبيهات الطلبات.":["This browser does not support order notifications.","הדפדפן אינו תומך בהתראות הזמנה."],
  "لم يُسمح بتنبيهات الطلبات.":["Notifications were not allowed.","לא ניתנה הרשאה להתראות."]
 });
@@ -1767,10 +1767,10 @@ function renderOrderNotificationButton(){
   if(!button)return;
   const enabled=orderNotificationsEnabled();
   button.textContent=adminLanguage==="en"
-    ?(enabled?"Disable order alerts":"Enable order alerts")
+    ?(enabled?"Disable admin alerts":"Enable admin alerts")
     :adminLanguage==="he"
-      ?(enabled?"כיבוי התראות הזמנות":"הפעלת התראות הזמנות")
-      :(enabled?"إيقاف تنبيهات الطلبات":"تفعيل تنبيهات الطلبات");
+      ?(enabled?"כיבוי התראות ניהול":"הפעלת התראות ניהול")
+      :(enabled?"إيقاف إشعارات الإدارة":"تفعيل إشعارات الإدارة");
 }
 
 function pushBase64ToBytes(value){
@@ -1887,14 +1887,14 @@ $("adminOrderNotifications").addEventListener("click",async()=>{
   try{
     if(orderNotificationsEnabled()){
       await disableAdminPush();
-      toast("تم إيقاف إشعارات الطلبات.");
+      toast("تم إيقاف إشعارات الإدارة.");
     }else{
       await enableAdminPush();
-      toast("تم تفعيل إشعارات الطلبات على هذا الجهاز.","ok");
+      toast("تم تفعيل إشعارات الإدارة على هذا الجهاز.","ok");
     }
   }catch(error){
     console.error("Admin push setup failed:",error);
-    toast(error.message||"تعذّر تفعيل إشعارات الطلبات.","err");
+    toast(error.message||"تعذّر تفعيل إشعارات الإدارة.","err");
   }finally{
     button.disabled=false;
     renderOrderNotificationButton();
@@ -3176,7 +3176,8 @@ async function loadAdminVideos(){
       const title=video.titles?.[adminLanguage]||video.titles?.ar||video.titles?.en||video.titles?.he||"—";
       const statusLabel=video.archived_at?"مؤرشف":video.visible?"منشور":"مخفي";
       return `<tr><td>${esc(location)}</td><td>${esc(title)}</td><td>${video.sort_order}</td>
-        <td>${statusLabel}</td><td><button class="btn sm" type="button" data-edit-video="${esc(id)}" data-video-destination="${destination}">عرض وتعديل</button></td></tr>`;
+        <td>${statusLabel}</td><td><button class="btn sm" type="button" data-edit-video="${esc(id)}" data-video-destination="${destination}">عرض وتعديل</button>
+        ${destination==="reel"?`<button class="btn sm" type="button" data-comments-reel="${esc(id)}">التعليقات</button>`:""}</td></tr>`;
     }).join("");
     status.textContent=entries.length?"":"لا توجد فيديوهات بعد.";
   }catch(error){status.textContent=friendlyError(error);}
@@ -3191,9 +3192,45 @@ $("editVideoProduct").addEventListener("click",()=>{
 });
 $("refreshVideoList").addEventListener("click",loadAdminVideos);
 $("videoListBody").addEventListener("click",event=>{
+  const comments=event.target.closest("[data-comments-reel]");
+  if(comments){openReelCommentModeration(comments.dataset.commentsReel);return;}
   const button=event.target.closest("[data-edit-video]");
   if(button)openVideoEditor(button.dataset.videoDestination,button.dataset.editVideo);
 });
+
+async function openReelCommentModeration(id){
+  openSimpleModal("تعليقات الريلز",`<div id="reelModeration">
+    <p id="reelModerationStatus" role="status">جارٍ التحميل…</p><ul id="reelModerationRows"></ul>
+  </div>`);
+  const panel=$("reelModeration");
+  const list=panel.querySelector("ul");
+  const status=panel.querySelector("[role=status]");
+  const load=async()=>{
+    try{
+      await requireAdminSession();
+      const {data,error}=await sb.rpc("espoza_admin_reel_comments",{p_reel_id:id});
+      if(error)throw error;
+      if(!panel.isConnected)return;
+      list.innerHTML=(data||[]).map(row=>`<li><strong dir="auto">${esc(row.display_name||"عضوة إسبوزا")}</strong>
+        <span> · ${esc(fmtDate(row.created_at))}</span><p dir="auto">${esc(row.message)}</p>
+        <button class="btn sm" type="button" data-comment-id="${esc(row.id)}" data-hide="${!row.hidden_at}">${row.hidden_at?"إظهار":"إخفاء"}</button></li>`).join("");
+      status.textContent=data?.length?"":"لا توجد تعليقات لهذا الريل.";
+    }catch(error){if(panel.isConnected)status.textContent=friendlyError(error);}
+  };
+  panel.addEventListener("click",async event=>{
+    const button=event.target.closest("[data-comment-id]");
+    if(!button||button.disabled)return;
+    button.disabled=true;
+    try{
+      await requireAdminSession();
+      const {error}=await sb.rpc("espoza_moderate_reel_comment",{p_id:button.dataset.commentId,p_hide:button.dataset.hide==="true"});
+      if(error)throw error;
+      await load();
+    }catch(error){if(panel.isConnected)status.textContent=friendlyError(error);}
+    finally{button.disabled=false;}
+  });
+  await load();
+}
 
 function openProductVideo(productId){
   return openVideoEditor("product",productId);
@@ -4386,7 +4423,16 @@ sb.auth.onAuthStateChange(async(event,session)=>{
  if(!session){clearAdminTabMfaVerified();adminAuthSession=null;knownOrderIds=null;stopOrderNotifications();clearAdminActivity();clearCommerceReport();if(!$("adminRecoveryPanel").hidden)return;showAdminLogin();showAuthGate("");}
 });
 async function openRequestedAdminOrder(){
-  const id=new URLSearchParams(location.hash.slice(1)).get("order");
+  const route=new URLSearchParams(location.hash.slice(1));
+  const id=route.get("order");
+  const page=route.get("page");
+  if(adminAuthSession&&!id&&page&&Object.hasOwn(PAGE_META,page)){
+    goPage(page);
+    const url=new URL(location.href);
+    url.hash="";
+    history.replaceState(history.state,"",url);
+    return;
+  }
   if(!adminAuthSession||!id||!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id))return;
   try{
     await loadOrders();

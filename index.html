@@ -3409,7 +3409,8 @@ footer{
   #menuBtn{min-width:34px;padding:7px 9px!important}
 }
 </style>
-<link rel="stylesheet" href="./customer-sidebar.css?v=6">
+<link rel="stylesheet" href="./customer-sidebar.css?v=7">
+<link rel="stylesheet" href="./storefront-reels.css?v=1">
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <style id="espoza-customer-reviews">
 .customer-reviews-section{padding-top:8px!important;padding-bottom:42px!important}
@@ -3735,6 +3736,7 @@ rel="noopener">
     <div class="store-carousel-controls" id="storeCarouselControls" hidden>
       <button id="storeSlidePrev" type="button" onclick="moveSlide(-1)" aria-label="الصورة السابقة"><span aria-hidden="true">‹</span></button>
       <span id="storeSlideCount" dir="ltr"></span>
+      <button id="storeSlidePause" type="button" aria-label="إيقاف الحركة التلقائية">⏸</button>
       <button id="storeSlideNext" type="button" onclick="moveSlide(1)" aria-label="الصورة التالية"><span aria-hidden="true">›</span></button>
     </div>
   </div>
@@ -3977,6 +3979,7 @@ id="feedback">
 
 <div class="feedback-gallery-nav" id="feedbackGalleryNav" hidden>
   <button type="button" id="feedbackPrevious" aria-controls="feedbackShowcase" aria-label="الصور السابقة"><span aria-hidden="true">‹</span></button>
+  <button type="button" id="feedbackPause" aria-label="إيقاف الحركة التلقائية">⏸</button>
   <button type="button" id="feedbackNext" aria-controls="feedbackShowcase" aria-label="الصور التالية"><span aria-hidden="true">›</span></button>
 </div>
 <p id="feedbackEmpty" hidden>لا توجد صور آراء منشورة حاليًا.</p>
@@ -4283,6 +4286,28 @@ onclick="changeQty(1)">
  <h2 id="storeVideoTitle"></h2>
  <video id="storeProductVideo" controls playsinline preload="none"></video>
  <div class="receipt-actions"><button id="storeVideoClose" type="button" onclick="$('storeVideoDialog').close()"></button></div>
+</dialog>
+<dialog id="reelViewer" aria-labelledby="reelViewerTitle">
+ <div class="reel-head"><h2 id="reelViewerTitle">الريلز</h2><button id="reelClose" type="button" aria-label="إغلاق" autofocus>×</button></div>
+ <div class="reel-layout">
+  <div id="reelStage"><video id="reelViewerVideo" controls playsinline muted preload="none"></video></div>
+  <div class="reel-details">
+   <div class="reel-navigation">
+    <button id="reelPrev" type="button" aria-label="الفيديو السابق">↑</button><span id="reelCount" dir="ltr"></span>
+    <button id="reelNext" type="button" aria-label="الفيديو التالي">↓</button><button id="reelLike" type="button" aria-label="إعجاب" aria-pressed="false">♡</button>
+   </div>
+   <h3 id="reelTitle"></h3>
+   <h3 id="reelCommentTitle">التعليقات</h3>
+   <ul id="reelCommentList"></ul>
+   <p id="reelStatus" role="status"></p>
+   <button id="reelLogin" type="button" hidden>سجّلي الدخول للتفاعل</button>
+   <form id="reelCommentForm" hidden>
+    <textarea id="reelCommentInput" maxlength="500" rows="1" dir="auto" required></textarea>
+    <button type="submit" id="reelCommentSubmit">نشر</button>
+    <span id="reelIdentity"></span>
+   </form>
+  </div>
+ </div>
 </dialog>
 <div class="modal" id="sizeGuideModal">
   <div class="modal-box" style="width:min(680px,100%);padding:22px">
@@ -7941,8 +7966,9 @@ function updateSliderTransform(){
   slide.inert=!current;
   slide.setAttribute("aria-hidden",String(!current));
   const image=slide.querySelector("img[data-slide-url]");
-  if(current&&image&&!image.hasAttribute("src")){
-   image.fetchPriority=index===0?"high":"auto";
+  const next=track.children.length>1&&index===(sliderIndex+1)%track.children.length;
+  if((current||next)&&image&&!image.hasAttribute("src")){
+   image.fetchPriority=current?(index===0?"high":"auto"):"low";
    image.src=image.dataset.slideUrl;
   }
  });
@@ -8177,29 +8203,8 @@ function loadFeedbackPreview(image){
 
 function refreshFeedbackGalleryState(){
  const track=$("feedbackShowcaseTrack");
- track.querySelectorAll("[data-feedback-clone]").forEach(node=>node.remove());
- const originals=Array.from(track.children).filter(node=>!node.hasAttribute("data-feedback-clone"));
- const count=originals.length;
+ const count=track.children.length;
  track.dataset.realCount=String(count);
- track.dataset.looping=String(count>1);
- if(count>1){
-  const clones=originals.map(frame=>{
-   const clone=frame.cloneNode(true);
-   clone.dataset.feedbackClone="true";
-   clone.setAttribute("aria-hidden","true");
-   clone.tabIndex=-1;
-   clone.style.pointerEvents="none";
-   clone.querySelectorAll("img").forEach(img=>{
-    img.alt="";
-    img.loading="lazy";
-    const source=img.dataset.preview||img.getAttribute("src");
-    if(source)img.src=source;
-   });
-   clone.querySelectorAll("button,a,[tabindex]").forEach(item=>{item.tabIndex=-1;item.setAttribute("aria-hidden","true");});
-   return clone;
-  });
-  track.append(...clones);
- }
  $("feedbackShowcase").hidden=!count;
  $("feedbackCounterBox").hidden=!count;
  $("feedbackEmpty").hidden=!!count;
@@ -9343,7 +9348,10 @@ function renderStorePresentation(){
  $("storeReelsTitle").textContent=heading;
  $("storeReelPosters").replaceChildren(...(reels.hidden?[]:publishedReels.map(reel=>{
   const title=reel.titles?.[lang]||reel.titles?.ar||reel.titles?.en||reel.titles?.he||heading;
-  return presentationVideoPoster(reel,title,"icons/espoza-app-512.png",()=>openStoreVideo(reel,title));
+  return presentationVideoPoster(reel,title,"icons/espoza-app-512.png",()=>{
+   if(window.EspozaReels)window.EspozaReels.open(publishedReels,reel.id);
+   else openStoreVideo(reel,title);
+  });
  })));
 }
 
@@ -12371,7 +12379,9 @@ const splashHideTimer=setTimeout(()=>{const s=document.getElementById("espozaSpl
 })();
 </script>
 <script src="./espoza-app.js" defer></script>
-<script src="./customer-sidebar.js?v=10" defer></script>
+<script src="./customer-sidebar.js?v=11" defer></script>
+<script src="./storefront-reels.js?v=1" defer></script>
+<script src="./storefront-motion.js?v=1" defer></script>
 
 <script id="espoza-turnstile-client">
 (function(){

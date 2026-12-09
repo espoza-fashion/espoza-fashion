@@ -1,4 +1,4 @@
-const CACHE_NAME = "espoza-admin-shell-v4";
+const CACHE_NAME = "espoza-admin-shell-v5";
 
 self.addEventListener("install", event => {
   self.skipWaiting();
@@ -27,15 +27,16 @@ self.addEventListener("push", event => {
   } catch (_) {
     payload = { body: event.data ? event.data.text() : "" };
   }
+  const category = payload.kind === "admin-activity" ? "admin-activity" : "order";
   const title = payload.title || "Espoza Fashion · طلب جديد";
   const icon = new URL("icons/admin-emblem.svg", self.registration.scope).href;
   const options = {
     body: payload.body || "وصلك طلب جديد إلى المتجر.",
     icon,
     badge: icon,
-    tag: payload.orderId ? "espoza-order-" + payload.orderId : "espoza-admin-order",
+    tag: ["espoza", category, payload.orderId || payload.page || "notice"].join("-"),
     renotify: true,
-    data: { orderId: payload.orderId || null }
+    data: { orderId: payload.orderId || null, page: payload.page || null }
   };
   event.waitUntil(self.registration.showNotification(title, options));
 });
@@ -45,13 +46,16 @@ self.addEventListener("notificationclick", event=>{
   event.waitUntil((async()=>{
     const adminUrl=new URL(self.registration.scope);
     const orderId=event.notification.data?.orderId;
+    const page=event.notification.data?.page;
     if(typeof orderId==="string"&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(orderId)){
       adminUrl.hash=new URLSearchParams({order:orderId}).toString();
+    }else if(typeof page==="string"&&/^[a-z]+$/.test(page)){
+      adminUrl.hash=new URLSearchParams({page}).toString();
     }
     const windows=await self.clients.matchAll({type:"window",includeUncontrolled:true});
     const existing=windows.find(client=>client.url.startsWith(self.registration.scope));
     if(existing){
-      const target=orderId?await existing.navigate(adminUrl.href):existing;
+      const target=adminUrl.hash?await existing.navigate(adminUrl.href):existing;
       if(target){await target.focus();return;}
     }
     await self.clients.openWindow(adminUrl.href);

@@ -17,7 +17,6 @@
       </div>
       <nav class="esp-side-body" aria-labelledby="sideMenuTitle">
         <h2 id="sideMenuTitle"></h2>
-        <div class="esp-side-destinations"></div>
         <div class="esp-side-primary"></div>
         <section class="esp-side-catalog" aria-labelledby="sideCatalogTitle">
           <div class="esp-side-section-top"><h3 id="sideCatalogTitle"></h3><button class="esp-side-all" type="button"></button></div>
@@ -65,7 +64,7 @@
 
   function renderMenu() {
     $("sideMenuTitle").textContent = text("القائمة", "Menu", "תפריט");
-    $("sideCatalogTitle").textContent = text("التشكيلة", "Collections", "קולקציות");
+    $("sideCatalogTitle").textContent = text("الأقسام", "Categories", "קטגוריות");
     $("sideServiceTitle").textContent = text("خدمة الزبائن", "Customer care", "שירות לקוחות");
     $("sideLanguageTitle").textContent = text("اللغة", "Language", "שפה");
     closeButton.setAttribute("aria-label", text("إغلاق القائمة", "Close menu", "סגירת התפריט"));
@@ -76,54 +75,62 @@
     for (const button of panel.querySelectorAll("[data-language]")) {
       button.setAttribute("aria-pressed", String(button.dataset.language === document.documentElement.lang));
     }
-    panel.querySelector(".esp-side-destinations").replaceChildren(
-      actionButton("esp-side-destination",text("الرئيسية","Home","בית"),()=>window.goStoreHome()),
-      actionButton("esp-side-destination",text("جميع المنتجات","All products","כל המוצרים"),()=>window.goCategory("all-products")),
-      actionButton("esp-side-destination",text("وصل حديثًا","New arrivals","חדש בחנות"),()=>window.goCategory("latest"))
-    );
-
     const account = actionButton(
       "esp-side-primary-account",
       text("حسابي", "My account", "החשבון שלי"),
       () => window.openCustomerAccount(),
       typeof customerProfile !== "undefined" && customerProfile
-        ? text("عرض بيانات الحساب", "View account details", "הצגת פרטי החשבון")
+        ? text("طلباتي وبياناتي", "Orders and profile", "הזמנות ופרופיל")
         : text("الدخول أو إنشاء حساب", "Sign in or create an account", "התחברות או יצירת חשבון")
     );
     const tracking = actionButton(
       "esp-side-primary-track",
-      text("تتبّع طلبي", "Track my order", "מעקב אחר ההזמנה"),
+      text("تتبّع الطلب", "Track order", "מעקב אחר ההזמנה"),
       () => window.openTrackingPage(),
-      text("عرض آخر تحديث للطلب", "See the latest status", "הצגת עדכון ההזמנה האחרון")
+      text("معرفة أين وصل طلبك", "See where your order is", "בדקי היכן ההזמנה")
     );
+    const truck = document.createElement("span");
+    truck.className = "esp-side-truck";
+    truck.setAttribute("aria-hidden","true");
+    truck.append(document.createElement("i"));
+    tracking.prepend(truck);
     panel.querySelector(".esp-side-primary").replaceChildren(account, tracking);
 
     const categories = typeof getShopCategories === "function" ? getShopCategories() : new Map();
-    panel.querySelector(".esp-side-categories").replaceChildren(
-      ...Array.from(categories).filter(([slug])=>products.some(product=>matchesShopCategory(product,slug))).map(([slug, name]) => {
-        const card = actionButton("esp-side-category", name, () => window.goCategory(slug));
-        card.dataset.category = slug;
-        card.setAttribute("aria-current", String(active === slug));
-        const source = getShopCategoryImage(slug);
-        if (source) {
-          const image = document.createElement("img");
-          image.src = source;
-          image.alt = "";
-          image.loading = "lazy";
-          image.decoding = "async";
-          image.addEventListener("error", () => image.remove(), {once: true});
-          card.prepend(image);
-        }
-        const label = document.createElement("span");
-        label.textContent = name;
-        card.lastChild.replaceWith(label);
-        return card;
-      })
-    );
+    const featured = new Map([
+      ["dresses",text("الفساتين","Dresses","שמלות")],
+      ["sets",text("الأطقم","Sets","חליפות")],
+      ["offers",text("العروضات","Offers","מבצעים")]
+    ]);
+    for (const [slug,name] of categories) {
+      if (!featured.has(slug) && products.some(product=>matchesShopCategory(product,slug))) featured.set(slug,name);
+    }
+    panel.querySelector(".esp-side-categories").replaceChildren(...Array.from(featured,([slug,name])=>{
+      const card=actionButton("esp-side-category",name,()=>window.goCategory(slug));
+      card.dataset.category=slug;
+      card.setAttribute("aria-current",String(active===slug));
+      const source=getShopCategoryImage(slug);
+      if(source){
+        const image=document.createElement("img");
+        image.src=source;
+        image.alt="";
+        image.loading="lazy";
+        image.decoding="async";
+        image.addEventListener("error",()=>image.remove(),{once:true});
+        card.prepend(image);
+      }
+      const label=document.createElement("span");
+      label.textContent=name;
+      card.lastChild.replaceWith(label);
+      return card;
+    }));
 
     const services = panel.querySelector(".esp-side-services");
     const service = (name, action) => actionButton("esp-side-service", name, action);
     services.replaceChildren(
+      service(text("الرئيسية", "Home", "בית"), () => window.goStoreHome()),
+      service(text("جميع المنتجات", "All products", "כל המוצרים"), () => window.goCategory("all-products")),
+      service(text("وصل حديثًا", "New arrivals", "חדש בחנות"), () => window.goCategory("latest")),
       service(text("سلة التسوق", "Shopping bag", "סל הקניות"), () => window.openCartModal()),
       service(text("المفضلة", "Wishlist", "מועדפים"), () => window.scrollToWishlist()),
       service(text("اختيار المقاس حسب الوزن", "Find a size by weight", "בחירת מידה לפי משקל"), () => window.openWeightGuide()),
@@ -137,6 +144,12 @@
         $("analyticsDecline").focus();
       })
     );
+    if (!document.getElementById("storeReels")?.hidden) {
+      services.prepend(service(text("الريلز", "Reels", "רילס"), () => {
+        if (document.body.dataset.storeView==="collection") window.goStoreHome({scroll:false});
+        window.smoothToSection("storeReels");
+      }));
+    }
     const whatsAppUrl = $("whatsappHeader")?.getAttribute("href");
     if (whatsAppUrl && whatsAppUrl !== "#") {
       const link = document.createElement("a");

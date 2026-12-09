@@ -1,0 +1,42 @@
+#storeSlidePause,#feedbackPause{font:700 15px/1 system-ui;min-width:42px;min-height:42px;padding:6px;border:1px solid #b48c76;border-radius:50%;color:#622b43;background:#fff9f4;cursor:pointer}
+body.espoza-editorial.espoza-christmas #storeCarouselControls:not([hidden]),
+body.espoza-editorial.espoza-christmas #feedbackGalleryNav:not([hidden]){display:flex!important}
+body #feedbackShowcase:not([hidden]){direction:ltr;overflow-x:auto!important;overflow-y:hidden;touch-action:pan-x pan-y!important;scrollbar-width:thin;mask-image:none!important;-webkit-mask-image:none!important}
+body #feedbackShowcaseTrack{animation:none!important;transform:none!important;will-change:auto}
+#hero{touch-action:pan-y}
+@media(prefers-reduced-motion:reduce){#slidesTrack{transition:none!important}}
+
+#reelViewer{
+  width:min(910px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);
+  border:1px solid #d5b395;border-radius:19px;padding:0;background:#fff9f4;color:#431321;
+  box-shadow:0 18px 55px #20101675;overflow:auto;
+}
+#reelViewer::backdrop{background:#210e1bd4}
+.reel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #d9baad;padding:8px 16px}
+.reel-head h2{font-size:1.15rem;margin:0}
+#reelClose{font:700 24px/1 system-ui}
+.reel-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(225px,.85fr)}
+#reelStage{min-width:0;background:#25121c;display:grid;place-items:center;touch-action:pan-x}
+#reelViewerVideo{display:block;width:100%;height:min(67dvh,650px);background:#180d15;object-fit:contain}
+.reel-details{min-width:0;display:flex;flex-direction:column;padding:12px 15px;gap:10px}
+.reel-navigation{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.reel-action,#reelViewer button{min-height:42px;min-width:42px;border:1px solid #bd978e;border-radius:11px;background:#fffaf6;color:#5b2138;padding:5px 10px;font-weight:700;cursor:pointer}
+#reelViewer button[disabled]{cursor:default;opacity:.45}
+#reelViewer button:focus-visible{outline:2px solid #81364b;outline-offset:2px}
+#reelLike[aria-pressed="true"]{color:#9b193d;background:#fae6ea}
+#reelTitle,#reelCommentTitle{font-size:1rem;margin:0;overflow-wrap:anywhere}
+#reelStatus{margin:0;min-height:1.3em;color:#74455b;font-size:.9rem}
+#reelCommentList{list-style:none;padding:0;margin:0;overflow:auto;max-block-size:min(34dvh,290px);overscroll-behavior:contain}
+#reelCommentList li{padding:8px 2px;border-bottom:1px solid #ead6ca;overflow-wrap:anywhere}
+#reelCommentList li p{margin:3px 0;color:#562939;white-space:pre-wrap}
+#reelCommentList .reel-comment-remove{padding:0 6px;min-height:32px;background:transparent;border:0;font-size:.8rem}
+#reelCommentForm:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:start}
+#reelCommentForm textarea{min-height:44px;max-width:100%;padding:9px;border:1px solid #be978e;border-radius:10px;background:#fff;color:#431321;resize:vertical}
+#reelIdentity{grid-column:1/-1;font-size:.76rem}
+@media(max-width:660px){
+  #reelViewer{width:min(calc(100vw - 10px),470px);max-height:calc(100dvh - 12px);border-radius:14px}
+  .reel-head,.reel-details{padding:8px 12px}
+  .reel-layout{display:block}
+  #reelViewerVideo{height:min(54dvh,510px)}
+  #reelCommentList{max-block-size:22dvh}
+}

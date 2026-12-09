@@ -114,6 +114,32 @@ async function sameSecret(received: string, expected: string) {
   return diff === 0;
 }
 
+const activityPages: Record<string, { label: string; page: string }> = {
+  orders: { label: "الطلبات", page: "orders" },
+  order_checkout_details: { label: "تفاصيل التوصيل", page: "tracking" },
+  order_adjustments: { label: "المرتجعات والتبديلات", page: "orders" },
+  products: { label: "المنتجات", page: "products" },
+  product_images: { label: "صور المنتجات", page: "products" },
+  product_sizes: { label: "المقاسات", page: "products" },
+  product_colors: { label: "الألوان", page: "products" },
+  product_variant_inventory: { label: "المخزون", page: "products" },
+  product_categories: { label: "أقسام المنتجات", page: "categories" },
+  categories: { label: "الأقسام", page: "categories" },
+  product_videos: { label: "فيديوهات المنتجات", page: "videos" },
+  store_reels: { label: "الريلز", page: "videos" },
+  reel_comments: { label: "إدارة تعليقات الريلز", page: "videos" },
+  media_library: { label: "الوسائط", page: "media" },
+  sliders: { label: "السلايدر", page: "slider" },
+  feedback: { label: "صور آراء الزبائن", page: "feedback" },
+  customer_reviews: { label: "التقييمات", page: "feedback" },
+  delivery_areas: { label: "التوصيل", page: "delivery" },
+  coupons: { label: "العروض والكوبونات", page: "coupons" },
+  store_settings: { label: "إعدادات المتجر", page: "settings" },
+  site_sections: { label: "محتوى المتجر", page: "content" },
+  admin_crm_profiles: { label: "متابعة العميلات", page: "accounts" },
+};
+const orderIdPattern = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
 Deno.serve(async (request: Request) => {
   const origin = request.headers.get("Origin");
   const headers = new Headers(responseHeaders);
@@ -160,7 +186,7 @@ Deno.serve(async (request: Request) => {
     }
     const payload = {
       title: "Espoza Fashion · اختبار الإشعارات",
-      body: "تم الاتصال بنظام إشعارات الطلبات بنجاح.",
+      body: "إشعارات لوحة الإدارة مفعّلة على هذا الجهاز.",
     };
     // Older dashboard versions call the test without a device endpoint.
     const devices = (subscriptions || []).filter((subscription: Subscription) =>
@@ -179,16 +205,41 @@ Deno.serve(async (request: Request) => {
     return json({ ok: true, sent });
   }
 
-  if (body.type !== "new_order" || typeof body.order_id !== "string") return json({ error: "Unsupported action" }, 400);
+  if (body.type !== "new_order" && body.type !== "admin_activity") return json({ error: "Unsupported action" }, 400);
   const received = request.headers.get("X-Espoza-Push-Token") || "";
   const { data: expected, error: tokenError } = await db.rpc("espoza_admin_push_get_dispatch_token");
   if (tokenError || typeof expected !== "string" || !await sameSecret(received, expected)) {
     return json({ error: "Unauthorized" }, 401);
   }
 
-  const { data: order, error: orderError } = await db.from("orders")
-    .select("id").eq("id", body.order_id).maybeSingle();
-  if (orderError || !order) return json({ error: "Order not found" }, 404);
+  const orderId = typeof body.order_id === "string" && orderIdPattern.test(body.order_id)
+    ? body.order_id : undefined;
+  let payload: { title: string; body: string; orderId?: string; page?: string; kind: string };
+  if (body.type === "new_order") {
+    if (!orderId) return json({ error: "Invalid order" }, 400);
+    const { data: order, error: orderError } = await db.from("orders")
+      .select("id").eq("id", orderId).maybeSingle();
+    if (orderError || !order) return json({ error: "Order not found" }, 404);
+    payload = {
+      title: "Espoza Fashion · طلب جديد",
+      body: "وصلك طلب جديد. اضغط لعرضه في لوحة الإدارة.",
+      orderId: String(order.id),
+      kind: "new-order",
+    };
+  } else {
+    const table = body.table;
+    if (typeof table !== "string" || !Object.hasOwn(activityPages, table)) {
+      return json({ error: "Unknown admin activity" }, 400);
+    }
+    const { label, page } = activityPages[table];
+    payload = {
+      title: "Espoza Fashion · " + (body.status_changed === true ? "تغيّرت حالة طلب" : "تحديث في " + label),
+      body: "افتح لوحة الإدارة لعرض التفاصيل.",
+      orderId,
+      page,
+      kind: "admin-activity",
+    };
+  }
   const vapid = await pushCredentials();
   if (!vapid) {
     return json({ error: "Push signing key is not configured" }, 503);
@@ -196,11 +247,6 @@ Deno.serve(async (request: Request) => {
 
   const { data: subscriptions, error: subscriptionsError } = await db.rpc("espoza_admin_push_list_subscriptions");
   if (subscriptionsError) return json({ error: "Could not load subscriptions" }, 500);
-  const payload = {
-    title: "Espoza Fashion · طلب جديد",
-    body: "وصلك طلب جديد. اضغط لعرضه في لوحة الإدارة.",
-    orderId: String(order.id),
-  };
   const results = await Promise.all((subscriptions || []).map(async (device: unknown) => {
     const subscription = parseSubscription(device);
     return subscription ? deliverPush(subscription, payload, vapid, 3600) : "failed";
