@@ -33,8 +33,8 @@
     }
     function hold() { holdUntil=Date.now()+interval*1.5; }
     button.addEventListener("click",() => { playing=!playing;updateButton();later(); });
-    section.addEventListener("pointerenter",event => { if(event.pointerType==="mouse")hover=true; });
-    section.addEventListener("pointerleave",() => { hover=false; });
+    surface.addEventListener("pointerenter",event => { if(event.pointerType==="mouse")hover=true; });
+    surface.addEventListener("pointerleave",() => { hover=false; });
     surface.addEventListener("pointerdown",hold);
     surface.addEventListener("wheel",hold,{passive:true});
     if (swipe) {
