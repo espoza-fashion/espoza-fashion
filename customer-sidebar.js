@@ -56,7 +56,10 @@
     if (description) {
       const detail = document.createElement("small");
       detail.textContent = description;
-      button.append(detail);
+      const copy = document.createElement("span");
+      copy.textContent = label;
+      copy.append(detail);
+      button.replaceChildren(copy);
     }
     button.addEventListener("click", () => navigate(action));
     return button;
@@ -83,6 +86,10 @@
         ? text("طلباتي وبياناتي", "Orders and profile", "הזמנות ופרופיל")
         : text("الدخول أو إنشاء حساب", "Sign in or create an account", "התחברות או יצירת חשבון")
     );
+    const accountIcon = document.createElement("span");
+    accountIcon.className = "esp-side-account-icon";
+    accountIcon.setAttribute("aria-hidden", "true");
+    account.prepend(accountIcon);
     const tracking = actionButton(
       "esp-side-primary-track",
       text("تتبّع الطلب", "Track order", "מעקב אחר ההזמנה"),
@@ -106,23 +113,10 @@
       if (!featured.has(slug) && products.some(product=>matchesShopCategory(product,slug))) featured.set(slug,name);
     }
     panel.querySelector(".esp-side-categories").replaceChildren(...Array.from(featured,([slug,name])=>{
-      const card=actionButton("esp-side-category",name,()=>window.goCategory(slug));
-      card.dataset.category=slug;
-      card.setAttribute("aria-current",String(active===slug));
-      const source=getShopCategoryImage(slug);
-      if(source){
-        const image=document.createElement("img");
-        image.src=source;
-        image.alt="";
-        image.loading="lazy";
-        image.decoding="async";
-        image.addEventListener("error",()=>image.remove(),{once:true});
-        card.prepend(image);
-      }
-      const label=document.createElement("span");
-      label.textContent=name;
-      card.lastChild.replaceWith(label);
-      return card;
+      const link = actionButton("esp-side-category", name, () => window.goCategory(slug));
+      link.dataset.category = slug;
+      if (active === slug) link.setAttribute("aria-current", "page");
+      return link;
     }));
 
     const services = panel.querySelector(".esp-side-services");
