@@ -36,6 +36,52 @@
     };
   }
 
+  const openingCopy = {
+    ar:{base:"خيارك للتألق",skip:"تخطّي الافتتاحية"},
+    en:{base:"Your Style, Your Shine",skip:"Skip opening"},
+    he:{base:"הסגנון שלך, הזוהר שלך",skip:"דילוג על הפתיחה"},
+  };
+
+  function fillSnow(container,count) {
+    if (!container) return;
+    const flakes = Array.from({length:count},(_,i)=>{
+      const flake=document.createElement("i");
+      flake.style.setProperty("--flake-x",((i*37)%100)+"%");
+      flake.style.setProperty("--flake-delay",(-i*.79)+"s");
+      flake.style.setProperty("--flake-time",(9+i%7)+"s");
+      flake.style.setProperty("--flake-size",(3+i%4)+"px");
+      return flake;
+    });
+    container.replaceChildren(...flakes);
+  }
+
+  function renderOpening(active,template,locale,hasMotion) {
+    const opening=document.getElementById("espozaSplash");
+    if (!opening||opening.classList.contains("hide")) return;
+    opening.dataset.opening=active;
+    opening.toggleAttribute("data-opening-ornaments",template.ornaments);
+    opening.toggleAttribute("data-opening-background",!!template.background);
+    document.getElementById("splashTag").textContent=template.messages[locale]||openingCopy[locale].base;
+    document.getElementById("espozaSplashSkip").textContent=openingCopy[locale].skip;
+    fillSnow(document.getElementById("espozaOpeningSnow"),active==="christmas"&&hasMotion?28:0);
+  }
+
+  function closeOpening() {
+    const opening=document.getElementById("espozaSplash");
+    if (!opening) return;
+    opening.classList.add("hide");
+    document.getElementById("espozaOpeningSnow")?.replaceChildren();
+  }
+
+  function startOpening() {
+    const opening=document.getElementById("espozaSplash");
+    if (!opening||opening.classList.contains("hide")) return;
+    opening.addEventListener("keydown",event=>{
+      if(event.key==="Escape"){event.preventDefault();closeOpening();}
+    });
+    setTimeout(closeOpening,matchMedia("(prefers-reduced-motion: reduce)").matches?1250:2850);
+  }
+
   let lastRender;
   function apply(config, language) {
     const settings = normalize(config);
@@ -58,16 +104,9 @@
     const effects = document.getElementById("espozaSeasonEffects");
     banner.hidden = !template.messages[locale] && !template.background && !template.ornaments;
     heading.textContent = template.messages[locale];
-    effects.replaceChildren();
-    if (template.motion && active === "christmas" && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      for (let i=0;i<18;i++) {
-        const flake = document.createElement("i");
-        flake.style.setProperty("--flake-x",((i*37)%100)+"%");
-        flake.style.setProperty("--flake-delay",(-i*.79)+"s");
-        flake.style.setProperty("--flake-time",(9+i%7)+"s");
-        effects.append(flake);
-      }
-    }
+    const hasMotion=template.motion&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+    fillSnow(effects,active==="christmas"&&hasMotion?18:0);
+    renderOpening(active,template,locale,hasMotion);
   }
-  window.EspozaSeasons=Object.freeze({names,normalize,apply});
+  window.EspozaSeasons=Object.freeze({names,normalize,apply,startOpening,closeOpening});
 })();
