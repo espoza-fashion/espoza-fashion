@@ -82,4 +82,51 @@ select jsonb_build_object(
 );
 $$;
 
+create function private.save_season(p_template text,p_settings jsonb,p_activate boolean)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare
+  saved jsonb;
+  key_path text[];
+  next_value jsonb;
+begin
+  if auth.uid() is null or private.is_admin() is not true then raise exception using errcode='42501'; end if;
+  if p_template is null or p_template not in ('base','christmas','fitr','adha') then raise exception 'Unknown season'; end if;
+  if p_activate is true then
+    key_path:=array['active'];
+    next_value:=to_jsonb(p_template);
+  else
+    if jsonb_typeof(p_settings) is distinct from 'object' or octet_length(p_settings::text)>5000
+      or coalesce(p_settings->>'color','') !~ '^#[a-fA-F0-9]{6}$'
+      or jsonb_typeof(p_settings->'messages') is distinct from 'object'
+      or (coalesce(p_settings->>'background','')<>'' and coalesce(p_settings->>'background','') !~ '^https://')
+      or length(coalesce(p_settings->>'background',''))>1500
+      or jsonb_typeof(p_settings->'ornaments') is distinct from 'boolean'
+      or jsonb_typeof(p_settings->'motion') is distinct from 'boolean'
+    then raise exception 'Invalid season settings'; end if;
+    if exists (select 1 from jsonb_each(p_settings->'messages') t where t.key not in ('ar','en','he')
+        or jsonb_typeof(t.value)<>'string' or length(t.value #>> '{}')>100)
+    then raise exception 'Invalid season greeting'; end if;
+    key_path:=array['templates',p_template];
+    next_value:=jsonb_build_object('color',p_settings->'color','background',p_settings->'background',
+      'messages',p_settings->'messages','ornaments',p_settings->'ornaments','motion',p_settings->'motion');
+  end if;
+  insert into public.store_settings as s(key,value)
+  values('espoza_seasons',jsonb_set('{"active":"base","templates":{}}',key_path,next_value,true))
+  on conflict(key) do update set value=jsonb_set(
+    jsonb_build_object(
+      'active',coalesce(s.value->>'active','base'),
+      'templates',case when jsonb_typeof(s.value->'templates')='object' then s.value->'templates' else '{}'::jsonb end
+    ),key_path,next_value,true)
+  returning s.value into saved;
+  return saved;
+end;
+$$;
+
+create function public.espoza_save_season(p_template text,p_settings jsonb,p_activate boolean)
+returns jsonb language sql security invoker set search_path = ''
+return private.save_season(p_template,p_settings,p_activate);
+
+revoke all on function private.save_season(text,jsonb,boolean),public.espoza_save_season(text,jsonb,boolean) from public,anon,authenticated;
+grant execute on function private.save_season(text,jsonb,boolean),public.espoza_save_season(text,jsonb,boolean) to authenticated;
+
 notify pgrst,'reload schema';

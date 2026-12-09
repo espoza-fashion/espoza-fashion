@@ -193,16 +193,16 @@ async function loadSeasonSettings(){
   }catch(error){$("seasonStatus").textContent=friendlyError(error);}
   finally{lockSeasonEditor(!adminSeasonSettings);}
 }
-async function changeSeason(status,makeSettings){
+async function changeSeason(status,makeChange){
   if(!adminSeasonSettings||seasonBusy)return;
   seasonBusy=true;
   lockSeasonEditor(true);
   try{
     await requireAdminSession();
-    const settings=await makeSettings();
-    const {error}=await sb.from("store_settings").upsert({key:"espoza_seasons",value:settings},{onConflict:"key"});
+    const change=await makeChange();
+    const {data,error}=await sb.rpc("espoza_save_season",change);
     if(error)throw error;
-    adminSeasonSettings=settings;
+    adminSeasonSettings=EspozaSeasons.normalize(data);
     renderSeasonState();
     status.textContent="تم الحفظ.";
   }catch(error){status.textContent=friendlyError(error);}
@@ -264,7 +264,7 @@ function mountEspozaOperations(){
   form.elements.template.addEventListener("change",event=>renderSeasonEditor(event.target.value));
   $("seasonChoices").addEventListener("click",event=>{
     const active=event.target.closest("[data-season]")?.dataset.season;
-    if(active)changeSeason($("seasonStatus"),()=>({...adminSeasonSettings,active}));
+    if(active)changeSeason($("seasonStatus"),()=>({p_template:active,p_settings:null,p_activate:true}));
   });
   form.addEventListener("submit",event=>{
     event.preventDefault();
@@ -281,7 +281,7 @@ function mountEspozaOperations(){
         templates:{...adminSeasonSettings.templates,[values.get("template")]:template}});
       if(background&&!next.templates[values.get("template")].background)throw new Error("أدخلي رابط HTTPS صالحًا للصورة.");
       form.elements.background.value=next.templates[values.get("template")].background;
-      return next;
+      return {p_template:values.get("template"),p_settings:next.templates[values.get("template")],p_activate:false};
     });
   });
 }
