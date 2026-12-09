@@ -1632,7 +1632,7 @@ try{
 }catch(_){}
 
 function orderNotificationsEnabled(){
-  try{return localStorage.getItem("espoza_admin_order_notifications")==="yes";}catch(_){return false;}
+  try{return window.Notification?.permission==="granted"&&localStorage.getItem("espoza_admin_order_notifications")==="yes";}catch(_){return false;}
 }
 
 function renderOrderNotificationButton(){
@@ -1665,41 +1665,85 @@ async function callAdminPush(payload,session){
   });
   let result={};
   try{result=await response.json();}catch(_){}
-  if(!response.ok)throw new Error(result.error||"تعذّر حفظ إعدادات الإشعارات.");
+  if(!response.ok){
+    const error=new Error(result.error||"تعذّر حفظ إعدادات الإشعارات.");
+    error.code=result.code;
+    throw error;
+  }
   return result;
 }
 
+async function getAdminPushRegistration(){
+  const registration=await navigator.serviceWorker.register("./sw.js",{scope:"./"});
+  if(registration.active)return registration;
+  const worker=registration.installing||registration.waiting;
+  if(!worker)throw new Error("تعذّر تشغيل خدمة الإشعارات. أعد تحميل الصفحة.");
+  await new Promise((resolve,reject)=>{
+    function finish(){
+      if(worker.state!=="activated"&&worker.state!=="redundant")return;
+      clearTimeout(timer);
+      worker.removeEventListener("statechange",finish);
+      if(worker.state==="activated")resolve();
+      else reject(new Error("تعذّر تشغيل خدمة الإشعارات. أعد تحميل الصفحة."));
+    }
+    const timer=setTimeout(()=>{
+      worker.removeEventListener("statechange",finish);
+      reject(new Error("استغرق تشغيل خدمة الإشعارات وقتاً طويلاً. أعد المحاولة."));
+    },10000);
+    worker.addEventListener("statechange",finish);
+    finish();
+  });
+  return registration;
+}
+
 async function enableAdminPush(){
+  const standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  const appleMobile=/iPhone|iPad|iPod/.test(navigator.userAgent)||
+    (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(appleMobile&&!standalone){
+    throw new Error("أضف لوحة الإدارة للشاشة الرئيسية ثم افتحها من الأيقونة لتفعيل الإشعارات.");
+  }
   if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){
     throw new Error("هذا الجهاز لا يدعم إشعارات الويب.");
   }
-  const standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
-  if(!standalone){
-    throw new Error("افتح تطبيق الإدارة المثبّت على الشاشة الرئيسية، وليس Safari.");
-  }
   let permission=Notification.permission;
   if(permission!=="granted")permission=await Notification.requestPermission();
-  if(permission!=="granted")throw new Error("لم تسمح بإرسال الإشعارات. افحص إعدادات إشعارات التطبيق في الآيفون.");
+  if(permission!=="granted")throw new Error("اسمح بالإشعارات من إعدادات المتصفح أو الجهاز.");
   const session=await requireAdminSession();
-  const registration=await navigator.serviceWorker.ready;
+  const registration=await getAdminPushRegistration();
   if(!registration.pushManager)throw new Error("خدمة الإشعارات غير متاحة في هذا الإصدار من النظام.");
+  const applicationServerKey=pushBase64ToBytes("BK6Zk55Gb41dK9lEnv8SqP_dX0P3dNRr46s-NWKaHzdAh2HO_-oW_IURnJmUvHv2SdmGFNYTcSZ_J9nNk-tyMYE");
   let subscription=await registration.pushManager.getSubscription();
+  const previousKey=subscription?.options?.applicationServerKey;
+  if(previousKey){
+    const bytes=new Uint8Array(previousKey);
+    if(bytes.length!==applicationServerKey.length||bytes.some((byte,index)=>byte!==applicationServerKey[index])){
+      await callAdminPush({action:"unsubscribe",endpoint:subscription.endpoint},session);
+      await subscription.unsubscribe();
+      subscription=null;
+    }
+  }
   if(!subscription){
     subscription=await registration.pushManager.subscribe({
       userVisibleOnly:true,
-      applicationServerKey:pushBase64ToBytes("BK6Zk55Gb41dK9lEnv8SqP_dX0P3dNRr46s-NWKaHzdAh2HO_-oW_IURnJmUvHv2SdmGFNYTcSZ_J9nNk-tyMYE")
+      applicationServerKey
     });
   }
   await callAdminPush({action:"subscribe",subscription:subscription.toJSON()},session);
-  const test=await callAdminPush({action:"test"},session);
-  if(!test.sent)throw new Error("لم يصل إشعار الاختبار إلى خدمة الإشعارات.");
+  try{
+    const test=await callAdminPush({action:"test",endpoint:subscription.endpoint},session);
+    if(!test.sent)throw new Error("لم تقبل خدمة الإشعارات رسالة الاختبار.");
+  }catch(error){
+    if(error.code==="subscription_expired")await subscription.unsubscribe();
+    throw error;
+  }
   localStorage.setItem("espoza_admin_order_notifications","yes");
   renderOrderNotificationButton();
 }
 
 async function disableAdminPush(){
   const session=await requireAdminSession();
-  const registration=await navigator.serviceWorker.ready;
+  const registration=await getAdminPushRegistration();
   const subscription=await registration.pushManager?.getSubscription();
   if(subscription){
     await callAdminPush({action:"unsubscribe",endpoint:subscription.endpoint},session);
@@ -1730,9 +1774,6 @@ $("adminOrderNotifications").addEventListener("click",async()=>{
   }
 });
 renderOrderNotificationButton();
-
-// New-order delivery is handled by the server push endpoint, including when this page is closed.
-async function notifyAdminOrder(_order){}
 
 let orderLoadInFlight;
 function loadOrders(){
@@ -1798,7 +1839,6 @@ async function readAdminOrders(){
     const newOrders=incoming.filter(o=>!knownOrderIds.has(String(o.id)));
     newOrders.forEach(o=>{
       toast("طلب جديد #"+String(o.id||"").slice(0,8)+" من "+(o.customer_name||"زبونة")+" — ₪"+money(o.total),"ok",()=>openAdminOrder(o.id));
-      notifyAdminOrder(o);
     });
   }
   knownOrderIds=incomingIds;

@@ -1,0 +1,213 @@
+import webpush from "npm:web-push@3.6.7";
+import { Buffer } from "node:buffer";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.50.0";
+
+const allowedOrigins = new Set([
+  "https://espoza-fashion.pages.dev",
+  "https://espoza-fashion.github.io",
+]);
+const responseHeaders = {
+  "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Cache-Control": "no-store",
+  "Content-Type": "application/json",
+  "Vary": "Origin",
+};
+const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const db = createClient(supabaseUrl, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+
+type Subscription = { endpoint: string; keys: { p256dh: string; auth: string } };
+type VapidKey = { kty: string; crv: string; x: string; y: string; d: string };
+
+function parseSubscription(value: unknown): Subscription | null {
+  const subscription = value as Partial<Subscription> | null;
+  const endpoint = subscription?.endpoint;
+  const keys = subscription?.keys;
+  if (typeof endpoint !== "string" || endpoint.length > 2048 ||
+      typeof keys?.p256dh !== "string" || !/^B[A-Za-z0-9_-]{86}$/.test(keys.p256dh) ||
+      typeof keys.auth !== "string" || !/^[A-Za-z0-9_-]{22}$/.test(keys.auth)) return null;
+  try {
+    const url = new URL(endpoint);
+    if (url.protocol !== "https:" || url.username || url.password || url.port || url.hash) return null;
+    const host = url.hostname;
+    const supported = host === "fcm.googleapis.com" ||
+      host === "updates.push.services.mozilla.com" || host === "web.push.apple.com" ||
+      host.endsWith(".push.apple.com") || host.endsWith(".notify.windows.com");
+    return supported ? { endpoint, keys } : null;
+  } catch {
+    return null;
+  }
+}
+
+async function pushCredentials(): Promise<VapidKey | null> {
+  const { data, error } = await db.rpc("espoza_admin_push_get_vapid");
+  if (error || !data || data.kty !== "EC" || data.crv !== "P-256" ||
+      ![data.x, data.y, data.d].every(value => typeof value === "string" && /^[\w-]{43}$/.test(value))) return null;
+  return data;
+}
+
+async function deliverPush(subscription: Subscription, payload: object, vapid: VapidKey, ttl: number) {
+  let status = 0;
+  let providerReason: string | undefined;
+  try {
+    const publicKey = Buffer.concat([
+      Buffer.from([4]), Buffer.from(vapid.x, "base64url"), Buffer.from(vapid.y, "base64url"),
+    ]).toString("base64url");
+    const details = webpush.generateRequestDetails(subscription, JSON.stringify(payload), {
+      vapidDetails: {
+        subject: "https://espoza-fashion.pages.dev/",
+        publicKey,
+        privateKey: vapid.d,
+      },
+      TTL: ttl,
+      urgency: "high",
+    });
+    const response = await fetch(details.endpoint, {
+      method: details.method,
+      headers: details.headers as Record<string, string>,
+      body: new Uint8Array(details.body),
+      redirect: "error",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (response.ok) return "sent";
+    status = response.status;
+    const result = await response.json().catch(() => null);
+    if (typeof result?.reason === "string" && /^[\w-]{1,80}$/.test(result.reason)) providerReason = result.reason;
+  } catch (error) {
+    console.error("Admin push request failed", { name: error instanceof Error ? error.name : typeof error });
+  }
+  if (status === 404 || status === 410) {
+    const { error } = await db.rpc("espoza_admin_push_delete_subscription", { p_endpoint: subscription.endpoint });
+    if (!error) return "expired";
+  }
+  console.error("Admin push delivery failed", { provider: new URL(subscription.endpoint).hostname, status, reason: providerReason });
+  return "failed";
+}
+
+function decodeJwtPayload(token: string): Record<string, unknown> | null {
+  try {
+    const part = token.split(".")[1];
+    if (!part) return null;
+    const base64 = part.replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "=")));
+  } catch { return null; }
+}
+
+async function verifyAdmin(request: Request) {
+  const header = request.headers.get("Authorization") || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+  if (!token || decodeJwtPayload(token)?.aal !== "aal2") return null;
+  const { data, error } = await db.auth.getUser(token);
+  if (error || !data.user) return null;
+  const { data: adminRow, error: adminError } = await db.from("admin_users")
+    .select("user_id").eq("user_id", data.user.id).maybeSingle();
+  if (adminError || !adminRow) return null;
+  return data.user;
+}
+
+async function sameSecret(received: string, expected: string) {
+  const a = new TextEncoder().encode(received), b = new TextEncoder().encode(expected);
+  if (a.length !== b.length || !a.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+
+Deno.serve(async (request: Request) => {
+  const origin = request.headers.get("Origin");
+  const headers = new Headers(responseHeaders);
+  const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers });
+  if (origin && !allowedOrigins.has(origin)) return json({ error: "Origin not allowed" }, 403);
+  if (origin) headers.set("Access-Control-Allow-Origin", origin);
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
+  if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
+  let body: Record<string, unknown>;
+  try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
+
+  if (body.action === "subscribe" || body.action === "unsubscribe") {
+    const user = await verifyAdmin(request);
+    if (!user) return json({ error: "Admin authentication required" }, 401);
+    if (body.action === "subscribe") {
+      const subscription = parseSubscription(body.subscription);
+      if (!subscription) {
+        return json({ error: "Invalid subscription" }, 400);
+      }
+      const { error } = await db.rpc("espoza_admin_push_store_subscription", {
+        p_user_id: user.id, p_subscription: subscription,
+      });
+      if (error) return json({ error: "Could not save push subscription" }, 500);
+      return json({ ok: true });
+    }
+    const endpoint = typeof body.endpoint === "string" ? body.endpoint : "";
+    if (!endpoint.startsWith("https://") || endpoint.length > 2048) return json({ error: "Invalid endpoint" }, 400);
+    const { error } = await db.rpc("espoza_admin_push_delete_user_subscription", {
+      p_user_id: user.id, p_endpoint: endpoint,
+    });
+    if (error) return json({ error: "Could not remove subscription" }, 500);
+    return json({ ok: true });
+  }
+
+  if (body.action === "test") {
+    const user = await verifyAdmin(request);
+    if (!user) return json({ error: "Admin authentication required" }, 401);
+    const { data: subscriptions, error: subscriptionsError } =
+      await db.rpc("espoza_admin_push_list_user_subscriptions", { p_user_id: user.id });
+    if (subscriptionsError) return json({ error: "Could not load this device subscription" }, 500);
+    const vapid = await pushCredentials();
+    if (!vapid) {
+      return json({ error: "Push signing key is not configured" }, 503);
+    }
+    const payload = {
+      title: "Espoza Fashion · اختبار الإشعارات",
+      body: "تم الاتصال بنظام إشعارات الطلبات بنجاح.",
+    };
+    // Older dashboard versions call the test without a device endpoint.
+    const devices = (subscriptions || []).filter((subscription: Subscription) =>
+      body.endpoint === undefined || subscription.endpoint === body.endpoint
+    );
+    if (!devices.length) return json({ error: "فعّل الإشعارات على هذا الجهاز أولاً." }, 404);
+    const results = await Promise.all(devices.map(async (device: unknown) => {
+      const subscription = parseSubscription(device);
+      return subscription ? deliverPush(subscription, payload, vapid, 300) : "failed";
+    }));
+    const sent = results.filter(result => result === "sent").length;
+    if (!sent && results.every(result => result === "expired")) {
+      return json({ code: "subscription_expired", error: "انتهى اشتراك هذا الجهاز. فعّل الإشعارات مجدداً." }, 410);
+    }
+    if (!sent) return json({ error: "لم تقبل خدمة الإشعارات رسالة الاختبار. حاول مرة أخرى." }, 502);
+    return json({ ok: true, sent });
+  }
+
+  if (body.type !== "new_order" || typeof body.order_id !== "string") return json({ error: "Unsupported action" }, 400);
+  const received = request.headers.get("X-Espoza-Push-Token") || "";
+  const { data: expected, error: tokenError } = await db.rpc("espoza_admin_push_get_dispatch_token");
+  if (tokenError || typeof expected !== "string" || !await sameSecret(received, expected)) {
+    return json({ error: "Unauthorized" }, 401);
+  }
+
+  const { data: order, error: orderError } = await db.from("orders")
+    .select("id").eq("id", body.order_id).maybeSingle();
+  if (orderError || !order) return json({ error: "Order not found" }, 404);
+  const vapid = await pushCredentials();
+  if (!vapid) {
+    return json({ error: "Push signing key is not configured" }, 503);
+  }
+
+  const { data: subscriptions, error: subscriptionsError } = await db.rpc("espoza_admin_push_list_subscriptions");
+  if (subscriptionsError) return json({ error: "Could not load subscriptions" }, 500);
+  const payload = {
+    title: "Espoza Fashion · طلب جديد",
+    body: "وصلك طلب جديد. اضغط لعرضه في لوحة الإدارة.",
+    orderId: String(order.id),
+  };
+  const results = await Promise.all((subscriptions || []).map(async (device: unknown) => {
+    const subscription = parseSubscription(device);
+    return subscription ? deliverPush(subscription, payload, vapid, 3600) : "failed";
+  }));
+  const sent = results.filter(result => result === "sent").length;
+  const removed = results.filter(result => result === "expired").length;
+  const failed = results.length - sent - removed;
+  const ok = failed === 0 || sent > 0;
+  return json({ ok, sent, removed, failed }, ok ? 200 : 502);
+});
