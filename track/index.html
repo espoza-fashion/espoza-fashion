@@ -8,10 +8,10 @@
  <meta name="robots" content="noindex">
  <title>تتبّعي طلبك · Espoza Fashion</title>
  <link rel="icon" href="../icons/espoza-luxe-emblem.svg" type="image/svg+xml">
- <link rel="stylesheet" href="../storefront.css?v=6">
+ <link rel="stylesheet" href="../storefront.css?v=10">
  <script src="../store-config.js?v=1" defer></script>
- <script src="../tracking-shared.js?v=2" defer></script>
- <script src="./page.js?v=1" defer></script>
+ <script src="../tracking-shared.js?v=3" defer></script>
+ <script src="./page.js?v=2" defer></script>
 </head>
 <body class="standalone-tracking">
  <header class="track-page-header">
@@ -36,8 +36,14 @@
     <label id="trackOrderLabel" for="trackOrderCode">رمز التتبّع أو رقم الطلب</label>
     <div class="track-order-fields">
      <input id="trackOrderCode" type="text" maxlength="64" required dir="ltr" autocapitalize="off" autocomplete="off" spellcheck="false">
-     <button class="order-service-primary" id="trackOrderSubmit" type="submit">عرض الحالة</button>
+
     </div>
+    <label id="trackPhoneLabel" for="trackPhone">رقم هاتف الطلب</label>
+    <div class="track-phone-fields" dir="ltr">
+      <select id="trackPhoneCountry" aria-label="مقدمة الهاتف"><option value="+970">+970 فلسطين</option><option value="+972">+972 إسرائيل</option></select>
+      <input class="field" id="trackPhone" type="tel" autocomplete="tel-national" inputmode="tel" maxlength="24" required>
+    </div>
+    <button class="order-service-primary" id="trackOrderSubmit" type="submit">عرض الحالة</button>
    </form>
    <p id="trackOrderMessage" class="track-order-message" role="status" hidden></p>
    <div id="trackOrderResult" aria-live="polite"></div>

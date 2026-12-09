@@ -17,6 +17,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2" integrity="sha384-7i/4BYWz4Mn+lJfg2HWfEPfZQ7tmFKF3CTSKlXBpxWjNlLjcg+T6smpHG4gLmU1u" crossorigin="anonymous"></script>
 <script src="../slider-destination.js?v=1"></script>
+<script src="../seasons.js?v=1"></script>
+<script src="./operations.js?v=1"></script>
 
 <style>
 :root{
@@ -286,6 +288,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 </style>
 <style id="customer-reviews-admin-style">.review-admin-summary{margin:0 0 14px;padding:10px 13px;background:var(--cream);border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:700;color:var(--wine)}.review-admin-card .pcard-body{display:flex;flex-direction:column;gap:8px}.review-admin-stars{color:var(--gold);letter-spacing:2px}.review-admin-card p{font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.review-active{color:var(--green);font-weight:700}.review-hidden{color:var(--muted);font-weight:700}#adminLanguageSelect{min-width:112px;background:#fff}</style>
 <link rel="stylesheet" href="./admin-design.css?v=4">
+<link rel="stylesheet" href="./operations.css?v=1">
 </head>
 <body class="admin-editorial">
 
@@ -320,7 +323,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
         <button class="nav-btn" type="button" data-page="invoices">الفواتير</button>
         <button class="nav-btn" type="button" data-page="tracking">تتبّع الطلبات</button>
         <button class="nav-btn" type="button" data-page="carts">السلات المتروكة</button>
-        <button class="nav-btn" type="button" data-page="accounts">حسابات الزبائن</button>
+        <button class="nav-btn" type="button" data-page="accounts">إدارة العميلات · CRM</button>
       </div>
       <div class="admin-nav-group" role="group" aria-labelledby="nav-group-catalog">
         <p id="nav-group-catalog">الكتالوج</p>
@@ -345,6 +348,8 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
         <button class="nav-btn" type="button" data-page="sources">مصادر الزبائن</button>
         <button class="nav-btn" type="button" data-page="activity">سجل عمليات الإدارة</button>
         <button class="nav-btn" type="button" data-page="settings">إعدادات المتجر</button>
+        <button class="nav-btn" type="button" data-page="seasons">المواسم</button>
+        <button class="nav-btn" type="button" data-page="integrations">التكاملات</button>
       </div>
     </nav>
     <div class="sidebar-foot">
@@ -384,7 +389,8 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 
       <!-- DASHBOARD -->
       <section id="page-dashboard">
-        <div class="stats" id="statCards"></div>
+        <section class="operations-intro"><div><p>ESPOZA FASHION</p><h2>لوحة الأداء المالي</h2><span id="operationsPeriod" role="status">جارٍ تحميل بيانات الفترة…</span></div><button class="btn" type="button" onclick="goPage('reports')">التقارير والمقارنة</button></section>
+        <div class="stats operations-stats" id="operationsCards"></div>
         <section class="admin-hub" aria-labelledby="adminHubTitle">
           <div class="admin-hub-head">
             <div><h2 id="adminHubTitle">إدارة المتجر</h2><p>كل وظائف Espoza Fashion من لوحة إدارة واحدة.</p></div>
@@ -491,11 +497,21 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
             <label>إلى <input class="text-input" id="commerceTo" type="date" required></label>
             <button class="btn primary" type="submit" id="commerceReportSubmit">عرض التقرير</button>
           </form>
-          <p class="panel-head hint">الفترة حسب تاريخ إنشاء الطلب بتوقيت فلسطين.</p>
+          <p class="panel-head hint">المبيعات حسب تاريخ التسليم، والمرتجعات حسب تاريخ تسجيل الاسترداد، بتوقيت فلسطين. فترة المقارنة هي الفترة السابقة بنفس عدد الأيام.</p>
           <p class="panel-head hint" id="commerceReportStatus" role="status"></p>
         </div>
         <div id="commerceReportFigures" hidden>
-          <div class="stats" id="commerceReportCards"></div>
+          <div class="stats operations-stats" id="commerceReportCards"></div>
+          <div class="panel">
+            <div class="panel-head"><h3>المبيعات والربح عبر الوقت</h3><label>المؤشر <select class="text-input" id="operationsMetric"><option value="sales">المبيعات</option><option value="net">الربح حسب المبيعات</option><option value="refunds">المرتجعات</option></select></label></div>
+            <p class="operations-chart-legend"><span>الفترة المختارة</span><span>الفترة السابقة</span></p>
+            <div class="operations-chart" id="operationsChart" aria-label="مقارنة المؤشرات اليومية"></div>
+            <p class="operations-chart-detail" id="operationsChartDetail" role="status"></p>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>المبيعات حسب المصدر والحملة</h3></div>
+            <div class="table-wrap"><table><thead><tr><th>المصدر</th><th>الحملة</th><th>طلبات مكتملة</th><th>المبيعات</th></tr></thead><tbody id="operationsCampaigns"></tbody></table></div>
+          </div>
           <div class="panel">
             <div class="panel-head"><h3>الطلبات حسب الحالة</h3></div>
             <div class="table-wrap"><table><thead><tr><th>الحالة</th><th>عدد الطلبات</th></tr></thead>
@@ -609,6 +625,17 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
           </div>
         </form>
         <p id="adminFulfillmentStatus" role="status"></p>
+        <section id="orderOperations" hidden>
+          <h3>المرتجعات والتبديلات</h3>
+          <form id="orderAdjustmentForm" class="operations-form">
+            <label>العملية <select class="text-input" name="kind"><option value="return">مرتجع</option><option value="exchange">تبديل</option></select></label>
+            <label>المبلغ المسترد فعليًا (₪) <input class="text-input" type="number" min="0" max="9999999999.99" step="0.01" name="refund" required></label>
+            <label>ملاحظة داخلية <input class="text-input" name="note" maxlength="500"></label>
+            <button class="btn primary" type="submit">تسجيل العملية</button>
+          </form>
+          <p id="adjustmentStatus" role="status"></p><ul id="orderAdjustmentHistory"></ul>
+          <h3>سجل حالة الطلب</h3><ol id="adminOrderTimeline"></ol>
+        </section>
       </dialog>
 
       <section id="page-waitlist" class="hidden"><div class="panel">
@@ -696,9 +723,45 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
       </section>
 
       <section id="page-accounts" class="hidden"><div class="panel">
+        <div class="panel-head"><label>بحث العميلات <input id="crmSearch" class="search-input" type="search" placeholder="الاسم أو الهاتف أو البريد"></label><label>المرحلة <select id="crmStageFilter" class="text-input"><option value="">الكل</option><option value="new">جديدة</option><option value="active">نشطة</option><option value="vip">VIP</option><option value="follow_up">للمتابعة</option></select></label></div>
+        <p id="crmStatus" role="status"></p>
         <div class="panel-head"><div><div class="panel-title">حسابات الزبائن المسجلة</div><div class="hint">البريد الإلكتروني وتاريخ إنشاء الحساب وآخر تسجيل دخول عند توفره. لا تُعرض كلمات المرور أو رموز الدخول.</div></div><button class="btn" id="refreshCustomersBtn">↻ تحديث</button></div>
-        <div class="table-wrap"><table><thead><tr><th>الزبونة</th><th>البريد الإلكتروني</th><th>الهاتف</th><th>تاريخ التسجيل</th><th>آخر دخول</th><th>الطلبات</th><th>إجمالي الشراء</th></tr></thead><tbody id="customersBody"></tbody></table></div><div class="hint" id="accountsNote">قائمة الحسابات من Supabase Auth مع ربط ملفات الزبائن إن وجدت.</div>
+        <div class="table-wrap"><table><thead><tr><th>الزبونة</th><th>البريد الإلكتروني</th><th>الهاتف</th><th>تاريخ التسجيل</th><th>آخر دخول</th><th>الطلبات</th><th>إجمالي الشراء</th><th>المتابعة</th></tr></thead><tbody id="customersBody"></tbody></table></div><div class="hint" id="accountsNote">قائمة الحسابات من Supabase Auth مع ربط ملفات الزبائن إن وجدت.</div>
       </div></section>
+      <section id="page-seasons" class="hidden">
+        <section class="operations-intro"><div><p>ESPOZA SEASONS</p><h2>المواسم والتصاميم</h2><span id="seasonActive">جارٍ التحميل…</span></div></section>
+        <div class="panel operations-panel">
+          <h3>تفعيل قالب في المتجر</h3>
+          <div class="season-choices" id="seasonChoices">
+            <button class="btn" type="button" data-season="base">التصميم الأساسي</button>
+            <button class="btn" type="button" data-season="christmas">الكريسماس</button>
+            <button class="btn" type="button" data-season="fitr">عيد الفطر</button>
+            <button class="btn" type="button" data-season="adha">عيد الأضحى</button>
+          </div>
+          <p id="seasonStatus" role="status"></p>
+        </div>
+        <div class="panel operations-panel">
+          <h3>إعدادات القالب</h3>
+          <form id="seasonForm" class="operations-form">
+            <label>القالب <select class="text-input" name="template"><option value="base">الأساسي</option><option value="christmas">الكريسماس</option><option value="fitr">عيد الفطر</option><option value="adha">عيد الأضحى</option></select></label>
+            <label>لون الخلفية <input type="color" name="color"></label>
+            <label>رابط صورة الخلفية <input class="text-input" name="background" type="url" maxlength="1500" dir="ltr"></label>
+            <label>رفع صورة خلفية <input name="backgroundFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label>
+            <label>التهنئة بالعربية <input class="text-input" name="ar" maxlength="100"></label>
+            <label>English greeting <input class="text-input" name="en" maxlength="100" dir="ltr"></label>
+            <label>ברכה בעברית <input class="text-input" name="he" maxlength="100" dir="rtl"></label>
+            <label><input name="ornaments" type="checkbox"> الزخارف</label>
+            <label><input name="motion" type="checkbox"> الحركات</label>
+            <button class="btn primary" type="submit">حفظ إعدادات القالب</button>
+          </form>
+          <p id="seasonEditStatus" role="status"></p>
+        </div>
+      </section>
+      <section id="page-integrations" class="hidden">
+        <section class="operations-intro"><div><p>ESPOZA INTEGRATIONS</p><h2>حالة الخدمات</h2><span id="integrationChecked" role="status"></span></div><button id="refreshIntegrationHealth" class="btn" type="button">فحص الآن</button></section>
+        <div class="stats operations-stats" id="integrationCards"></div>
+      </section>
+
       <section id="page-categories" class="hidden"><div class="panel">
         <div class="panel-head"><div><div class="panel-title">إدارة أقسام المتجر</div><div class="hint">تعديل أسماء الأقسام وترتيبها وإظهارها على واجهة الزبائن.</div></div><button class="btn primary" id="addCategoryBtn">+ قسم جديد</button></div>
         <div class="table-wrap"><table><thead><tr><th>الاسم بالعربية</th><th>الاسم بالإنجليزية</th><th>المعرّف</th><th>الترتيب</th><th>الحالة</th><th></th></tr></thead><tbody id="categoriesBody"></tbody></table></div>
@@ -725,7 +788,19 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
         <button id="toggleArchivedMedia" type="button" class="btn">سلة المحذوفات</button>
         <div class="settings-grid"><div class="field"><label>تصفية حسب المجلد</label><select class="text-input" id="mediaFolderFilter"><option value="">كل المجلدات</option><option value="products">المنتجات</option><option value="sliders">السلايدر</option><option value="feedback">آراء الزبائن</option><option value="general">عام</option></select></div></div><div class="media-grid" id="mediaGrid"></div>
       </div></section>
-      <section id="page-content" class="hidden"><div class="panel">
+      <section id="page-content" class="hidden">
+        <section class="operations-intro"><div><p>ESPOZA CONTENT</p><h2>مركز المحتوى</h2></div></section>
+        <div class="panel operations-panel">
+          <div class="season-choices">
+            <button class="btn" type="button" onclick="goPage('slider')">السلايدر</button>
+            <button class="btn" type="button" onclick="goPage('videos')">فيديوهات المنتجات والريلز</button>
+            <button class="btn" type="button" onclick="goPage('media')">مكتبة الصور والوسائط</button>
+            <button class="btn" type="button" onclick="goPage('feedback')">التقييمات وآراء العميلات</button>
+            <button class="btn" type="button" onclick="goPage('seasons')">المواسم</button>
+            <button class="btn" type="button" onclick="goPage('integrations')">حالة الخدمات</button>
+          </div>
+        </div>
+        <div class="panel">
         <div class="panel-head"><div><div class="panel-title">أقسام ومحتوى واجهة المتجر</div><div class="hint">التحكم في ظهور أقسام الصفحة الرئيسية وعناوينها وترتيبها.</div></div><div class="table-actions"><button class="btn" id="refreshSectionsBtn">↻ تحديث</button><button class="btn primary" id="addSectionBtn">+ ربط قسم بالموقع</button></div></div>
         <div class="table-wrap"><table><thead><tr><th>القسم</th><th>العنوان بالعربية</th><th>العنوان بالإنجليزية</th><th>الترتيب</th><th>ظاهر</th><th></th></tr></thead><tbody id="sectionsBody"></tbody></table></div>
       </div></section>
@@ -1183,7 +1258,7 @@ Object.assign(ADMIN_I18N,{
  "منتجات بكميات غير مسجّلة":["Products with unknown stock","מוצרים ללא כמות מלאי ידועה"],
  "لا توجد مبيعات منتجات في هذه الفترة.":["No product sales in this period.","אין מכירות מוצרים בתקופה זו."],
  "لا توجد منتجات نشطة.":["No active products.","אין מוצרים פעילים."],
- "اختاري تاريخ بداية يسبق تاريخ النهاية أو يساويه.":["Choose a start date on or before the end date.","יש לבחור תאריך התחלה שאינו מאוחר מתאריך הסיום."],
+ "اختاري فترة صحيحة من سنة أو أقل.":["Choose a start date on or before the end date.","יש לבחור תאריך התחלה שאינו מאוחר מתאריך הסיום."],
  "تعذّر تحميل التقرير. جرّبي مرة أخرى.":["Could not load the report. Try again.","טעינת הדוח נכשלה. נסי שוב."]
 });
 Object.assign(ADMIN_I18N,{
@@ -1205,6 +1280,56 @@ Object.assign(ADMIN_I18N,{
  "صور المنتجات":["Product images","תמונות מוצרים"],"مقاسات المنتجات":["Product sizes","מידות מוצרים"],"ألوان المنتجات":["Product colors","צבעי מוצרים"],
  "مخزون المنتجات":["Product stock","מלאי מוצרים"],"تصنيفات المنتجات":["Product categories","סיווגי מוצרים"],
  "تقييمات المتجر":["Store reviews","ביקורות החנות"],"تفاصيل التوصيل":["Delivery details","פרטי משלוח"]
+});
+
+Object.assign(ADMIN_I18N,{
+ "لوحة الأداء المالي":["Financial dashboard","לוח ביצועים פיננסיים"],
+ "التقارير والمقارنة":["Reports and comparison","דוחות והשוואה"],
+ "إجمالي المبيعات":["Total sales","סך המכירות"],
+ "صافي الربح حسب المبيعات":["Net sales profit","רווח נקי לפי מכירות"],
+ "قيمة المرتجعات":["Refund value","סכום ההחזרים"],
+ "متوسط قيمة الطلب":["Average order value","ערך הזמנה ממוצע"],
+ "طلبات مكتملة":["Completed orders","הזמנות שהושלמו"],
+ "طلبات التبديل":["Exchange orders","הזמנות החלפה"],
+ "طلبات مرجعة":["Returned orders","הזמנות שהוחזרו"],
+ "طلبات ملغاة":["Cancelled orders","הזמנות שבוטלו"],
+ "المبيعات ناقص الاستردادات المسجّلة":["Sales less recorded refunds","מכירות בניכוי החזרים מתועדים"],
+ "المبلغ المستحق بعد الخصومات وقبل الاسترداد":["After discounts and before refunds","אחרי הנחות ולפני החזרים"],
+ "المبالغ المستردة فعليًا":["Actual refunds recorded","החזרים שבוצעו ותועדו"],
+ "الطلبات المكتملة قبل الاسترداد":["Completed orders before refunds","הזמנות שהושלמו לפני החזרים"],
+ "الفترة السابقة":["Previous period","התקופה הקודמת"],
+ "الفترة المختارة":["Selected period","התקופה שנבחרה"],
+ "المبيعات والربح عبر الوقت":["Sales and profit over time","מכירות ורווח לאורך זמן"],
+ "المبيعات حسب المصدر والحملة":["Sales by source and campaign","מכירות לפי מקור וקמפיין"],
+ "إدارة العميلات · CRM":["Customer management · CRM","ניהול לקוחות · CRM"],
+ "الحسابات والطلبات والملاحظات الداخلية":["Accounts, orders and internal notes","חשבונות, הזמנות והערות פנימיות"],
+ "المواسم":["Seasons","עונות"],
+ "المواسم والتصاميم":["Seasons and themes","עונות ועיצובים"],
+ "تحكم يدوي في قالب واجهة المتجر":["Manual storefront theme control","בחירה ידנית של עיצוב החנות"],
+ "القالب النشط":["Active theme","עיצוב פעיל"],
+ "تفعيل قالب في المتجر":["Activate storefront theme","הפעלת עיצוב בחנות"],
+ "التصميم الأساسي":["Base design","עיצוב בסיסי"],
+ "الأساسي":["Base","בסיסי"],
+ "الكريسماس":["Christmas","חג המולד"],
+ "عيد الفطر":["Eid al-Fitr","עיד אל־פיטר"],
+ "عيد الأضحى":["Eid al-Adha","עיד אל־אדחא"],
+ "إعدادات القالب":["Theme settings","הגדרות עיצוב"],
+ "القالب":["Theme","עיצוב"],
+ "لون الخلفية":["Background color","צבע רקע"],
+ "رابط صورة الخلفية":["Background image URL","כתובת תמונת הרקע"],
+ "رفع صورة خلفية":["Upload background image","העלאת תמונת רקע"],
+ "التهنئة بالعربية":["Arabic greeting","ברכה בערבית"],
+ "الزخارف":["Decorations","קישוטים"],
+ "الحركات":["Animation","הנפשה"],
+ "حفظ إعدادات القالب":["Save theme settings","שמירת הגדרות העיצוב"],
+ "التكاملات":["Integrations","אינטגרציות"],
+ "حالة الخدمات":["Service status","מצב השירותים"],
+ "حالة الاتصال والخدمات":["Connections and services","חיבורים ושירותים"],
+ "فحص الآن":["Check now","בדיקה עכשיו"],
+ "مركز المحتوى":["Content hub","מרכז תוכן"],
+ "المرتجعات والتبديلات":["Returns and exchanges","החזרות והחלפות"],
+ "تسجيل العملية":["Record adjustment","תיעוד התאמה"],
+ "سجل حالة الطلب":["Order status history","היסטוריית סטטוס ההזמנה"]
 });
 
 const adminOriginalText=new WeakMap();
@@ -1274,6 +1399,8 @@ let productCatFilter = "all";
 let currentPage = "dashboard";
 
 const PAGE_META = {
+  seasons:{title:"المواسم والتصاميم",sub:"تحكم يدوي في قالب واجهة المتجر"},
+  integrations:{title:"التكاملات",sub:"حالة الاتصال والخدمات"},
   waitlist:{title:"انتظار التوفر",sub:"طلبات التواصل عند توفر الخيارات"},
   sources:{title:"مصادر الزبائن",sub:"الزيارات والطلبات حسب آخر مصدر"},
   reports:{title:"التقارير",sub:"الطلبات والمبيعات والمنتجات والمخزون"},
@@ -1286,7 +1413,7 @@ const PAGE_META = {
   products:{title:"المنتجات", sub:"إضافة وتعديل منتجات المتجر"},
   categories:{title:"الأقسام والتصنيفات",sub:"إدارة الأقسام التي تظهر في واجهة المتجر"},
   coupons:{title:"كوبونات الخصم",sub:"العروض والأكواد وشروط الاستخدام"},
-  accounts:{title:"حسابات الزبائن",sub:"الحسابات المسجلة والبريد وآخر دخول"},
+  accounts:{title:"إدارة العميلات · CRM",sub:"الحسابات والطلبات والملاحظات الداخلية"},
   media:{title:"مكتبة الوسائط",sub:"الصور والملفات المستخدمة في المتجر"},
   videos:{title:"الفيديوهات",sub:"إدارة فيديوهات المنتجات وترتيب عرضها"},
   content:{title:"محتوى الموقع",sub:"التحكم بالأقسام والعناوين والظهور"},
@@ -1400,11 +1527,13 @@ function goPage(page){
   }
   if(page==="sources")openSourceReport();
   if(page==="reports")loadCommerceReport();
+  if(page==="seasons")loadSeasonSettings();
+  if(page==="integrations")loadIntegrations();
   if(page==="waitlist")loadStockWaitlist();
   if(page==="videos")loadAdminVideos();
   if(page==="settings"&&adminAuthSession)loadPresentationVideoOptions();
   if(page==="activity")loadAdminActivity();
-  if(page==="dashboard"&&adminAuthSession){loadAdminStockAndUsage();loadRecentActivity();}
+  if(page==="dashboard"&&adminAuthSession){loadAdminStockAndUsage();loadRecentActivity();loadCommerceReport();}
 }
 $("refreshBtn").addEventListener("click",loadAll);
 $("adminLanguageSelect").addEventListener("change",e=>setAdminLanguage(e.target.value));
@@ -1417,7 +1546,7 @@ async function loadAll(){
     await requireAdminSession();
     loadAdminStockAndUsage();
     if(currentPage==="activity")loadAdminActivity();
-    else if(currentPage==="dashboard")loadRecentActivity();
+    else if(currentPage==="dashboard"){loadRecentActivity();loadCommerceReport();}
     else if(currentPage==="reports")loadCommerceReport();
     await Promise.all([loadOrders(), loadProducts(), loadSlider(), loadDeliveryAreas(), loadStoreSettings(), loadFeedback(), loadCustomerReviews(), refreshCarts(), loadCustomers(), loadCategories(), loadCoupons(), loadMedia(), loadSiteSections()]);
     $("connDot").classList.remove("off");
@@ -1435,6 +1564,8 @@ async function loadAll(){
   renderAreas();
   renderSettingsForm();
   if(currentPage==="settings"&&adminAuthSession)loadPresentationVideoOptions();
+  if(currentPage==="seasons")loadSeasonSettings();
+  if(currentPage==="integrations")loadIntegrations();
   renderFeedback();
 }
 
@@ -1525,18 +1656,8 @@ function initializeCommercePeriod(){
 function renderCommerceReport(data){
   const count=new Intl.NumberFormat(adminLanguage);
   const number=value=>value==null?"—":count.format(value);
-  const currency=new Intl.NumberFormat(adminLanguage,{style:"currency",currency:"ILS"});
-  const amount=value=>currency.format(Number(value||0));
   const name=row=>(adminLanguage==="he"?row.name_he:adminLanguage==="en"?row.name_en:row.name)||row.name||"—";
-  const cards=[
-    ["إجمالي الطلبات",number(data.orders)],["طلبات تم تسليمها",number(data.completed_orders)],
-    ["إجمالي المبيعات",amount(data.sales),"الطلبات المكتملة فقط"],
-    ["خصومات الطلبات المكتملة",amount(data.discounts)],["رسوم توصيل الطلبات المكتملة",amount(data.delivery)],
-    ["المنتجات النشطة",number(data.active_products)],["القطع المسجّلة في المخزون",number(data.stock_units)],
-    ["منتجات نفد مخزونها",number(data.out_of_stock)],["منتجات بكميات غير مسجّلة",number(data.unknown_stock)]
-  ];
-  $("commerceReportCards").innerHTML=cards.map(([label,value,note])=>`<div class="stat-card"><div class="stat-label">${label}</div>
-    <strong class="stat-value">${esc(value)}</strong>${note?`<div class="stat-note">${note}</div>`:""}</div>`).join("");
+  renderOperationsFinancials(data);
   $("commerceOrderStatuses").innerHTML=Object.entries(STATUS_LABEL).map(([key,label])=>
     `<tr><td>${label}</td><td>${esc(number(data.statuses?.[key]||0))}</td></tr>`).join("");
   $("commerceBestSellers").innerHTML=(data.best_selling||[]).map(row=>
@@ -1555,33 +1676,37 @@ async function loadCommerceReport(){
   const p_from=$("commerceFrom").value, p_to=$("commerceTo").value;
   commerceReportData=null;
   $("commerceReportFigures").hidden=true;
-  if(!p_from||!p_to||p_from>p_to){
-    status.textContent="اختاري تاريخ بداية يسبق تاريخ النهاية أو يساويه.";
+  if(!p_from||!p_to||p_from>p_to||(Date.parse(p_to)-Date.parse(p_from))/86400000>365){
+    status.textContent="اختاري فترة صحيحة من سنة أو أقل.";
     button.disabled=false;
     return;
   }
   button.disabled=true;
   status.textContent="جارٍ التحميل…";
   try{
-    const {data,error}=await sb.rpc("espoza_admin_commerce_report",{p_from,p_to});
+    const {data,error}=await sb.rpc("espoza_operations_report",{p_from,p_to});
     if(request!==commerceReportRequest)return;
     if(error||!data)throw error;
     commerceReportData=data;
     renderCommerceReport(data);
     status.textContent="";
   }catch{
-    if(request===commerceReportRequest)status.textContent="تعذّر تحميل التقرير. جرّبي مرة أخرى.";
+    if(request===commerceReportRequest){
+      status.textContent="تعذّر تحميل التقرير. جرّبي مرة أخرى.";
+      $("operationsPeriod").textContent=status.textContent;
+    }
   }finally{
     if(request===commerceReportRequest)button.disabled=false;
   }
 }
 $("commerceReportForm").addEventListener("submit",event=>{event.preventDefault();loadCommerceReport();});
-$("adminLanguageSelect").addEventListener("change",()=>{if(commerceReportData)renderCommerceReport(commerceReportData);});
+$("adminLanguageSelect").addEventListener("change",()=>{if(commerceReportData)renderCommerceReport(commerceReportData);if(adminSeasonSettings)renderSeasonState();});
 function clearCommerceReport(){
   ++commerceReportRequest;
   commerceReportData=null;
   $("commerceReportFigures").hidden=true;
-  for(const id of ["commerceReportCards","commerceOrderStatuses","commerceBestSellers","commerceInventory"])$(id).replaceChildren();
+  for(const id of ["commerceReportCards","commerceOrderStatuses","commerceBestSellers","commerceInventory","operationsCards","operationsChart","operationsCampaigns","integrationCards"])$(id).replaceChildren();
+  clearOperationsPrivateData();
 }
 
 // Cart snapshots are private: existing RLS permits only their owner and admins.
@@ -1901,60 +2026,7 @@ async function loadStoreSettings(){
 
 /* ===================== Dashboard ===================== */
 function renderDashboard(){
-  const totalOrders=orders.length;
-  const statusOf=order=>order.status||"new";
-  const newOrders=orders.filter(order=>statusOf(order)==="new").length;
-  const preparing=orders.filter(order=>["preparing","processing"].includes(statusOf(order))).length;
-  const shipped=orders.filter(order=>["shipped","in_transit"].includes(statusOf(order))).length;
-  const completed=orders.filter(order=>statusOf(order)==="completed");
-  const cancelled=orders.filter(order=>statusOf(order)==="cancelled").length;
-  const revenue=completed.reduce((sum,order)=>sum+Number(order.total||0),0);
-
-  // Periods use the administrator's local calendar. Revenue is based on
-  // completed orders created during the selected period, matching the
-  // existing dashboard definition and avoiding a change to accounting rules.
-  const now=new Date();
-  const startToday=new Date(now.getFullYear(),now.getMonth(),now.getDate());
-  const startTomorrow=new Date(startToday);startTomorrow.setDate(startTomorrow.getDate()+1);
-  const startWeek=new Date(startToday);
-  const weekday=(startWeek.getDay()+6)%7;
-  startWeek.setDate(startWeek.getDate()-weekday);
-  const startNextWeek=new Date(startWeek);startNextWeek.setDate(startNextWeek.getDate()+7);
-  const startMonth=new Date(now.getFullYear(),now.getMonth(),1);
-  const startNextMonth=new Date(now.getFullYear(),now.getMonth()+1,1);
-  const startYear=new Date(now.getFullYear(),0,1);
-  const startNextYear=new Date(now.getFullYear()+1,0,1);
-  const sumCompletedBetween=(start,end)=>completed.reduce((sum,order)=>{
-    const created=Date.parse(order.created_at);
-    return Number.isFinite(created)&&created>=start.getTime()&&created<end.getTime()
-      ?sum+Number(order.total||0):sum;
-  },0);
-  const todayRevenue=sumCompletedBetween(startToday,startTomorrow);
-  const weekRevenue=sumCompletedBetween(startWeek,startNextWeek);
-  const monthRevenue=sumCompletedBetween(startMonth,startNextMonth);
-  const yearRevenue=sumCompletedBetween(startYear,startNextYear);
-  const averageOrder=completed.length?revenue/completed.length:0;
-  const activeProducts=products.filter(product=>product.is_active!==false).length;
-  const registeredAccounts=authAccountsLoaded?authAccounts.length:customerProfiles.length;
-
   renderOrderNotificationButton();
-  $("statCards").innerHTML=`
-    <div class="stat-card"><div class="stat-label">إجمالي الطلبات</div><div class="stat-value">${totalOrders}</div><div class="stat-note">منذ إنشاء المتجر</div></div>
-    <div class="stat-card"><div class="stat-label">طلبات جديدة</div><div class="stat-value">${newOrders}</div><div class="stat-note">بانتظار المتابعة</div></div>
-    <div class="stat-card"><div class="stat-label">طلبات قيد التجهيز</div><div class="stat-value">${preparing}</div></div>
-    <div class="stat-card"><div class="stat-label">طلبات خرجت للتوصيل</div><div class="stat-value">${shipped}</div><div class="stat-note">تشمل الطلبات التي في الطريق</div></div>
-    <div class="stat-card"><div class="stat-label">طلبات تم تسليمها</div><div class="stat-value">${completed.length}</div></div>
-    <div class="stat-card"><div class="stat-label">طلبات ملغاة</div><div class="stat-value">${cancelled}</div></div>
-    <div class="stat-card"><div class="stat-label">إجمالي المبيعات</div><div class="stat-value">₪${money(revenue)}</div><div class="stat-note">الطلبات المكتملة فقط</div></div>
-    <div class="stat-card"><div class="stat-label">مبيعات اليوم</div><div class="stat-value">₪${money(todayRevenue)}</div><div class="stat-note">حسب تاريخ إنشاء الطلب المكتمل</div></div>
-    <div class="stat-card"><div class="stat-label">مبيعات هذا الأسبوع</div><div class="stat-value">₪${money(weekRevenue)}</div><div class="stat-note">من الاثنين إلى الأحد</div></div>
-    <div class="stat-card"><div class="stat-label">مبيعات هذا الشهر</div><div class="stat-value">₪${money(monthRevenue)}</div></div>
-    <div class="stat-card"><div class="stat-label">مبيعات هذه السنة</div><div class="stat-value">₪${money(yearRevenue)}</div></div>
-    <div class="stat-card"><div class="stat-label">متوسط قيمة الطلب</div><div class="stat-value">₪${money(averageOrder)}</div><div class="stat-note">للطلبات المكتملة</div></div>
-    <div class="stat-card"><div class="stat-label">حسابات الزبائن</div><div class="stat-value">${registeredAccounts}</div><div class="stat-note">الحسابات المسجلة</div></div>
-    <div class="stat-card"><div class="stat-label">المنتجات النشطة</div><div class="stat-value">${activeProducts}</div><div class="stat-note">من أصل ${products.length} منتج</div></div>
-  `;
-
   const recent=orders.slice(0,6);
   $("recentOrdersBody").innerHTML=recent.length?recent.map(order=>`
     <tr class="row-hover">
@@ -2156,6 +2228,7 @@ async function openAdminOrder(id){
   $("copyAdminTrackingCode").hidden=true;
   form.reset();
   form.hidden=true;
+  $("orderOperations").hidden=true;
   status.textContent="جارٍ تحميل التفاصيل…";
   renderAdminOrderSnapshot(order,null);
   if(!dialog.open)dialog.showModal();
@@ -2164,6 +2237,7 @@ async function openAdminOrder(id){
     if(error)throw error;
     if(form.dataset.orderId!==id||!dialog.open)return;
     renderAdminOrderSnapshot(order,data);
+    renderOrderOperations(order,data);
     const trackingCode=data?.tracking_code||"";
     $("copyAdminTrackingCode").dataset.copy=trackingCode;
     $("copyAdminTrackingCode").hidden=!trackingCode;
@@ -3881,27 +3955,32 @@ $("sizeWeightForm").addEventListener("submit",async event=>{
 let customerProfiles=[], authAccounts=[], authAccountsLoaded=false, categoryRows=[], couponRows=[], mediaRows=[], siteSectionRows=[];
 function fmtSafeDate(v){return v?new Date(v).toLocaleString("ar-PS",{dateStyle:"medium",timeStyle:"short"}):"—";}
 async function loadCustomers(){
- const [profiles,authResult]=await Promise.all([
+ const [profiles,authResult,crmResult]=await Promise.all([
   readAllRows("admin_customer_overview","id,user_id,name,email,phone,total_orders,total_spend,created_at","id"),
-  sb.functions.invoke("admin-users",{body:{}})
+  sb.functions.invoke("admin-users",{body:{}}),
+  sb.from("admin_crm_profiles").select("customer_id,stage,note")
  ]);
  customerProfiles=profiles.sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
  authAccountsLoaded=!authResult.error&&Array.isArray(authResult.data?.users);
  authAccounts=authAccountsLoaded?authResult.data.users:[];
+ setCrmProfiles(crmResult);
  renderCustomers();
  if(authResult.error)$("accountsNote").textContent="قائمة Auth الكاملة غير متاحة بعد؛ تظهر ملفات الزبائن فقط. "+(authResult.error.message||"");
 }
 function renderCustomers(){
  const byId=new Map(customerProfiles.map(x=>[x.user_id,x]));
- const rows=authAccountsLoaded?authAccounts.map(u=>({u,p:byId.get(u.id)})):customerProfiles.map(p=>({u:null,p}));
+ let rows=authAccountsLoaded?authAccounts.map(u=>({u,p:byId.get(u.id)})):customerProfiles.map(p=>({u:null,p}));
  if(authAccountsLoaded){const known=new Set(authAccounts.map(u=>u.id));customerProfiles.filter(p=>!p.user_id||!known.has(p.user_id)).forEach(p=>rows.push({u:null,p}));}
+ rows=rows.filter(matchesCrmFilter);
  $("customersBody").innerHTML=rows.length?rows.map(({u,p})=>`<tr>
   <td>${esc(p?.name||u?.email?.split("@")[0]||"—")}</td><td dir="ltr">${esc(u?.email||p?.email||"—")}</td><td dir="ltr">${esc(p?.phone||"—")}</td>
   <td>${fmtSafeDate(u?.created_at||p?.created_at)}</td><td>${fmtSafeDate(u?.last_sign_in_at)}</td>
   <td>${Number(p?.total_orders||0)} ${p?.id?`<button class="btn sm" type="button" data-customer-order-filter="${esc(p.id)}">عرض الطلبات</button>`:""}</td>
-  <td>₪${money(p?.total_spend||0)}</td></tr>`).join(""):'<tr><td colspan="7" class="empty">لا توجد حسابات مسجلة بعد</td></tr>';
+  <td>₪${money(p?.total_spend||0)}</td><td>${crmCustomerCell(p)}</td></tr>`).join(""):'<tr><td colspan="8" class="empty">لا توجد عميلات مطابقات.</td></tr>';
 }
 $("customersBody").addEventListener("click",event=>{
+ const crmId=event.target.closest("[data-edit-crm]")?.dataset.editCrm;
+ if(crmId){openCrmProfile(crmId);return;}
  const id=event.target.closest("[data-customer-order-filter]")?.dataset.customerOrderFilter;
  if(!id)return;
  goPage("orders");
@@ -4373,6 +4452,7 @@ loadAll=async function(){
   await originalLoadAll();
   if(adminAuthSession){startOrderNotifications();await openRequestedAdminOrder();}
 };
+mountEspozaOperations();
 initAdminAuth();
 </script>
 <script>

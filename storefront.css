@@ -368,3 +368,6 @@ body:has(dialog.order-service-dialog[open]) { overflow: hidden; }
 
 .customer-order-card [data-customer-receipt] { display: block; min-height: 42px; margin-top: 8px; }
 #customerOrderStatus:empty { display: none; }
+
+.track-phone-fields{display:grid;grid-template-columns:minmax(85px,max-content) minmax(0,1fr);gap:8px;margin:6px 0 14px}.track-phone-fields input,.track-phone-fields select{min-width:0;width:100%;padding:10px;border:1px solid #d5c4c7;border-radius:8px;background:#fff;color:#431321;font:inherit}#trackOrderForm>button{margin-top:4px}
+.track-order-fields:has(>input:only-child){grid-template-columns:minmax(0,1fr)}

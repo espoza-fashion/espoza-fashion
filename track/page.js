@@ -41,6 +41,7 @@
   $("trackOrderTitle").textContent = copy.title;
   $("trackOrderLabel").textContent = copy.label;
   $("trackOrderHint").textContent = copy.hint;
+  tracking.setPhoneLabels(copy);
   submit.textContent = copy.find;
   announce(messageKey);
   if (shownOrder) tracking.render(result, shownOrder, copy, language);
@@ -58,6 +59,7 @@
   event.preventDefault();
   if (submit.disabled) return;
   const code = input.value.trim();
+  const phone = tracking.readPhone();
   shownOrder = null;
   result.replaceChildren();
   if (!tracking.validCode(code)) {
@@ -66,15 +68,16 @@
    return;
   }
 
+  if (!phone) { announce("invalidPhone"); $("trackPhone").focus(); return; }
   submit.disabled = true;
   announce("loading");
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
-   const response = await fetch(config.url + "/rest/v1/rpc/espoza_track_order", {
+   const response = await fetch(config.url + "/rest/v1/rpc/espoza_track_order_verified", {
     method: "POST",
     headers: {"Content-Type": "application/json", apikey: config.key, Authorization: "Bearer " + config.key},
-    body: JSON.stringify({p_code: code}),
+    body: JSON.stringify({p_code: code, p_phone: phone}),
     signal: controller.signal
    });
    if (!response.ok) throw new Error("Tracking request failed");

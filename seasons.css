@@ -1,0 +1,36 @@
+#espozaSeasonBanner[hidden]{display:none}
+#espozaSeasonBanner{
+  position:relative;isolation:isolate;display:grid;align-items:center;overflow:hidden;
+  min-height:76px;padding:16px clamp(20px,7vw,100px);color:#fff4d6;
+  background:linear-gradient(90deg,#1309199c,#13091909),var(--season-image,none) center/cover no-repeat,var(--season-color,#641f34);
+  border-block:1px solid #b9985a9c;
+}
+#espozaSeasonGreeting{position:relative;margin:0;font-size:clamp(19px,3.25vw,44px);line-height:1.35;letter-spacing:.025em;text-shadow:0 2px 12px #16091d;font-weight:800}
+body[dir="rtl"] #espozaSeasonGreeting,html[dir="rtl"] #espozaSeasonGreeting{text-align:right}
+[data-espoza-season="fitr"] #espozaSeasonBanner,[data-espoza-season="adha"] #espozaSeasonBanner{min-height:clamp(100px,16vw,220px)}
+[data-espoza-season="fitr"][data-season-ornaments] #espozaSeasonBanner::after{
+  content:"☾  ✦";position:absolute;inset-inline-end:9%;color:#e9cb85;
+  font-size:clamp(38px,9vw,119px);text-shadow:0 0 24px #d4ae6772;opacity:.88;z-index:-1
+}
+[data-espoza-season="adha"][data-season-ornaments]:not([data-season-background]) #espozaSeasonBanner{
+  background:linear-gradient(90deg,#173e3aad 0%,#142a2c3d 85%),url("./images/eid-adha-banner.webp") right center/cover no-repeat,var(--season-color,#173e3a)
+}
+[data-espoza-season="adha"][data-season-ornaments] #espozaSeasonBanner{direction:ltr}
+[data-espoza-season="adha"][data-season-ornaments] #espozaSeasonGreeting{text-align:left;justify-self:start;max-width:62%}
+[data-espoza-season="adha"][data-season-ornaments] #espozaSeasonBanner::after{
+  content:"✦";position:absolute;inset-inline-end:7%;inset-block-start:10%;color:#f3d5a2;font-size:clamp(15px,3vw,34px)
+}
+[data-espoza-season="christmas"][data-season-ornaments] #espozaSeasonGreeting::after{content:" ❄";color:#eed292}
+body.espoza-editorial.espoza-christmas:not([data-season-ornaments]){background-image:none!important}
+[data-season-background]#espozaSeasonBanner,
+body[data-season-background] #espozaSeasonBanner{background-image:linear-gradient(90deg,#1309199c,#13091930),var(--season-image)}
+#espozaSeasonEffects{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+#espozaSeasonEffects i{
+ position:absolute;left:var(--flake-x);top:-12px;width:5px;height:5px;border-radius:50%;
+ background:#fff;box-shadow:0 0 6px #9bd3e1;opacity:.78;animation:espoza-snow var(--flake-time) linear var(--flake-delay) infinite
+}
+[data-season-motion][data-espoza-season="fitr"] #espozaSeasonBanner::after,
+[data-season-motion][data-espoza-season="adha"] #espozaSeasonBanner::after{animation:espoza-season-lights 5s ease-in-out infinite alternate}
+@keyframes espoza-snow{to{transform:translate(36px,105vh)}}
+@keyframes espoza-season-lights{to{opacity:.48;transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){#espozaSeasonEffects i,[data-season-motion] #espozaSeasonBanner::after{animation:none!important}#espozaSeasonEffects{display:none}}

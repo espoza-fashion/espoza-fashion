@@ -3614,13 +3614,15 @@ body:has(#espozaNotificationSettings) #espozaTurnstile{z-index:2147483003!import
 @media(max-width:760px){.home-demo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.home-demo-image{height:205px}.home-new-tiles{grid-template-columns:1fr 1fr}.home-new-tile:first-child{grid-column:1/-1;height:220px}.home-new-tile{height:165px}.home-editorial{padding:25px 13px 8px}.home-editorial-head{align-items:start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.home-motion-panel:before,.home-motion-panel:after,.home-motion-title{animation:none!important}}
 </style>
-<link rel="stylesheet" href="./storefront.css?v=9">
+<link rel="stylesheet" href="./storefront.css?v=10">
 <script src="./store-config.js?v=1"></script>
-<script src="./tracking-shared.js?v=2"></script>
+<script src="./tracking-shared.js?v=3"></script>
 <script src="./slider-destination.js?v=1"></script>
 <script src="./catalog-previews.js?v=1"></script>
   <link rel="stylesheet" href="./clothing-runway.css?v=1">
   <link rel="stylesheet" href="./christmas-theme.css?v=1">
+  <link rel="stylesheet" href="./seasons.css?v=1">
+  <script src="./seasons.js?v=1"></script>
   <link rel="stylesheet" href="./elara.css?v=1">
 </head>
 
@@ -3633,6 +3635,8 @@ body:has(#espozaNotificationSettings) #espozaTurnstile{z-index:2147483003!import
 أهلاً بكِ في Espoza Fashion
 </div>
 
+<div id="espozaSeasonEffects" aria-hidden="true"></div>
+<section id="espozaSeasonBanner" hidden><p id="espozaSeasonGreeting" dir="auto"></p></section>
 <header>
 <p id="storeAnnouncement" hidden></p>
 <div class="nav">
@@ -4633,9 +4637,15 @@ id="codNote">
    <label id="trackOrderLabel" for="trackOrderCode"></label>
    <div class="track-order-fields">
     <input class="field" id="trackOrderCode" type="text" required dir="ltr" autocapitalize="off" autocomplete="off" spellcheck="false" autofocus>
-    <button id="trackOrderSubmit" class="order-service-primary" type="submit"></button>
+
    </div>
-  </form>
+    <label id="trackPhoneLabel" for="trackPhone">رقم هاتف الطلب</label>
+    <div class="track-phone-fields" dir="ltr">
+      <select id="trackPhoneCountry" aria-label="مقدمة الهاتف"><option value="+970">+970 فلسطين</option><option value="+972">+972 إسرائيل</option></select>
+      <input class="field" id="trackPhone" type="tel" autocomplete="tel-national" inputmode="tel" maxlength="24" required>
+    </div>
+    <button id="trackOrderSubmit" class="order-service-primary" type="submit"></button>
+   </form>
   <p id="trackOrderMessage" class="track-order-message" role="status" hidden></p>
   <div id="trackOrderResult" aria-live="polite"></div>
  </div>
@@ -7160,7 +7170,7 @@ style.textContent="@media(min-width:1001px){.products-grid{grid-template-columns
 async function loadAdminStoreData(){
 const db=getCustomerSupabase();
 const [settingsResult,deliveryResult,sliderResult,feedbackResult,reviewResult,categoryResult,sectionResult,hiddenSectionResult]=await Promise.all([
-db.from("store_settings").select("key,value").in("key",["store_name","whatsapp","welcome","welcome_he","delivery_time","exchange_policy","site_credit","facebook","instagram","tiktok","snapchat","facebook_followers","instagram_followers","tiktok_followers","snapchat_followers","site_content_ar","site_content_en","site_content_he","theme_wine","theme_gold","theme_cream","theme_dark","theme_columns","theme_radius","weight_size_guide","store_presentation","store_policies"]),
+db.from("store_settings").select("key,value").in("key",["store_name","whatsapp","welcome","welcome_he","delivery_time","exchange_policy","site_credit","facebook","instagram","tiktok","snapchat","facebook_followers","instagram_followers","tiktok_followers","snapchat_followers","site_content_ar","site_content_en","site_content_he","theme_wine","theme_gold","theme_cream","theme_dark","theme_columns","theme_radius","weight_size_guide","store_presentation","store_policies","espoza_seasons"]),
 db.from("delivery_areas").select("*").eq("active",true).order("sort_order",{ascending:true}),
 db.from("sliders").select("id,image_url,title,title_ar,title_en,title_he,subtitle,subtitle_ar,subtitle_en,subtitle_he,button_text_ar,button_text_en,button_text_he,link_url,active,sort_order,created_at").eq("active",true).order("sort_order",{ascending:true}).order("created_at",{ascending:false}),
 db.from("feedback").select("id,image_url,title,alt_text,active,sort_order,created_at").eq("active",true).order("sort_order",{ascending:true}).order("created_at",{ascending:true}),
@@ -7192,6 +7202,7 @@ if(settings.site_content_he && typeof settings.site_content_he==="object")Object
 if(!settingsResult.error){
  weightSizeGuide=settings.weight_size_guide||null;
  storePresentation=settings.store_presentation||null;
+ storeSeasons=settings.espoza_seasons||null;
  storePolicyOverrides=settings.store_policies||null;
  renderStorePresentation();
 }
@@ -9290,6 +9301,7 @@ function renderProductEditorial(product){
 }
 
 let storePresentation;
+let storeSeasons;
 let storePolicyOverrides;
 let publishedReels=[];
 
@@ -9305,6 +9317,7 @@ async function refreshStoreReels(){
 }
 
 function renderStorePresentation(){
+ window.EspozaSeasons?.apply(storeSeasons,lang);
  const settings=storePresentation||{};
  const message=settings.announcementEnabled?settings.announcement?.[lang]:"";
  const announcement=$("storeAnnouncement");
@@ -10503,14 +10516,18 @@ function loadCheckoutAttribution(){
  for(const field of ["first","last"]){
   if(!orderChannels.includes(data[field]?.channel)||!(now-data[field].date<expiration))delete data[field];
  }
+ if(!(now-data.campaign?.date<expiration))delete data.campaign;
  const visit=visitOrderChannel();
+ const campaign=new URL(location.href).searchParams.get("utm_campaign");
+ if(campaign&&/^[\p{L}\p{N}_ -]{1,80}$/u.test(campaign))data.campaign={name:campaign,date:now};
+ else if(visit)delete data.campaign;
  if(visit){
   const touch={channel:visit,date:now};
   data.first??=touch;
   data.last=touch;
-  try{localStorage.setItem(storageKey,JSON.stringify(data));}catch(_){}
  }
- return {first_touch:data.first?.channel||"direct",last_touch:data.last?.channel||"direct"};
+ try{localStorage.setItem(storageKey,JSON.stringify(data));}catch(_){}
+ return {first_touch:data.first?.channel||"direct",last_touch:data.last?.channel||"direct",campaign:data.campaign?.name};
 }
 
 function trackingText(){return window.EspozaTracking.text(lang);}
@@ -10530,6 +10547,7 @@ function openOrderTracking(code=""){
  $("trackOrderTitle").textContent=labels.title;
  $("trackOrderLabel").textContent=labels.label;
  $("trackOrderHint").textContent=labels.hint;
+ window.EspozaTracking.setPhoneLabels(labels);
  $("trackOrderSubmit").textContent=labels.find;
  $("trackOrderClose").setAttribute("aria-label",labels.close);
  $("trackOrderCode").value=code;
@@ -10539,7 +10557,7 @@ function openOrderTracking(code=""){
  setTrackingMessage();
  const dialog=$("trackOrderDialog");
  if(!dialog.open)dialog.showModal();
- if(code)$("trackOrderForm").requestSubmit();
+ if(code)$("trackPhone").focus();
 }
 
 async function lookupOrderTracking(event){
@@ -10549,6 +10567,7 @@ async function lookupOrderTracking(event){
  const button=$("trackOrderSubmit");
  if(button.disabled)return;
  const code=$("trackOrderCode").value.trim();
+ const phone=window.EspozaTracking.readPhone();
  const request=++trackingLookup;
  result.replaceChildren();
  if(!window.EspozaTracking.validCode(code)){
@@ -10556,10 +10575,11 @@ async function lookupOrderTracking(event){
   $("trackOrderCode").focus();
   return;
  }
+ if(!phone){setTrackingMessage(labels.invalidPhone);$("trackPhone").focus();return;}
  button.disabled=true;
  setTrackingMessage(labels.loading);
  try{
-  const response=await getCustomerSupabase().rpc("espoza_track_order",{p_code:code});
+  const response=await getCustomerSupabase().rpc("espoza_track_order_verified",{p_code:code,p_phone:phone});
   if(request!==trackingLookup||!$("trackOrderDialog").open)return;
   if(response.error)throw response.error;
   if(!response.data){setTrackingMessage(labels.missing);return;}
@@ -12404,7 +12424,7 @@ const splashHideTimer=setTimeout(()=>{const s=document.getElementById("espozaSpl
 </script>
 
   <script src="./clothing-runway.js?v=1" defer></script>
-  <script src="./christmas-theme.js?v=1" defer></script>
+
   <script src="./elara.js?v=1" defer></script>
 </body>
 </html>
