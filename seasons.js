@@ -42,35 +42,22 @@
     he:{base:"הסגנון שלך, הזוהר שלך",skip:"דילוג על הפתיחה"},
   };
 
-  function fillSnow(container,count) {
-    if (!container) return;
-    const flakes = Array.from({length:count},(_,i)=>{
-      const flake=document.createElement("i");
-      flake.style.setProperty("--flake-x",((i*37)%100)+"%");
-      flake.style.setProperty("--flake-delay",(-i*.79)+"s");
-      flake.style.setProperty("--flake-time",(9+i%7)+"s");
-      flake.style.setProperty("--flake-size",(3+i%4)+"px");
-      return flake;
-    });
-    container.replaceChildren(...flakes);
-  }
-
-  function renderOpening(active,template,locale,hasMotion) {
+  function renderOpening(active,template,locale) {
     const opening=document.getElementById("espozaSplash");
-    if (!opening||opening.classList.contains("hide")) return;
+    if (!opening) return;
     opening.dataset.opening=active;
     opening.toggleAttribute("data-opening-ornaments",template.ornaments);
     opening.toggleAttribute("data-opening-background",!!template.background);
     document.getElementById("splashTag").textContent=template.messages[locale]||openingCopy[locale].base;
+    document.getElementById("splashBrand").textContent=locale==="ar"?"إسبوزا":"Espoza";
+    document.getElementById("splashSince").textContent={ar:"منذ 2019",en:"Since 2019",he:"מאז 2019"}[locale];
     document.getElementById("espozaSplashSkip").textContent=openingCopy[locale].skip;
-    fillSnow(document.getElementById("espozaOpeningSnow"),active==="christmas"&&hasMotion?28:0);
   }
 
   function closeOpening() {
     const opening=document.getElementById("espozaSplash");
     if (!opening) return;
     opening.classList.add("hide");
-    document.getElementById("espozaOpeningSnow")?.replaceChildren();
   }
 
   function startOpening() {
@@ -101,12 +88,9 @@
     body.toggleAttribute("data-season-background",!!template.background);
     const banner = document.getElementById("espozaSeasonBanner");
     const heading = document.getElementById("espozaSeasonGreeting");
-    const effects = document.getElementById("espozaSeasonEffects");
     banner.hidden = !template.messages[locale] && !template.background && !template.ornaments;
     heading.textContent = template.messages[locale];
-    const hasMotion=template.motion&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
-    fillSnow(effects,active==="christmas"&&hasMotion?18:0);
-    renderOpening(active,template,locale,hasMotion);
+    renderOpening(active,template,locale);
   }
   window.EspozaSeasons=Object.freeze({names,normalize,apply,startOpening,closeOpening});
 })();

@@ -75,7 +75,7 @@ test("product sharing metadata is rendered before the storefront script runs", a
   });
   assert.equal(response.status, 200);
   assert.deepEqual(recorded.html, { lang: "en", dir: "ltr" });
-  assert.equal(recorded.title.text, "Burgundy dress · Espoza Fashion");
+  assert.equal(recorded.title.text, "Burgundy dress · Espoza");
   assert.equal(recorded["#storeMetaDescription, #storeOgDescription"].content, "Tailored burgundy dress.");
   assert.equal(recorded["#storeOgImage"].content, "https://img.example/cover.webp");
   assert.match(recorded["#storeCanonical"].after, /hreflang="he"/);

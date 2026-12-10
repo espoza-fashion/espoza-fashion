@@ -47,11 +47,11 @@ export async function onRequest(context) {
   };
   const canonical = localizedUrl(language);
   const name = product && preferredCopy(product, "name", language);
-  const title = product?.editorial?.searchTitle?.[language] || (name ? name + " · Espoza Fashion" : "Espoza Fashion");
+  const title = product?.editorial?.searchTitle?.[language] || (name ? name + " · Espoza" : "Espoza");
   const description = product?.editorial?.searchDescription?.[language] || (product && preferredCopy(product, "description", language)) || {
-    ar: "فساتين وأطقم نسائية من Espoza Fashion",
-    en: "Shop women's dresses and coordinated sets at Espoza Fashion.",
-    he: "שמלות וסטים לנשים מבית Espoza Fashion",
+    ar: "فساتين وأطقم نسائية من Espoza",
+    en: "Shop women's dresses and coordinated sets at Espoza.",
+    he: "שמלות וסטים לנשים מבית Espoza",
   }[language];
   const image = (product && shareImage(env, product)) || new URL("/icons/espoza-app-512.png", url).href;
   const links = [...languages, "x-default"].map(locale =>
