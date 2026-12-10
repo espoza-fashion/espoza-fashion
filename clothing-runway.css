@@ -1,6 +1,6 @@
 #espozaClothingRunway{--cr-wine:var(--wine,#641f34);--cr-dark:var(--dark,#431321);--cr-gold:var(--gold,#b9985a);max-width:1440px;margin:clamp(30px,5vw,68px) auto;padding:0 clamp(12px,3vw,38px);color:#2c1820}
 #espozaClothingRunway[hidden]{display:none!important}#espozaClothingRunway *{box-sizing:border-box}
-#espozaClothingRunway .cr-intro{text-align:center;margin:0 auto 34px;max-width:760px}
+#espozaClothingRunway .cr-intro{position:static;text-align:center;margin:0 auto 34px;max-width:760px}
 #espozaClothingRunway .cr-eyebrow{display:inline-flex;align-items:center;gap:10px;color:var(--cr-gold);font:700 10px 'Playfair Display',serif;letter-spacing:3px}
 #espozaClothingRunway .cr-eyebrow:before,#espozaClothingRunway .cr-eyebrow:after{content:"";width:34px;height:1px;background:var(--cr-gold)}
 #espozaClothingRunway .cr-intro h2{margin:9px 0 5px;color:var(--cr-wine);font:700 clamp(27px,4vw,46px)/1.25 'Playfair Display','Cairo',serif}

@@ -20,7 +20,11 @@
       button.title = label;
       button.setAttribute("aria-label",label);
       button.setAttribute("aria-pressed",String(!playing));
-      button.textContent = playing ? "⏸" : "▶";
+      if(button.id==="storeSlidePause"){
+        button.innerHTML=playing
+          ? '<svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14m6-14v14"/></svg>'
+          : '<svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 11 7-11 7z"/></svg>';
+      }else button.textContent = playing ? "⏸" : "▶";
     }
     function stop() {
       if(interval)clearTimeout(timer);
@@ -32,7 +36,7 @@
       timer=interval?setTimeout(tick,interval):requestAnimationFrame(tick);
     }
     function tick(now) {
-      if(!section.hidden&&!surface.contains(document.activeElement)&&
+      if(!section.hidden&&!surface.contains(document.activeElement)&&!button.parentElement.contains(document.activeElement)&&
          Date.now()>=holdUntil&&!document.querySelector("dialog[open],.modal.open")){
         advance(Math.min(50,now-(previousFrame??now)));
       }

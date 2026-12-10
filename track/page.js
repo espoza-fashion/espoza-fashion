@@ -33,7 +33,11 @@
   }[language];
   document.documentElement.lang = language;
   document.documentElement.dir = language === "en" ? "ltr" : "rtl";
-  document.title = copy.title + " · Espoza Fashion";
+  const brand = language === "ar" ? "إسبوزا" : "Espoza";
+  document.title = copy.title + " · " + brand;
+  const brandLink = document.querySelector(".track-brand");
+  brandLink.textContent = brand;
+  brandLink.setAttribute("aria-label", brand);
   languageControl.value = language;
   $("trackLanguageCopy").textContent = languageCopy[0];
   $("trackHomeLink").textContent = languageCopy[1];

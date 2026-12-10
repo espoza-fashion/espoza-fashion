@@ -1,6 +1,7 @@
-export function onRequestGet({ request }) {
-  const sitemap = new URL("/sitemap.xml", request.url);
-  return new Response("User-agent: *\nDisallow: /admin/\nSitemap: " + sitemap.href + "\n", {
+import { storeOrigin } from "./catalogue.js";
+
+export function onRequestGet() {
+  return new Response("User-agent: *\nDisallow: /admin/\nSitemap: " + storeOrigin + "/sitemap.xml\n", {
     headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "public, max-age=3600" },
   });
 }

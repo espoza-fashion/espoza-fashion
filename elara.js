@@ -3,7 +3,7 @@ const ELARA_COPY = {
   ar: {
     assistantLauncher:"تحدثي مع إيلارا", assistantSubtitle:"مساعدتك الذكية في إسبوزا",
     assistantWelcome:"مرحبًا! أنا إيلارا ✨ بساعدك تختاري القطعة المناسبة، وأجاوبك عن المنتجات والمقاسات والألوان والتوصيل والطلبات.",
-    assistantQuickSets:"🛍️ شو عندكم أطقم؟", assistantQuickDresses:"👗 شو الفساتين المتوفرة؟",
+    assistantQuickSets:"شو عندكم أطقم؟", assistantQuickDresses:"شو الفساتين المتوفرة؟",
     assistantQuickSizes:"📏 شو المقاسات المتوفرة؟", assistantQuickDelivery:"🚚 كم تكلفة التوصيل؟",
     assistantPlaceholder:"اكتبي سؤالك...", assistantSend:"إرسال",
     assistantFoot:"إيلارا · معلومات المنتجات والمتجر حسب البيانات المتاحة",
@@ -14,7 +14,7 @@ const ELARA_COPY = {
   en: {
     assistantLauncher:"Chat with Elara", assistantSubtitle:"Your Espoza shopping assistant",
     assistantWelcome:"Hello! I'm Elara ✨ I can help you find the right piece and answer questions about products, sizes, colors, delivery and orders.",
-    assistantQuickSets:"🛍️ Available sets", assistantQuickDresses:"👗 Available dresses",
+    assistantQuickSets:"Available sets", assistantQuickDresses:"Available dresses",
     assistantQuickSizes:"📏 Available sizes", assistantQuickDelivery:"🚚 Delivery fees",
     assistantPlaceholder:"Ask me anything...", assistantSend:"Send",
     assistantFoot:"Elara · Store and product details are based on available information",
@@ -25,7 +25,7 @@ const ELARA_COPY = {
   he: {
     assistantLauncher:"שוחחי עם אילרה", assistantSubtitle:"עוזרת הקניות שלך ב-Espoza",
     assistantWelcome:"שלום! אני אילרה ✨ אשמח לעזור לך למצוא את הפריט המתאים ולענות על שאלות לגבי מוצרים, מידות, צבעים, משלוחים והזמנות.",
-    assistantQuickSets:"🛍️ אילו חליפות זמינות?", assistantQuickDresses:"👗 אילו שמלות זמינות?",
+    assistantQuickSets:"אילו חליפות זמינות?", assistantQuickDresses:"אילו שמלות זמינות?",
     assistantQuickSizes:"📏 אילו מידות זמינות?", assistantQuickDelivery:"🚚 כמה עולה המשלוח?",
     assistantPlaceholder:"כתבי את שאלתך...", assistantSend:"שליחה",
     assistantFoot:"אילרה · פרטי החנות והמוצרים מבוססים על המידע הזמין",
@@ -43,12 +43,12 @@ function applyAssistantLanguage(){
  const widget=document.getElementById("espozaAssistantWidget");
  if(widget){widget.dir=x.dir;widget.lang=lang;}
  const set=(id,value)=>{const el=document.getElementById(id);if(el&&value!=null)el.textContent=value;};
- set("espozaAssistantLauncherText",x.assistantLauncher);
+ document.getElementById("espozaAssistantLauncher")?.setAttribute("aria-label",x.assistantLauncher);
  set("espozaAssistantSubtitle",x.assistantSubtitle);
  set("espozaAssistantWelcome",x.assistantWelcome);
  set("elyraOnlineText",lang==="he"?"זמינה כעת":lang==="en"?"Online now":"متاحة الآن");
- set("elyraQuickSets",x.assistantQuickSets);
- set("elyraQuickDresses",x.assistantQuickDresses);
+ set("elyraQuickSetsLabel",x.assistantQuickSets);
+ set("elyraQuickDressesLabel",x.assistantQuickDresses);
  set("elyraQuickSizes",x.assistantQuickSizes);
  set("elyraQuickDelivery",x.assistantQuickDelivery);
  set("espozaAssistantInput",null);
@@ -176,8 +176,8 @@ function renderElyraRecommendedProducts(products){
   if(image){try{const url=new URL(String(image.url),window.location.href);if(url.protocol==="https:"||url.protocol==="http:"){const img=document.createElement("img");img.src=url.href;img.alt=String(image.alt||product.name||"صورة المنتج");img.loading="lazy";img.decoding="async";card.appendChild(img);}}catch(_){}}
   const info=document.createElement("div");info.className="espoza-assistant-product-info";
   const name=document.createElement("div");name.className="espoza-assistant-product-name";name.textContent=productDisplayName(product)||t().product;info.appendChild(name);
-  const price=document.createElement("div");price.className="espoza-assistant-product-price";price.textContent=t().priceLabel+": "+String(product.price??"—")+" ₪";
-  if(product.old_price&&Number(product.old_price)>Number(product.price)){const old=document.createElement("span");old.className="espoza-assistant-product-old-price";old.textContent=String(product.old_price)+" ₪";price.appendChild(old);}
+  const price=document.createElement("div");price.className="espoza-assistant-product-price";price.textContent=t().priceLabel+": "+(product.price==null?"—":"₪"+String(product.price));
+  if(product.old_price&&Number(product.old_price)>Number(product.price)){const old=document.createElement("span");old.className="espoza-assistant-product-old-price";old.textContent="₪"+String(product.old_price);price.appendChild(old);}
   info.appendChild(price);
   if(product.description_he||product.description_en||product.description){const desc=document.createElement("div");desc.className="espoza-assistant-product-detail";desc.textContent=String(lang==="he"?(product.description_he||t().desc):lang==="en"?(product.description_en||t().desc):(product.description||t().desc));info.appendChild(desc);}
   const colors=Array.isArray(product.colors)?product.colors:[];

@@ -2,19 +2,29 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta name="google-site-verification" content="KC0y2HwyO9Ljn2KY5dwLdDwKT72LUJiDfFh6d-5VTiM" />
+<meta name="google-site-verification" content="IeR-sPv8GabJO9sbyf18VHX3b743z2qWeXQaii0IdQk" />
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <meta name="theme-color" content="#641f34">
-<title>Espoza Fashion</title>
-<meta name="description" id="storeMetaDescription" content="Espoza Fashion - فساتين وأطقم نسائية أنيقة">
+<title>Espoza Fashion | فساتين سهرة وأطقم نسائية</title>
+<meta name="description" id="storeMetaDescription" content="تسوّقي فساتين السهرة والمناسبات والأطقم النسائية من Espoza Fashion. تصفّحي التصاميم والمقاسات المتوفرة واختاري إطلالتكِ القادمة.">
 <meta property="og:type" content="website">
-<meta property="og:title" id="storeOgTitle" content="Espoza Fashion">
-<meta property="og:description" id="storeOgDescription" content="فساتين وأطقم نسائية من Espoza Fashion">
-<meta property="og:image" id="storeOgImage" content="https://espoza-fashion.github.io/espoza-fashion/icons/espoza-app-512.png">
-<meta property="og:url" id="storeOgUrl" content="https://espoza-fashion.github.io/espoza-fashion/">
-<link rel="canonical" id="storeCanonical" href="https://espoza-fashion.github.io/espoza-fashion/">
-<script type="application/ld+json" id="storeProductSchema"></script>
-<meta name="twitter:card" content="summary">
+<meta property="og:site_name" content="Espoza Fashion">
+<meta property="og:title" id="storeOgTitle" content="Espoza Fashion | فساتين سهرة وأطقم نسائية">
+<meta property="og:description" id="storeOgDescription" content="تسوّقي فساتين السهرة والمناسبات والأطقم النسائية من Espoza Fashion. تصفّحي التصاميم والمقاسات المتوفرة واختاري إطلالتكِ القادمة.">
+<meta property="og:image" id="storeOgImage" content="https://espoza-fashion.pages.dev/images/share/espoza-home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" id="storeOgUrl" content="https://espoza-fashion.pages.dev/?lang=ar">
+<link rel="canonical" id="storeCanonical" href="https://espoza-fashion.pages.dev/?lang=ar">
+<link rel="alternate" data-store-alternate hreflang="ar" href="https://espoza-fashion.pages.dev/?lang=ar">
+<link rel="alternate" data-store-alternate hreflang="en" href="https://espoza-fashion.pages.dev/?lang=en">
+<link rel="alternate" data-store-alternate hreflang="he" href="https://espoza-fashion.pages.dev/?lang=he">
+<link rel="alternate" data-store-alternate hreflang="x-default" href="https://espoza-fashion.pages.dev/?lang=ar">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" id="storeTwitterTitle" content="Espoza Fashion | فساتين سهرة وأطقم نسائية">
+<meta name="twitter:description" id="storeTwitterDescription" content="تسوّقي فساتين السهرة والمناسبات والأطقم النسائية من Espoza Fashion. تصفّحي التصاميم والمقاسات المتوفرة واختاري إطلالتكِ القادمة.">
+<meta name="twitter:image" id="storeTwitterImage" content="https://espoza-fashion.pages.dev/images/share/espoza-home.jpg">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/espoza-luxe-emblem.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/espoza-app-180.png">
@@ -738,7 +748,7 @@ font-weight:800
 }
 .product-img::after,
 .detail-main::after{
-content:"ESPOZA FASHION • ©";
+content:"Espoza • ©";
 position:absolute;
 left:10px;
 bottom:9px;
@@ -2427,18 +2437,20 @@ body.modal-lock{overflow:hidden!important;touch-action:none}
 .receipt-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
 .receipt-actions button{flex:1;min-width:130px;border:1px solid var(--wine);border-radius:25px;padding:11px;background:var(--wine);color:white;font-weight:800}
 .receipt-actions button.secondary{background:#fff;color:var(--wine)}
-.mobile-store-nav,.mobile-whatsapp{display:none}
+.mobile-store-nav{display:none}
+body.espoza-editorial{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+.mobile-whatsapp:not([hidden]){display:grid;place-items:center;position:fixed;bottom:24px;right:max(16px,env(safe-area-inset-right));z-index:929;width:44px;height:44px;border-radius:50%;background:#12834b;color:#fff;box-shadow:0 3px 12px #0002}
+.product-whatsapp:not([hidden]){display:inline-flex;align-items:center;gap:6px;background:#12834b;color:#fff}
+body.esp-side-lock .mobile-whatsapp,body:has(.modal.open,dialog[open]) .mobile-whatsapp{visibility:hidden}
 .product-purchase-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .product-purchase-actions .order-btn{flex:1;margin:0;min-width:132px}
 @media(max-width:1024px){
- body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+ body.espoza-editorial{padding-bottom:calc(138px + env(safe-area-inset-bottom))}
  .mobile-store-nav{position:fixed;inset:auto 0 0;z-index:920;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:#fffdfa;border-top:1px solid var(--line);padding:3px env(safe-area-inset-right) calc(4px + env(safe-area-inset-bottom)) env(safe-area-inset-left);box-shadow:0 -4px 16px #43132112}
  .mobile-store-nav button{position:relative;border:0;background:none;min-height:54px;color:var(--wine);display:grid;justify-items:center;align-content:center;line-height:1.25;font-size:11px;border-radius:12px}
  .mobile-store-nav button>span:first-child{font-size:21px}
  .mobile-store-nav button[aria-current="true"]{color:var(--wine);background:#f5e9e9;font-weight:800}
- .mobile-store-nav .mobile-cart-tab{font-weight:800}
  #mobileCartCount{position:absolute;top:3px;inset-inline-end:10%;padding:2px 5px;background:var(--wine);color:white;border-radius:10px;font-size:10px}
- .mobile-whatsapp:not([hidden]){display:grid;place-items:center;position:fixed;bottom:calc(70px + env(safe-area-inset-bottom));inset-inline-end:12px;z-index:919;min-height:44px;font-size:11px;padding:0 12px;border:1px solid var(--line);border-radius:28px;background:#fffdfa;color:var(--wine);box-shadow:0 3px 12px #0002}
  body.esp-side-lock .mobile-store-nav,body.esp-side-lock .mobile-whatsapp,
  body:has(.modal.open,dialog[open]) .mobile-store-nav,body:has(.modal.open,dialog[open]) .mobile-whatsapp{visibility:hidden}
  #productModal.open,#cartModal.open{align-items:flex-end;padding:0}
@@ -3561,7 +3573,7 @@ body:has(#espozaNotificationSettings) #espozaTurnstile{z-index:2147483003!import
 
 <style id="espoza-auth-luxe">
 body[data-account-view]{padding-bottom:0}
-body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNav,#topNote,#floatingCartBtn,.mobile-whatsapp,#espozaSplash,#espozaSeasonEffects,#espozaSeasonBanner,#espozaAssistantWidget,#analyticsNotice){display:none!important}
+body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNav,#topNote,#floatingCartBtn,.mobile-whatsapp,#espozaSplash,#espozaSeasonBanner,#espozaAssistantWidget,#analyticsNotice){display:none!important}
 #customerAccountPage{max-width:640px;margin-inline:auto;padding:clamp(16px,5vw,40px);padding-block-end:max(32px,env(safe-area-inset-bottom));overflow-wrap:anywhere}
 #customerAccountPage[hidden]{display:none}
 #customerAccountPage .account-home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:14px;color:var(--wine);font-weight:800;text-decoration:underline;text-underline-offset:4px}
@@ -3620,29 +3632,48 @@ body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNa
 @media(max-width:760px){.home-demo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.home-demo-image{height:205px}.home-new-tiles{grid-template-columns:1fr 1fr}.home-new-tile:first-child{grid-column:1/-1;height:220px}.home-new-tile{height:165px}.home-editorial{padding:25px 13px 8px}.home-editorial-head{align-items:start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.home-motion-panel:before,.home-motion-panel:after,.home-motion-title{animation:none!important}}
 </style>
-<link rel="stylesheet" href="./storefront.css?v=15">
-<script src="./store-config.js?v=1"></script>
+<link rel="stylesheet" href="./storefront.css?v=18">
+<script src="./store-config.js?v=3"></script>
 <script src="./tracking-shared.js?v=3"></script>
 <script src="./slider-destination.js?v=1"></script>
 <script src="./catalog-previews.js?v=1"></script>
-  <link rel="stylesheet" href="./clothing-runway.css?v=1">
+  <link rel="stylesheet" href="./clothing-runway.css?v=2">
   <link rel="stylesheet" href="./christmas-theme.css?v=1">
   <link rel="stylesheet" href="./seasons.css?v=1">
-  <script src="./seasons.js?v=2"></script>
+  <script src="./seasons.js?v=4"></script>
   <link rel="stylesheet" href="./storefront-luxe.css?v=2">
-  <link rel="stylesheet" href="./elara.css?v=2">
+  <link rel="stylesheet" href="./elara.css?v=3">
 </head>
 
 <body class="espoza-editorial" id="storeTop">
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+ <symbol id="store-icon-dress" viewBox="0 0 24 24"><path d="M8 3h2l2 4 2-4h2l-1 6 5 11c-4 2-12 2-16 0L9 9zM9 9h6"/></symbol>
+ <symbol id="store-icon-bag" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+ <symbol id="store-icon-chat" viewBox="0 0 24 24"><path d="M3 4h18v13H10l-5 4v-4H3zM8 11h.01m4 0h.01m4 0h.01"/></symbol>
+ <symbol id="store-icon-ghost" viewBox="0 0 24 24"><path d="M12 3a5 5 0 0 0-5 5v4l-3 3 3 1 1 3 2-1 2 3 2-3 2 1 1-3 3-1-3-3V8a5 5 0 0 0-5-5zM10 9h.01m4 0h.01"/></symbol>
+ <symbol id="store-icon-heart" viewBox="0 0 24 24"><path d="M20.8 5.8a4.8 4.8 0 0 0-6.8 0l-2 2-2-2a4.8 4.8 0 1 0-6.8 6.8L12 21l8.8-8.4a4.8 4.8 0 0 0 0-6.8Z"/></symbol>
+ <symbol id="store-icon-support" viewBox="0 0 24 24"><path d="M3 13v-2a9 9 0 0 1 18 0v2m0 4v1a3 3 0 0 1-3 3h-5"/><rect x="3" y="11" width="4" height="7" rx="2"/><rect x="17" y="11" width="4" height="7" rx="2"/></symbol>
+</svg>
 <a class="store-skip" id="storeSkip" href="#shopCatalogue">انتقلي إلى التشكيلة</a>
-<div id="espozaSplash" data-opening="base" aria-label="Espoza Fashion"><div id="espozaOpeningSnow" aria-hidden="true"></div><div class="splash-door left" aria-hidden="true"></div><div class="splash-door right" aria-hidden="true"></div><div class="splash-inner"><div class="splash-monogram" aria-hidden="true"><svg viewBox="0 0 220 220" role="presentation" focusable="false"><text x="110" y="174" text-anchor="middle" font-family="'Bodoni 72', Didot, 'Times New Roman', Georgia, serif" font-size="190" font-style="italic" font-weight="400" fill="#d7bd83">E</text></svg></div><div class="splash-logo">ESPOZA FASHION</div><div class="splash-tag" id="splashTag">خيارك للتألق</div><div class="splash-since">SINCE 2019</div></div><button id="espozaSplashSkip" type="button" onclick="window.EspozaSeasons?.closeOpening()">تخطّي الافتتاحية</button></div>
-
+<div id="espozaSplash" class="hide" data-opening="base" aria-label="Espoza"><div class="splash-door left" aria-hidden="true"></div><div class="splash-door right" aria-hidden="true"></div><div class="splash-inner"><div class="splash-monogram" aria-hidden="true"><svg viewBox="0 0 220 220" role="presentation" focusable="false"><text x="110" y="174" text-anchor="middle" font-family="'Bodoni 72', Didot, 'Times New Roman', Georgia, serif" font-size="190" font-style="italic" font-weight="400" fill="#d7bd83">E</text></svg></div><div class="splash-logo" id="splashBrand">إسبوزا</div><div class="splash-tag" id="splashTag">خيارك للتألق</div><div class="splash-since" id="splashSince">منذ 2019</div></div><button id="espozaSplashSkip" type="button" onclick="window.EspozaSeasons?.closeOpening()">تخطّي الافتتاحية</button></div>
+<script>
+(() => {
+ const opening=document.getElementById("espozaSplash");
+ try {
+  if(sessionStorage.getItem("espozaOpeningSeen"))return;
+  sessionStorage.setItem("espozaOpeningSeen","1");
+ } catch (_) {}
+ opening.classList.remove("hide");
+ if(window.EspozaSeasons)window.EspozaSeasons.startOpening();
+ else setTimeout(()=>opening.classList.add("hide"),1500);
+})();
+</script>
 
 <div class="top-note" id="topNote">
-أهلاً بكِ في Espoza Fashion
+أهلاً بكِ في إسبوزا
 </div>
 
-<div id="espozaSeasonEffects" aria-hidden="true"></div>
+
 <section id="espozaSeasonBanner" hidden><p id="espozaSeasonGreeting" dir="auto"></p></section>
 <header>
 <p id="storeAnnouncement" hidden></p>
@@ -3658,26 +3689,24 @@ body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNa
 <button class="icon-btn" id="langBtn" type="button" aria-haspopup="dialog" aria-controls="storeLanguageDialog" aria-label="اختيار اللغة">
  <span class="store-globe-icon" aria-hidden="true"></span>
 </button>
+<button class="icon-btn" id="storeSearchBtn" type="button" aria-label="بحث" aria-controls="searchInput"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button>
 
 </div>
 
 <a
 class="brand"
 href="./"
-aria-label="Espoza Fashion">
+aria-label="إسبوزا">
 
 <div
 class="brand-main"id="brandMain">
-ESPOZA
-</div>
-
-<div class="brand-sub">
-FASHION
+إسبوزا
 </div>
 
 </a>
 
 <div class="nav-side end">
+<button class="icon-btn" id="storeAccountBtn" type="button" aria-label="حسابي"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></button>
 
 <button
 class="icon-btn wish-header-btn"
@@ -3740,10 +3769,8 @@ rel="noopener">
       <div class="slides-track" id="slidesTrack"></div>
     </div>
     <div class="store-carousel-controls" id="storeCarouselControls" hidden>
-      <button id="storeSlidePrev" type="button" onclick="moveSlide(-1)" aria-label="الصورة السابقة"><span aria-hidden="true">‹</span></button>
-      <span id="storeSlideCount" dir="ltr"></span>
-      <button id="storeSlidePause" type="button" aria-label="إيقاف الحركة التلقائية">⏸</button>
-      <button id="storeSlideNext" type="button" onclick="moveSlide(1)" aria-label="الصورة التالية"><span aria-hidden="true">›</span></button>
+      <div id="storeSlideDots" class="store-slide-dots"></div>
+      <button id="storeSlidePause" type="button" aria-label="إيقاف الحركة التلقائية"></button>
     </div>
   </div>
 </section>
@@ -3783,6 +3810,8 @@ placeholder="">
   <label><span id="shopFilterColorLabel">اللون</span><select id="shopFilterColor" class="field"><option value=""></option></select></label>
   <label><span id="shopFilterMinLabel">أقل سعر</span><input id="shopFilterMin" class="field" type="number" min="0" inputmode="decimal"></label>
   <label><span id="shopFilterMaxLabel">أعلى سعر</span><input id="shopFilterMax" class="field" type="number" min="0" inputmode="decimal"></label>
+  <label id="shopFilterOccasionField" hidden><span id="shopFilterOccasionLabel">المناسبة</span><select id="shopFilterOccasion" class="field"></select></label>
+  <label><span id="shopFilterSortLabel">الترتيب</span><select id="shopFilterSort" class="field"></select></label>
   <button id="shopFilterClear" class="chip clickable" type="button">مسح الفلاتر</button>
  </div>
  <div class="shop-category-grid" id="categories"></div>
@@ -3802,9 +3831,14 @@ placeholder="">
  <div class="home-editorial-head"><h2 id="storeRestockedTitle">رجعت المقاسات</h2></div>
  <div class="home-demo-grid" id="homeRestockedGrid"></div>
 </section>
-<section class="home-editorial" id="homeOffers" hidden>
- <div class="home-editorial-head"><div><h2 id="storeOffersTitle">عروض إسبوزا</h2></div></div>
- <div class="home-demo-grid" id="homeOffersGrid"></div>
+<section class="home-editorial" id="homeOffers" aria-labelledby="storeOffersTitle" aria-busy="true">
+ <div class="home-editorial-head"><div><h2 id="storeOffersTitle">عروض إسبوزا</h2></div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3h8l10 10-8 8L3 11V3Z"/><circle cx="7.5" cy="7.5" r="1"/></svg></div>
+ <div class="home-demo-grid" id="homeOffersGrid">
+  <div class="home-offer-skeleton" aria-hidden="true"></div>
+  <div class="home-offer-skeleton" aria-hidden="true"></div>
+  <div class="home-offer-skeleton" aria-hidden="true"></div>
+  <div class="home-offer-skeleton" aria-hidden="true"></div>
+ </div>
 </section>
 <section class="home-editorial" id="homeBestSellers" hidden>
  <div class="home-editorial-head"><div><h2 id="storeBestTitle">الأكثر طلبًا</h2></div></div>
@@ -3812,7 +3846,7 @@ placeholder="">
 </section>
 <section class="home-editorial" id="homeNewArrivals">
  <div class="home-motion-panel">
-  <div class="home-editorial-head"><div><h2 id="storeNewTitle">وصل حديثًا</h2></div></div>
+  <div class="home-editorial-head"><div><h2 id="storeNewTitle">وصل حديثًا</h2></div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2c0 6 4 10 10 10-6 0-10 4-10 10 0-6-4-10-10-10 6 0 10-4 10-10Z"/></svg></div>
   <div class="home-new-tiles" id="homeNewArrivalsGrid"></div>
  </div>
 </section>
@@ -3865,6 +3899,8 @@ function productCardDetails(product){
   ${productSizeChips(product)}`;
 }
 
+let homeOffersLoading=true;
+let homeOffersMarkup;
 function renderHomeProductSections(){
  const active=(Array.isArray(products)?products:[]).filter(p=>p&&p.active!==false);
  const list=active.filter(p=>p.images?.[0]?.url&&!String(p.images[0].url).includes("placeholder"));
@@ -3877,8 +3913,16 @@ function renderHomeProductSections(){
   <div class="home-demo-info">${productCardDetails(p)}
   </div></article>`;
  const fill=(id,items,tag)=>{$(id).innerHTML=items.map(product=>card(product,tag)).join("");};
- const offers=list.filter(p=>p.oldPrice&&p.oldPrice>p.price);
- $("homeOffers").hidden=!offers.length;
+ if(!homeOffersLoading){
+  const offers=active.filter(p=>p.oldPrice>p.price);
+  $("homeOffers").removeAttribute("aria-busy");
+  $("homeOffers").hidden=!offers.length;
+  const markup=offers.map(product=>card(product,t().offer)).join("");
+  if(markup!==homeOffersMarkup){
+   $("homeOffersGrid").innerHTML=markup;
+   homeOffersMarkup=markup;
+  }
+ }
  const byId=new Map(list.map(product=>[product.dbId,product]));
  const bestSellers=verifiedBestSellerIds.map(id=>byId.get(id)).filter(Boolean);
  $("homeBestSellers").hidden=!bestSellers.length;
@@ -3887,7 +3931,6 @@ function renderHomeProductSections(){
  $("homeRestocked").hidden=!returned.length;
  $("storeRestockedTitle").textContent=restockedCopy().title;
  fill("homeRestockedGrid",returned,"");
- fill("homeOffersGrid",offers,t().offer);
  fill("homeBestSellersGrid",bestSellers,"");
  fill("homeNewArrivalsGrid",newest,"");
 }
@@ -3896,6 +3939,9 @@ function renderHomeProductSections(){
 
 
 <style id="espoza-home-real-products-css">
+.home-offer-skeleton{aspect-ratio:3/5;background:linear-gradient(100deg,#e5e5e5 25%,#f3f3f3 50%,#e5e5e5 75%);background-size:200% 100%;animation:homeOfferLoading 1.3s linear infinite}
+@keyframes homeOfferLoading{from{background-position:200% 0}to{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){.home-offer-skeleton{animation:none}}
 .home-demo-card .home-demo-info p{display:flex;gap:10px;align-items:center}
 .home-demo-card .home-demo-info del{opacity:.65;font-size:.9em}
 .home-empty{padding:18px;text-align:center;color:var(--muted,#777)}
@@ -3922,9 +3968,8 @@ function renderHomeProductSections(){
 #detailSizes .chip small{display:block;font-size:9px;line-height:1.3;margin-top:2px;color:#9b858c}
 #detailSizes .chip.active small{color:#f4e7cf}
 #detailSizes .chip:disabled{opacity:.55;cursor:not-allowed;border-style:dashed}
-#homeOffers .home-editorial-head:after{content:"✦";color:#b9985a;font-size:23px;animation:catalogIconFloat 4s ease-in-out infinite}
+#homeOffers .home-editorial-head>svg,#homeNewArrivals .home-editorial-head>svg{color:#b9985a;flex:none}
 #homeBestSellers .home-editorial-head:after{content:"♡";color:#b9985a;font-size:25px;animation:catalogIconFloat 4s ease-in-out infinite}
-#homeNewArrivals .home-editorial-head:after{content:"✧";color:#b9985a;font-size:25px;animation:catalogIconFloat 4s ease-in-out infinite}
 #homeAllProducts .home-editorial-head:after{content:"⌕";color:#b9985a;font-size:25px;animation:catalogIconFloat 4s ease-in-out infinite}
 @media(max-width:600px){.home-all-products-list .home-demo-card{grid-template-columns:112px 1fr}.home-all-products-list .home-demo-info{padding:8px}.home-all-products-list .home-demo-info h3{font-size:14px}}
 </style>
@@ -3943,7 +3988,7 @@ id="featuresTrack">
 
 </section>
 
-<section class="wishlist-section" id="wishlistSection">
+<section class="wishlist-section" id="wishlistSection" hidden>
 <div class="section-head">
 <h2 id="favoritesTitle">المفضلة</h2>
 <span id="favoritesSubtitle">القطع التي حفظتها</span>
@@ -3955,52 +4000,32 @@ id="featuresTrack">
 <h2 id="sharedFavoritesTitle"></h2><div id="sharedFavoritesGrid" class="wishlist-grid"></div>
 </section>
 
-<section class="public-wishes-section customer-reviews-section" id="publicWishesSection">
+<section class="public-wishes-section customer-reviews-section" id="publicWishesSection" aria-labelledby="customerReviewsTitle">
 <div class="customer-reviews-card">
 <div class="customer-reviews-head">
 <h2 id="customerReviewsTitle">آراء عميلاتنا</h2>
-<p id="customerReviewsIntro">تجارب حقيقية من عميلات إسبوزا فاشن</p>
+<p id="customerReviewsIntro">تجارب حقيقية من عميلات إسبوزا</p>
 </div>
 <div class="customer-reviews-summary" id="customerReviewsSummary" hidden>
 <span id="customerReviewsCount"></span>
 </div>
 <form class="customer-review-form" id="customerReviewForm" onsubmit="submitCustomerReview(event)" novalidate>
-<div class="customer-review-form-heading"><h3 id="customerReviewFormTitle">اخبرينا برأيك في Espoza Fashion</h3><p id="customerReviewPending">سجّلي الدخول لإرسال تقييم واحد للمراجعة لكل طلب مكتمل.</p></div>
+<div class="customer-review-form-heading"><h3 id="customerReviewFormTitle">أخبرينا برأيك في إسبوزا</h3><p id="customerReviewPending">سجّلي الدخول لإرسال تقييم واحد للمراجعة لكل طلب مكتمل.</p></div>
 <label id="customerReviewRatingLabel">تقييمك</label>
 <div class="customer-review-rating" id="customerReviewStars" role="group" aria-label="اختاري عدد النجوم">
 <button type="button" data-rating="1" aria-label="1 نجوم" aria-pressed="false" onclick="setCustomerReviewRating(1)">★</button><button type="button" data-rating="2" aria-label="2 نجوم" aria-pressed="false" onclick="setCustomerReviewRating(2)">★</button><button type="button" data-rating="3" aria-label="3 نجوم" aria-pressed="false" onclick="setCustomerReviewRating(3)">★</button><button type="button" data-rating="4" aria-label="4 نجوم" aria-pressed="false" onclick="setCustomerReviewRating(4)">★</button><button type="button" data-rating="5" aria-label="5 نجوم" aria-pressed="true" onclick="setCustomerReviewRating(5)">★</button>
 </div>
 
-<textarea id="customerReviewText" name="review_text" rows="3" maxlength="1200" required placeholder="اخبرينا برأيك في Espoza Fashion"></textarea>
+<textarea id="customerReviewText" name="review_text" rows="3" maxlength="1200" required placeholder="أخبرينا برأيك في إسبوزا"></textarea>
 <button class="customer-review-submit" id="customerReviewSubmit" type="submit">إرسال التقييم</button>
 </form>
 <div class="customer-reviews-grid" id="customerReviewsGrid">
 <div class="customer-reviews-empty" id="customerReviewsEmpty">جارٍ تحميل التقييمات…</div>
 </div>
 <button class="customer-reviews-more" id="customerReviewsMore" type="button" onclick="toggleCustomerReviews()" hidden>عرض جميع التقييمات</button>
-</div>
-</section>
-
-<section class="story-section" id="story">
-<div class="story-inner">
-<div class="eyebrow2" id="storyEyebrow">حكايتنا • منذ 2019</div>
-<h2 id="storyTitle">قصة بداية Espoza Fashion</h2>
-<p id="storyText">بدأت قصة Espoza Fashion عام 2019، من شغف حقيقي بالأناقة ورغبة في تقديم قطع مميزة تجمع بين الجودة والتصميم الراقي. ومع الوقت كبرت التشكيلة، وكبرت معها ثقة زبائننا، لنستمر في تقديم الفساتين والأطقم والقطع الأنيقة بعناية واهتمام بكل تفصيل.</p>
-<div class="story-tag" id="storyTag" hidden>مئات الرسائل يومياً • ثقة تتجدد مع كل طلب • Espoza Fashion</div>
-</div>
-</section>
-
-<!-- CUSTOMER FEEDBACK -->
-
-<section
-class="feedback"
-id="feedback">
+<div class="feedback" id="feedback" hidden>
 
 <div class="feedback-head">
-
-<h2 id="feedbackTitle">
-آراء زبائننا
-</h2>
 
 <div class="feedback-story">
 
@@ -4014,10 +4039,10 @@ id="feedback">
 </svg>
 
 <div class="feedback-platforms" aria-label="Customer messages platforms">
-<span class="feedback-platform">💬 <b>WhatsApp</b></span>
-<span class="feedback-platform">💬 <b>Messenger</b></span>
+<span class="feedback-platform"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#store-icon-chat"></use></svg> <b>WhatsApp</b></span>
+<span class="feedback-platform"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#store-icon-chat"></use></svg> <b>Messenger</b></span>
 <span class="feedback-platform">◎ <b>Instagram</b></span>
-<span class="feedback-platform">👻 <b>Snapchat</b></span>
+<span class="feedback-platform"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#store-icon-ghost"></use></svg> <b>Snapchat</b></span>
 <span class="feedback-platform">♪ <b>TikTok</b></span>
 </div>
 
@@ -4029,15 +4054,7 @@ id="feedback">
 
 </div>
 
-<div class="feedback-counter" id="feedbackCounterBox">
 
-<b id="feedbackCounter">0</b>
-
-<span id="feedbackCounterLabel">
-تقييم حقيقي من زبوناتنا
-</span>
-
-</div>
 
 </div>
 
@@ -4047,7 +4064,7 @@ id="feedback">
   <button type="button" id="feedbackNext" aria-controls="feedbackShowcase" aria-label="الصور التالية"><span aria-hidden="true">›</span></button>
 </div>
 <p id="feedbackEmpty" hidden>لا توجد صور آراء منشورة حاليًا.</p>
-<div class="feedback-showcase" id="feedbackShowcase" role="region" aria-labelledby="feedbackTitle">
+<div class="feedback-showcase" id="feedbackShowcase" role="region" aria-labelledby="customerReviewsTitle">
 
 <div
 class="feedback-showcase-track"
@@ -4058,17 +4075,27 @@ id="feedbackShowcaseTrack">
 
 
 
+</div>
+</div>
 </section>
 
+<section class="story-section" id="story">
+<div class="story-inner">
+<div class="eyebrow2" id="storyEyebrow">حكايتنا • منذ 2019</div>
+<h2 id="storyTitle">قصة بداية إسبوزا</h2>
+<p id="storyText">بدأت قصة إسبوزا عام 2019، من شغف حقيقي بالأناقة ورغبة في تقديم قطع مميزة تجمع بين الجودة والتصميم الراقي. ومع الوقت كبرت التشكيلة، وكبرت معها ثقة زبائننا، لنستمر في تقديم الفساتين والأطقم والقطع الأنيقة بعناية واهتمام بكل تفصيل.</p>
+<dl id="storyContactDetails" hidden></dl>
+<div class="story-tag" id="storyTag" hidden>مئات الرسائل يومياً • ثقة تتجدد مع كل طلب • إسبوزا</div>
+</div>
+</section>
 
 <section class="quick-links" id="quickLinks" aria-label="روابط سريعة">
 <div class="quick-links-inner">
-<button class="quick-link primary" type="button" onclick="scrollToWishlist()">♡ <span id="quickFavoritesLabel">المفضلة</span> <span id="quickWishlistCount">0</span></button>
-<button class="quick-link" type="button" onclick="scrollToPublicWishes()">✦ <span id="quickWishesLabel">آراء عميلاتنا</span></button>
-<button class="quick-link" type="button" onclick="smoothToSection('feedback')"><span id="quickFeedbackLabel">آراء الزبائن</span></button>
+<button class="quick-link primary" type="button" onclick="scrollToWishlist()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 5.8a4.8 4.8 0 0 0-6.8 0l-2 2-2-2a4.8 4.8 0 1 0-6.8 6.8L12 21l8.8-8.4a4.8 4.8 0 0 0 0-6.8Z"/></svg> <span id="quickFavoritesLabel">قائمة الأمنيات</span> <span id="quickWishlistCount">0</span></button>
+<button class="quick-link" type="button" onclick="scrollToPublicWishes()"><span id="quickFeedbackLabel">آراء عميلاتنا</span></button>
 <a class="quick-link" id="quickPoliciesLink" href="?policy=all"><span id="quickPoliciesLabel">سياسات المتجر</span></a>
 <button class="quick-link" type="button" id="quickTrackOrderBtn" onclick="openTrackingPage()">تتبع طلبي</button>
-<button class="quick-link" type="button" onclick="openCartModal()">🛍️ <span id="quickCartLabel">السلة والطلب</span> <span id="quickCartCount">0</span></button>
+<button class="quick-link" type="button" onclick="openCartModal()"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#store-icon-bag"></use></svg> <span id="quickCartLabel">السلة والطلب</span> <span id="quickCartCount">0</span></button>
 </div>
 </section>
 
@@ -4083,13 +4110,13 @@ id="feedbackShowcaseTrack">
 </main>
 
 <nav id="mobileStoreNav" class="mobile-store-nav" aria-label="تنقل المتجر">
- <button type="button" data-store-tab="home"><span aria-hidden="true">⌂</span><span id="mobileHomeLabel">الرئيسية</span></button>
- <button type="button" data-store-tab="catalog"><span aria-hidden="true">▦</span><span id="mobileCatalogLabel">الأقسام</span></button>
- <button type="button" data-store-tab="cart" class="mobile-cart-tab"><span class="store-bag-icon" aria-hidden="true"></span><span id="mobileCartLabel">حقيبتي</span><span id="mobileCartCount" aria-live="polite">0</span></button>
+ <button type="button" data-store-tab="home" aria-current="true"><span aria-hidden="true">⌂</span><span id="mobileHomeLabel">الرئيسية</span></button>
+ <button type="button" data-store-tab="catalog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span id="mobileCatalogLabel">الأقسام</span></button>
+ <button type="button" data-store-tab="cart"><span class="store-bag-icon" aria-hidden="true"></span><span id="mobileCartLabel">حقيبتي</span><span id="mobileCartCount" aria-live="polite">0</span></button>
  <button type="button" data-store-tab="wishlist"><span aria-hidden="true">♡</span><span id="mobileWishlistLabel">المفضلة</span></button>
  <button type="button" data-store-tab="account"><span aria-hidden="true">♙</span><span id="mobileAccountLabel">حسابي</span></button>
 </nav>
-<a id="mobileWhatsApp" class="mobile-whatsapp" href="#" target="_blank" rel="noopener noreferrer" hidden>WhatsApp</a>
+<a id="mobileWhatsApp" class="mobile-whatsapp" href="#" target="_blank" rel="noopener noreferrer" aria-label="واتساب" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.28-.1-.48-.15-.68.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.68-1.64-.93-2.24-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.21 5.09 4.5.71.31 1.26.49 1.7.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.42.25-.69.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35ZM12.05 2a9.93 9.93 0 0 0-8.56 14.98L2.1 22l5.15-1.35A9.94 9.94 0 1 0 12.05 2Zm0 18.2c-1.49 0-2.95-.4-4.23-1.16l-.3-.18-3.05.8.82-2.98-.2-.31a8.27 8.27 0 1 1 6.96 3.83Z"/></svg></a>
 
 
 <footer>
@@ -4102,21 +4129,17 @@ id="feedbackShowcaseTrack">
 ESPOZA
 </div>
 
-<div class="foot-sub">
-FASHION
-</div>
-
-<span class="footer-section-title" id="footerStoryTitle">من أين بدأت قصة Espoza؟</span>
+<span class="footer-section-title" id="footerStoryTitle">من أين بدأت قصة إسبوزا؟</span>
 
 <p class="footer-story" id="footerStoryText">
-بدأت قصة Espoza Fashion عام 2019، من شغف حقيقي بالأناقة ورغبة في تقديم قطع مميزة تجمع بين الجودة والتصميم الراقي. واليوم نواصل تقديم الملابس والأطقم والفساتين الأنيقة والرسمية وفساتين السهرة بعناية واهتمام بالتفاصيل.
+بدأت قصة إسبوزا عام 2019، من شغف حقيقي بالأناقة ورغبة في تقديم قطع مميزة تجمع بين الجودة والتصميم الراقي. واليوم نواصل تقديم الملابس والأطقم والفساتين الأنيقة والرسمية وفساتين السهرة بعناية واهتمام بالتفاصيل.
 </p>
 
 </div>
 
 <div class="footer-column footer-contact-column">
 
-<h3 id="footerContactTitle">Contact Us</h3>
+<h3 id="footerContactTitle">تواصلي معنا</h3>
 
 <p class="footer-contact-note" id="footerContactNote">
 للطلب والاستفسار، تواصلي معنا مباشرة أو اختاري منصتك المفضلة.
@@ -4156,40 +4179,13 @@ FASHION
 <nav class="footer-column" id="footerPolicies" aria-labelledby="footerPoliciesTitle">
 <h3 id="footerPoliciesTitle">سياسات المتجر</h3>
 <ul class="footer-policy-list" id="footerPolicyList"></ul>
+<div id="footerPolicySummary" class="commerce-policy" hidden></div>
+<a id="footerAboutLink" href="?lang=ar#story">من نحن</a>
 </nav>
 
 </div>
 
 <div class="footer-divider"></div>
-
-<div class="footer-social-row">
-
-<a class="footer-social-icon-link" id="footerInstagram" href="#" target="_blank" rel="noopener" aria-label="Instagram">
-<span class="footer-social-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3.5"/><circle cx="17.2" cy="6.9" r="1"/></svg></span>
-<span>Instagram</span>
-</a>
-
-<a class="footer-social-icon-link" id="footerFacebook" href="#" target="_blank" rel="noopener" aria-label="Facebook">
-<span class="footer-social-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.7 20v-7h2.4l.4-2.8h-2.8V8.4c0-.8.2-1.4 1.4-1.4h1.5V4.5c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7v2.1H8.5V13h2.4v7h2.8Z"/></svg></span>
-<span>Facebook</span>
-</a>
-
-<a class="footer-social-icon-link" id="footerWhatsapp" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">
-<span class="footer-social-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.8 7.3L3.5 20l1.2-4A8.5 8.5 0 1 1 20.5 11.5Z"/><path d="M8.6 8.2c.3-.4.7-.4 1-.2l1.1 1c.3.2.3.6.1.9l-.6.8c.7 1.2 1.7 2.2 3 2.8l.7-.6c.3-.2.6-.2.9 0l1.1.8c.3.2.3.7.1 1-.4.6-1 1-1.7 1-1.6 0-3.7-1.1-5.2-2.7-1.4-1.5-2.3-3.3-2.3-4.8 0-.4.2-.8.8-1.2Z"/></svg></span>
-<span>WhatsApp</span>
-</a>
-
-<a class="footer-social-icon-link" id="footerSnapchat" href="#" target="_blank" rel="noopener" aria-label="Snapchat">
-<span class="footer-social-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.2c-3 0-4.8 2-4.8 5.1v2.2c0 .7-.4 1.2-1.2 1.7l-1.1.7c-.4.2-.3.8.1.9l2.4.6c.2 1 1 1.6 2.1 1.6.8 1.1 1.7 1.6 2.5 1.6s1.7-.5 2.5-1.6c1.1 0 1.9-.6 2.1-1.6l2.4-.6c.4-.1.5-.7.1-.9l-1.1-.7c-.8-.5-1.2-1-1.2-1.7V9.3c0-3.1-1.8-5.1-4.8-5.1Z"/></svg></span>
-<span>Snapchat</span>
-</a>
-
-<a class="footer-social-icon-link" id="footerTiktok" href="#" target="_blank" rel="noopener" aria-label="TikTok">
-<span class="footer-social-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4v10.1a4 4 0 1 1-3-3.9"/><path d="M14 4c.5 2.4 2 3.9 4.5 4.1"/><path d="M14 7.2c1.1 1.3 2.5 2.1 4.5 2.2"/></svg></span>
-<span>TikTok</span>
-</a>
-
-</div>
 
 <div class="copyright" id="copyright" style="margin-top:21px"></div>
 <div class="copyright" id="footerSince" style="margin-top:5px"></div>
@@ -4198,7 +4194,7 @@ FASHION
 </footer>
 
 <button class="floating-cart" id="floatingCartBtn" type="button" onclick="openCartModal()" aria-label="السلة">
-<span class="floating-cart-icon">🛍️</span>
+<svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#store-icon-bag"></use></svg>
 <span class="floating-cart-label" id="floatingCartLabel">السلة</span>
 <span class="floating-cart-count" id="floatingCartCount">0</span>
 </button>
@@ -4253,6 +4249,9 @@ id="detailThumbs">
 class="detail-price"
 id="detailPrice">
 </div>
+
+<p id="detailDeliveryInfo" class="muted" hidden></p>
+<div id="detailPolicySummary" class="commerce-policy" hidden></div>
 
 <div
 class="desc"
@@ -4330,6 +4329,7 @@ onclick="changeQty(1)">
 <div id="productEditorialDetails"></div>
 <section id="relatedProductSection" hidden><h3 id="relatedProductTitle"></h3><div class="chips" id="relatedProductList"></div></section>
 <div class="detail-actions">
+ <a id="productWhatsApp" class="chip clickable product-whatsapp" target="_blank" rel="noopener noreferrer" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.28-.1-.48-.15-.68.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.68-1.64-.93-2.24-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.21 5.09 4.5.71.31 1.26.49 1.7.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.42.25-.69.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35ZM12.05 2a9.93 9.93 0 0 0-8.56 14.98L2.1 22l5.15-1.35A9.94 9.94 0 1 0 12.05 2Zm0 18.2c-1.49 0-2.95-.4-4.23-1.16l-.3-.18-3.05.8.82-2.98-.2-.31a8.27 8.27 0 1 1 6.96 3.83Z"/></svg><span>واتساب</span></a>
  <button id="shareProductBtn" class="chip clickable" type="button" onclick="shareCurrentProduct()">مشاركة المنتج</button>
  <button id="openWaitlistBtn" class="chip clickable" type="button" onclick="openStockWaitlist()" hidden>أخبروني عند التوفر</button>
  <button id="viewProductVideo" class="chip clickable" type="button" onclick="setProductImage(currentProduct.images.length);playProductGalleryVideo()" hidden>تشغيل الفيديو</button>
@@ -4403,7 +4403,7 @@ onclick="changeQty(1)">
 <div class="modal" id="customerMenuModal">
   <div class="modal-box" style="width:min(390px,100%);padding:24px">
     <button class="close-btn" type="button" onclick="closeModal('customerMenuModal')" aria-label="إغلاق">×</button>
-    <div class="menu-brand-lockup"><span class="menu-brand-mark">E</span><div><strong>ESPOZA</strong><small>FASHION</small></div></div><h2 id="customerMenuTitle" style="margin:8px 0 18px">القائمة</h2>
+    <div class="menu-brand-lockup"><span class="menu-brand-mark">E</span><div><strong id="menuBrandName">إسبوزا</strong></div></div><h2 id="customerMenuTitle" style="margin:8px 0 18px">القائمة</h2>
     <button class="order-btn" type="button" style="width:100%;margin:8px 0" onclick="openCustomerAccount()" id="customerMenuAccount">حسابي · دخول أو إنشاء حساب</button>
     <button class="chip clickable" type="button" style="width:100%;margin:6px 0" onclick="closeModal('customerMenuModal');scrollToWishlist()" id="customerMenuFavorites">المفضلة</button>
     <button class="chip clickable" type="button" style="width:100%;margin:6px 0" onclick="closeModal('customerMenuModal');openCartModal()" id="customerMenuCart">السلة</button>
@@ -4417,8 +4417,8 @@ onclick="changeQty(1)">
 <main id="customerAccountPage" aria-labelledby="customerAccountTitle" hidden>
   <a class="account-home" id="customerAccountBack" href="./">العودة إلى المتجر</a>
   <div class="account-card">
-    <h1 id="customerAccountTitle" tabindex="-1" style="margin:8px 0 6px">حسابي في Espoza</h1>
-    <p id="customerAccountIntro" class="muted" style="margin:0 0 18px">أنشئي حسابك أو ادخلي لمتابعة طلباتك. نقبل عناوين البريد من مختلف المزوّدين مثل Gmail وiCloud وOutlook وHotmail وأي نطاق بريد صالح.</p>
+    <h1 id="customerAccountTitle" tabindex="-1" style="margin:8px 0 6px">حسابي في إسبوزا</h1>
+    <p id="customerAccountIntro" class="muted" style="margin:0 0 18px">سجّلي الدخول أو أنشئي حسابًا لمتابعة طلباتك.</p>
     <div id="customerAccountLoggedOut">
       <div class="field"><label id="customerEmailLabel" for="customerEmail">البريد الإلكتروني</label><input id="customerEmail" type="email" autocomplete="email" placeholder="name@example.com" required></div>
       <div class="field"><label id="customerPasswordLabel" for="customerPassword">كلمة السر</label><input id="customerPassword" type="password" autocomplete="current-password" minlength="8" placeholder="8 أحرف على الأقل" required></div>
@@ -4427,14 +4427,27 @@ onclick="changeQty(1)">
       <button id="customerAuthSubmit" class="order-btn" type="button" style="width:100%" onclick="submitCustomerAuth()">تسجيل الدخول</button>
       <button id="customerResetPassword" class="btn ghost" type="button" style="width:100%;margin-top:8px" onclick="resetCustomerPassword()">نسيت كلمة السر؟</button>
       <button id="customerResendConfirmation" class="btn ghost" type="button" style="width:100%;margin-top:8px" onclick="resendCustomerConfirmation()">إعادة إرسال رسالة تأكيد البريد</button>
+      <details id="customerPhoneOtp" hidden>
+       <summary id="customerPhoneOtpTitle">الدخول برقم الجوال</summary>
+       <form id="customerPhoneOtpForm">
+        <div class="field"><label id="customerOtpPhoneLabel" for="customerOtpPhone">رقم الجوال مع رمز الدولة</label><input type="tel" id="customerOtpPhone" autocomplete="tel" maxlength="25" dir="ltr" required></div>
+        <button class="btn gold" id="customerOtpSend" type="submit">إرسال رمز الدخول</button>
+       </form>
+       <form id="customerPhoneVerifyForm" hidden>
+        <div class="field"><label id="customerOtpCodeLabel" for="customerOtpCode">رمز الرسالة النصية</label><input id="customerOtpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" pattern="[0-9]{6,8}" dir="ltr" required></div>
+        <button class="btn gold" id="customerOtpVerify" type="submit">تأكيد الرمز</button>
+       </form>
+       <p id="customerOtpStatus" aria-live="polite"></p>
+      </details>
       <p id="customerAuthMsg" class="muted" role="status" style="line-height:1.7"></p>
     </div>
     <div id="customerAccountLoggedIn" class="hidden">
       <p id="customerAccountEmail" class="muted"></p>
-      <div class="field"><label id="customerProfileNameLabel" for="customerProfileName">الاسم</label><input id="customerProfileName" autocomplete="name"></div>
-      <div class="field"><label id="customerProfilePhoneLabel" for="customerProfilePhone">رقم الهاتف / واتساب</label><input id="customerProfilePhone" autocomplete="tel"></div>
+      <div class="field"><label id="customerProfileNameLabel" for="customerProfileName">الاسم</label><input id="customerProfileName" autocomplete="name" maxlength="150"></div>
+      <div class="field"><label id="customerProfilePhoneLabel" for="customerProfilePhone">رقم الهاتف / واتساب</label><input id="customerProfilePhone" type="tel" autocomplete="tel" maxlength="25" dir="ltr"></div>
       <div class="field"><label id="customerPreferredSizeLabel" for="customerPreferredSize">المقاس المفضل</label><input id="customerPreferredSize" maxlength="32"></div>
-      <div class="field"><label id="customerProfileAddressLabel" for="customerProfileAddress">العنوان المفضّل</label><input id="customerProfileAddress" autocomplete="street-address"></div>
+      <div class="field"><label id="customerProfileAddressLabel" for="customerProfileAddress">العنوان المفضّل</label><input id="customerProfileAddress" autocomplete="street-address" maxlength="500"></div>
+      <div class="field" id="customerProfileAreaField" hidden><label id="customerProfileAreaLabel" for="customerProfileArea">منطقة التوصيل الافتراضية</label><select id="customerProfileArea" class="field"></select></div>
       <button id="customerProfileSave" class="btn gold" type="button" onclick="saveCustomerProfile()">حفظ بياناتي</button>
       <h3 id="customerOrdersTitle" style="margin:22px 0 10px">طلباتي السابقة</h3>
       <button class="chip clickable" type="button" id="customerAccountTracking" onclick="openOrderTracking()">تتبع طلبي</button>
@@ -4451,9 +4464,9 @@ onclick="changeQty(1)">
   <button class="close-btn product-image-close" type="button" onclick="closeProductImageViewer()" aria-label="Close">×</button>
   <div class="product-image-stage" id="productImageStage">
     <img id="productImageViewerImg" src="" alt="">
-    <div class="product-image-watermark" aria-hidden="true">ESPOZA FASHION • © ALL RIGHTS RESERVED</div>
+    <div class="product-image-watermark" aria-hidden="true">Espoza • © ALL RIGHTS RESERVED</div>
   </div>
-  <div class="product-image-rights" id="productImageRights">© Espoza Fashion — جميع الحقوق محفوظة</div>
+  <div class="product-image-rights" id="productImageRights">© Espoza — جميع الحقوق محفوظة</div>
   <div class="product-image-hint" id="productImageHint">كبّري بإصبعين أو اضغطي مرتين للتكبير • اسحبي للصورة بعد التكبير</div>
 </div>
 
@@ -4513,6 +4526,7 @@ style="color:var(--wine);margin:4px 0 18px">
 
 <div id="cartItems">
 </div>
+<p id="cartDeliveryInfo" class="muted" hidden></p>
 
 <div id="cartCouponBox" style="margin:12px 0;padding:13px;border:1px solid var(--line);border-radius:14px;background:#fff">
  <label id="cartCouponLabel" for="cartCouponCode" style="display:block;font-size:13px;font-weight:700;margin-bottom:8px">كود الخصم (اختياري)</label>
@@ -4613,10 +4627,6 @@ style="color:var(--wine);margin:4px 0 18px">
     <select class="field" id="deliverySelect" required></select>
    </div>
    <div class="fg full">
-    <label id="orderCityLabel" for="orderCity">المدينة أو القرية</label>
-    <input class="field" id="orderCity" maxlength="120" autocomplete="address-level2" required>
-   </div>
-   <div class="fg full">
     <label id="addressLabel" for="customerAddress">العنوان بالتفصيل</label>
     <textarea class="field" id="customerAddress" autocomplete="street-address" maxlength="500" required></textarea>
    </div>
@@ -4681,7 +4691,7 @@ style="color:var(--wine);margin:4px 0 18px">
 <div
 class="cod-note"
 id="codNote">
-الدفع الإلكتروني عند الاستلام فقط
+الدفع عند الاستلام
 </div>
 
 
@@ -4772,7 +4782,7 @@ id="codNote">
 <dialog class="receipt-card order-service-dialog" id="orderReceiptModal" aria-labelledby="receiptTitle">
  <div class="order-service-content">
   <div class="order-receipt-bar">
-   <span class="receipt-wordmark" dir="ltr">ESPOZA <small>FASHION</small></span>
+   <span class="receipt-wordmark" id="receiptBrandName">إسبوزا</span>
    <div class="receipt-bar-actions">
     <button class="receipt-print-control" type="button" id="printReceiptBtn" onclick="printOrderReceipt()"></button>
     <button class="order-service-close receipt-close" id="closeReceiptBtn" type="button" onclick="closeOrderReceipt()" autofocus>×</button>
@@ -4968,7 +4978,7 @@ const FEEDBACK_IMAGES=[
 
 const STORE_DEFAULTS={
 
-name:"Espoza Fashion",
+name:"Espoza",
 
 whatsapp:"972595461861",
 
@@ -4997,13 +5007,6 @@ snapchat:500
 
 },
 
-delivery:{
-
-westbank:20,
-jerusalem:30,
-inside:70
-
-}
 
 };
 
@@ -5068,8 +5071,6 @@ x:0,
 y:0
 };
 
-let feedbackCounterDone=
-false;
 
 
 const $=
@@ -5145,7 +5146,7 @@ dir:"rtl",
 langBtn:"EN",
 
 top:
-"أهلاً بكِ في Espoza Fashion",
+"أهلاً بكِ في إسبوزا",
 
 wa:
 "واتساب",
@@ -5179,9 +5180,9 @@ dresses:"الفساتين",
 
 sets:"الأطقم",
 
-winter_sets:"الطقوم الشتوية",
+winter_sets:"الأطقم الشتوية",
 
-offers:"العروضات"
+offers:"العروض"
 
 },
 
@@ -5222,7 +5223,7 @@ noProducts:
 "لا توجد منتجات ضمن هذا القسم.",
 
 desc:
-"تصميم أنيق من Espoza Fashion.",
+"تصميم أنيق من إسبوزا.",
 
 orderHeading:
 "إتمام الطلب",
@@ -5303,7 +5304,7 @@ explore:
 "استكشفي",
 
 marqueeText:
-"ESPOZA FASHION • أناقتك تبدأ من هنا • ELEGANCE • NEW COLLECTION • أزياء نسائية •",
+"Espoza • أناقتك تبدأ من هنا • ELEGANCE • NEW COLLECTION • أزياء نسائية •",
 
 feat1Icon:
 "🚚",
@@ -5359,17 +5360,11 @@ feat6Title:
 feat6Text:
 "تواصلي معنا ونساعدك في اختيار الموديل والمقاس المناسب",
 
-feat7Icon:
-"👗",
-
 feat7Title:
 "تصاميم عصرية وأنيقة",
 
 feat7Text:
 "موديلات مختارة بعناية تجمع الأناقة والحداثة",
-
-feat8Icon:
-"🎧",
 
 feat8Title:
 "دعم مستمر",
@@ -5378,7 +5373,7 @@ feat8Text:
 "فريقنا معك قبل الطلب وبعده، نرد على كل استفساراتك",
 
 featuresTagline:
-"🛍️ تسوقي بثقة مع Espoza Fashion 💖",
+"تسوقي بثقة مع إسبوزا",
 
 qty:
 "الكمية",
@@ -5399,10 +5394,10 @@ checkoutBtn:
 "إتمام الطلب",
 
 cod:
-"الدفع الإلكتروني عند الاستلام فقط",
+"الدفع عند الاستلام",
 
 footerSince:
-"إسبوزا فاشن — منذ 2019",
+"إسبوزا — منذ 2019",
 
 footerCredit:
 "Designed & Created by Yousef Ajra",
@@ -5420,22 +5415,22 @@ feedbackSwipeHint:
 "اسحبي لمشاهدة المزيد",
 
 footerStoryTitle:
-"من أين بدأت قصة Espoza؟",
+"من أين بدأت قصة إسبوزا؟",
 
 storyEyebrow:
 "حكايتنا • منذ 2019",
 
 storyTitle:
-"قصة بداية Espoza Fashion",
+"قصة بداية إسبوزا",
 
 storyText:
-"بدأت قصة Espoza Fashion عام 2019، من شغف حقيقي بالأناقة ورغبة في تقديم قطع مميزة تجمع بين الجودة والتصميم الراقي. ومع الوقت كبرت التشكيلة، وكبرت معها ثقة زبائننا، لنستمر في تقديم الفساتين والأطقم والقطع الأنيقة بعناية واهتمام بكل تفصيل.",
+"بدأت قصة إسبوزا عام 2019، من شغف حقيقي بالأناقة ورغبة في تقديم قطع مميزة تجمع بين الجودة والتصميم الراقي. ومع الوقت كبرت التشكيلة، وكبرت معها ثقة زبائننا، لنستمر في تقديم الفساتين والأطقم والقطع الأنيقة بعناية واهتمام بكل تفصيل.",
 
 storyTag:
 "مئات الرسائل يومياً • ثقة تتجدد مع كل طلب",
 
 footerStoryText:
-"بدأت قصة Espoza Fashion عام 2019، من شغف حقيقي بالأناقة ورغبة في تقديم قطع مميزة تجمع بين الجودة والتصميم الراقي. واليوم نواصل تقديم الملابس والأطقم والفساتين الأنيقة والرسمية وفساتين السهرة بعناية واهتمام بالتفاصيل.",
+"بدأت قصة إسبوزا عام 2019، من شغف حقيقي بالأناقة ورغبة في تقديم قطع مميزة تجمع بين الجودة والتصميم الراقي. واليوم نواصل تقديم الملابس والأطقم والفساتين الأنيقة والرسمية وفساتين السهرة بعناية واهتمام بالتفاصيل.",
 
 footerContactTitle:
 "تواصلي معنا",
@@ -5448,11 +5443,11 @@ policyItems:[
 ["01","الاستبدال","يمكنكِ طلب استبدال القطعة خلال 24 ساعة من وقت استلام الطلب. يُشترط أن تبقى القطعة بحالتها الأصلية، غير مستخدمة، وأن تظل بطاقاتها الأصلية (التاجات) مثبتة عليها.\n\nلطلب الاستبدال، راسلينا عبر واتساب. اذكري القطعة التي ترغبين باستبدالها والمقاس أو الموديل المطلوب حتى نساعدكِ بالخيارات المتاحة."],
 ["02","المعاينة عند الاستلام","خذي وقتكِ لمعاينة القطعة عند وصول الطلب وقبل إتمام الدفع. تأكدي من المقاس واللون وتفاصيل القطعة، وقارنيها بما اخترتِه عند الطلب. إذا لاحظتِ مشكلة أو اختلافًا، تواصلي معنا عبر واتساب لنساعدكِ."],
 ["03","رسوم التوصيل","تعتمد رسوم التوصيل على المنطقة التي تختارينها عند إتمام الطلب. تظهر الرسوم كبند مستقل في ملخص الطلب، وتُضاف إلى الإجمالي قبل إرسال الطلب."],
-["04","مدة الوصول","يصل الطلب عادةً خلال 2–3 أيام عمل، بحسب منطقة التوصيل. اكتبي عنوانًا واضحًا ورقم هاتف يمكن التواصل معكِ عليه لتنسيق التسليم. للاستفسار عن موعد وصول طلبكِ، راسلينا عبر واتساب."],
+["04","مدة الوصول","تعتمد مدة الوصول على منطقة التوصيل. تظهر المدة الحالية في صفحة المنتج والسلة. اكتبي عنوانًا واضحًا ورقم هاتف يمكن التواصل معكِ عليه لتنسيق التسليم. للاستفسار عن موعد وصول طلبكِ، راسلينا عبر واتساب."],
 ["05","إلغاء الطلب","يمكنكِ إلغاء الطلب مجانًا قبل خروج الشحنة من المتجر. إذا رغبتِ بالإلغاء، راسلينا عبر واتساب في أقرب وقت واذكري تفاصيل الطلب حتى نتمكن من التحقق من حالته. إذا خرجت الشحنة بالفعل، تواصلي معنا للاستفسار عن الخيارات المتاحة."],
 ["06","الإرجاع","يُقبل إرجاع القطعة فقط في حال وجود عيب مصنعي واضح. إذا لاحظتِ عيبًا، راسلينا عبر واتساب مع وصف المشكلة وتفاصيل الطلب حتى نراجع الحالة ونوضح لكِ الخطوة التالية."],
 ["07","الخصوصية","نستخدم اسمكِ ورقم هاتفكِ وعنوانكِ لأغراض معالجة الطلب وتوصيله فقط. يساعدنا الاسم في التعرف على الطلب، ويُستخدم الهاتف لتنسيق التسليم، ويحدد العنوان وجهة التوصيل. نحافظ على خصوصية هذه البيانات، ويمكنكِ التواصل معنا عبر واتساب للاستفسار عن بيانات طلبكِ."],
-["08","الدفع الإلكتروني","الدفع إلكتروني عند استلام الطلب فقط، بعد معاينة القطعة ودون دفعة مسبقة. راجعي إجمالي المبلغ شاملًا رسوم التوصيل في ملخص الطلب قبل تأكيد الطلب على الموقع. للاستفسار عن طريقة الدفع الإلكتروني عند التسليم، راسلينا عبر واتساب."]
+["08","الدفع عند الاستلام","تدفعين عند استلام الطلب دون دفعة مسبقة."]
 ],
 policyWhatsApp:"تواصلي عبر واتساب",
 
@@ -5493,7 +5488,7 @@ dir:"ltr",
 
 langBtn:"HE",
 
-top:"Welcome to Espoza Fashion",
+top:"Welcome to Espoza",
 
 wa:
 "WhatsApp",
@@ -5570,7 +5565,7 @@ noProducts:
 "No products found in this section.",
 
 desc:
-"An elegant design from Espoza Fashion.",
+"An elegant design from Espoza.",
 
 orderHeading:
 "Complete order",
@@ -5651,7 +5646,7 @@ explore:
 "Explore",
 
 marqueeText:
-"ESPOZA FASHION • Elegance Starts Here • ELEGANCE • NEW COLLECTION • WOMEN'S FASHION •",
+"Espoza • Elegance Starts Here • ELEGANCE • NEW COLLECTION • WOMEN'S FASHION •",
 
 feat1Icon:
 "🚚",
@@ -5707,17 +5702,11 @@ feat6Title:
 feat6Text:
 "Message us and we'll help you pick the right style and size",
 
-feat7Icon:
-"👗",
-
 feat7Title:
 "Modern, Elegant Designs",
 
 feat7Text:
 "Carefully selected styles that blend elegance with modern taste",
-
-feat8Icon:
-"🎧",
 
 feat8Title:
 "Continuous Support",
@@ -5726,7 +5715,7 @@ feat8Text:
 "Our team is with you before and after your order",
 
 featuresTagline:
-"🛍️ Shop with confidence at Espoza Fashion 💖",
+"Shop with confidence at Espoza",
 
 policies:
 "Store Policies",
@@ -5736,11 +5725,11 @@ policyItems:[
 ["01","Exchanges","You can request an exchange within 24 hours of receiving your order. The item must be unused, in its original condition, with its original tags still attached.\n\nTo request an exchange, message us on WhatsApp with the item you received and the size or style you would like so we can help you check the available options."],
 ["02","Inspection on Delivery","Take a moment to inspect your item when it arrives, before you pay. Check the size, color and details against what you ordered. If something differs or you notice a problem, contact us on WhatsApp for help."],
 ["03","Delivery Fees","Your delivery fee depends on the area you select at checkout. The fee appears separately in your order summary and is included in the total before you send the order."],
-["04","Delivery Time","Orders typically arrive within 2–3 business days, depending on the delivery area. Provide a clear address and a phone number we can use to coordinate delivery. For questions about your delivery date, message us on WhatsApp."],
+["04","Delivery Time","Delivery time depends on your area. The current estimate is shown on the product page and in the cart. Provide a clear address and a phone number we can use to coordinate delivery. For questions about your delivery date, message us on WhatsApp."],
 ["05","Order Cancellation","You can cancel your order free of charge before the parcel leaves the store. If you need to cancel, message us on WhatsApp as soon as possible with your order details so we can check its status. If the parcel has already shipped, contact us about the available options."],
 ["06","Returns","We accept returns only when an item has a clear manufacturing defect. If you notice a defect, contact us on WhatsApp with a description of the problem and your order details so we can review it and explain the next step."],
 ["07","Privacy","We use your name, phone number and address only to process and deliver your order. Your name helps us find your order, your phone number helps us coordinate delivery, and your address tells us where to deliver it. We protect the privacy of these details. Contact us on WhatsApp with questions about your order information."],
-["08","Electronic Payment","Payment is made electronically only upon delivery, after you inspect the item, with no advance payment required. Review your total, including the delivery fee, before confirming your order on the website. Message us on WhatsApp with questions about the electronic payment method at delivery."]
+["08","Payment on delivery","Pay when you receive your order. No advance payment is required."]
 ],
 policyWhatsApp:"Chat on WhatsApp",
 
@@ -5764,10 +5753,10 @@ checkoutBtn:
 "Checkout",
 
 cod:
-"Electronic payment on delivery only",
+"Payment on delivery",
 
 footerSince:
-"ESPOZA FASHION — Since 2019",
+"Espoza — Since 2019",
 
 footerCredit:
 "Designed & Created by Yousef Ajra",
@@ -5788,7 +5777,7 @@ footerStoryTitle:
 "Where the Espoza Story Began",
 
 footerStoryText:
-"Espoza Fashion began in 2019 with a genuine passion for style and a vision to offer distinctive pieces that bring together quality and refined design. As our collection grew, so did our customers’ trust. Today, we continue to offer elegant everyday, formal and evening dresses and coordinated sets, chosen with care and attention to every detail.",
+"Espoza began in 2019 with a genuine passion for style and a vision to offer distinctive pieces that bring together quality and refined design. As our collection grew, so did our customers’ trust. Today, we continue to offer elegant everyday, formal and evening dresses and coordinated sets, chosen with care and attention to every detail.",
 
 footerContactTitle:
 "Contact Us",
@@ -5823,13 +5812,13 @@ storyEyebrow:
 "Our Story • Since 2019",
 
 storyTitle:
-"The Story of Espoza Fashion",
+"The Story of Espoza",
 
 storyText:
-"Espoza Fashion began in 2019 with a genuine passion for style and a vision to offer distinctive pieces that bring together quality and refined design. Over time, our collection grew, along with the trust of our customers. We continue to offer elegant dresses, coordinated sets and thoughtfully selected pieces, with care given to every detail.",
+"Espoza began in 2019 with a genuine passion for style and a vision to offer distinctive pieces that bring together quality and refined design. Over time, our collection grew, along with the trust of our customers. We continue to offer elegant dresses, coordinated sets and thoughtfully selected pieces, with care given to every detail.",
 
 storyTag:
-"Hundreds of messages every day • Trust renewed with every order • Espoza Fashion"
+"Hundreds of messages every day • Trust renewed with every order • Espoza"
 
 }
 
@@ -5841,7 +5830,7 @@ storyTag:
 TEXT.he={
 ...TEXT.en,
 dir:"rtl",langBtn:"AR",
-top:"ברוכים הבאים ל‑Espoza Fashion",
+top:"ברוכים הבאים ל‑Espoza",
 wa:"וואטסאפ",
 introTitle:"הלוק שמתאים לך",
 introText:"שמלות לאירועים וחליפות ליום־יום. מצאי את הפריט שמתאים לסגנון שלך.",
@@ -5856,7 +5845,7 @@ socialTitle:"עקבי אחרינו",socialText:"הדגמים, הקולקציות
 follower:"עוקבים",shop:"הקולקציה",colors:"צבעים",sizes:"מידות",
 order:"הזמיני עכשיו",unavailable:"אזל מהמלאי",offer:"מבצע מיוחד",
 noProducts:"לא נמצאו פריטים בקטגוריה הזו.",
-desc:"עיצוב אלגנטי מבית Espoza Fashion.",
+desc:"עיצוב אלגנטי מבית Espoza.",
 orderHeading:"השלמת ההזמנה",product:"פריט",color:"צבע",size:"מידה",
 name:"שם מלא",phone:"מספר טלפון",delivery:"אזור משלוח",address:"כתובת מלאה",
 notes:"הערות נוספות",optional:"לא חובה",itemPrice:"סכום הפריטים",
@@ -5867,49 +5856,49 @@ waOnly:"ההזמנה לא נשמרה במערכת. הסל נשמר; שלחי א�
 accordingImage:"כפי שמופיע בתמונה",accordingAvailable:"לפי הזמינות",
 westbank:"הגדה המערבית",jerusalem:"ירושלים",inside:"אזורי 48",
 rights:"כל הזכויות שמורות",newCollection:"קולקציה חדשה",explore:"לצפייה",
-marqueeText:"ESPOZA FASHION • הלוק שמתאים לך • קולקציה חדשה • אופנת נשים •",
+marqueeText:"Espoza • הלוק שמתאים לך • קולקציה חדשה • אופנת נשים •",
 feat1Icon:"🚚",feat1Title:"משלוח מהיר",feat1Text:"משלוח מהיר בתוך 2–3 ימים",
 feat2Icon:"🔍",feat2Title:"בדיקה בעת המסירה",feat2Text:"בדקי את הפריט לפני קבלת ההזמנה והתשלום",
 feat3Icon:"🛡️",feat3Title:"אמינות וביטחון",feat3Text:"קנייה בטוחה ושמירה על פרטיות הנתונים שלך",
 feat4Icon:"✨",feat4Title:"איכות מוקפדת",feat4Text:"אנו בוחרים עבורך בדים איכותיים ותשומת לב לכל פרט",
 feat5Icon:"❤️",feat5Title:"מאז 2019",feat5Text:"יותר מ‑7,750 לקוחות",
 feat6Icon:"💗",feat6Title:"עוזרים לך לבחור",feat6Text:"כתבי לנו ונעזור לך לבחור את הדגם והמידה המתאימים",
-feat7Icon:"👗",feat7Title:"עיצובים עדכניים ואלגנטיים",feat7Text:"דגמים שנבחרו בקפידה ומשלבים אלגנטיות וסגנון מודרני",
-feat8Icon:"🎧",feat8Title:"שירות ותמיכה",feat8Text:"אנחנו כאן לפני ההזמנה ואחריה לכל שאלה",
-featuresTagline:"🛍️ קני בביטחון עם Espoza Fashion 💖",
+feat7Title:"עיצובים עדכניים ואלגנטיים",feat7Text:"דגמים שנבחרו בקפידה ומשלבים אלגנטיות וסגנון מודרני",
+feat8Title:"שירות ותמיכה",feat8Text:"אנחנו כאן לפני ההזמנה ואחריה לכל שאלה",
+featuresTagline:"קני בביטחון עם Espoza",
 policies:"מדיניות החנות",
 policyTopicTitles:{delivery:"משלוחים",payment:"תשלום ובדיקה",other:"מדיניות נוספת"},
 policyItems:[
 ["01","החלפות","אפשר לבקש להחליף פריט בתוך 24 שעות מרגע קבלת ההזמנה. על הפריט להישאר במצבו המקורי, ללא שימוש ועם התוויות המקוריות מחוברות אליו.\n\nלבקשת החלפה, כתבי לנו בוואטסאפ עם פרטי הפריט שקיבלת והמידה או הדגם שאת מבקשת, ונעזור לך לבדוק את האפשרויות הזמינות."],
 ["02","בדיקה בעת המסירה","קחי רגע לבדוק את הפריט כשהמשלוח מגיע ולפני התשלום. ודאי שהמידה, הצבע והפרטים תואמים להזמנה שלך. אם גילית בעיה או אי התאמה, פני אלינו בוואטסאפ ונשמח לעזור."],
 ["03","דמי משלוח","דמי המשלוח נקבעים לפי אזור המשלוח שתבחרי בעת ההזמנה. הם מופיעים בנפרד בסיכום ההזמנה ונכללים בסכום הכולל לפני שתשלחי אותה."],
-["04","זמן אספקה","ההזמנה מגיעה בדרך כלל בתוך 2–3 ימי עסקים, בהתאם לאזור המשלוח. כדי שנוכל לתאם את המסירה, הזיני כתובת ברורה ומספר טלפון זמין. לבירור מועד ההגעה, כתבי לנו בוואטסאפ."],
+["04","זמן אספקה","זמן האספקה תלוי באזור המשלוח. ההערכה העדכנית מוצגת בעמוד המוצר ובסל. כדי שנוכל לתאם את המסירה, הזיני כתובת ברורה ומספר טלפון זמין. לבירור מועד ההגעה, כתבי לנו בוואטסאפ."],
 ["05","ביטול הזמנה","אפשר לבטל את ההזמנה ללא תשלום לפני שהמשלוח יוצא מהחנות. אם ברצונך לבטל, פני אלינו בהקדם בוואטסאפ עם פרטי ההזמנה כדי שנוכל לבדוק את מצבה. אם המשלוח כבר יצא, פני אלינו לבירור האפשרויות הזמינות."],
 ["06","החזרות","אפשר להחזיר פריט רק במקרה של פגם ייצור ברור. אם הבחנת בפגם, כתבי לנו בוואטסאפ עם תיאור הבעיה ופרטי ההזמנה כדי שנוכל לבדוק את המקרה ולהסביר לך מה הצעד הבא."],
 ["07","פרטיות","אנו משתמשים בשם, במספר הטלפון ובכתובת שלך רק כדי לטפל בהזמנה ולספק אותה. השם עוזר לנו לאתר את ההזמנה, הטלפון משמש לתיאום המסירה, והכתובת מציינת היכן למסור את ההזמנה. אנו שומרים על פרטיות הפרטים האלה. לשאלות על פרטי ההזמנה אפשר לפנות אלינו בוואטסאפ."],
-["08","תשלום אלקטרוני","התשלום מתבצע באופן אלקטרוני בעת המסירה בלבד, לאחר בדיקת הפריט וללא תשלום מראש. אפשר לבדוק את הסכום לתשלום, כולל דמי המשלוח, לפני אישור ההזמנה באתר. לשאלות על אמצעי התשלום בעת המסירה, כתבי לנו בוואטסאפ."]
+["08","תשלום בעת המסירה","התשלום מתבצע בעת המסירה, ללא תשלום מראש."]
 ],
 policyWhatsApp:"יצירת קשר בוואטסאפ",
 qty:"כמות",addToCart:"הוספה לסל",addedToCart:"הפריט נוסף לסל",
 cart:"סל הקניות",cartEmpty:"סל הקניות שלך ריק כרגע",checkoutBtn:"המשך להזמנה",
-cod:"תשלום אלקטרוני בעת המסירה בלבד",footerSince:"ESPOZA FASHION — מאז 2019",
+cod:"תשלום בעת המסירה",footerSince:"Espoza — מאז 2019",
 footerCredit:"Designed & Created by Yousef Ajra",
 feedbackTitle:"מה הלקוחות שלנו אומרות",feedbackCounterLabel:"חוות דעת אמיתיות מהלקוחות שלנו",
 feedbackDaily:"מאות הודעות מדי יום",feedbackSwipeHint:"החליקי כדי לראות עוד",
 footerStoryTitle:"איך התחיל הסיפור של Espoza?",
-footerStoryText:"Espoza Fashion נוסדה בשנת 2019 מתוך אהבה אמיתית לאופנה ורצון להציע פריטים מיוחדים המשלבים איכות ועיצוב מוקפד. עם השנים הקולקציה התרחבה, וכך גם האמון של הלקוחות שלנו. אנו ממשיכים להציע שמלות, חליפות ופריטים אלגנטיים שנבחרו בקפידה, תוך תשומת לב לכל פרט.",
+footerStoryText:"Espoza נוסדה בשנת 2019 מתוך אהבה אמיתית לאופנה ורצון להציע פריטים מיוחדים המשלבים איכות ועיצוב מוקפד. עם השנים הקולקציה התרחבה, וכך גם האמון של הלקוחות שלנו. אנו ממשיכים להציע שמלות, חליפות ופריטים אלגנטיים שנבחרו בקפידה, תוך תשומת לב לכל פרט.",
 footerContactTitle:"צרי קשר",
 returnPolicyTitle:"מדיניות החזרות",returnPolicyText:"לא ניתן להחזיר מוצרים, למעט במקרה של פגם ייצור ברור בפריט.",
 exchangePolicyTitle:"מדיניות החלפות",exchangePolicyText:"ניתן לבצע החלפה בתוך 24 שעות מקבלת ההזמנה, בתנאי שהפריט במצבו המקורי, לא נעשה בו שימוש ולא ניזוק.",
 notReceivedPolicyTitle:"אי איסוף הזמנה",notReceivedPolicyText:"אם ההזמנה לא נאספה והוחזרה אלינו, אנו שומרים לעצמנו את הזכות לסרב להזמנות עתידיות במקרה של אי איסוף חוזר.",
 paymentPolicyTitle:"תשלום",paymentPolicyText:"התשלום מתבצע באופן אלקטרוני בעת המסירה בלבד, לאחר בדיקת הפריט וללא תשלום מראש.",
-storyEyebrow:"הסיפור שלנו • מאז 2019",storyTitle:"הסיפור של Espoza Fashion",
-storyText:"Espoza Fashion החלה בשנת 2019 מתוך תשוקה אמיתית לאלגנטיות ורצון להציע פריטים ייחודיים המשלבים איכות ועיצוב מוקפד. עם הזמן הקולקציה גדלה יחד עם אמון הלקוחות שלנו. אנו ממשיכים להציע שמלות, חליפות ופריטים אלגנטיים שנבחרו בקפידה, עם תשומת לב לכל פרט.",
-storyTag:"מאות הודעות מדי יום • אמון שמתחדש בכל הזמנה • Espoza Fashion",
+storyEyebrow:"הסיפור שלנו • מאז 2019",storyTitle:"הסיפור של Espoza",
+storyText:"Espoza החלה בשנת 2019 מתוך תשוקה אמיתית לאלגנטיות ורצון להציע פריטים ייחודיים המשלבים איכות ועיצוב מוקפד. עם הזמן הקולקציה גדלה יחד עם אמון הלקוחות שלנו. אנו ממשיכים להציע שמלות, חליפות ופריטים אלגנטיים שנבחרו בקפידה, עם תשומת לב לכל פרט.",
+storyTag:"מאות הודעות מדי יום • אמון שמתחדש בכל הזמנה • Espoza",
 wishlistTitle:"המועדפים שלי",wishlistSubtitle:"הפריטים ששמרת",
 wishlistEmpty:"עדיין לא שמרת פריטים במועדפים. לחצי על ♡ בכל פריט כדי לשמור אותו.",
 addFavorite:"הוספה למועדפים",removeFavorite:"הסרה מהמועדפים",
-wishTitle:"✨ מה המשאלה הבאה שלך מ‑Espoza Fashion?",
+wishTitle:"✨ מה המשאלה הבאה שלך מ‑Espoza?",
 wishIntro:"ספרי לנו איזה פריט היית רוצה שנציע — אולי הרעיון שלך יהיה התוספת הבאה לקולקציה שלנו 🤍",
 wishPlaceholder:"כתבי כאן את המשאלה שלך...",
 wishSubmit:"שליחת המשאלה",
@@ -5938,7 +5927,7 @@ sizeChartTitle:"מדריך מידות",sizeChartBust:"היקף חזה",sizeChart
 Object.assign(TEXT.ar,{
 favorites:"المفضلة",wishList:"قائمة الأمنيات",reviews:"آراء الزبائن",cartOrder:"السلة والطلب",splashTag:"خيارك للتألق",quickLinks:"روابط سريعة",
 wishlistTitle:"المفضلة",wishlistSubtitle:"القطع التي حفظتها",wishlistEmpty:"المفضلة فارغة حالياً. اضغطي ♡ على أي قطعة لإضافتها.",
-wishTitle:"✨ أمنيتك القادمة مع Espoza Fashion؟",wishIntro:"أخبرينا بالقطعة التي تتمنين توفرها لدينا، فقد تكون فكرتك هي القطعة القادمة التي نضيفها 🤍",wishPlaceholder:"اكتبي أمنيتك هنا...",wishSubmit:"إرسال الأمنية",wishPublic:"عام 🌍 — يمكن لجميع زوار المتجر الاطلاع عليها",wishPrivate:"خاص 🔒 — لا يمكن الاطلاع عليها إلا من قِبل مالك المتجر",
+wishTitle:"✨ أمنيتك القادمة مع إسبوزا؟",wishIntro:"أخبرينا بالقطعة التي تتمنين توفرها لدينا، فقد تكون فكرتك هي القطعة القادمة التي نضيفها 🤍",wishPlaceholder:"اكتبي أمنيتك هنا...",wishSubmit:"إرسال الأمنية",wishPublic:"عام 🌍 — يمكن لجميع زوار المتجر الاطلاع عليها",wishPrivate:"خاص 🔒 — لا يمكن الاطلاع عليها إلا من قِبل مالك المتجر",
 wishEmpty:"لسه ما في أمنيات. كوني أول من يشارك أمنيتك ✨",wishUnavailable:"قائمة الأمنيات غير متاحة مؤقتًا.",wishPlease:"اكتبي أمنيتك أولاً 🤍",wishPrivateSent:"تم إرسال أمنيتك بشكل خاص للمتجر ✨",wishPublicSent:"تمت إضافة أمنيتك للجميع ✨",wishError:"ما قدرنا نضيف الأمنية حاليًا، حاولي مرة ثانية.",
 footerContactNote:"للطلب والاستفسار، تواصلي معنا مباشرة أو اختاري منصتك المفضلة.",sizeGuide:"دليل المقاسات",sizeGuideNote:"القياسات بالسنتيمتر ما لم يُذكر غير ذلك.",
 priceLabel:"السعر",colorsLabel:"الألوان",sizesLabel:"المقاسات",close:"إغلاق",cartLimit:"الحد الأقصى 4 قطع من نفس الموديل، مع احتساب جميع الألوان والمقاسات."
@@ -5946,7 +5935,7 @@ priceLabel:"السعر",colorsLabel:"الألوان",sizesLabel:"المقاسا�
 Object.assign(TEXT.en,{
 favorites:"Favorites",wishList:"Wish List",reviews:"Customer Reviews",cartOrder:"Cart & Order",splashTag:"Your Style, Your Shine",quickLinks:"Quick Links",
 wishlistTitle:"Favorites",wishlistSubtitle:"Pieces you saved",wishlistEmpty:"You haven't saved any pieces yet. Tap ♡ on a product to add it here.",
-wishTitle:"✨ What is your next wish from Espoza Fashion?",wishIntro:"Tell us what piece you wish we offered — your idea could become our next addition 🤍",wishPlaceholder:"Write your wish here...",wishSubmit:"Share your wish",wishPublic:"Public 🌍 — Visible to all store visitors",wishPrivate:"Private 🔒 — Only the store owner can view it",
+wishTitle:"✨ What is your next wish from Espoza?",wishIntro:"Tell us what piece you wish we offered — your idea could become our next addition 🤍",wishPlaceholder:"Write your wish here...",wishSubmit:"Share your wish",wishPublic:"Public 🌍 — Visible to all store visitors",wishPrivate:"Private 🔒 — Only the store owner can view it",
 wishEmpty:"No wishes yet. Be the first to share yours ✨",wishUnavailable:"Wishes are temporarily unavailable.",wishPlease:"Please write your wish first.",wishPrivateSent:"Your private wish was sent to the store ✨",wishPublicSent:"Your wish was shared with everyone ✨",wishError:"We couldn't add the wish right now. Please try again.",
 footerContactNote:"For orders and questions, contact us directly or choose your preferred platform.",sizeGuide:"Size guide",sizeGuideNote:"Measurements are in centimeters unless noted otherwise.",
 priceLabel:"Price",colorsLabel:"Colors",sizesLabel:"Sizes",close:"Close",cartLimit:"The limit is 4 pieces of the same model across all colors and sizes."
@@ -5956,31 +5945,31 @@ priceLabel:"Price",colorsLabel:"Colors",sizesLabel:"Sizes",close:"Close",cartLim
 
 Object.assign(TEXT.ar,{
 menuTitle:"القائمة",menuAccount:"حسابي · دخول أو إنشاء حساب",menuFavorites:"المفضلة",menuCart:"السلة",menuNote:"سجّلي الدخول ببريدك الإلكتروني لمتابعة طلباتك وحفظ بياناتك للمرات القادمة.",
-accountTitle:"حسابي في Espoza",accountIntro:"أنشئي حسابك أو ادخلي لمتابعة طلباتك. نقبل عناوين البريد من مختلف المزوّدين مثل Gmail وiCloud وOutlook وHotmail وأي نطاق بريد صالح.",
+accountTitle:"حسابي في إسبوزا",accountIntro:"سجّلي الدخول أو أنشئي حسابًا لمتابعة طلباتك.",
 emailLabel:"البريد الإلكتروني",passwordLabel:"كلمة السر",passwordHint:"8 أحرف على الأقل",login:"تسجيل الدخول",signup:"إنشاء حساب جديد",forgotPassword:"نسيت كلمة السر؟",resendConfirmation:"إعادة إرسال رسالة تأكيد البريد",
 profileName:"الاسم",profilePhone:"رقم الهاتف / واتساب",profileAddress:"العنوان المفضّل",saveProfile:"حفظ بياناتي",previousOrders:"طلباتي السابقة",loadingOrders:"جارٍ تحميل الطلبات…",logout:"تسجيل الخروج",noOrders:"لا توجد طلبات مرتبطة بحسابك حتى الآن. يمكنك إتمام طلبك والدفع عند الاستلام كالمعتاد.",
 orderPrefix:"طلب",orderTotal:"الإجمالي",orderStatuses:{new:"قيد المراجعة",confirmed:"تم التأكيد",processing:"تم التجهيز",shipped:"تم الشحن",completed:"مكتمل",cancelled:"ملغي"},
-imageViewerHint:"كبّري بإصبعين أو اضغطي مرتين للتكبير • اسحبي للصورة بعد التكبير",imageViewerRights:"© Espoza Fashion — جميع الحقوق محفوظة",
+imageViewerHint:"كبّري بإصبعين أو اضغطي مرتين للتكبير • اسحبي للصورة بعد التكبير",imageViewerRights:"© Espoza — جميع الحقوق محفوظة",
 couponLabel:"كود الخصم (اختياري)",couponPlaceholder:"أدخلي كود الخصم",couponApply:"تطبيق",couponRemove:"إزالة الكود",cartSubtotal:"مجموع المنتجات",discountLabel:"الخصم",discountApplied:"تم تطبيق الخصم",
 addressPlaceholder:"المدينة / البلدة / الحي / الشارع"
 });
 Object.assign(TEXT.en,{
 menuTitle:"Menu",menuAccount:"My Account · Sign in or Create Account",menuFavorites:"Favorites",menuCart:"Cart",menuNote:"Sign in with your email to track orders and save your details for next time.",
-accountTitle:"My Espoza Account",accountIntro:"Create an account or sign in to track your orders. We accept valid email addresses from Gmail, iCloud, Outlook, Hotmail and other providers.",
+accountTitle:"My Espoza Account",accountIntro:"Sign in or create an account to track your orders.",
 emailLabel:"Email address",passwordLabel:"Password",passwordHint:"At least 8 characters",login:"Sign in",signup:"Create account",forgotPassword:"Forgot password?",resendConfirmation:"Resend email confirmation",
 profileName:"Name",profilePhone:"Phone / WhatsApp",profileAddress:"Preferred address",saveProfile:"Save my details",previousOrders:"Previous orders",loadingOrders:"Loading orders…",logout:"Sign out",noOrders:"There are no orders linked to your account yet. You can place an order and pay on delivery as usual.",
 orderPrefix:"Order",orderTotal:"Total",orderStatuses:{new:"Under review",confirmed:"Confirmed",processing:"Preparing",shipped:"Shipped",completed:"Completed",cancelled:"Cancelled"},
-imageViewerHint:"Pinch or double-tap to zoom • Drag the image after zooming",imageViewerRights:"© Espoza Fashion — All rights reserved",
+imageViewerHint:"Pinch or double-tap to zoom • Drag the image after zooming",imageViewerRights:"© Espoza — All rights reserved",
 couponLabel:"Discount code (optional)",couponPlaceholder:"Enter discount code",couponApply:"Apply",couponRemove:"Remove code",cartSubtotal:"Items subtotal",discountLabel:"Discount",discountApplied:"Discount applied",
 addressPlaceholder:"City / town / neighborhood / street"
 });
 Object.assign(TEXT.he,{
 menuTitle:"תפריט",menuAccount:"החשבון שלי · כניסה או יצירת חשבון",menuFavorites:"מועדפים",menuCart:"סל הקניות",menuNote:"התחברי באמצעות כתובת הדוא״ל שלך כדי לעקוב אחר ההזמנות ולשמור את פרטייך לפעם הבאה.",
-accountTitle:"החשבון שלי ב‑Espoza",accountIntro:"צרי חשבון או התחברי כדי לעקוב אחר ההזמנות שלך. אנו מקבלים כתובות דוא״ל תקינות מכל הספקים, כולל Gmail, iCloud, Outlook ו‑Hotmail.",
+accountTitle:"החשבון שלי ב‑Espoza",accountIntro:"התחברי או צרי חשבון כדי לעקוב אחר ההזמנות שלך.",
 emailLabel:"כתובת דוא״ל",passwordLabel:"סיסמה",passwordHint:"לפחות 8 תווים",login:"כניסה",signup:"יצירת חשבון חדש",forgotPassword:"שכחת את הסיסמה?",resendConfirmation:"שליחה חוזרת של הודעת אימות",
 profileName:"שם",profilePhone:"טלפון / וואטסאפ",profileAddress:"כתובת מועדפת",saveProfile:"שמירת הפרטים שלי",previousOrders:"ההזמנות הקודמות שלי",loadingOrders:"ההזמנות נטענות…",logout:"התנתקות",noOrders:"עדיין אין הזמנות המשויכות לחשבונך. אפשר לבצע הזמנה ולשלם בעת המסירה כרגיל.",
 orderPrefix:"הזמנה",orderTotal:"סה״כ",orderStatuses:{new:"ממתינה לבדיקה",confirmed:"אושרה",processing:"בהכנה",shipped:"נשלחה",completed:"הושלמה",cancelled:"בוטלה"},
-imageViewerHint:"צבטי בשתי אצבעות או הקישי פעמיים להגדלה • גררי את התמונה לאחר ההגדלה",imageViewerRights:"© Espoza Fashion — כל הזכויות שמורות",
+imageViewerHint:"צבטי בשתי אצבעות או הקישי פעמיים להגדלה • גררי את התמונה לאחר ההגדלה",imageViewerRights:"© Espoza — כל הזכויות שמורות",
 couponLabel:"קוד הנחה (לא חובה)",couponPlaceholder:"הזיני קוד הנחה",couponApply:"החלה",couponRemove:"הסרת הקוד",cartSubtotal:"סכום הפריטים",discountLabel:"הנחה",discountApplied:"ההנחה הוחלה",
 addressPlaceholder:"עיר / יישוב / שכונה / רחוב"
 });
@@ -5989,29 +5978,29 @@ addressPlaceholder:"עיר / יישוב / שכונה / רחוב"
 
 Object.assign(TEXT.ar,{
 menuTitle:"القائمة",menuAccount:"حسابي · دخول أو إنشاء حساب",menuFavorites:"المفضلة",menuCart:"السلة",menuNote:"سجّلي الدخول ببريدك الإلكتروني لمتابعة طلباتك وحفظ بياناتك للمرات القادمة.",
-accountTitle:"حسابي في Espoza",accountIntro:"أنشئي حسابك أو ادخلي لمتابعة طلباتك. نقبل عناوين البريد من مختلف المزوّدين مثل Gmail وiCloud وOutlook وHotmail وأي نطاق بريد صالح.",
+accountTitle:"حسابي في إسبوزا",accountIntro:"سجّلي الدخول أو أنشئي حسابًا لمتابعة طلباتك.",
 emailLabel:"البريد الإلكتروني",passwordLabel:"كلمة السر",passwordHint:"8 أحرف على الأقل",login:"تسجيل الدخول",signup:"إنشاء حساب جديد",forgotPassword:"نسيت كلمة السر؟",resendConfirmation:"إعادة إرسال رسالة تأكيد البريد",
 profileName:"الاسم",profilePhone:"رقم الهاتف / واتساب",profileAddress:"العنوان المفضّل",saveProfile:"حفظ بياناتي",previousOrders:"طلباتي السابقة",loadingOrders:"جارٍ تحميل الطلبات…",logout:"تسجيل الخروج",noOrders:"لا توجد طلبات مرتبطة بحسابك حتى الآن. يمكنك إتمام طلبك والدفع عند الاستلام كالمعتاد.",
 orderPrefix:"طلب",orderTotal:"الإجمالي",orderStatuses:{new:"قيد المراجعة",confirmed:"تم التأكيد",processing:"قيد التجهيز",shipped:"تم الشحن",completed:"مكتمل",cancelled:"ملغي"},
-imageViewerHint:"كبّري بإصبعين أو اضغطي مرتين للتكبير • اسحبي للصورة بعد التكبير",imageViewerRights:"© Espoza Fashion — جميع الحقوق محفوظة",
+imageViewerHint:"كبّري بإصبعين أو اضغطي مرتين للتكبير • اسحبي للصورة بعد التكبير",imageViewerRights:"© Espoza — جميع الحقوق محفوظة",
 couponLabel:"كود الخصم (اختياري)",couponPlaceholder:"أدخلي كود الخصم",couponApply:"تطبيق",couponRemove:"إزالة الكود",cartSubtotal:"مجموع المنتجات",discountApplied:"تم تطبيق الخصم",addressPlaceholder:"المدينة / البلدة / الحي / الشارع"
 });
 Object.assign(TEXT.en,{
 menuTitle:"Menu",menuAccount:"My Account · Sign in or Create Account",menuFavorites:"Favorites",menuCart:"Cart",menuNote:"Sign in with your email to track orders and save your details for next time.",
-accountTitle:"My Espoza Account",accountIntro:"Create an account or sign in to track your orders. We accept valid email addresses from Gmail, iCloud, Outlook, Hotmail and other providers.",
+accountTitle:"My Espoza Account",accountIntro:"Sign in or create an account to track your orders.",
 emailLabel:"Email address",passwordLabel:"Password",passwordHint:"At least 8 characters",login:"Sign in",signup:"Create account",forgotPassword:"Forgot password?",resendConfirmation:"Resend email confirmation",
 profileName:"Name",profilePhone:"Phone / WhatsApp",profileAddress:"Preferred address",saveProfile:"Save my details",previousOrders:"Previous orders",loadingOrders:"Loading orders…",logout:"Sign out",noOrders:"There are no orders linked to your account yet. You can place an order and pay on delivery as usual.",
 orderPrefix:"Order",orderTotal:"Total",orderStatuses:{new:"Under review",confirmed:"Confirmed",processing:"Preparing",shipped:"Shipped",completed:"Completed",cancelled:"Cancelled"},
-imageViewerHint:"Pinch or double-tap to zoom • Drag the image after zooming",imageViewerRights:"© Espoza Fashion — All rights reserved",
+imageViewerHint:"Pinch or double-tap to zoom • Drag the image after zooming",imageViewerRights:"© Espoza — All rights reserved",
 couponLabel:"Discount code (optional)",couponPlaceholder:"Enter discount code",couponApply:"Apply",couponRemove:"Remove code",cartSubtotal:"Items subtotal",discountApplied:"Discount applied",addressPlaceholder:"City / town / neighborhood / street"
 });
 Object.assign(TEXT.he,{
 menuTitle:"תפריט",menuAccount:"החשבון שלי · כניסה או יצירת חשבון",menuFavorites:"מועדפים",menuCart:"סל הקניות",menuNote:"התחברי באמצעות כתובת הדוא״ל שלך כדי לעקוב אחר ההזמנות ולשמור את פרטייך לפעם הבאה.",
-accountTitle:"החשבון שלי ב‑Espoza",accountIntro:"צרי חשבון או התחברי כדי לעקוב אחר ההזמנות שלך. אנו מקבלים כתובות דוא״ל תקינות מכל הספקים, כולל Gmail, iCloud, Outlook ו‑Hotmail.",
+accountTitle:"החשבון שלי ב‑Espoza",accountIntro:"התחברי או צרי חשבון כדי לעקוב אחר ההזמנות שלך.",
 emailLabel:"כתובת דוא״ל",passwordLabel:"סיסמה",passwordHint:"לפחות 8 תווים",login:"כניסה",signup:"יצירת חשבון חדש",forgotPassword:"שכחת את הסיסמה?",resendConfirmation:"שליחה חוזרת של הודעת אימות",
 profileName:"שם",profilePhone:"טלפון / וואטסאפ",profileAddress:"כתובת מועדפת",saveProfile:"שמירת הפרטים שלי",previousOrders:"ההזמנות הקודמות שלי",loadingOrders:"ההזמנות נטענות…",logout:"התנתקות",noOrders:"עדיין אין הזמנות המשויכות לחשבונך. אפשר לבצע הזמנה ולשלם בעת המסירה כרגיל.",
 orderPrefix:"הזמנה",orderTotal:"סה״כ",orderStatuses:{new:"ממתינה לבדיקה",confirmed:"אושרה",processing:"בהכנה",shipped:"נשלחה",completed:"הושלמה",cancelled:"בוטלה"},
-imageViewerHint:"צבטי בשתי אצבעות או הקישי פעמיים להגדלה • גררי את התמונה לאחר ההגדלה",imageViewerRights:"© Espoza Fashion — כל הזכויות שמורות",
+imageViewerHint:"צבטי בשתי אצבעות או הקישי פעמיים להגדלה • גררי את התמונה לאחר ההגדלה",imageViewerRights:"© Espoza — כל הזכויות שמורות",
 couponLabel:"קוד הנחה (לא חובה)",couponPlaceholder:"הזיני קוד הנחה",couponApply:"החלה",couponRemove:"הסרת הקוד",cartSubtotal:"סכום הפריטים",discountApplied:"ההנחה הוחלה",addressPlaceholder:"עיר / יישוב / שכונה / רחוב"
 });
 
@@ -6815,6 +6804,7 @@ let customerHasPreviousOrders=null;
 let activeAutomaticOffers=[];
 let appliedManualCoupon=null;
 let adminDeliveryAreas=null;
+let publicStoreDetails={};
 let adminSliders=null;
 let adminFeedback=null;
 let customerReviews=[];
@@ -6837,8 +6827,8 @@ if(!user)return null;
 const found=await db.from("customers").select("*").eq("user_id",user.id).maybeSingle();
 if(found.error)throw found.error;
 if(found.data)return found.data;
-const email=user.email||"";
-const created=await db.from("customers").insert({user_id:user.id,email,name:email.split("@")[0]||"زبونة Espoza"}).select("*").single();
+const email=user.email||null;
+const created=await db.from("customers").insert({user_id:user.id,email,name:email?.split("@")[0]||"زبونة إسبوزا"}).select("*").single();
 if(created.error){
  const retry=await db.from("customers").select("*").eq("user_id",user.id).maybeSingle();
  if(retry.data)return retry.data;
@@ -6948,6 +6938,8 @@ if(customerAuthMode==="recovery")return;
 const loggedOut=$("customerAccountLoggedOut"),loggedIn=$("customerAccountLoggedIn");
 if(!session){
  customerProfile=null;
+ customerOtpPhone="";
+ $("customerPhoneVerifyForm").hidden=true;
  customerHasPreviousOrders=null;
  selectCartOwner(null);
  syncAccountFavorites(null);
@@ -6962,11 +6954,12 @@ customerProfile=await ensureCustomerProfile();
 if(customerAuthMode==="recovery")return;
 if(loggedOut)loggedOut.classList.add("hidden");
 if(loggedIn)loggedIn.classList.remove("hidden");
-$("customerAccountEmail").textContent=session.user.email||"";
+$("customerAccountEmail").textContent=session.user.email||session.user.phone||"";
 $("customerProfileName").value=customerProfile?.name||"";
 $("customerProfilePhone").value=customerProfile?.phone||"";
 $("customerProfileAddress").value=customerProfile?.address||"";
 $("customerPreferredSize").value=customerProfile?.preferred_size||"";
+renderProfileDeliveryArea(customerProfile?.default_delivery_area_id);
 syncAccountFavorites(session.user.id).catch(error=>console.warn("Favorites could not sync:",error));
 await restoreCustomerCart();
 await loadCustomerOrders();
@@ -7071,7 +7064,55 @@ function setCustomerAuthMode(mode){
  if(recovery){$("customerAccountLoggedOut").classList.remove("hidden");$("customerAccountLoggedIn").classList.add("hidden");}
  if(password){password.autocomplete=customerAuthMode==="signup"||customerAuthMode==="recovery"?"new-password":"current-password";password.placeholder=customerAuthMode==="recovery"?t().newPassword:t().passwordHint;}
  const msg=$("customerAuthMsg");if(msg)msg.textContent="";
+ renderPhoneOtp();
 }
+function renderPhoneOtp(){
+ $("customerPhoneOtp").hidden=window.EspozaStoreConfig.phoneOtpEnabled!==true||customerAuthMode!=="login";
+ const copy=commerceText();
+ for(const [id,key] of [["customerPhoneOtpTitle","phoneLogin"],["customerOtpPhoneLabel","otpPhone"],["customerOtpSend","otpSend"],["customerOtpCodeLabel","otpCode"],["customerOtpVerify","otpVerify"]]){
+  $(id).textContent=copy[key];
+ }
+}
+
+let customerOtpPhone="";
+async function requestCustomerOtp(event){
+ event.preventDefault();
+ if($("customerPhoneOtp").hidden||$("customerOtpSend").disabled||$("customerOtpVerify").disabled)return;
+ const copy=commerceText();
+ const status=$("customerOtpStatus");
+ const phone=normalizedCheckoutPhone($("customerOtpPhone").value,"");
+ if(!phone){status.textContent=copy.internationalPhone;return;}
+ const send=$("customerOtpSend");
+ send.disabled=true;
+ status.textContent="";
+ try{
+  const result=await getCustomerSupabase().auth.signInWithOtp({phone:phone.phone,options:{shouldCreateUser:false}});
+  if(result.error)throw result.error;
+  customerOtpPhone=phone.phone;
+  $("customerOtpCode").value="";
+  $("customerPhoneVerifyForm").hidden=false;
+  $("customerOtpCode").focus();
+ }catch(_){status.textContent=copy.otpSendError;}
+ finally{send.disabled=false;}
+}
+
+async function verifyCustomerOtp(event){
+ event.preventDefault();
+ const verify=$("customerOtpVerify");
+ if($("customerPhoneOtp").hidden||verify.disabled||$("customerOtpSend").disabled||!customerOtpPhone)return;
+ verify.disabled=true;
+ $("customerOtpStatus").textContent="";
+ try{
+  const result=await getCustomerSupabase().auth.verifyOtp({phone:customerOtpPhone,token:$("customerOtpCode").value.trim(),type:"sms"});
+  if(result.error)throw result.error;
+  customerOtpPhone="";
+  $("customerOtpCode").value="";
+  $("customerPhoneVerifyForm").hidden=true;
+  await refreshCustomerAccount();
+ }catch(_){$("customerOtpStatus").textContent=commerceText().otpVerifyError;}
+ finally{verify.disabled=false;}
+}
+
 function customerRedirectUrl(){
  const localHost=location.protocol==="file:"||location.hostname==="localhost"||location.hostname==="127.0.0.1";
  return localHost?"https://espoza-fashion.pages.dev/":location.origin+location.pathname;
@@ -7208,7 +7249,13 @@ const address=$("customerProfileAddress").value.trim();
 const preferred_size=$("customerPreferredSize").value.trim()||null;
 if(!name){toast(t().profileNameRequired);return;}
 const db=getCustomerSupabase();
-const result=await db.from("customers").update({name,phone:phone||null,address:address||null,preferred_size,email:customerProfile.email||null,updated_at:new Date().toISOString()}).eq("id",customerProfile.id).select("*").single();
+const normalized=phone&&normalizedCheckoutPhone(phone,"");
+if(phone&&!normalized){toast(commerceText().internationalPhone);return;}
+const profile={name,phone:normalized?.phone||null,address:address||null,preferred_size,updated_at:new Date().toISOString()};
+if(Object.hasOwn(customerProfile,"default_delivery_area_id")&&deliveryList().length){
+ profile.default_delivery_area_id=$("customerProfileArea").value||null;
+}
+const result=await db.from("customers").update(profile).eq("id",customerProfile.id).select("*").single();
 if(result.error){toast(t().profileSaveError);return;}
 customerProfile=result.data;
 toast(t().profileSaved);
@@ -7313,7 +7360,7 @@ db.from("store_settings").select("value").eq("key","espoza_seasons").maybeSingle
  }
 },()=>{});
 const [settingsResult,deliveryResult,sliderResult,feedbackResult,reviewResult,categoryResult,sectionResult,hiddenSectionResult]=await Promise.all([
-db.from("store_settings").select("key,value").in("key",["store_name","whatsapp","welcome","welcome_he","delivery_time","exchange_policy","site_credit","facebook","instagram","tiktok","snapchat","facebook_followers","instagram_followers","tiktok_followers","snapchat_followers","site_content_ar","site_content_en","site_content_he","theme_wine","theme_gold","theme_cream","theme_dark","theme_columns","theme_radius","weight_size_guide","store_presentation","store_policies"]),
+db.from("store_settings").select("key,value").in("key",["store_name","whatsapp","welcome","welcome_he","delivery_time","delivery_time_en","delivery_time_he","return_policy","return_policy_en","return_policy_he","exchange_policy","exchange_policy_en","exchange_policy_he","store_address","store_hours","site_credit","facebook","instagram","tiktok","snapchat","facebook_followers","instagram_followers","tiktok_followers","snapchat_followers","site_content_ar","site_content_en","site_content_he","theme_wine","theme_gold","theme_cream","theme_dark","theme_columns","theme_radius","weight_size_guide","store_presentation","store_policies"]),
 db.from("delivery_areas").select("*").eq("active",true).order("sort_order",{ascending:true}),
 db.from("sliders").select("id,image_url,title,title_ar,title_en,title_he,subtitle,subtitle_ar,subtitle_en,subtitle_he,button_text_ar,button_text_en,button_text_he,link_url,active,sort_order,created_at").eq("active",true).order("sort_order",{ascending:true}).order("created_at",{ascending:false}),
 db.from("feedback").select("id,image_url,title,alt_text,active,sort_order,created_at").eq("active",true).order("sort_order",{ascending:true}).order("created_at",{ascending:true}),
@@ -7327,11 +7374,9 @@ if(result.error)console.warn("Store section could not refresh:",result.error);
 }
 const settings={};
 (settingsResult.data||[]).forEach(row=>settings[row.key]=normalizeAdminSettingValue(row.value,""));
-if(settings.store_name)store.name=settings.store_name;
 if(settings.whatsapp)store.whatsapp=settings.whatsapp;
 if(settings.welcome)store.welcome=settings.welcome;
-if(settings.delivery_time)store.deliveryTime=settings.delivery_time;
-if(settings.exchange_policy)store.exchangePolicy=settings.exchange_policy;
+
 if(settings.site_credit)store.siteCredit=settings.site_credit;
 for(const platform of ["facebook","instagram","tiktok","snapchat"]){
 if(settings[platform])store.social[platform]=settings[platform];
@@ -7346,10 +7391,12 @@ if(!settingsResult.error){
  weightSizeGuide=settings.weight_size_guide||null;
  storePresentation=settings.store_presentation||null;
  storePolicyOverrides=settings.store_policies||null;
+ publicStoreDetails=settings;
  renderStorePresentation();
 }
 applyThemeFromAdmin(settings);
 if(!deliveryResult.error)adminDeliveryAreas=deliveryResult.data||[];
+renderStorePresentation();
 if(!sliderResult.error)adminSliders=sliderResult.data||[];
 if(!feedbackResult.error)adminFeedback=(feedbackResult.data||[]).map(row=>({image_url:row.image_url,title:row.title||"",alt_text:row.alt_text||""}));
 if(!reviewResult.error){customerReviews=Array.isArray(reviewResult.data)?reviewResult.data:[];}
@@ -7367,6 +7414,7 @@ applyStore();
 applyAdminSiteSections();
 renderCustomerCategories();
 renderDeliveryOptions();
+renderCartModal();
 renderSlider();
 renderFeedback();
 renderCustomerReviews();
@@ -7430,7 +7478,7 @@ const hasStock=variants.length?variants.some(option=>Number(option.stock)>0):
  (!sizes.length||Object.values(sizeStockBySize).some(stock=>stock>0));
 const available=p.active!==false&&(p.stock==null||Number(p.stock)>0)&&hasStock;
 const oldStatic=STATIC_PRODUCTS.find(x=>x.name===p.name);
-return{id:oldStatic?oldStatic.id:"db-"+p.id,dbId:p.id,source:"supabase",name:p.name,name_en:p.name_en||"",name_he:p.name_he||"",sku:p.sku||"ESP-"+String(index+1).padStart(3,"0"),description:p.description||"",description_en:p.description_en||"",description_he:p.description_he||"",category:p.category||"dresses",categorySlugs:Array.isArray(p.category_slugs)?p.category_slugs:[],price:Number(p.price||0),oldPrice:p.old_price==null?null:Number(p.old_price),offer:!!p.featured,available,active:p.active!==false,images:images.length?images:[{id:p.id+"-placeholder",url:PLACEHOLDER,color:""}],sizes,colors:[...new Set(colors)],colorsData:colorRows.map(x=>({name:String(x.name||""),name_en:String(x.name_en||""),name_he:String(x.name_he||"")})),sizeChart:p.size_chart||null,sizeChartHe:p.size_chart_he||null,sizeStockBySize,editorial:p.editorial||{},video:p.video||null,variants,returnedSizes:p.restock?.sizes||[],returnedAt:p.restock?.returned_at||null,createdAt:p.created_at||null};
+return{id:oldStatic?oldStatic.id:"db-"+p.id,dbId:p.id,source:"supabase",name:p.name,name_en:p.name_en||"",name_he:p.name_he||"",sku:p.sku||"ESP-"+String(index+1).padStart(3,"0"),description:p.description||"",description_en:p.description_en||"",description_he:p.description_he||"",category:p.category||"dresses",categorySlugs:Array.isArray(p.category_slugs)?p.category_slugs:[],price:Number(p.price||0),oldPrice:p.old_price==null?null:Number(p.old_price),offer:!!p.featured,available,active:p.active!==false,images:images.length?images:[{id:p.id+"-placeholder",url:PLACEHOLDER,color:""}],sizes,colors:[...new Set(colors)],colorsData:colorRows.map(x=>({name:String(x.name||""),name_en:String(x.name_en||""),name_he:String(x.name_he||"")})),sizeChart:p.size_chart||null,sizeChartHe:p.size_chart_he||null,sizeStockBySize,editorial:p.editorial||{},occasion:p.occasion||null,video:p.video||null,variants,returnedSizes:p.restock?.sizes||[],returnedAt:p.restock?.returned_at||null,createdAt:p.created_at||null};
 }
 async function loadSupabaseProducts(){
 const db=getCustomerSupabase();
@@ -7448,7 +7496,7 @@ if(!rows.length)return[];
 
 const ids=rows.map(x=>x.id);
 
-const [sizesResult,colorsResult,imagesResult,productCategoriesResult,categoriesResult,variantResult,editorialResult,videoResult,restockResult]=await Promise.allSettled([
+const [sizesResult,colorsResult,imagesResult,productCategoriesResult,categoriesResult,variantResult,editorialResult,videoResult,restockResult,occasionResult]=await Promise.allSettled([
 db.from("product_sizes").select("*").in("product_id",ids).order("sort_order",{ascending:true}),
 db.from("product_colors").select("*").in("product_id",ids).order("sort_order",{ascending:true}),
 db.from("product_images").select("*").in("product_id",ids).order("sort_order",{ascending:true}),
@@ -7457,7 +7505,8 @@ db.from("categories").select("id,slug,name_ar,name_en,name_he").eq("active",true
 db.from("product_variant_inventory").select("product_id,size,color,stock").in("product_id",ids),
 db.from("products").select("id,editorial").in("id",ids),
 db.from("product_videos").select("product_id,object_path,titles,poster_url,sort_order").in("product_id",ids).eq("visible",true),
-db.rpc("espoza_recent_size_returns")
+db.rpc("espoza_recent_size_returns"),
+db.from("products").select("id,occasion").in("id",ids)
 ]);
 
 const childData=(settled,label)=>{
@@ -7481,6 +7530,10 @@ if(variantResult.status==="fulfilled"&&!variantResult.value.error){
  }
 }
 const editorials=editorialResult.status==="fulfilled"?new Map((editorialResult.value.data||[]).map(row=>[row.id,row.editorial])):new Map();
+const occasionsBy=new Map(
+ occasionResult.status==="fulfilled"&&!occasionResult.value.error
+  ?(occasionResult.value.data||[]).map(row=>[row.id,row.occasion]):[]
+);
 const returnsBy=new Map(childData(restockResult,"recent size returns").map(row=>[row.product_id,row]));
 const videos=videoResult.status==="fulfilled"?new Map((videoResult.value.data||[]).map(row=>[row.product_id,row])):new Map();
 const categorySlugsByProduct=new Map();
@@ -7512,6 +7565,7 @@ product_colors:colorsBy.get(p.id)||[],
 product_images:imagesBy.get(p.id)||[],
 product_variants:variantsBy.get(p.id)||[],
 editorial:editorials.get(p.id)||{},
+occasion:occasionsBy.get(p.id)||null,
 video:videos.get(p.id)||null,
 restock:returnsBy.get(p.id)||null,
 category_slugs:categorySlugsByProduct.get(p.id)||[]
@@ -7533,6 +7587,8 @@ async function refreshSupabaseProducts(){
 try{
 const remoteProducts=await loadSupabaseProducts();
 products=remoteProducts;
+homeOffersLoading=false;
+renderHomeProductSections();
 renderProducts();
 $("productTotal").textContent=String(products.filter(product=>product.available).length);
 renderRecentProducts();
@@ -7541,9 +7597,12 @@ renderSharedFavorites();
 openLinkedProduct();
 if(wishlistUserId)syncAccountFavorites(wishlistUserId).catch(()=>{});
 updateWishlistUI();
-if(typeof renderHomeProductSections==="function")renderHomeProductSections();
 }catch(error){
 console.warn("Supabase products refresh failed; keeping current products:",error);
+if(homeOffersLoading){
+ homeOffersLoading=false;
+ renderHomeProductSections();
+}
 }
 }
 
@@ -7551,14 +7610,16 @@ async function setupProducts(){
 products=staticViewProducts;
 renderProducts();
 
-await Promise.all([refreshSupabaseProducts(),refreshStoreReels()]);
-refreshBestSellers();
+if(window.supabase?.createClient){
+ await Promise.all([refreshSupabaseProducts(),refreshStoreReels()]);
+ refreshBestSellers();
+}
 
 /* Keep the customer catalogue synced with Admin/Supabase while the page
    remains open. No design or existing product data is changed. */
 if(!window.__espozaProductRefreshTimer){
 const refreshStorefrontData=()=>{
-refreshSupabaseProducts();
+if(window.supabase?.createClient)refreshSupabaseProducts();
 refreshStoreReels();
 if(typeof loadAdminStoreData==="function"){
 loadAdminStoreData().catch(error=>console.warn("Store content refresh failed:",error));
@@ -7581,36 +7642,18 @@ catch(error){console.warn("Supabase admin data failed; keeping built-in site def
 
 function applyStore(){
 
-const name=
-store.name
-||
-"Espoza Fashion";
+const name=lang==="ar"?"إسبوزا":"Espoza";
 
 
-const main=
-name
-.replace(
-/\s+fashion$/i,
-""
-)
-.trim()
-.toUpperCase()
-||
-"ESPOZA";
+$("brandMain").textContent=name;
+$("brandMain").closest("a").setAttribute("aria-label",name);
+$("menuBrandName").textContent=name;
+$("receiptBrandName").textContent=name;
 
 
-$("brandMain")
-.textContent=
-main;
+$("footerBrand").textContent=name;
 
 
-$("footerBrand")
-.textContent=
-main;
-
-
-document.title=
-name;
 
 
 for(
@@ -7623,20 +7666,8 @@ of[
 ]
 ){
 
-const cap=
-platform
-.charAt(0)
-.toUpperCase()
-+
-platform.slice(1);
-
-
 const link=
 $(platform+"Link");
-
-
-const footer=
-$("footer"+cap);
 
 
 if(link)
@@ -7645,12 +7676,6 @@ store.social[platform]
 ||
 "#";
 
-
-if(footer)
-footer.href=
-store.social[platform]
-||
-"#";
 
 }
 
@@ -7674,13 +7699,8 @@ wa
 
 
 $("whatsappHeader").href=waUrl;
-$("mobileWhatsApp").href=waUrl;
-$("mobileWhatsApp").hidden=!wa;
+updateWhatsAppLinks();
 
-
-$("footerWhatsapp")
-.href=
-waUrl;
 
 $("footerContactWhatsapp")
 .href=
@@ -7720,8 +7740,8 @@ $("footerSince").textContent=t().footerSince;
 const fallbackShopCategories=[
   {slug:"dresses",name_ar:"الفساتين",name_en:"Dresses",name_he:"שמלות"},
   {slug:"sets",name_ar:"الأطقم",name_en:"Sets",name_he:"חליפות"},
-  {slug:"offers",name_ar:"العروضات",name_en:"Offers",name_he:"מבצעים"},
-  {slug:"winter-sets",name_ar:"الطقوم الشتوية",name_en:"Winter Sets",name_he:"חליפות חורף"},
+  {slug:"offers",name_ar:"العروض",name_en:"Offers",name_he:"מבצעים"},
+  {slug:"winter-sets",name_ar:"الأطقم الشتوية",name_en:"Winter Sets",name_he:"חליפות חורף"},
   {slug:"winter-dresses",name_ar:"الفساتين الشتوية",name_en:"Winter Dresses",name_he:"שמלות חורף"}
 ];
 const shopCategoryCovers=new Map([
@@ -7756,7 +7776,8 @@ function getShopCategories(){
     const slug=normalizeShopCategory(row?.slug);
     if(!slug || slug==="all" || row.active===false || categories.has(slug))continue;
     const fallback=fallbackShopCategories.find(category=>category.slug===slug);
-    const names=[row[nameKey],fallback?.[nameKey],row.name_en,row.name_ar];
+    const correctedArabic={"winter-sets":"الأطقم الشتوية",offers:"العروض"};
+    const names=[lang==="ar"&&correctedArabic[slug],row[nameKey],fallback?.[nameKey],row.name_en,row.name_ar];
     const label=names.find(name=>typeof name==="string" && name.trim());
     categories.set(slug,label?.trim()||humanizeEnglish(slug));
   }
@@ -7834,8 +7855,8 @@ function renderCustomerCategories(categories=getShopCategories()){
   });
 }
 const storefrontSectionTargets={
- intro:["intro","introTitle"],feedback:["feedback","feedbackTitle"],catalog:["shopCatalogue","collectionTitle"],
- trust:["trust","featuresTagline"],story:["story","storyTitle"],wishlistSection:["wishlistSection","favoritesTitle"],
+ intro:["intro","introTitle"],feedback:["feedback"],catalog:["shopCatalogue","collectionTitle"],
+ trust:["trust","featuresTaglineText"],story:["story","storyTitle"],wishlistSection:["wishlistSection","favoritesTitle"],
  publicWishesSection:["publicWishesSection","customerReviewsTitle"]
 };
 let previousSectionOrder="";
@@ -7878,67 +7899,120 @@ function applyAdminSiteSections(){
    التوصيل
    ========================================== */
 
-function deliveryList(){
-if(Array.isArray(adminDeliveryAreas) && adminDeliveryAreas.length){
-return adminDeliveryAreas.map((row,index)=>({key:String(row.id||("delivery-"+index)),region:row.area_name,name:lang==="he"?(row.area_name_he||row.area_name_en||row.area_name_ar||row.area_name||""):lang==="en"?(row.area_name_en||localizeDynamicText(row.area_name||"",{"الضفة الغربية":t().westbank,"القدس":t().jerusalem,"الداخل":t().inside})):(row.area_name_ar||row.area_name||""),name_ar:row.area_name_ar||row.area_name||"",name_en:row.area_name_en||"",name_he:row.area_name_he||"",price:Number(row.price||0)}));
+const COMMERCE_TEXT={
+ ar:{search:"بحث",account:"حسابي",occasion:"المناسبة",sort:"الترتيب",defaultSort:"الترتيب الافتراضي",newest:"الأحدث",priceAsc:"الأقل سعرًا",priceDesc:"الأعلى سعرًا",deliveryArea:"المدينة أو منطقة التوصيل",chooseArea:"اختاري منطقة التوصيل",defaultArea:"منطقة التوصيل الافتراضية",noDefault:"بدون منطقة افتراضية",internationalPhone:"أدخلي رقم الجوال مع +970 أو +972.",fullName:"الاسم الكامل",deliveryBanner:"التوصيل للمناطق المتاحة • الدفع عند الاستلام",cod:"الدفع عند الاستلام",free:"مجاني",deliveryTime:"مدة التوصيل",deliveryRates:"أسعار التوصيل",unavailable:"خدمة التوصيل غير متاحة حاليًا.",about:"من نحن",address:"العنوان",hours:"ساعات العمل",contact:"رقم التواصل",policy:"الاستبدال والإرجاع",phoneLogin:"الدخول برقم الجوال",otpPhone:"رقم الجوال مع رمز الدولة",otpSend:"إرسال رمز الدخول",otpCode:"رمز الرسالة النصية",otpVerify:"تأكيد الرمز",otpSendError:"تعذّر إرسال الرمز. تحققي من الرقم وحاولي مجددًا.",otpVerifyError:"تحققي من الرمز أو اطلبي رمزًا جديدًا."},
+ en:{search:"Search",account:"My account",occasion:"Occasion",sort:"Sort",defaultSort:"Default order",newest:"Newest",priceAsc:"Lowest price",priceDesc:"Highest price",deliveryArea:"City or delivery area",chooseArea:"Choose a delivery area",defaultArea:"Default delivery area",noDefault:"No default area",internationalPhone:"Enter a mobile number with +970 or +972.",fullName:"Full name",deliveryBanner:"Delivery to available areas • Payment on delivery",cod:"Payment on delivery",free:"Free",deliveryTime:"Delivery time",deliveryRates:"Delivery fees",unavailable:"Delivery is temporarily unavailable.",about:"About us",address:"Address",hours:"Opening hours",contact:"Contact number",policy:"Exchanges and returns",phoneLogin:"Sign in by mobile",otpPhone:"Mobile number with country code",otpSend:"Send sign-in code",otpCode:"SMS code",otpVerify:"Verify code",otpSendError:"Could not send a code. Check the number and try again.",otpVerifyError:"Check the code or request a new one."},
+ he:{search:"חיפוש",account:"החשבון שלי",occasion:"אירוע",sort:"מיון",defaultSort:"סדר ברירת מחדל",newest:"החדש ביותר",priceAsc:"מחיר מהנמוך לגבוה",priceDesc:"מחיר מהגבוה לנמוך",deliveryArea:"עיר או אזור משלוח",chooseArea:"בחרי אזור משלוח",defaultArea:"אזור משלוח ברירת מחדל",noDefault:"ללא אזור ברירת מחדל",internationalPhone:"הזיני מספר נייד עם ‎+970 או ‎+972.",fullName:"שם מלא",deliveryBanner:"משלוחים לאזורים הזמינים • תשלום בעת המסירה",cod:"תשלום בעת המסירה",free:"חינם",deliveryTime:"זמן אספקה",deliveryRates:"דמי משלוח",unavailable:"המשלוחים אינם זמינים כרגע.",about:"אודות",address:"כתובת",hours:"שעות פעילות",contact:"מספר ליצירת קשר",policy:"החלפות והחזרות",phoneLogin:"התחברות בנייד",otpPhone:"מספר נייד עם קידומת מדינה",otpSend:"שליחת קוד כניסה",otpCode:"קוד SMS",otpVerify:"אימות הקוד",otpSendError:"לא ניתן לשלוח קוד. בדקי את המספר ונסי שוב.",otpVerifyError:"בדקי את הקוד או בקשי קוד חדש."}
+};
+function commerceText(){return COMMERCE_TEXT[lang];}
+
+function localizedStoreDetail(key){
+ const value=publicStoreDetails[key];
+ if(typeof value==="string")return value;
+ return value?.[lang]||value?.ar||value?.en||value?.he||"";
 }
-return[
-{key:"westbank",name:t().westbank,name_ar:"الضفة الغربية",name_en:"West Bank",name_he:"הגדה המערבית",price:Number(store.delivery.westbank||0)},
-{key:"jerusalem",name:t().jerusalem,name_ar:"القدس",name_en:"Jerusalem",name_he:"ירושלים",price:Number(store.delivery.jerusalem||0)},
-{key:"inside",name:t().inside,name_ar:"الداخل (48)",name_en:"Inside (48)",name_he:"אזורי 48",price:Number(store.delivery.inside||0)}
-];
+
+function renderCommerceInfo(){
+ const copy=commerceText();
+ const areas=deliveryList();
+ const duration=deliveryDuration();
+ const details=areas.map(area=>area.name+": "+deliveryCost(area.price)).join(" · ");
+ for(const id of ["detailDeliveryInfo","cartDeliveryInfo"]){
+  const node=$(id);
+  node.hidden=false;
+  node.textContent=details
+   ?[copy.deliveryRates+": "+details,duration&&copy.deliveryTime+": "+duration].filter(Boolean).join(" • ")
+   :copy.unavailable;
+ }
+ const topics=groupPolicies(storePolicyOverrides?.[lang]||t().policyItems,t().policyTopicTitles);
+ const explicit=Array.isArray(storePolicyOverrides?.[lang]);
+ for(const id of ["detailPolicySummary","footerPolicySummary"]){
+  const box=$(id);
+  const policies=["exchange","returns"].flatMap(topic=>{
+   const entry=topics.find(item=>item.id===topic);
+   const published=publicStoreDetails[topic==="exchange"?"exchange_policy_"+lang:"return_policy_"+lang];
+   const original=lang==="ar"&&publicStoreDetails[topic==="exchange"?"exchange_policy":"return_policy"];
+   const fallback=topic==="exchange"?t().exchangePolicyText:t().returnPolicyText;
+   const body=(explicit&&entry?.entries[0]?.text)||published||original||fallback;
+   return typeof body==="string"&&body.trim()?[{topic,title:entry?.title||copy.policy,body:body.split("\n\n")[0]}]:[];
+  });
+  box.hidden=!policies.length;
+  box.replaceChildren(...policies.map(({topic,title,body})=>{
+   const row=document.createElement("p");
+   const link=document.createElement("a");
+   link.href=policyUrl(topic);
+   link.textContent=title;
+   row.append(link,document.createTextNode(" — "+body));
+   return row;
+  }));
+ }
+ const about=$("storyContactDetails");
+ const number=String(publicStoreDetails.whatsapp||"").replace(/\D/g,"");
+ const blocks=[[copy.address,localizedStoreDetail("store_address")],[copy.hours,localizedStoreDetail("store_hours")],
+  [copy.contact,number?"+"+number:""]];
+ about.hidden=!blocks.some(([,value])=>value);
+ about.replaceChildren(...blocks.filter(([,value])=>value).flatMap(([label,value])=>{
+  const dt=document.createElement("dt"),dd=document.createElement("dd");
+  dt.textContent=label;
+  if(label===copy.contact){
+   const phone=document.createElement("a");
+   phone.href="tel:"+value;
+   phone.textContent=value;
+   phone.dir="ltr";
+   dd.append(phone);
+  }else dd.textContent=value;
+  return [dt,dd];
+ }));
+ const link=$("footerAboutLink");
+ link.textContent=copy.about;
+ link.href="?lang="+encodeURIComponent(lang)+"#story";
+}
+
+function deliveryList(){
+ return (adminDeliveryAreas||[])
+  .filter(row=>row.id&&row.area_name&&row.price!=null&&String(row.price).trim()&&Number.isFinite(Number(row.price))&&Number(row.price)>=0)
+  .map(row=>({key:row.id,region:row.area_name,name:row["area_name_"+lang]||row.area_name,
+   name_ar:row.area_name_ar||row.area_name,name_en:row.area_name_en||row.area_name,
+   name_he:row.area_name_he||row.area_name,price:Number(row.price)}));
+}
+
+function deliveryDuration(){
+ const value=publicStoreDetails["delivery_time_"+lang]||publicStoreDetails.delivery_time;
+ if(typeof value!=="string")return "";
+ return lang==="en"&&!publicStoreDetails.delivery_time_en
+  ?value.replace(/أيام عمل/g,"business days"):value;
+}
+
+function deliveryCost(price){
+ return price===0?commerceText().free:"₪"+money(price);
+}
+
+function renderProfileDeliveryArea(preferred){
+ const select=$("customerProfileArea");
+ const areas=deliveryList();
+ const canSave=!!customerProfile&&Object.hasOwn(customerProfile,"default_delivery_area_id");
+ $("customerProfileAreaField").hidden=!canSave||!areas.length;
+ const selected=preferred===undefined?select.value:preferred;
+ select.replaceChildren(new Option(commerceText().noDefault,""),...areas.map(area=>new Option(area.name,area.key)));
+ if(areas.some(area=>area.key===selected))select.value=selected;
 }
 
 function renderDeliveryOptions(){
-
-const select=
-$("deliverySelect");
-
-
-if(!select)
-return;
-
-
-const previous=
-select.value;
-
-
-const list=
-deliveryList();
-
-
-select.innerHTML=
-list
-.map(
-d=>
-`
-<option
-value="${esc(d.key)}"
-data-price="${d.price}" data-region="${esc(d.region||d.name_ar||d.name)}" data-name-ar="${esc(d.name_ar||d.name)}" data-name-en="${esc(d.name_en||d.name)}" data-name-he="${esc(d.name_he||d.name)}">
-${esc(d.name)} — ₪${money(d.price)}
-</option>
-`
-)
-.join("");
-
-
-if(
-[
-...select.options
-]
-.some(
-o=>
-o.value===previous
-)
-)
-select.value=
-previous;
-
-
-updateOrderTotal();
-
+ const select=$("deliverySelect");
+ const previous=select.value;
+ const list=deliveryList();
+ select.replaceChildren(new Option(commerceText().chooseArea,""),...list.map(area=>
+  new Option(area.name+" — "+deliveryCost(area.price),area.key)));
+ if(list.some(area=>area.key===previous))select.value=previous;
+ renderProfileDeliveryArea(previousProfileArea());
+ renderCommerceInfo();
+ updateOrderTotal();
 }
 
+function previousProfileArea(){
+ const select=$("customerProfileArea");
+ return select.options.length>1?select.value:customerProfile?.default_delivery_area_id;
+}
 
 /* ==========================================
    السلايدر
@@ -7962,7 +8036,7 @@ title:
 t().newCollection,
 
 subtitle:
-"Espoza Fashion",
+"Espoza",
 
 button_text:
 t().explore,
@@ -8039,7 +8113,7 @@ function createSliderSlide(slide){
  frame.className="hero-slide";
  if(slide.image_url){
   const image=document.createElement("img");
-  image.alt=slide.title||"Espoza Fashion";
+  image.alt=slide.title||"Espoza";
   image.decoding="async";
   image.dataset.slideUrl=metadataImageUrl(slide.image_url)||PLACEHOLDER;
   image.addEventListener("error",()=>{image.src=PLACEHOLDER;},{once:true});
@@ -8062,7 +8136,7 @@ function createSliderSlide(slide){
   window.EspozaSliderDestination.resolve("all",root,lang);
  const link=document.createElement("a");
  link.href=destination.href;
- link.textContent=slide.button_text||t().explore;
+ link.textContent=lang==="ar"&&destination.collection?"اكتشفي المجموعة":slide.button_text||({ar:"اكتشفي المجموعة",en:"Discover the collection",he:"גלי את הקולקציה"}[lang]);
  if(destination.collection){
   link.addEventListener("click",event=>{
    if(event.button!==0||event.metaKey||event.ctrlKey||event.altKey||event.shiftKey)return;
@@ -8090,6 +8164,19 @@ function renderSlider(){
  if(slides.length>1)slides.unshift(createSliderSlide(list.at(-1)));
  if(list.length>1)slides.push(createSliderSlide(list[0]));
  track.replaceChildren(...slides);
+ $("storeSlideDots").replaceChildren(...list.map((_,index)=>{
+  const button=document.createElement("button");
+  button.type="button";
+  const label={ar:"الصورة",en:"Slide",he:"תמונה"}[lang];
+  button.setAttribute("aria-label",label+" "+(index+1));
+  button.addEventListener("click",()=>{
+   clearTimeout(sliderWrapTimer);
+   sliderWrap=null;
+   sliderIndex=index;
+   updateSliderTransform(list.length,true);
+  });
+  return button;
+ }));
  updateSliderTransform(list.length,true);
 }
 
@@ -8101,7 +8188,10 @@ function updateSliderTransform(length,jump=false){
  track.toggleAttribute("data-slider-jump",jump);
  track.style.transform=`translate3d(${-position*100}%,0,0)`;
  if(jump){void track.offsetWidth;track.removeAttribute("data-slider-jump");}
- $("storeSlideCount").textContent=length?(sliderIndex+1)+" / "+length:"";
+ Array.from($("storeSlideDots").children).forEach((dot,index)=>{
+  if(index===sliderIndex)dot.setAttribute("aria-current","true");
+  else dot.removeAttribute("aria-current");
+ });
  Array.from(track.children).forEach((slide,index)=>{
   const current=index===actual;
   slide.inert=!current;
@@ -8168,12 +8258,14 @@ function renderPolicies(){
  const selected=new URLSearchParams(location.search).get("policy");
  const x=t();
  const edited=storePolicyOverrides?.[lang];
- const topics=groupPolicies(Array.isArray(edited)?edited:x.policyItems,x.policyTopicTitles);
+ const clauses=(Array.isArray(edited)?edited:x.policyItems).map(entry=>String(entry?.[0]).padStart(2,"0")==="08"
+  ?(x.policyItems.find(item=>item[0]==="08")||entry):entry);
+ const topics=groupPolicies(clauses,x.policyTopicTitles);
  const active=topics.find(topic=>topic.id===selected);
  const rates=deliveryList();
  const whatsapp=String(store.whatsapp||"").replace(/\D/g,"");
  const heading=active?.title||x.policies;
- const signature=JSON.stringify([lang,selected,topics,rates,whatsapp,x.policyWhatsApp]);
+ const signature=JSON.stringify([lang,selected,topics,rates,deliveryDuration(),whatsapp,x.policyWhatsApp]);
  if(content.dataset.renderedPolicies===signature)return;
  const links=topics.map(({id,title})=>`
   <li><a href="${policyUrl(id)}"${active?.id===id?' aria-current="page"':""}>
@@ -8188,7 +8280,7 @@ function renderPolicies(){
   $("policyBack").textContent=lang==="en"?"Back to the shop":lang==="he"?"חזרה לחנות":"العودة إلى المتجر";
   $("policyBack").href="?lang="+encodeURIComponent(lang);
   $("policiesHeading").textContent=heading;
-  document.title=heading+" · Espoza Fashion";
+  document.title=heading+" · Espoza";
   const feeTable=`<dl class="policy-rates">${rates.map(({name,price})=>
    `<div><dt>${esc(name)}</dt><dd><bdi>₪${money(price)}</bdi></dd></div>`).join("")}</dl>`;
   content.innerHTML=active?active.entries.map(entry=>`
@@ -8196,11 +8288,16 @@ function renderPolicies(){
     ${active.entries.length>1||entry.title!==active.title?`<h2>${esc(entry.title)}</h2>`:""}
     ${entry.text.split(/\n\s*\n/).map(paragraph=>`<p>${esc(paragraph)}</p>`).join("")}
     ${entry.code==="03"?feeTable:""}
+    ${entry.code==="04"&&deliveryDuration()?`<p>${esc(deliveryDuration())}</p>`:""}
    </section>`).join(""):"";
   if(whatsapp&&x.policyWhatsApp)content.insertAdjacentHTML("beforeend",
    `<a class="policy-wa" href="https://wa.me/${whatsapp}" target="_blank" rel="noopener noreferrer">${esc(x.policyWhatsApp)}</a>`);
  }
  content.dataset.renderedPolicies=signature;
+}
+
+function storeIcon(name){
+ return '<svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#store-icon-'+name+'"></use></svg>';
 }
 
 function renderFeatures(){
@@ -8224,13 +8321,15 @@ const items=[
 [x.feat4Icon,x.feat4Title,x.feat4Text],
 [x.feat5Icon,x.feat5Title,x.feat5Text],
 [x.feat6Icon,x.feat6Title,x.feat6Text],
-[x.feat7Icon,x.feat7Title,x.feat7Text],
-[x.feat8Icon,x.feat8Title,x.feat8Text]
+["dress",x.feat7Title,x.feat7Text],
+["support",x.feat8Title,x.feat8Text]
 ];
 
 const tag=$("featuresTagline");
-if(tag)
-tag.textContent=x.featuresTagline||"";
+if(tag){
+ if(!tag.firstChild)tag.innerHTML=storeIcon("bag")+' <span id="featuresTaglineText"></span> '+storeIcon("heart");
+ $("featuresTaglineText").textContent=x.featuresTagline.replace(/[🛍💖\uFE0F]/gu,"").trim();
+}
 
 
 if(
@@ -8244,9 +8343,9 @@ items
 .map(
 ([icon,title,text])=>
 `
-<div class="feature-slide">
+<div class="feature-slide${icon==="support"?" feature-support":""}">
 
-<div class="feature-icon">${esc(icon)}</div>
+<div class="feature-icon">${icon==="dress"||icon==="support"?storeIcon(icon):esc(icon)}</div>
 
 <div class="feature-title">${esc(title)}</div>
 
@@ -8275,6 +8374,7 @@ return;
 
 track.style.transform=
 `translateX(${(document.documentElement.dir==="rtl"?1:-1)*featuresIndex*100}%)`;
+Array.from(track.children).forEach((slide,index)=>slide.setAttribute("aria-current",String(index===featuresIndex)));
 
 }
 
@@ -8371,10 +8471,8 @@ function refreshFeedbackGalleryState(){
  const count=track.querySelectorAll(".iphone-frame:not([data-feedback-repeat])").length;
  track.dataset.realCount=String(count);
  $("feedbackShowcase").hidden=!count;
- $("feedbackCounterBox").hidden=!count;
+ $("feedback").hidden=!count;
  $("feedbackEmpty").hidden=!!count;
- if(feedbackCounterDone)$("feedbackCounter").textContent="+"+count;
- else if(count)setupFeedbackCounter();
  requestAnimationFrame(updateFeedbackLoop);
 }
 
@@ -8460,136 +8558,12 @@ $("feedbackNext").addEventListener("click",()=>moveFeedbackGallery(1));
 $("feedbackShowcase").addEventListener("scroll",updateFeedbackControls,{passive:true});
 window.addEventListener("resize",updateFeedbackLoop);
 
-function animateFeedbackCounter(){
-
-const el=
-$("feedbackCounter");
-
-
-if(!el)
-return;
-
-
-const duration=
-1400;
-
-
-const start=
-performance.now();
-
-
-function tick(now){
-const feedbackTrack=$("feedbackShowcaseTrack");
-const target=Number(feedbackTrack.dataset.realCount)||feedbackTrack.childElementCount;
-
-const progress=
-Math.min(
-1,
-(now-start)/duration
-);
-
-
-const eased=
-1-Math.pow(
-1-progress,
-3
-);
-
-
-el.textContent=
-`+${Math.round(eased*target)}`;
-
-
-if(progress<1)
-requestAnimationFrame(tick);
-else
-el.textContent=
-`+${target}`;
-
-}
-
-
-requestAnimationFrame(tick);
-
-}
-
-
-function setupFeedbackCounter(){
-
-const box=
-$("feedbackCounterBox");
-
-
-if(
-!box
-||
-feedbackCounterDone
-)
-return;
-
-
-if(
-!(
-"IntersectionObserver"
-in
-window
-)
-){
-
-feedbackCounterDone=
-true;
-
-animateFeedbackCounter();
-
-return;
-
-}
-
-
-const observer=
-new IntersectionObserver(
-entries=>{
-
-entries.forEach(
-entry=>{
-
-if(
-entry.isIntersecting
-&&
-!feedbackCounterDone
-){
-
-feedbackCounterDone=
-true;
-
-animateFeedbackCounter();
-
-observer.unobserve(
-entry.target
-);
-
-}
-
-}
-);
-
-},
-{
-threshold:0.4
-}
-);
-
-
-observer.observe(box);
-
-}
-
-
 function readCollectionRoute(){
  const value=new URL(location.href).searchParams.get("collection");
  const route=/^[a-z0-9][a-z0-9_-]{0,63}$/i.test(value||"")?value:null;
  document.body.dataset.storeView=route?"collection":"home";
  currentCategory=!route||route==="categories"?"all":normalizeShopCategory(route);
+ setMobileCurrentTab(route?"catalog":"home");
 }
 
 function navigateCollection(route){
@@ -8627,7 +8601,7 @@ function matchesShopCategory(product,category){
       product.categorySlugs.some(slug=>normalizeShopCategory(slug)===category));
 }
 
-const shopFilterIds=["shopFilterSize","shopFilterColor","shopFilterMin","shopFilterMax"];
+const shopFilterIds=["shopFilterSize","shopFilterColor","shopFilterMin","shopFilterMax","shopFilterOccasion","shopFilterSort"];
 
 function browseText(){
  const ar={size:"المقاس",color:"اللون",min:"أقل سعر",max:"أعلى سعر",all:"الكل",clear:"مسح الفلاتر",share:"مشاركة المنتج",buy:"اشتري الآن",recent:"شاهدتِ مؤخرًا",copied:"تم نسخ رابط المنتج",copyError:"انسخي رابط المنتج من شريط العنوان."};
@@ -8647,10 +8621,26 @@ function renderShopFilters(){
   select.replaceChildren(new Option(text.all,""),...values.map(value=>new Option(label(value),value)));
   if(values.includes(current))select.value=current;
  }
- const labels=["size","color","min","max"];
- for(const [index,id] of shopFilterIds.entries()){
-  $(id+"Label").textContent=text[labels[index]];
+ const copy=commerceText();
+ const occasions=new Map();
+ for(const product of catalog){
+  const occasion=product.occasion;
+  if(occasion?.ar)occasions.set(occasion.ar,occasion[lang]||occasion.ar);
  }
+ const select=$("shopFilterOccasion");
+ const occasion=select.value;
+ select.replaceChildren(new Option(text.all,""),...Array.from(occasions,([key,label])=>new Option(label,key)));
+ if(occasions.has(occasion))select.value=occasion;
+ $("shopFilterOccasionField").hidden=!occasions.size;
+ const sort=$("shopFilterSort");
+ const previousSort=sort.value;
+ sort.replaceChildren(new Option(copy.defaultSort,""),...[
+  ["newest",copy.newest],["price-asc",copy.priceAsc],["price-desc",copy.priceDesc]
+ ].map(([value,label])=>new Option(label,value)));
+ sort.value=previousSort;
+ [text.size,text.color,text.min,text.max,copy.occasion,copy.sort].forEach((label,index)=>{
+  $(shopFilterIds[index]+"Label").textContent=label;
+ });
  $("shopFilterClear").textContent=text.clear;
 }
 
@@ -8659,9 +8649,28 @@ function clearShopFilters(){
  renderProducts();
 }
 
+function updateWhatsAppLinks(){
+ const number=String(store.whatsapp||"").replace(/\D/g,"");
+ const [label,greeting]={
+  ar:["واتساب","مرحبًا، أود الاستفسار عن هذا المنتج:"],
+  en:["WhatsApp","Hello, I’d like to ask about this product:"],
+  he:["וואטסאפ","שלום, אשמח לשאול על המוצר הזה:"]
+ }[lang];
+ const floating=$("mobileWhatsApp");
+ floating.hidden=!number;
+ floating.href=number?"https://wa.me/"+number:"#";
+ floating.setAttribute("aria-label",label);
+ const link=$("productWhatsApp");
+ link.hidden=!number||!currentProduct?.dbId;
+ if(link.hidden){link.removeAttribute("href");return;}
+ const message=[greeting,productDisplayName(currentProduct),productPublicUrl(currentProduct).href].join("\n");
+ link.href=floating.href+"?text="+encodeURIComponent(message);
+ link.querySelector("span").textContent=label;
+}
+
 function productPublicUrl(product){
- const url=new URL(location.pathname,location.origin);
- if(product?.dbId)url.searchParams.set("product",product.dbId);
+ const path=product?.dbId?"/product/"+encodeURIComponent(product.dbId):"/";
+ const url=new URL(path,"https://espoza-fashion.pages.dev");
  url.searchParams.set("lang",lang);
  return url;
 }
@@ -8672,13 +8681,13 @@ async function shareCurrentProduct(){
  try{
   if(navigator.share)await navigator.share({title:productDisplayName(currentProduct),url});
   else{await navigator.clipboard.writeText(url);toast(browseText().copied);}
- }catch(error){if(error.name!=="AbortError"){history.replaceState(history.state,"",url);toast(browseText().copyError);}}
+ }catch(error){if(error.name!=="AbortError"){toast(url);}}
 }
 
 let linkedProductOpened=false;
 function openLinkedProduct(){
  if(linkedProductOpened||location.hash==="#account"||new URLSearchParams(location.search).has("policy"))return;
- const id=new URLSearchParams(location.search).get("product");
+ const id=new URLSearchParams(location.hash.slice(1)).get("product")||new URLSearchParams(location.search).get("product");
  if(!id)return;
  const product=products.find(candidate=>candidate.dbId===id);
  if(!product)return;
@@ -8704,7 +8713,7 @@ function renderRecentProducts(){
  const list=recentProducts.map(id=>catalog.get(id)).filter(Boolean);
  const section=$("recentProductsSection");
  $("recentProductsTitle").textContent=browseText().recent;
- section.hidden=!list.length;
+ section.hidden=list.length<2;
  $("recentProductsGrid").innerHTML=list.map(product=>`<button class="recent-product" type="button" onclick="openProduct(${esc(JSON.stringify(product.id))})"><img src="${esc(catalogPreviewUrl(product.images?.[0]?.url))}" data-original="${esc(product.images?.[0]?.url||"")}" width="100" height="116" loading="lazy" alt="" onerror="restoreCatalogOriginal(this)"><span>${esc(productDisplayName(product))}</span></button>`).join("");
 }
 
@@ -8713,11 +8722,14 @@ function filteredProducts(){
   const color=$("shopFilterColor")?.value;
   const min=$("shopFilterMin")?.value;
   const max=$("shopFilterMax")?.value;
+  const occasion=$("shopFilterOccasion")?.value;
+  const sort=$("shopFilterSort")?.value;
   const needle=normalizeName($("searchInput").value);
   const offerKeywords=["عرض","عروض","عروضات","offer","offers","מבצע","מבצעים"];
   const isOfferSearch=!!needle && offerKeywords.some(word=>needle.includes(normalizeName(word)));
   const results=products.filter(product=>{
     if(!matchesShopCategory(product,currentCategory))return false;
+    if(occasion&&product.occasion?.ar!==occasion)return false;
     if(size&&!product.sizes?.includes(size))return false;
     if(color&&!product.colors?.includes(color))return false;
     if(size&&color&&product.variants?.length&&!product.variants.some(row=>row.size===size&&row.color===color&&row.stock>0))return false;
@@ -8731,7 +8743,10 @@ function filteredProducts(){
       colors.some(color=>[color.name,color.name_en,color.name_he]
         .some(value=>normalizeName(value||"").includes(needle)));
   });
-  return currentCategory==="latest"?results.sort((first,second)=>(Date.parse(second.createdAt)||0)-(Date.parse(first.createdAt)||0)):results;
+  if(sort==="price-asc")return results.sort((first,second)=>first.price-second.price);
+  if(sort==="price-desc")return results.sort((first,second)=>second.price-first.price);
+  return sort==="newest"||currentCategory==="latest"
+    ?results.sort((first,second)=>(Date.parse(second.createdAt)||0)-(Date.parse(first.createdAt)||0)):results;
 }
 
 /* ===== Wishlist moved from Demo ===== */
@@ -8818,14 +8833,16 @@ function renderSharedFavorites(){
 function updateWishlistUI(){
 const count=wishlistIds.length;
 const badge=$("wishlistCount"); if(badge)badge.textContent=count;
-const quick=$("quickWishlistCount"); if(quick)quick.textContent=count;
+const quick=$("quickWishlistCount");
 const grid=$("wishlistGrid"); if(!grid)return;
 const list=products.filter(isWishlistedProduct);
+if(quick){quick.textContent=list.length;quick.hidden=!list.length;}
 if($("shareFavoritesBtn")){
  $("shareFavoritesBtn").hidden=!list.some(product=>product.dbId);
  $("shareFavoritesBtn").textContent=favoritesShareText()[0];
 }
-if(!list.length){grid.innerHTML='<div class="wishlist-empty">' + esc(t().wishlistEmpty) + '</div>';return;}
+$("wishlistSection").hidden=!list.length;
+if(!list.length){grid.replaceChildren();return;}
 grid.innerHTML=list.map(p=>{
 const image=p.images&&p.images[0]?p.images[0].url:PLACEHOLDER;
 return `
@@ -8837,7 +8854,7 @@ ${p.offer?'<span class="offer-badge">'+esc(t().offer)+'</span>':''}
 </div>
 <div class="product-info">
 <div class="product-name">${esc(productDisplayName(p))}</div>
-<div class="price-row"><span class="price">${money(p.price)} ₪</span>${p.oldPrice?`<span class="old-price">${money(p.oldPrice)} ₪</span>`:''}</div>
+<div class="price-row"><span class="price">₪${money(p.price)}</span>${p.oldPrice?`<span class="old-price">₪${money(p.oldPrice)}</span>`:''}</div>
 </div>
 </article>`;
 }).join("");
@@ -8876,8 +8893,11 @@ function toggleWishlistByProduct(id){
 
 function scrollToWishlist(){
 if(document.body.dataset.storeView==="collection")goStoreHome({scroll:false});
-const el=$("wishlistSection"); if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
+setMobileCurrentTab("wishlist");
 updateWishlistUI();
+const el=$("wishlistSection");
+if(el.hidden){toast(t().wishlistEmpty);return;}
+el.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 /* ===================== Published customer reviews ===================== */
@@ -8911,9 +8931,9 @@ function setCustomerReviewRating(value){
 }
 function renderCustomerReviewFormLanguage(){
   const copy={
-    ar:{title:"اخبرينا برأيك في Espoza Fashion",reviewPlaceholder:"اخبرينا برأيك في Espoza Fashion",rating:"اختاري النجوم",submit:"إرسال التقييم",pending:"سجّلي الدخول لإرسال تقييم واحد للمراجعة لكل طلب مكتمل.",eligibility:"سجّلي الدخول بحساب فيه طلب مكتمل لم تقيّميه بعد.",success:"وصل تقييمك وسيظهر بعد المراجعة.",error:"تعذر إرسال التقييم حاليًا حاولي مرة ثانية",required:"اكتبي رأيك واختاري عدد النجوم",count:"تقييم من عميلاتنا",empty:"لا توجد تقييمات منشورة بعد",more:"عرض جميع التقييمات",less:"عرض أقل"},
-    en:{title:"Tell us what you think of Espoza Fashion",reviewPlaceholder:"Tell us what you think of Espoza Fashion",rating:"Choose your stars",submit:"Submit review",pending:"Sign in to submit one review per completed order. Reviews are checked before publication.",eligibility:"Sign in with an account that has a completed order you haven’t reviewed yet.",success:"Your review was received and is awaiting approval.",error:"Could not submit your review. Please try again",required:"Write your review and choose a star rating",count:"customer reviews",empty:"No published reviews yet",more:"View all reviews",less:"Show less"},
-    he:{title:"ספרי לנו מה דעתך על Espoza Fashion",reviewPlaceholder:"ספרي לנו מה דעתך על Espoza Fashion",rating:"בחרי כוכבים",submit:"שליחת חוות הדעת",pending:"אפשר לשלוח חוות דעת אחת על כל הזמנה שהושלמה. חוות הדעת תיבדק לפני הפרסום.",eligibility:"התחברי לחשבון עם הזמנה שהושלמה וטרם דירגת.",success:"חוות הדעת נשלחה וממתינה לאישור.",error:"לא ניתן לשלוח כרגע. נסי שוב",required:"כתבי חוות דעת ובחרי דירוג בכוכבים",count:"חוות דעת של לקוחות",empty:"עדיין אין חוות דעת שפורסמו",more:"הצגת כל חוות הדעת",less:"הצג פחות"}
+    ar:{title:"أخبرينا برأيك في إسبوزا",reviewPlaceholder:"أخبرينا برأيك في إسبوزا",rating:"اختاري النجوم",submit:"إرسال التقييم",pending:"سجّلي الدخول لإرسال تقييم واحد للمراجعة لكل طلب مكتمل.",eligibility:"سجّلي الدخول بحساب فيه طلب مكتمل لم تقيّميه بعد.",success:"وصل تقييمك وسيظهر بعد المراجعة.",error:"تعذر إرسال التقييم حاليًا حاولي مرة ثانية",required:"اكتبي رأيك واختاري عدد النجوم",count:"تقييم من عميلاتنا",empty:"لا توجد تقييمات منشورة بعد",more:"عرض جميع التقييمات",less:"عرض أقل"},
+    en:{title:"Tell us what you think of Espoza",reviewPlaceholder:"Tell us what you think of Espoza",rating:"Choose your stars",submit:"Submit review",pending:"Sign in to submit one review per completed order. Reviews are checked before publication.",eligibility:"Sign in with an account that has a completed order you haven’t reviewed yet.",success:"Your review was received and is awaiting approval.",error:"Could not submit your review. Please try again",required:"Write your review and choose a star rating",count:"customer reviews",empty:"No published reviews yet",more:"View all reviews",less:"Show less"},
+    he:{title:"ספרי לנו מה דעתך על Espoza",reviewPlaceholder:"ספרي לנו מה דעתך על Espoza",rating:"בחרי כוכבים",submit:"שליחת חוות הדעת",pending:"אפשר לשלוח חוות דעת אחת על כל הזמנה שהושלמה. חוות הדעת תיבדק לפני הפרסום.",eligibility:"התחברי לחשבון עם הזמנה שהושלמה וטרם דירגת.",success:"חוות הדעת נשלחה וממתינה לאישור.",error:"לא ניתן לשלוח כרגע. נסי שוב",required:"כתבי חוות דעת ובחרי דירוג בכוכבים",count:"חוות דעת של לקוחות",empty:"עדיין אין חוות דעת שפורסמו",more:"הצגת כל חוות הדעת",less:"הצג פחות"}
   }[lang]||null;
   const x=copy||null;
   if(!x)return;
@@ -8969,7 +8989,8 @@ async function submitCustomerReview(event){
 function renderCustomerReviews(){
   const grid=$("customerReviewsGrid");
   if(!grid)return;
-  const rows=Array.isArray(customerReviews)?customerReviews:[];
+  const rows=customerReviews.filter(row=>lang!=="ar"||
+    (row.language!=="he"&&!/[\u0590-\u05ff]/u.test(row.review_text||"")));
   const count=rows.length;
   const summary=$("customerReviewsSummary");
   if(summary)summary.hidden=!count;
@@ -8996,7 +9017,7 @@ function renderCustomerReviews(){
     more.textContent=customerReviewsExpanded?(copy?.less||"عرض أقل"):(copy?.more||"عرض جميع التقييمات");
   }
   if($("customerReviewsTitle"))$("customerReviewsTitle").textContent=lang==="en"?"Customer Reviews":lang==="he"?"ביקורות הלקוחות":"آراء عميلاتنا";
-  if($("customerReviewsIntro"))$("customerReviewsIntro").textContent=lang==="en"?"Real experiences from Espoza Fashion customers":lang==="he"?"חוויות אמיתיות של לקוחות Espoza Fashion":"تجارب حقيقية من عميلات إسبوزا فاشن";
+  if($("customerReviewsIntro"))$("customerReviewsIntro").textContent=lang==="en"?"Real experiences from Espoza customers":lang==="he"?"חוויות אמיתיות של לקוחות Espoza":"تجارب حقيقية من عميلات إسبوزا";
   setCustomerReviewRating(customerReviewRating);
 }
 function toggleCustomerReviews(){
@@ -9009,8 +9030,41 @@ const el=$("publicWishesSection"); if(el)el.scrollIntoView({behavior:"smooth",bl
 loadCustomerReviews();
 }
 
+function updateCatalogueMetadata(categories){
+ const params=new URLSearchParams(location.search);
+ if(params.has("policy"))return;
+ const collection=params.get("collection");
+ const locale=lang;
+ const copy={
+  ar:{home:"فساتين سهرة وأطقم نسائية",description:"تسوّقي فساتين السهرة والمناسبات والأطقم النسائية من Espoza Fashion. تصفّحي التصاميم والمقاسات المتوفرة واختاري إطلالتكِ القادمة.",categories:"أقسام المتجر",all:"جميع المنتجات",latest:"وصل حديثًا",category:name=>"تصفّحي "+name+" في Espoza Fashion واطّلعي على التصاميم والأسعار والمقاسات المتوفرة."},
+  en:{home:"Evening Dresses & Women’s Sets",description:"Shop evening dresses, occasionwear and women’s matching sets at Espoza Fashion. Explore the collection and find your next look.",categories:"Shop categories",all:"All products",latest:"New arrivals",category:name=>"Explore "+name+" at Espoza Fashion. Browse the collection, prices and available sizes."},
+  he:{home:"שמלות ערב וסטים לנשים",description:"גלי שמלות ערב, פריטים לאירועים וסטים לנשים ב-Espoza Fashion. עייני בקולקציה ובמידות הזמינות ובחרי את הלוק הבא שלך.",categories:"קטגוריות החנות",all:"כל המוצרים",latest:"חדש בחנות",category:name=>"גלי את "+name+" ב-Espoza Fashion ועייני בדגמים, במחירים ובמידות הזמינות."}
+ }[locale];
+ const slug=collection==="all"?"categories":normalizeShopCategory(collection);
+ const name=({"categories":copy.categories,"all-products":copy.all,"latest":copy.latest})[slug]||categories.get(slug);
+ if(collection&&!name)return;
+ const title=name?name+" | Espoza Fashion":"Espoza Fashion | "+copy.home;
+ const description=name?copy.category(name):copy.description;
+ function pageUrl(language){
+  const url=new URL("https://espoza-fashion.pages.dev/");
+  if(slug)url.searchParams.set("collection",slug);
+  url.searchParams.set("lang",language);
+  return url.href;
+ }
+ const canonical=pageUrl(locale);
+ document.title=title;
+ for(const id of ["storeOgTitle","storeTwitterTitle"])$(id).content=title;
+ for(const id of ["storeMetaDescription","storeOgDescription","storeTwitterDescription"])$(id).content=description;
+ $("storeCanonical").href=canonical;
+ $("storeOgUrl").content=canonical;
+ document.querySelectorAll("[data-store-alternate]").forEach(link=>{
+  link.href=pageUrl(link.hreflang==="x-default"?"ar":link.hreflang);
+ });
+}
+
 function renderProducts(){
 const categories=getShopCategories();
+updateCatalogueMetadata(categories);
 renderCustomerCategories(visibleShopCategories(categories));
 
 const search=$("searchInput");
@@ -9050,7 +9104,9 @@ const list=filteredProducts();
 
 $("productCount")
 .textContent=
-`${list.length} ${t().piece}`;
+lang==="ar"
+ ? (list.length===2?"قطعتان":`${list.length} ${list.length>=3&&list.length<=10?"قطع":"قطعة"}`)
+ : lang==="he"&&list.length===1?"פריט אחד":lang==="en"&&list.length===1?"1 item":`${list.length} ${t().piece}`;
 
 
 const GROUP_SIZE=
@@ -9150,34 +9206,34 @@ error
 function marqueeDividerHTML(index=0){
 const groupsByLanguage={
 ar:[
-["بدأنا من 2019","شغفنا بالأناقة مستمر","Espoza Fashion"],
-["Espoza Fashion","خيارك للتألق","إطلالتك تبدأ من هنا"],
+["بدأنا من 2019","شغفنا بالأناقة مستمر","Espoza"],
+["Espoza","خيارك للتألق","إطلالتك تبدأ من هنا"],
 ["أجود الأقمشة","أسعار تفضيلية","جودة نلاحظها من أول لمسة"],
 ["تفاصيل تليق بإطلالتك","قصّات أنيقة","حضور مختلف في كل مناسبة"],
 ["كل قطعة لها حكاية","اختاري ما يشبهك","أناقة بطريقتك"],
 ["منذ 2019 ونحن نكبر معكم","ثقة نعتز بها","اختياراتك تصنع الفرق"],
 ["أناقة يومية بلمسة فاخرة","ألوان وقصّات راقية","لأنك تستحقين الأجمل"],
-["تسوقي بثقة مع Espoza Fashion","قطع مختارة بعناية","تألقي في كل وقت"]
+["تسوقي بثقة مع إسبوزا","قطع مختارة بعناية","تألقي في كل وقت"]
 ],
 en:[
-["Since 2019","Our passion for elegance continues","Espoza Fashion"],
-["Espoza Fashion","Your choice to shine","Your look starts here"],
+["Since 2019","Our passion for elegance continues","Espoza"],
+["Espoza","Your choice to shine","Your look starts here"],
 ["Quality fabrics","Special prices","Quality you can feel"],
 ["Details made for your style","Elegant cuts","A distinctive look for every occasion"],
 ["Every piece has a story","Choose what feels like you","Elegance, your way"],
 ["Growing with you since 2019","Your trust means everything","Your choices make the difference"],
 ["Everyday elegance with a luxury touch","Refined colors and silhouettes","Because you deserve the best"],
-["Shop with confidence at Espoza Fashion","Carefully selected pieces","Shine at every moment"]
+["Shop with confidence at Espoza","Carefully selected pieces","Shine at every moment"]
 ],
 he:[
-["מאז 2019","התשוקה שלנו לאלגנטיות ממשיכה","Espoza Fashion"],
-["Espoza Fashion","הבחירה שלך לזרוח","הסטייל שלך מתחיל כאן"],
+["מאז 2019","התשוקה שלנו לאלגנטיות ממשיכה","Espoza"],
+["Espoza","הבחירה שלך לזרוח","הסטייל שלך מתחיל כאן"],
 ["בדים איכותיים","מחירים מיוחדים","איכות שמרגישים"],
 ["פרטים שמשלימים את המראה שלך","גזרות אלגנטיות","מראה ייחודי לכל אירוע"],
 ["לכל פריט יש סיפור","בחרי את מה שמתאים לך","אלגנטיות בדרך שלך"],
 ["צומחים יחד איתך מאז 2019","האמון שלך חשוב לנו","הבחירות שלך עושות את ההבדל"],
 ["אלגנטיות יומיומית בנגיעה יוקרתית","צבעים וגזרות מעודנים","כי מגיע לך הטוב ביותר"],
-["קנייה בראש שקט ב-Espoza Fashion","פריטים שנבחרו בקפידה","תזרחי בכל רגע"]
+["קנייה בראש שקט ב-Espoza","פריטים שנבחרו בקפידה","תזרחי בכל רגע"]
 ]
 };
 const groups=groupsByLanguage[lang]||groupsByLanguage.ar;
@@ -9459,8 +9515,9 @@ function renderStorePresentation(){
  const settings=storePresentation||{};
  const message=settings.announcementEnabled?settings.announcement?.[lang]:"";
  const announcement=$("storeAnnouncement");
- announcement.hidden=!message;
- announcement.textContent=message||"";
+ const delivery=deliveryList().length?commerceText().deliveryBanner:"";
+ announcement.hidden=!message&&!delivery;
+ announcement.textContent=[delivery,message].filter(Boolean).join(" • ");
  const featured=products.find(product=>product.video&&product.dbId===settings.heroVideo);
  const hero=$("storeFeatureVideo");
  hero.hidden=!featured;
@@ -9476,7 +9533,7 @@ function renderStorePresentation(){
  const heading=lang==="en"?"Reels":lang==="he"?"רילס":"الريلز";
  const nav=$("storeNavReels");
  const wasHidden=reels.hidden;
- reels.hidden=settings.reelsEnabled===false||!publishedReels.length;
+ reels.hidden=settings.reelsEnabled===false||publishedReels.length<2;
  nav.hidden=reels.hidden;
  nav.href="?lang="+encodeURIComponent(lang)+"#storeReels";
  nav.textContent=heading;
@@ -9576,27 +9633,6 @@ function metadataImageUrl(value){
  }catch(_){return "";}
 }
 
-function updateProductMetadata(product){
- const title=product?.editorial?.searchTitle?.[lang]||(product?productDisplayName(product)+" · Espoza Fashion":"Espoza Fashion");
- const detailKey=lang==="en"?"description_en":lang==="he"?"description_he":"description";
- const description=product?.editorial?.searchDescription?.[lang]||product?.[detailKey]||"Espoza Fashion";
- const path=product?productPublicUrl(product).href:location.origin+location.pathname;
- document.title=title;
- $("storeMetaDescription").content=description;
- $("storeOgTitle").content=title;
- $("storeOgDescription").content=description;
- $("storeOgUrl").content=path;
- $("storeOgImage").content=metadataImageUrl(product?.images?.[0]?.url||"icons/espoza-app-512.png");
- $("storeCanonical").href=path;
- if(!product){$("storeProductSchema").textContent="";return;}
- $("storeProductSchema").textContent=JSON.stringify({
-  "@context":"https://schema.org","@type":"Product",name:productDisplayName(product),description,
-  image:product.images.map(photo=>metadataImageUrl(photo.url)).filter(Boolean),url:path,
-  offers:{"@type":"Offer",priceCurrency:"ILS",price:product.price,
-   availability:product.available?"https://schema.org/InStock":"https://schema.org/OutOfStock",url:path}
- });
-}
-
 function refreshProductModal(){
 
 if(
@@ -9609,7 +9645,6 @@ if(currentProduct.variants?.length&&getProductSizeStock(currentProduct,currentSi
 }
 resetZoom();
 renderProductEditorial(currentProduct);
-updateProductMetadata(currentProduct);
 
 renderProductGallery();
 
@@ -9621,14 +9656,14 @@ productDisplayName(currentProduct);
 $("detailPrice")
 .innerHTML=
 `
-${money(currentProduct.price)} ₪
+₪${money(currentProduct.price)}
 
 ${
 currentProduct.oldPrice
 ?
 `
 <span class="old-price">
-${money(currentProduct.oldPrice)} ₪
+₪${money(currentProduct.oldPrice)}
 </span>
 `
 :
@@ -9714,6 +9749,7 @@ $("buyNowBtn").disabled=!canAdd;
 $("buyNowBtn").textContent=browseText().buy;
 $("shareProductBtn").textContent=browseText().share;
 $("shareProductBtn").hidden=!currentProduct.dbId;
+updateWhatsAppLinks();
 
 
 $("openOrderBtn")
@@ -10155,7 +10191,7 @@ ${esc(productDisplayName(item))}
 ${
 item.color
 ?
-esc(productColorDisplayName(item.color))+" • "
+esc(productColorDisplayName(item.color))+(item.size?" • ":"")
 :
 ""
 }${esc(item.size)}
@@ -10220,9 +10256,7 @@ $("cartTotalLabel").textContent=discount>0?t().totalAfterDiscount:t().total;
 $("cartTotal").textContent=`₪${money(Math.max(0,cartSubtotal()-discount))}`;
 
 
-$("checkoutBtn")
-.disabled=
-!cart.length;
+$("checkoutBtn").disabled=!cart.length||!deliveryList().length;
 
 }
 
@@ -10279,8 +10313,13 @@ function undoCartRemoval(){
  renderCartModal();
 }
 
+let tabBeforeCart;
 function openCartModal(){
 
+if(!$("cartModal").classList.contains("open")){
+ tabBeforeCart=$("mobileStoreNav").querySelector('[aria-current="true"]')?.dataset.storeTab;
+ setMobileCurrentTab("cart");
+}
 renderCartModal();
 
 
@@ -10343,9 +10382,10 @@ item.size
 }
 
 
+let checkoutProfileOwner=null;
 function proceedToCheckout(){
 
-if(!cart.length)
+if(!cart.length||!deliveryList().length)
 return;
 
 
@@ -10356,10 +10396,30 @@ false
 );
 
 
+const owner=customerProfile?.user_id||null;
+if(checkoutProfileOwner!==owner){
+ for(const id of ["customerName","customerPhone","orderEmail","customerAddress","customerNotes","deliverySelect"])$(id).value="";
+ checkoutProfileOwner=owner;
+}
 renderOrderCartSummary();
 
 renderDeliveryOptions();
-
+for(const [id,value] of [
+ ["customerName",customerProfile?.name],["orderEmail",customerProfile?.email],
+ ["customerAddress",customerProfile?.address]
+]){
+ if(!$(id).value&&value)$(id).value=value;
+}
+if(!$("customerPhone").value&&customerProfile?.phone){
+ const phone=normalizedCheckoutPhone(customerProfile.phone,$("orderCountryCode").value);
+ if(phone){
+  $("orderCountryCode").value=phone.countryCode;
+  $("customerPhone").value=phone.phone.slice(phone.countryCode.length);
+ }
+}
+if(!$("deliverySelect").value&&deliveryList().some(area=>area.key===customerProfile?.default_delivery_area_id)){
+ $("deliverySelect").value=customerProfile.default_delivery_area_id;
+}
 updateOrderTotal();
 setCheckoutStage(0);
 
@@ -10380,49 +10440,8 @@ document.body.style.overflow=
    ========================================== */
 
 function selectedDelivery(){
-
-const option=
-$("deliverySelect")
-.selectedOptions[0];
-
-
-if(
-!option
-)
-return{
-
-name:"",
-price:0
-
-};
-
-
-const text=
-option.textContent
-||
-"";
-
-
-return{
-
-name:
-text
-.replace(/\s*—\s*₪.*$/,"")
-.trim(),
-name_ar:option.dataset.nameAr||text.replace(/\s*—\s*₪.*$/,"").trim(),
-region:option.dataset.region,
-name_en:option.dataset.nameEn||text.replace(/\s*—\s*₪.*$/,"").trim(),
-name_he:option.dataset.nameHe||text.replace(/\s*—\s*₪.*$/,"").trim(),
-
-price:
-Number(
-option.dataset.price||0
-)
-
-};
-
+ return deliveryList().find(area=>area.key===$("deliverySelect").value)||{name:"",price:0};
 }
-
 
 function updateOrderTotal(){
 
@@ -10432,10 +10451,8 @@ if(
 return;
 
 
-const delivery=
-selectedDelivery();
-
-
+const delivery=selectedDelivery();
+const hasArea=!!delivery.key;
 const subtotal=cartSubtotal();
 const offer=getAutomaticOffer();
 const discount=offer?.discount||0;
@@ -10446,8 +10463,8 @@ $("orderDiscountLabel").textContent=t().discountLabel+" ("+offer.label+")";
 $("orderDiscountValue").textContent="−₪"+money(discount);
 }
 $("itemPrice").textContent=`₪${money(subtotal)}`;
-$("deliveryPrice").textContent=`₪${money(delivery.price)}`;
-$("totalPrice").textContent=`₪${money(Math.max(0,subtotal-discount)+delivery.price)}`;
+$("deliveryPrice").textContent=hasArea?deliveryCost(delivery.price):"—";
+$("totalPrice").textContent=hasArea?`₪${money(Math.max(0,subtotal-discount)+delivery.price)}`:"—";
 
 }
 
@@ -10467,9 +10484,9 @@ function formatOrderDate(value){
 
 function orderDocumentText(){
  return {
-  ar:{title:"تم استلام طلبك بنجاح",thanks:"سيتم التواصل معك لتأكيد التفاصيل. شكرًا لاختيارك Espoza Fashion.",note:"احتفظي بالإيصال ورمز التتبّع للرجوع إليهما.",number:"رقم الطلب",date:"تاريخ الطلب",customer:"اسم الزبونة",phone:"الهاتف",address:"عنوان التوصيل",products:"القطع",qty:"الكمية",unit:"سعر القطعة",price:"المبلغ",size:"المقاس",color:"اللون",subtotal:"مجموع المنتجات",discount:"الخصم",delivery:"التوصيل",total:"الإجمالي",copy:"نسخ الرمز",print:"طباعة / PDF",whatsapp:"مشاركة التفاصيل عبر واتساب"},
-  en:{title:"Order received",thanks:"We’ll contact you to confirm the details. Thank you for choosing Espoza Fashion.",note:"Keep this receipt and tracking code for your records.",number:"Order number",date:"Order date",customer:"Customer",phone:"Phone",address:"Delivery address",products:"Items",qty:"Qty",unit:"Unit price",price:"Amount",size:"Size",color:"Color",subtotal:"Subtotal",discount:"Discount",delivery:"Delivery",total:"Total",copy:"Copy code",print:"Print / PDF",whatsapp:"Share details on WhatsApp"},
-  he:{title:"ההזמנה התקבלה",thanks:"ניצור איתך קשר לאישור הפרטים. תודה שבחרת ב־Espoza Fashion.",note:"שמרי את האישור ואת קוד המעקב לעיון בהמשך.",number:"מספר הזמנה",date:"תאריך הזמנה",customer:"שם הלקוחה",phone:"טלפון",address:"כתובת למשלוח",products:"פריטים",qty:"כמות",unit:"מחיר ליחידה",price:"סכום",size:"מידה",color:"צבע",subtotal:"סכום ביניים",discount:"הנחה",delivery:"משלוח",total:"סה״כ",copy:"העתקת קוד",print:"הדפסה / PDF",whatsapp:"שיתוף פרטים בוואטסאפ"}
+  ar:{title:"تم استلام طلبك بنجاح",thanks:"سيتم التواصل معك لتأكيد التفاصيل. شكرًا لاختيارك إسبوزا.",note:"احتفظي بالإيصال ورمز التتبّع للرجوع إليهما.",number:"رقم الطلب",date:"تاريخ الطلب",customer:"اسم الزبونة",phone:"الهاتف",address:"عنوان التوصيل",products:"القطع",qty:"الكمية",unit:"سعر القطعة",price:"المبلغ",size:"المقاس",color:"اللون",subtotal:"مجموع المنتجات",discount:"الخصم",delivery:"التوصيل",total:"الإجمالي",copy:"نسخ الرمز",print:"طباعة / PDF",whatsapp:"مشاركة التفاصيل عبر واتساب"},
+  en:{title:"Order received",thanks:"We’ll contact you to confirm the details. Thank you for choosing Espoza.",note:"Keep this receipt and tracking code for your records.",number:"Order number",date:"Order date",customer:"Customer",phone:"Phone",address:"Delivery address",products:"Items",qty:"Qty",unit:"Unit price",price:"Amount",size:"Size",color:"Color",subtotal:"Subtotal",discount:"Discount",delivery:"Delivery",total:"Total",copy:"Copy code",print:"Print / PDF",whatsapp:"Share details on WhatsApp"},
+  he:{title:"ההזמנה התקבלה",thanks:"ניצור איתך קשר לאישור הפרטים. תודה שבחרת ב־Espoza.",note:"שמרי את האישור ואת קוד המעקב לעיון בהמשך.",number:"מספר הזמנה",date:"תאריך הזמנה",customer:"שם הלקוחה",phone:"טלפון",address:"כתובת למשלוח",products:"פריטים",qty:"כמות",unit:"מחיר ליחידה",price:"סכום",size:"מידה",color:"צבע",subtotal:"סכום ביניים",discount:"הנחה",delivery:"משלוח",total:"סה״כ",copy:"העתקת קוד",print:"הדפסה / PDF",whatsapp:"שיתוף פרטים בוואטסאפ"}
  }[lang];
 }
 
@@ -10876,7 +10893,7 @@ function validCheckoutContact(){
 function reviewOrder(){
  if(orderSubmissionPending||!cart.length)return;
  if(!validCheckoutContact()){setCheckoutStage(0);validCheckoutContact();return;}
- if(!$("deliverySelect").reportValidity()||!$("orderCity").reportValidity())return;
+ if(!$("deliverySelect").reportValidity())return;
  if([...$("customerAddress").value.trim()].length<3){
   showCheckoutFlowIssue(checkoutFlowText().address,"customerAddress");
   return;
@@ -10890,6 +10907,7 @@ function reviewOrder(){
  const copy=orderDocumentText();
  const phone=normalizedCheckoutPhone($("customerPhone").value,$("orderCountryCode").value).phone;
  const delivery=selectedDelivery();
+ if(!delivery.key)return;
  const email=$("orderEmail").value.trim();
  const totals={subtotal:cartSubtotal(),discount:getAutomaticOffer()?.discount||0,delivery_fee:delivery.price};
  totals.total=Math.max(0,totals.subtotal-totals.discount)+totals.delivery_fee;
@@ -10897,7 +10915,7 @@ function reviewOrder(){
   orderDocumentField(copy.customer,$("customerName").value.trim())+
   orderDocumentField(copy.phone,phone,"ltr")+
   (email?orderDocumentField($("orderEmailLabel").textContent,email,"ltr"):"")+
-  orderDocumentField(copy.address,[delivery.name,$("orderCity").value.trim(),$("customerAddress").value.trim()].filter(Boolean).join(" · "));
+  orderDocumentField(copy.address,[delivery.name,$("customerAddress").value.trim()].filter(Boolean).join(" · "));
  $("orderConfirmItems").innerHTML=orderDocumentItems(cart,copy);
  $("orderConfirmTotals").innerHTML=orderDocumentTotals(totals,copy);
  $("checkoutDeliveryStep").removeAttribute("aria-current");
@@ -10931,7 +10949,7 @@ const name=$("customerName")
 
 const phoneDetails=checkoutPhone();
 const phone=phoneDetails?.phone;
-const city=$("orderCity").value.trim();
+
 const email=$("orderEmail").value.trim();
 
 
@@ -10951,7 +10969,7 @@ if(
 ||
 !phone
 ||
-!address||!city
+!address
 ){
 
 alert(
@@ -10973,8 +10991,8 @@ store.whatsapp||""
 );
 
 
-const delivery=
-selectedDelivery();
+const delivery=selectedDelivery();
+if(!delivery.key){showCheckoutFlowIssue(commerceText().chooseArea,"deliverySelect");return;}
 
 
 const itemsTotal=cartSubtotal();
@@ -10991,7 +11009,7 @@ const linesAr=
 cart
 .map(
 item=>
-`👗 ${productDisplayName(item)}
+`${productDisplayName(item)}
    المقاس: ${item.size}${item.color?`
    اللون: ${item.color}`:""}
    الكمية: ${item.qty}
@@ -11004,24 +11022,24 @@ const linesEn=
 cart
 .map(
 item=>
-`👗 ${productDisplayName(item)}
+`${productDisplayName(item)}
    Size: ${item.size}${item.color?`\n   Color: ${item.color}`:""}
    Qty: ${item.qty}
    Price: ₪${money(item.price*item.qty)}`
 )
 .join("\n\n");
 
-const linesHe=cart.map(item=>`👗 ${productDisplayName(item)}\n   מידה: ${item.size}${item.color?`\n   צבע: ${item.color_he||productColorDisplayName(item.color)}`:""}\n   כמות: ${item.qty}\n   מחיר: ₪${money(item.price*item.qty)}`).join("\n\n");
+const linesHe=cart.map(item=>`${productDisplayName(item)}\n   מידה: ${item.size}${item.color?`\n   צבע: ${item.color_he||productColorDisplayName(item.color)}`:""}\n   כמות: ${item.qty}\n   מחיר: ₪${money(item.price*item.qty)}`).join("\n\n");
 
 
 /* رسالة واتساب */
 
 const orderDetails=lang==="ar"
-  ? `مرحبًا ${store.name} ❤️\n\nأرغب بطلب:\n\n${linesAr}\n\n👤 الاسم: ${name}\n📱 الهاتف: ${phone}\n📍 منطقة التوصيل: ${delivery.name}\n🏠 العنوان: ${city}، ${address}${notes?`\n📝 ملاحظات: ${notes}`:""}\n\n💰 مجموع المنتجات: ₪${money(itemsTotal)}${offerAr}\n🚚 التوصيل: ₪${money(delivery.price)}\n💵 الإجمالي النهائي: ₪${money(grandTotal)}`
+  ? `مرحبًا ${(lang==="ar"?"إسبوزا":"Espoza")} ❤️\n\nأرغب بطلب:\n\n${linesAr}\n\n👤 الاسم: ${name}\n📱 الهاتف: ${phone}\n📍 منطقة التوصيل: ${delivery.name}\n🏠 العنوان: ${address}${notes?`\n📝 ملاحظات: ${notes}`:""}\n\n💰 مجموع المنتجات: ₪${money(itemsTotal)}${offerAr}\n🚚 التوصيل: ₪${money(delivery.price)}\n💵 الإجمالي النهائي: ₪${money(grandTotal)}`
   : lang==="he"
-    ? `שלום ${store.name} ❤️\n\nברצוני להזמין:\n\n${linesHe}\n\n👤 שם: ${name}\n📱 טלפון: ${phone}\n📍 אזור משלוח: ${delivery.name}\n🏠 כתובת: ${city}, ${address}${notes?`\n📝 הערות: ${notes}`:""}\n\n💰 סכום הפריטים: ₪${money(itemsTotal)}${offerHe}\n🚚 משלוח: ₪${money(delivery.price)}\n💵 סך הכול לתשלום: ₪${money(grandTotal)}`
-    : `Hello ${store.name} ❤️\n\nI would like to order:\n\n${linesEn}\n\n👤 Name: ${name}\n📱 Phone: ${phone}\n📍 Delivery area: ${delivery.name}\n🏠 Address: ${city}, ${address}${notes?`\n📝 Notes: ${notes}`:""}\n\n💰 Items total: ₪${money(itemsTotal)}${offerEn}\n🚚 Delivery: ₪${money(delivery.price)}\n💵 Grand total: ₪${money(grandTotal)}`;
-const message=`${orderDetails}\n💳 ${t().cod}`;
+    ? `שלום ${(lang==="ar"?"إسبوزا":"Espoza")} ❤️\n\nברצוני להזמין:\n\n${linesHe}\n\n👤 שם: ${name}\n📱 טלפון: ${phone}\n📍 אזור משלוח: ${delivery.name}\n🏠 כתובת: ${address}${notes?`\n📝 הערות: ${notes}`:""}\n\n💰 סכום הפריטים: ₪${money(itemsTotal)}${offerHe}\n🚚 משלוח: ₪${money(delivery.price)}\n💵 סך הכול לתשלום: ₪${money(grandTotal)}`
+    : `Hello ${(lang==="ar"?"إسبوزا":"Espoza")} ❤️\n\nI would like to order:\n\n${linesEn}\n\n👤 Name: ${name}\n📱 Phone: ${phone}\n📍 Delivery area: ${delivery.name}\n🏠 Address: ${address}${notes?`\n📝 Notes: ${notes}`:""}\n\n💰 Items total: ₪${money(itemsTotal)}${offerEn}\n🚚 Delivery: ₪${money(delivery.price)}\n💵 Grand total: ₪${money(grandTotal)}`;
+const message=`${orderDetails}\n💳 ${commerceText().cod}`;
 
 
 const whatsappUrl=whatsapp?`https://wa.me/${whatsapp}?text=${encodeURIComponent(message)}`:"";
@@ -11062,7 +11080,7 @@ if(!Number.isInteger(quantity)||quantity<1||totalQuantity>4)throw new Error(t().
 quantitiesByProduct.set(productId,totalQuantity);
 return {product_id:productId,category:dbProduct.category||"",name:dbProduct.name,name_en:dbProduct.name_en||item.name_en||"",name_he:dbProduct.name_he||item.name_he||"",price:Number(dbProduct.price),size:orderSize,color:matchedColor?.name||color,color_en:matchedColor?.name_en||item.color_en||"",color_he:matchedColor?.name_he||item.color_he||"",qty:quantity,image:item.image||""};
 });
-const orderPayload={customer_id:profileForOrder?.id||null,customer_name:name,phone,country_code:phoneDetails.countryCode,city,email:email||null,region:delivery.region,address:address,items:orderItems,coupon_id:discount>0&&offer?.id?offer.id:null,subtotal:Number(itemsTotal||0),discount:Number(discount||0),delivery_fee:Number(delivery.price||0),total:Number(grandTotal||0),status:"new",notes:[notes,discount>0?"عرض تلقائي: "+offer.label+" (خصم ₪"+money(discount)+")":""].filter(Boolean).join("\n")||null,payment_status:"cod",source:"website"};
+const orderPayload={customer_id:profileForOrder?.id||null,customer_name:name,phone,country_code:phoneDetails.countryCode,email:email||null,region:delivery.region,address:address,items:orderItems,coupon_id:discount>0&&offer?.id?offer.id:null,subtotal:Number(itemsTotal||0),discount:Number(discount||0),delivery_fee:Number(delivery.price||0),total:Number(grandTotal||0),status:"new",notes:[notes,discount>0?"عرض تلقائي: "+offer.label+" (خصم ₪"+money(discount)+")":""].filter(Boolean).join("\n")||null,payment_status:"cod",source:"website"};
 const checkoutRequest=await getCheckoutRequest(orderPayload,{...checkoutAttribution,language:lang});
 Object.assign(orderPayload,checkoutRequest.metadata);
 const saved=await customerDb.rpc("espoza_checkout_order",{
@@ -11078,7 +11096,20 @@ if(!persistedOrderId){
  throw new Error(retryMessage);
 }
 savedReceipt={id:persistedOrderId,payload:orderPayload,storageKey:checkoutRequest.storageKey,trackingCode:saved.data?.tracking_code,createdAt:saved.data?.created_at};
-if(profileForOrder)customerHasPreviousOrders=true;
+if(profileForOrder){
+ customerHasPreviousOrders=true;
+ if(Object.hasOwn(profileForOrder,"default_delivery_area_id")){
+  try{
+   const savedProfile=await customerDb.from("customers").update({default_delivery_area_id:delivery.key})
+    .eq("id",profileForOrder.id).eq("user_id",profileForOrder.user_id).select("*").single();
+   if(savedProfile.error)throw savedProfile.error;
+   if(customerProfile?.id===profileForOrder.id){
+    customerProfile=savedProfile.data;
+    renderProfileDeliveryArea(customerProfile.default_delivery_area_id);
+   }
+  }catch(_){toast(t().profileSaveError);}
+ }
+}
 }catch(error){
 console.warn("Order database save failed:",error);
 const labels=checkoutFlowText();
@@ -11335,10 +11366,13 @@ restoreScroll=true
 
 if(id==="orderModal"&&orderSubmissionPending&&!$("checkoutSaving").hidden)return;
 
+if(id==="cartModal"&&tabBeforeCart){
+ setMobileCurrentTab(tabBeforeCart);
+ tabBeforeCart=null;
+}
 if(id==="productModal"){
  stopProductGalleryVideo();
  currentProduct=null;
- updateProductMetadata(null);
 }
 $(id)
 .classList.remove(
@@ -11508,16 +11542,18 @@ function setupPublicWishes(){
 
 function renderEditorialLanguage(){
  const copy={
-  ar:["انتقلي إلى التشكيلة","التنقل الرئيسي","التشكيلة","وصل حديثًا","تتبّع الطلب","أزياء نسائية","تسوّقي التشكيلة","عروض إسبوزا","الأكثر طلبًا","الصورة السابقة","الصورة التالية"],
-  en:["Skip to the collection","Main navigation","Collection","New arrivals","Track order","Womenswear","Shop the collection","Espoza offers","Best sellers","Previous image","Next image"],
-  he:["מעבר לקולקציה","ניווט ראשי","הקולקציה","חדש בחנות","מעקב הזמנה","אופנת נשים","לחנות הקולקציה","מבצעי אספוזה","הנמכרים ביותר","לתמונה הקודמת","לתמונה הבאה"]
+  ar:["انتقلي إلى التشكيلة","التنقل الرئيسي","التشكيلة","وصل حديثًا","تتبّع الطلب","أزياء نسائية","تسوّقي التشكيلة","عروض إسبوزا","الأكثر طلبًا"],
+  en:["Skip to the collection","Main navigation","Collection","New arrivals","Track order","Womenswear","Shop the collection","Espoza offers","Best sellers"],
+  he:["מעבר לקולקציה","ניווט ראשי","הקולקציה","חדש בחנות","מעקב הזמנה","אופנת נשים","לחנות הקולקציה","מבצעי אספוזה","הנמכרים ביותר"]
  }[lang];
  const ids=["storeSkip","storeNavShop","storeNavNew","storeNavTrack","storeHeroKicker","storeHeroShop","storeOffersTitle","storeBestTitle"];
- const [skip,navigation,shop,newItems,story,kicker,cta,offers,best,prev,next]=copy;
+ const [skip,navigation,shop,newItems,story,kicker,cta,offers,best]=copy;
  [skip,shop,newItems,story,kicker,cta,offers,best].forEach((value,index)=>$(ids[index]).textContent=value);
  $("storeHeadLinks").setAttribute("aria-label",navigation);
  const languageTitle=lang==="en"?"Choose language":lang==="he"?"בחירת שפה":"اختيار اللغة";
  $("langBtn").setAttribute("aria-label",languageTitle);
+ $("storeSearchBtn").setAttribute("aria-label",commerceText().search);
+ $("storeAccountBtn").setAttribute("aria-label",commerceText().account);
  $("storeLanguageTitle").textContent=languageTitle;
  $("storeLanguageClose").setAttribute("aria-label",t().close);
  $("storeLanguageDialog").querySelectorAll("[data-store-language]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.storeLanguage===lang)));
@@ -11525,8 +11561,6 @@ function renderEditorialLanguage(){
  $("storeNavTrack").href="./track/?lang="+lang;
  $("storeHeroNew").textContent=newItems;
  $("storeNewTitle").textContent=newItems;
- $("storeSlidePrev").setAttribute("aria-label",prev);
- $("storeSlideNext").setAttribute("aria-label",next);
  $("searchInput").placeholder=lang==="en"?"Search the collection":lang==="he"?"חיפוש בקולקציה":"ابحثي في التشكيلة";
 }
 
@@ -11539,7 +11573,6 @@ function applyLanguage(){
  for(const id of ["weightGuideMenuBtn","catalogSizeQuiz","productSizeQuiz"])$(id).textContent=weightGuideText().title;
  $("customerPreferredSizeLabel").textContent=lang==="en"?"Preferred size":lang==="he"?"מידה מועדפת":"المقاس المفضل";
  renderAnalyticsPreference();
- $("orderCityLabel").textContent=lang==="en"?"City or village":lang==="he"?"עיר או כפר":"المدينة أو القرية";
  $("orderEmailLabel").textContent=lang==="en"?"Email (optional)":lang==="he"?"דוא״ל (אופציונלי)":"البريد الإلكتروني (اختياري)";
  $("orderCountryCode").setAttribute("aria-label",lang==="en"?"Country code":lang==="he"?"קידומת מדינה":"مفتاح الدولة");
  $("customerMenuTracking").textContent=trackingText().title;
@@ -11571,7 +11604,6 @@ if($("menuBtn")){$("menuBtn").setAttribute("aria-label",t().menuTitle);$("menuBt
 $("topNote")
 .textContent=
 x.top;
-if($("quickWishesLabel"))$("quickWishesLabel").textContent=lang==="en"?"Customer Reviews":lang==="he"?"ביקורות הלקוחות":"آراء عميلاتنا";
 renderCustomerReviews();
 
 
@@ -11641,7 +11673,7 @@ x.qty;
 
 $("codNote")
 .textContent=
-x.cod;
+commerceText().cod;
 
 
 $("nameLabel")
@@ -11654,9 +11686,10 @@ $("phoneLabel")
 x.phone;
 
 
-$("deliveryLabel")
-.textContent=
-x.delivery;
+$("deliveryLabel").textContent=commerceText().deliveryArea;
+$("customerProfileNameLabel").textContent=commerceText().fullName;
+$("customerAddress").placeholder=lang==="en"?"City or village, street and building":lang==="he"?"עיר או כפר, רחוב ובניין":"المدينة أو القرية، الشارع والمبنى";
+$("customerProfileAreaLabel").textContent=commerceText().defaultArea;
 
 
 $("addressLabel")
@@ -11694,15 +11727,6 @@ $("sendOrderBtn")
 x.send;
 
 
-$("feedbackTitle")
-.textContent=
-x.feedbackTitle;
-
-
-$("feedbackCounterLabel")
-.textContent=
-x.feedbackCounterLabel;
-
 $("feedbackDaily")
 .textContent=
 x.feedbackDaily;
@@ -11726,12 +11750,11 @@ if($("storyTag"))$("storyTag").textContent=x.storyTag||"";
 
 $("footerContactTitle")
 .textContent=
-x.footerContactTitle;
+lang==="ar"?"تواصلي معنا":x.footerContactTitle;
 
 if($("wishlistBtnLabel"))$("wishlistBtnLabel").textContent=t().favorites;
-if($("quickFavoritesLabel"))$("quickFavoritesLabel").textContent=t().favorites;
-if($("quickWishesLabel"))$("quickWishesLabel").textContent=t().wishList;
-if($("quickFeedbackLabel"))$("quickFeedbackLabel").textContent=t().reviews;
+if($("quickFavoritesLabel"))$("quickFavoritesLabel").textContent=t().wishList;
+if($("quickFeedbackLabel"))$("quickFeedbackLabel").textContent=$("customerReviewsTitle").textContent;
 if($("quickPoliciesLabel"))$("quickPoliciesLabel").textContent=x.policies;
 if($("quickCartLabel"))$("quickCartLabel").textContent=t().cartOrder;
 
@@ -11747,15 +11770,16 @@ if($("wishPrivateLabel"))$("wishPrivateLabel").textContent=t().wishPrivate;
 if($("floatingCartLabel"))$("floatingCartLabel").textContent=t().cart;
 $("customerAccountBack").textContent=lang==="en"?"Back to the shop":lang==="he"?"חזרה לחנות":"العودة إلى المتجر";
 if($("footerContactNote"))$("footerContactNote").textContent=t().footerContactNote;
+$("customerAccountTitle").textContent=lang==="ar"?"حسابي في إسبوزا":x.accountTitle;
 if($("wishlistBtn"))$("wishlistBtn").setAttribute("aria-label",t().favorites);
 if($("wishForm"))$("wishForm").setAttribute("aria-label",t().wishTitle);
 if($("customerNotes"))$("customerNotes").setAttribute("dir",t().dir);
 
 const uiText=[
 ["customerMenuTitle","menuTitle"],["customerMenuAccount","menuAccount"],["customerMenuFavorites","menuFavorites"],["customerMenuCart","menuCart"],["customerMenuNote","menuNote"],
-["customerAccountTitle","accountTitle"],["customerAccountIntro","accountIntro"],["customerEmailLabel","emailLabel"],["customerPasswordLabel","passwordLabel"],
+["customerAccountIntro","accountIntro"],["customerEmailLabel","emailLabel"],["customerPasswordLabel","passwordLabel"],
 ["customerLoginMode","login"],["customerSignupMode","signup"],["customerResetPassword","forgotPassword"],["customerResendConfirmation","resendConfirmation"],
-["customerProfileNameLabel","profileName"],["customerProfilePhoneLabel","profilePhone"],["customerProfileAddressLabel","profileAddress"],["customerProfileSave","saveProfile"],
+["customerProfilePhoneLabel","profilePhone"],["customerProfileAddressLabel","profileAddress"],["customerProfileSave","saveProfile"],
 ["customerOrdersTitle","previousOrders"],["customerOrdersLoading","loadingOrders"],["customerLogout","logout"],
 ["productImageHint","imageViewerHint"],["productImageRights","imageViewerRights"],["cartCouponLabel","couponLabel"],["cartCouponApply","couponApply"],["cartSubtotalLabel","cartSubtotal"]
 ];
@@ -11766,7 +11790,6 @@ if($("customerPassword"))$("customerPassword").placeholder=x.passwordHint;
 if($("customerGoogleSignInLabel"))$("customerGoogleSignInLabel").textContent=lang==="en"?"Continue with Google":lang==="he"?"המשך באמצעות Google":"المتابعة باستخدام Google";
 if($("customerGoogleDivider"))$("customerGoogleDivider").textContent=lang==="en"?"or continue with email":lang==="he"?"או המשך באמצעות דוא״ל":"أو باستخدام البريد الإلكتروني";
 if($("cartCouponCode"))$("cartCouponCode").placeholder=x.couponPlaceholder;
-if($("customerAddress"))$("customerAddress").placeholder=x.addressPlaceholder;
 if($("cartCouponRemove"))$("cartCouponRemove").setAttribute("aria-label",x.couponRemove);
 if($("customerAuthSubmit"))$("customerAuthSubmit").textContent=customerAuthMode==="signup"?x.signupSubmit:customerAuthMode==="recovery"?x.recoverySubmit:x.login;
 if($("floatingCartBtn"))$("floatingCartBtn").setAttribute("aria-label",x.cart);
@@ -11840,12 +11863,15 @@ function renderMobileNavigation(){
  ["Home","Catalog","Cart","Wishlist","Account"].forEach((key,index)=>$("mobile"+key+"Label").textContent=labels[index]);
 }
 
-function selectMobileTab(tab){
- if(tab==="account"){openCustomerAccount();return;}
+function setMobileCurrentTab(tab){
  for(const button of $("mobileStoreNav").querySelectorAll("[data-store-tab]")){
   if(button.dataset.storeTab===tab)button.setAttribute("aria-current","true");
   else button.removeAttribute("aria-current");
  }
+}
+
+function selectMobileTab(tab){
+ if(tab==="account"){openCustomerAccount();return;}
  if(tab==="home")goStoreHome();
  else if(tab==="catalog")goCategory("all");
  else if(tab==="cart")openCartModal();
@@ -11864,6 +11890,14 @@ function setStoreLanguage(language){
 }
 
 function setupEvents(){
+ $("customerPhoneOtpForm").addEventListener("submit",requestCustomerOtp);
+ $("customerPhoneVerifyForm").addEventListener("submit",verifyCustomerOtp);
+ $("storeAccountBtn").addEventListener("click",event=>openCustomerAccount(event.currentTarget));
+ $("storeSearchBtn").addEventListener("click",()=>{
+  if(currentCategory==="all")goCategory("all-products");
+  else smoothToSection("shopCatalogue");
+  $("searchInput").focus({preventScroll:true});
+ });
  $("customerAccountBack").addEventListener("click",event=>{
   if(!history.state?.fromStoreAccount||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
   event.preventDefault();
@@ -12278,10 +12312,12 @@ init();
       window.clearInterval(timer);
       setupAdminConnections();
       setupCustomerAuth();
-      refreshSupabaseProducts();
+      refreshSupabaseProducts().then(refreshBestSellers);
       refreshStoreReels();
     }else if(attempts>=40){
       window.clearInterval(timer);
+      homeOffersLoading=false;
+      renderHomeProductSections();
       console.warn("Supabase CDN unavailable; built-in storefront remains usable.");
     }
   },250);
@@ -12323,8 +12359,6 @@ try{
   console.warn("feedback arrow animation failed:",error);
 }
 
-if(window.EspozaSeasons)window.EspozaSeasons.startOpening();
-else setTimeout(()=>$("espozaSplash").classList.add("hide"),2500);
 </script>
 
 
@@ -12371,7 +12405,7 @@ else setTimeout(()=>$("espozaSplash").classList.add("hide"),2500);
 
 
 <style id="espoza-content-protection">
-/* Espoza Fashion — content protection deterrents */
+/* Espoza — content protection deterrents */
 .product-img img,
 .detail-main img,
 .product-image-viewer img,
@@ -12426,9 +12460,6 @@ else setTimeout(()=>$("espozaSplash").classList.add("hide"),2500);
   const observer=new MutationObserver(protectImages);
   observer.observe(document.documentElement,{childList:true,subtree:true});
 
-  /* Keep the site's copyright notice explicit without changing product data. */
-  const copyright=document.querySelector(".copyright");
-  if(copyright){copyright.textContent="© 2019–"+new Date().getFullYear()+" Espoza Fashion — "+t().rights;}
 })();
 </script>
 
@@ -12437,7 +12468,7 @@ else setTimeout(()=>$("espozaSplash").classList.add("hide"),2500);
 <div id="espozaTurnstile" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:300px;min-height:65px;z-index:99999;background:transparent;padding:4px;visibility:hidden"></div>
 
 <div id="espozaAssistantWidget" dir="rtl" lang="ar">
-  <button id="espozaAssistantLauncher" type="button" onclick="toggleEspozaAssistant()" aria-controls="espozaAssistantPanel" aria-expanded="false"><span class="elyra-launcher-mark">✦</span><span id="espozaAssistantLauncherText">تحدثي مع ELARA AI</span></button>
+  <button id="espozaAssistantLauncher" type="button" onclick="toggleEspozaAssistant()" aria-controls="espozaAssistantPanel" aria-expanded="false" aria-label="تحدثي مع إيلارا"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h18v12H10l-5 4v-4H3zM8 11h.01m4 0h.01m4 0h.01"/></svg></button>
   <section id="espozaAssistantPanel" class="hidden" role="dialog" aria-label="ELARA AI" aria-modal="false">
     <div class="espoza-assistant-head">
       <div class="elyra-avatar" aria-hidden="true">E</div>
@@ -12446,7 +12477,7 @@ else setTimeout(()=>$("espozaSplash").classList.add("hide"),2500);
     </div>
     <div id="espozaAssistantMessages" aria-live="polite" aria-relevant="additions text">
       <div id="espozaAssistantWelcome" class="espoza-assistant-bubble assistant" dir="auto">مرحبًا! أنا ELARA ✨ أساعدك في التسوق واختيار المنتجات والإجابة عن أسئلتك.</div>
-      <div id="espozaAssistantQuickQuestions" class="espoza-assistant-quick-wrap" aria-label="أسئلة سريعة"><button id="elyraQuickSets" type="button">🛍️ شو عندكم أطقم؟</button><button id="elyraQuickDresses" type="button">👗 الفساتين المتوفرة</button><button id="elyraQuickSizes" type="button">📏 المقاسات المتوفرة</button><button id="elyraQuickDelivery" type="button">🚚 تكلفة التوصيل</button></div>
+      <div id="espozaAssistantQuickQuestions" class="espoza-assistant-quick-wrap" aria-label="أسئلة سريعة"><button id="elyraQuickSets" type="button"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#store-icon-bag"></use></svg> <span id="elyraQuickSetsLabel">شو عندكم أطقم؟</span></button><button id="elyraQuickDresses" type="button"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#store-icon-dress"></use></svg> <span id="elyraQuickDressesLabel">الفساتين المتوفرة</span></button><button id="elyraQuickSizes" type="button">📏 المقاسات المتوفرة</button><button id="elyraQuickDelivery" type="button">🚚 تكلفة التوصيل</button></div>
       <details id="espozaAssistantFaq" hidden><summary>الأسئلة الشائعة</summary><div class="espoza-assistant-quick-wrap"></div></details>
     </div>
     <form id="espozaAssistantForm" onsubmit="submitElaraMessage(event)">
@@ -12528,7 +12559,7 @@ else setTimeout(()=>$("espozaSplash").classList.add("hide"),2500);
 <script src="./espoza-app.js" defer></script>
 <script src="./customer-sidebar.js?v=14" defer></script>
 <script src="./storefront-reels.js?v=2" defer></script>
-<script src="./storefront-motion.js?v=4" defer></script>
+<script src="./storefront-motion.js?v=5" defer></script>
 
 <script id="espoza-turnstile-client">
 (function(){
@@ -12580,8 +12611,8 @@ else setTimeout(()=>$("espozaSplash").classList.add("hide"),2500);
 })();
 </script>
 
-  <script src="./clothing-runway.js?v=2" defer></script>
+  <script src="./clothing-runway.js?v=3" defer></script>
 
-  <script src="./elara.js?v=1" defer></script>
+  <script src="./elara.js?v=3" defer></script>
 </body>
 </html>

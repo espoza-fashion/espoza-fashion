@@ -66,7 +66,7 @@ test('policy topics keep each translated clause and retain additional policies',
 });
 test('recovery accepts a new password with an empty email and preserves success message',async()=>{
  let updated=false,signedOut=false;
- const c=context(shop,['setCustomerAuthMode','submitCustomerAuth'],{customerAuthMode:'recovery',getCustomerSupabase:()=>({auth:{updateUser:async({password})=>{updated=password==='test-password';return {};},signOut:async()=>{signedOut=true;return {};}}})});
+ const c=context(shop,['setCustomerAuthMode','submitCustomerAuth'],{renderPhoneOtp(){},customerAuthMode:'recovery',getCustomerSupabase:()=>({auth:{updateUser:async({password})=>{updated=password==='test-password';return {};},signOut:async()=>{signedOut=true;return {};}}})});
  c.$('customerPassword').value='test-password';await c.submitCustomerAuth();
  assert.ok(updated&&signedOut);assert.equal(c.customerAuthMode,'login');assert.match(c.$('customerAuthMsg').textContent,/تم تغيير/);assert.equal(c.$('customerPassword').value,'');
 });
@@ -107,16 +107,16 @@ test('stock zero cannot be purchased; unknown stock remains available',()=>{
  assert.equal(c.dynamicProductToView({id:'a',stock:0},0).available,false);assert.equal(c.dynamicProductToView({id:'b',stock:null},0).available,true);assert.equal(c.dynamicProductToView({id:'c',stock:2,active:false},0).available,false);
 });
 test('successful empty catalog removes stale products',async()=>{
- const c=context(shop,['refreshSupabaseProducts'],{loadSupabaseProducts:async()=>[],products:[{id:'old'}],renderProducts(){},updateWishlistUI(){}});await c.refreshSupabaseProducts();assert.equal(c.products.length,0);
+ const c=context(shop,['refreshSupabaseProducts'],{loadSupabaseProducts:async()=>[],products:[{id:'old'}],renderHomeProductSections(){},renderProducts(){},updateWishlistUI(){}});await c.refreshSupabaseProducts();assert.equal(c.products.length,0);
 });
 test('failed catalog refresh preserves the last available catalog',async()=>{
- const c=context(shop,['refreshSupabaseProducts'],{console:{warn(){}},loadSupabaseProducts:async()=>{throw Error('offline');},products:[{id:'old'}]});await c.refreshSupabaseProducts();assert.equal(c.products[0].id,'old');
+ const c=context(shop,['refreshSupabaseProducts'],{console:{warn(){}},loadSupabaseProducts:async()=>{throw Error('offline');},homeOffersLoading:false,products:[{id:'old'}]});await c.refreshSupabaseProducts();assert.equal(c.products[0].id,'old');
 });
 test('the catalog opens on categories and shows product results only when requested',()=>{
  const c=context(shop,['visibleShopCategories','renderProducts'],{
   currentCategory:'all',lang:'en',
   products:[{category:'sets'}],matchesShopCategory:(product,slug)=>product.category===slug,
-  getShopCategories:()=>new Map([['sets','Sets']]),renderCustomerCategories(){},renderShopFilters(){},
+  getShopCategories:()=>new Map([['sets','Sets']]),updateCatalogueMetadata(){},renderCustomerCategories(){},renderShopFilters(){},
   getShopCategoryImage:()=> './sets.webp',makeShopCategoryPhoto:src=>({src}),shopPhotoObserver:null,
   shopCatalogueText:{en:{title:'Shop by category',back:'All categories',search:'Search results',searchLabel:'Search products'}},
   filteredProducts:()=>[],t:()=>({piece:'items',noProducts:'Nothing found'}),setupScrollReveal(){}
@@ -207,7 +207,7 @@ function checkoutContext(response,storedRequests=new Map()){
   checkoutRequestKeys:new Map(),crypto:require('node:crypto').webcrypto,TextEncoder,sessionStorage,
   checkoutAttribution:{first_touch:"direct",last_touch:"direct"},
   orderSubmissionPending:false,cart:[{name:'Dress',qty:1,price:100,size:'40'}],cartModelKey:()=> 'p',
-  store:{whatsapp:'0000000000',name:'Espoza'},selectedDelivery:()=>({name:'Test delivery area',name_ar:'منطقة تجريبية',region:'Test',price:20}),
+  store:{whatsapp:'0000000000',name:'Espoza'},commerceText:()=>({cod:'الدفع عند الاستلام',chooseArea:'اختاري منطقة التوصيل'}),selectedDelivery:()=>({key:'qa-area',name:'Test delivery area',name_ar:'منطقة تجريبية',region:'Test',price:20}),
   cartSubtotal:()=>100,getAutomaticOffer:()=>null,money:x=>String(x),productDisplayName:x=>x.name,lang:'ar',
   ensureCustomerProfile:async()=>null,getCustomerSupabase:()=>db,refreshSupabaseProducts:async()=>{},
   window:{open:(...args)=>openedWindows.push(args)},t:()=>({saved:'saved',waOnly:'wa-only',cod:'الدفع الإلكتروني عند الاستلام فقط'}),
@@ -217,7 +217,6 @@ function checkoutContext(response,storedRequests=new Map()){
  c.$('customerName').value='Test customer';
  c.$('customerPhone').value='0591234567';
  c.$('orderCountryCode').value='+970';
- c.$('orderCity').value='Test city';
  c.$('customerAddress').value='Test address';
  return c;
 }
@@ -247,6 +246,15 @@ test('checkout failure retains the cart and the request ID for a retry after rel
  assert.equal(retry.cart.length,0);
  assert.equal(storedRequests.size,0);
 });
+test('checkout rejects a missing delivery area before reserving a request ID',async()=>{
+ const requests=new Map();
+ const c=checkoutContext({data:'unexpected'},requests);
+ c.selectedDelivery=()=>({name:'',price:0});
+ await c.sendOrder();
+ assert.equal(c.calls.length,0);
+ assert.equal(requests.size,0);
+ assert.equal(c.cart.length,1);
+});
 test('saved checkout offers an optional WhatsApp link and allows a separate identical order',async()=>{
  const storedRequests=new Map();
  const c=checkoutContext({data:'qa-order'},storedRequests);
@@ -256,12 +264,12 @@ test('saved checkout offers an optional WhatsApp link and allows a separate iden
  assert.equal(c.calls[0].args.p_order.customer_id,null);
  assert.equal(c.calls[0].args.p_order.phone,'+970591234567');
  assert.equal(c.calls[0].args.p_order.region,'Test');
- assert.equal(c.calls[0].args.p_order.city,'Test city');
+ assert.equal(c.calls[0].args.p_order.city,undefined);
  assert.equal(c.calls[0].args.p_order.email,null);
  assert.equal(c.calls[0].args.p_order.total,120);
  assert.equal(c.calls[0].args.p_order.payment_status,'cod');
  assert.match(c.receipts[0][2],/^https:\/\/wa\.me\//);
- assert.ok(new URL(c.receipts[0][2]).searchParams.get('text').endsWith(c.t().cod));
+ assert.ok(new URL(c.receipts[0][2]).searchParams.get('text').endsWith(c.commerceText().cod));
  assert.equal(c.receipts[0][0],'qa-order');
  assert.equal(c.cart.length,0);
  assert.equal(c.orderSubmissionPending,false);
