@@ -2427,18 +2427,20 @@ body.modal-lock{overflow:hidden!important;touch-action:none}
 .receipt-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
 .receipt-actions button{flex:1;min-width:130px;border:1px solid var(--wine);border-radius:25px;padding:11px;background:var(--wine);color:white;font-weight:800}
 .receipt-actions button.secondary{background:#fff;color:var(--wine)}
-.mobile-store-nav,.mobile-whatsapp{display:none}
+.mobile-store-nav{display:none}
+body.espoza-editorial{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+.mobile-whatsapp:not([hidden]){display:grid;place-items:center;position:fixed;bottom:24px;right:max(16px,env(safe-area-inset-right));z-index:929;width:44px;height:44px;border-radius:50%;background:#12834b;color:#fff;box-shadow:0 3px 12px #0002}
+.product-whatsapp:not([hidden]){display:inline-flex;align-items:center;gap:6px;background:#12834b;color:#fff}
+body.esp-side-lock .mobile-whatsapp,body:has(.modal.open,dialog[open]) .mobile-whatsapp{visibility:hidden}
 .product-purchase-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 .product-purchase-actions .order-btn{flex:1;margin:0;min-width:132px}
 @media(max-width:1024px){
- body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+ body.espoza-editorial{padding-bottom:calc(138px + env(safe-area-inset-bottom))}
  .mobile-store-nav{position:fixed;inset:auto 0 0;z-index:920;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:#fffdfa;border-top:1px solid var(--line);padding:3px env(safe-area-inset-right) calc(4px + env(safe-area-inset-bottom)) env(safe-area-inset-left);box-shadow:0 -4px 16px #43132112}
  .mobile-store-nav button{position:relative;border:0;background:none;min-height:54px;color:var(--wine);display:grid;justify-items:center;align-content:center;line-height:1.25;font-size:11px;border-radius:12px}
  .mobile-store-nav button>span:first-child{font-size:21px}
  .mobile-store-nav button[aria-current="true"]{color:var(--wine);background:#f5e9e9;font-weight:800}
- .mobile-store-nav .mobile-cart-tab{font-weight:800}
  #mobileCartCount{position:absolute;top:3px;inset-inline-end:10%;padding:2px 5px;background:var(--wine);color:white;border-radius:10px;font-size:10px}
- .mobile-whatsapp:not([hidden]){display:grid;place-items:center;position:fixed;bottom:calc(70px + env(safe-area-inset-bottom));inset-inline-end:12px;z-index:919;min-height:44px;font-size:11px;padding:0 12px;border:1px solid var(--line);border-radius:28px;background:#fffdfa;color:var(--wine);box-shadow:0 3px 12px #0002}
  body.esp-side-lock .mobile-store-nav,body.esp-side-lock .mobile-whatsapp,
  body:has(.modal.open,dialog[open]) .mobile-store-nav,body:has(.modal.open,dialog[open]) .mobile-whatsapp{visibility:hidden}
  #productModal.open,#cartModal.open{align-items:flex-end;padding:0}
@@ -3620,23 +3622,34 @@ body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNa
 @media(max-width:760px){.home-demo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.home-demo-image{height:205px}.home-new-tiles{grid-template-columns:1fr 1fr}.home-new-tile:first-child{grid-column:1/-1;height:220px}.home-new-tile{height:165px}.home-editorial{padding:25px 13px 8px}.home-editorial-head{align-items:start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.home-motion-panel:before,.home-motion-panel:after,.home-motion-title{animation:none!important}}
 </style>
-<link rel="stylesheet" href="./storefront.css?v=15">
+<link rel="stylesheet" href="./storefront.css?v=16">
 <script src="./store-config.js?v=1"></script>
 <script src="./tracking-shared.js?v=3"></script>
 <script src="./slider-destination.js?v=1"></script>
 <script src="./catalog-previews.js?v=1"></script>
-  <link rel="stylesheet" href="./clothing-runway.css?v=1">
+  <link rel="stylesheet" href="./clothing-runway.css?v=2">
   <link rel="stylesheet" href="./christmas-theme.css?v=1">
   <link rel="stylesheet" href="./seasons.css?v=1">
-  <script src="./seasons.js?v=2"></script>
+  <script src="./seasons.js?v=3"></script>
   <link rel="stylesheet" href="./storefront-luxe.css?v=2">
-  <link rel="stylesheet" href="./elara.css?v=2">
+  <link rel="stylesheet" href="./elara.css?v=3">
 </head>
 
 <body class="espoza-editorial" id="storeTop">
 <a class="store-skip" id="storeSkip" href="#shopCatalogue">انتقلي إلى التشكيلة</a>
-<div id="espozaSplash" data-opening="base" aria-label="Espoza Fashion"><div id="espozaOpeningSnow" aria-hidden="true"></div><div class="splash-door left" aria-hidden="true"></div><div class="splash-door right" aria-hidden="true"></div><div class="splash-inner"><div class="splash-monogram" aria-hidden="true"><svg viewBox="0 0 220 220" role="presentation" focusable="false"><text x="110" y="174" text-anchor="middle" font-family="'Bodoni 72', Didot, 'Times New Roman', Georgia, serif" font-size="190" font-style="italic" font-weight="400" fill="#d7bd83">E</text></svg></div><div class="splash-logo">ESPOZA FASHION</div><div class="splash-tag" id="splashTag">خيارك للتألق</div><div class="splash-since">SINCE 2019</div></div><button id="espozaSplashSkip" type="button" onclick="window.EspozaSeasons?.closeOpening()">تخطّي الافتتاحية</button></div>
-
+<div id="espozaSplash" class="hide" data-opening="base" aria-label="Espoza Fashion"><div id="espozaOpeningSnow" aria-hidden="true"></div><div class="splash-door left" aria-hidden="true"></div><div class="splash-door right" aria-hidden="true"></div><div class="splash-inner"><div class="splash-monogram" aria-hidden="true"><svg viewBox="0 0 220 220" role="presentation" focusable="false"><text x="110" y="174" text-anchor="middle" font-family="'Bodoni 72', Didot, 'Times New Roman', Georgia, serif" font-size="190" font-style="italic" font-weight="400" fill="#d7bd83">E</text></svg></div><div class="splash-logo">ESPOZA FASHION</div><div class="splash-tag" id="splashTag">خيارك للتألق</div><div class="splash-since">SINCE 2019</div></div><button id="espozaSplashSkip" type="button" onclick="window.EspozaSeasons?.closeOpening()">تخطّي الافتتاحية</button></div>
+<script>
+(() => {
+ const opening=document.getElementById("espozaSplash");
+ try {
+  if(sessionStorage.getItem("espozaOpeningSeen"))return;
+  sessionStorage.setItem("espozaOpeningSeen","1");
+ } catch (_) {}
+ opening.classList.remove("hide");
+ if(window.EspozaSeasons)window.EspozaSeasons.startOpening();
+ else setTimeout(()=>opening.classList.add("hide"),1500);
+})();
+</script>
 
 <div class="top-note" id="topNote">
 أهلاً بكِ في Espoza Fashion
@@ -3802,9 +3815,14 @@ placeholder="">
  <div class="home-editorial-head"><h2 id="storeRestockedTitle">رجعت المقاسات</h2></div>
  <div class="home-demo-grid" id="homeRestockedGrid"></div>
 </section>
-<section class="home-editorial" id="homeOffers" hidden>
- <div class="home-editorial-head"><div><h2 id="storeOffersTitle">عروض إسبوزا</h2></div></div>
- <div class="home-demo-grid" id="homeOffersGrid"></div>
+<section class="home-editorial" id="homeOffers" aria-labelledby="storeOffersTitle" aria-busy="true">
+ <div class="home-editorial-head"><div><h2 id="storeOffersTitle">عروض إسبوزا</h2></div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3h8l10 10-8 8L3 11V3Z"/><circle cx="7.5" cy="7.5" r="1"/></svg></div>
+ <div class="home-demo-grid" id="homeOffersGrid">
+  <div class="home-offer-skeleton" aria-hidden="true"></div>
+  <div class="home-offer-skeleton" aria-hidden="true"></div>
+  <div class="home-offer-skeleton" aria-hidden="true"></div>
+  <div class="home-offer-skeleton" aria-hidden="true"></div>
+ </div>
 </section>
 <section class="home-editorial" id="homeBestSellers" hidden>
  <div class="home-editorial-head"><div><h2 id="storeBestTitle">الأكثر طلبًا</h2></div></div>
@@ -3812,7 +3830,7 @@ placeholder="">
 </section>
 <section class="home-editorial" id="homeNewArrivals">
  <div class="home-motion-panel">
-  <div class="home-editorial-head"><div><h2 id="storeNewTitle">وصل حديثًا</h2></div></div>
+  <div class="home-editorial-head"><div><h2 id="storeNewTitle">وصل حديثًا</h2></div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2c0 6 4 10 10 10-6 0-10 4-10 10 0-6-4-10-10-10 6 0 10-4 10-10Z"/></svg></div>
   <div class="home-new-tiles" id="homeNewArrivalsGrid"></div>
  </div>
 </section>
@@ -3865,6 +3883,8 @@ function productCardDetails(product){
   ${productSizeChips(product)}`;
 }
 
+let homeOffersLoading=true;
+let homeOffersMarkup;
 function renderHomeProductSections(){
  const active=(Array.isArray(products)?products:[]).filter(p=>p&&p.active!==false);
  const list=active.filter(p=>p.images?.[0]?.url&&!String(p.images[0].url).includes("placeholder"));
@@ -3877,8 +3897,16 @@ function renderHomeProductSections(){
   <div class="home-demo-info">${productCardDetails(p)}
   </div></article>`;
  const fill=(id,items,tag)=>{$(id).innerHTML=items.map(product=>card(product,tag)).join("");};
- const offers=list.filter(p=>p.oldPrice&&p.oldPrice>p.price);
- $("homeOffers").hidden=!offers.length;
+ if(!homeOffersLoading){
+  const offers=active.filter(p=>p.oldPrice>p.price);
+  $("homeOffers").removeAttribute("aria-busy");
+  $("homeOffers").hidden=!offers.length;
+  const markup=offers.map(product=>card(product,t().offer)).join("");
+  if(markup!==homeOffersMarkup){
+   $("homeOffersGrid").innerHTML=markup;
+   homeOffersMarkup=markup;
+  }
+ }
  const byId=new Map(list.map(product=>[product.dbId,product]));
  const bestSellers=verifiedBestSellerIds.map(id=>byId.get(id)).filter(Boolean);
  $("homeBestSellers").hidden=!bestSellers.length;
@@ -3887,7 +3915,6 @@ function renderHomeProductSections(){
  $("homeRestocked").hidden=!returned.length;
  $("storeRestockedTitle").textContent=restockedCopy().title;
  fill("homeRestockedGrid",returned,"");
- fill("homeOffersGrid",offers,t().offer);
  fill("homeBestSellersGrid",bestSellers,"");
  fill("homeNewArrivalsGrid",newest,"");
 }
@@ -3896,6 +3923,9 @@ function renderHomeProductSections(){
 
 
 <style id="espoza-home-real-products-css">
+.home-offer-skeleton{aspect-ratio:3/5;background:linear-gradient(100deg,#e5e5e5 25%,#f3f3f3 50%,#e5e5e5 75%);background-size:200% 100%;animation:homeOfferLoading 1.3s linear infinite}
+@keyframes homeOfferLoading{from{background-position:200% 0}to{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){.home-offer-skeleton{animation:none}}
 .home-demo-card .home-demo-info p{display:flex;gap:10px;align-items:center}
 .home-demo-card .home-demo-info del{opacity:.65;font-size:.9em}
 .home-empty{padding:18px;text-align:center;color:var(--muted,#777)}
@@ -3922,9 +3952,8 @@ function renderHomeProductSections(){
 #detailSizes .chip small{display:block;font-size:9px;line-height:1.3;margin-top:2px;color:#9b858c}
 #detailSizes .chip.active small{color:#f4e7cf}
 #detailSizes .chip:disabled{opacity:.55;cursor:not-allowed;border-style:dashed}
-#homeOffers .home-editorial-head:after{content:"✦";color:#b9985a;font-size:23px;animation:catalogIconFloat 4s ease-in-out infinite}
+#homeOffers .home-editorial-head>svg,#homeNewArrivals .home-editorial-head>svg{color:#b9985a;flex:none}
 #homeBestSellers .home-editorial-head:after{content:"♡";color:#b9985a;font-size:25px;animation:catalogIconFloat 4s ease-in-out infinite}
-#homeNewArrivals .home-editorial-head:after{content:"✧";color:#b9985a;font-size:25px;animation:catalogIconFloat 4s ease-in-out infinite}
 #homeAllProducts .home-editorial-head:after{content:"⌕";color:#b9985a;font-size:25px;animation:catalogIconFloat 4s ease-in-out infinite}
 @media(max-width:600px){.home-all-products-list .home-demo-card{grid-template-columns:112px 1fr}.home-all-products-list .home-demo-info{padding:8px}.home-all-products-list .home-demo-info h3{font-size:14px}}
 </style>
@@ -4063,8 +4092,8 @@ id="feedbackShowcaseTrack">
 
 <section class="quick-links" id="quickLinks" aria-label="روابط سريعة">
 <div class="quick-links-inner">
-<button class="quick-link primary" type="button" onclick="scrollToWishlist()">♡ <span id="quickFavoritesLabel">المفضلة</span> <span id="quickWishlistCount">0</span></button>
-<button class="quick-link" type="button" onclick="scrollToPublicWishes()">✦ <span id="quickWishesLabel">آراء عميلاتنا</span></button>
+<button class="quick-link primary" type="button" onclick="scrollToWishlist()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 5.8a4.8 4.8 0 0 0-6.8 0l-2 2-2-2a4.8 4.8 0 1 0-6.8 6.8L12 21l8.8-8.4a4.8 4.8 0 0 0 0-6.8Z"/></svg> <span id="quickFavoritesLabel">المفضلة</span> <span id="quickWishlistCount">0</span></button>
+<button class="quick-link" type="button" onclick="scrollToPublicWishes()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 5.8a4.8 4.8 0 0 0-6.8 0l-2 2-2-2a4.8 4.8 0 1 0-6.8 6.8L12 21l8.8-8.4a4.8 4.8 0 0 0 0-6.8Z"/></svg> <span id="quickWishesLabel">آراء عميلاتنا</span></button>
 <button class="quick-link" type="button" onclick="smoothToSection('feedback')"><span id="quickFeedbackLabel">آراء الزبائن</span></button>
 <a class="quick-link" id="quickPoliciesLink" href="?policy=all"><span id="quickPoliciesLabel">سياسات المتجر</span></a>
 <button class="quick-link" type="button" id="quickTrackOrderBtn" onclick="openTrackingPage()">تتبع طلبي</button>
@@ -4083,13 +4112,13 @@ id="feedbackShowcaseTrack">
 </main>
 
 <nav id="mobileStoreNav" class="mobile-store-nav" aria-label="تنقل المتجر">
- <button type="button" data-store-tab="home"><span aria-hidden="true">⌂</span><span id="mobileHomeLabel">الرئيسية</span></button>
- <button type="button" data-store-tab="catalog"><span aria-hidden="true">▦</span><span id="mobileCatalogLabel">الأقسام</span></button>
- <button type="button" data-store-tab="cart" class="mobile-cart-tab"><span class="store-bag-icon" aria-hidden="true"></span><span id="mobileCartLabel">حقيبتي</span><span id="mobileCartCount" aria-live="polite">0</span></button>
+ <button type="button" data-store-tab="home" aria-current="true"><span aria-hidden="true">⌂</span><span id="mobileHomeLabel">الرئيسية</span></button>
+ <button type="button" data-store-tab="catalog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span id="mobileCatalogLabel">الأقسام</span></button>
+ <button type="button" data-store-tab="cart"><span class="store-bag-icon" aria-hidden="true"></span><span id="mobileCartLabel">حقيبتي</span><span id="mobileCartCount" aria-live="polite">0</span></button>
  <button type="button" data-store-tab="wishlist"><span aria-hidden="true">♡</span><span id="mobileWishlistLabel">المفضلة</span></button>
  <button type="button" data-store-tab="account"><span aria-hidden="true">♙</span><span id="mobileAccountLabel">حسابي</span></button>
 </nav>
-<a id="mobileWhatsApp" class="mobile-whatsapp" href="#" target="_blank" rel="noopener noreferrer" hidden>WhatsApp</a>
+<a id="mobileWhatsApp" class="mobile-whatsapp" href="#" target="_blank" rel="noopener noreferrer" aria-label="واتساب" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.28-.1-.48-.15-.68.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.68-1.64-.93-2.24-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.21 5.09 4.5.71.31 1.26.49 1.7.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.42.25-.69.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35ZM12.05 2a9.93 9.93 0 0 0-8.56 14.98L2.1 22l5.15-1.35A9.94 9.94 0 1 0 12.05 2Zm0 18.2c-1.49 0-2.95-.4-4.23-1.16l-.3-.18-3.05.8.82-2.98-.2-.31a8.27 8.27 0 1 1 6.96 3.83Z"/></svg></a>
 
 
 <footer>
@@ -4330,6 +4359,7 @@ onclick="changeQty(1)">
 <div id="productEditorialDetails"></div>
 <section id="relatedProductSection" hidden><h3 id="relatedProductTitle"></h3><div class="chips" id="relatedProductList"></div></section>
 <div class="detail-actions">
+ <a id="productWhatsApp" class="chip clickable product-whatsapp" target="_blank" rel="noopener noreferrer" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.28-.1-.48-.15-.68.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.68-1.64-.93-2.24-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.21 5.09 4.5.71.31 1.26.49 1.7.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.42.25-.69.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35ZM12.05 2a9.93 9.93 0 0 0-8.56 14.98L2.1 22l5.15-1.35A9.94 9.94 0 1 0 12.05 2Zm0 18.2c-1.49 0-2.95-.4-4.23-1.16l-.3-.18-3.05.8.82-2.98-.2-.31a8.27 8.27 0 1 1 6.96 3.83Z"/></svg><span>واتساب</span></a>
  <button id="shareProductBtn" class="chip clickable" type="button" onclick="shareCurrentProduct()">مشاركة المنتج</button>
  <button id="openWaitlistBtn" class="chip clickable" type="button" onclick="openStockWaitlist()" hidden>أخبروني عند التوفر</button>
  <button id="viewProductVideo" class="chip clickable" type="button" onclick="setProductImage(currentProduct.images.length);playProductGalleryVideo()" hidden>تشغيل الفيديو</button>
@@ -7533,6 +7563,8 @@ async function refreshSupabaseProducts(){
 try{
 const remoteProducts=await loadSupabaseProducts();
 products=remoteProducts;
+homeOffersLoading=false;
+renderHomeProductSections();
 renderProducts();
 $("productTotal").textContent=String(products.filter(product=>product.available).length);
 renderRecentProducts();
@@ -7541,9 +7573,12 @@ renderSharedFavorites();
 openLinkedProduct();
 if(wishlistUserId)syncAccountFavorites(wishlistUserId).catch(()=>{});
 updateWishlistUI();
-if(typeof renderHomeProductSections==="function")renderHomeProductSections();
 }catch(error){
 console.warn("Supabase products refresh failed; keeping current products:",error);
+if(homeOffersLoading){
+ homeOffersLoading=false;
+ renderHomeProductSections();
+}
 }
 }
 
@@ -7551,14 +7586,16 @@ async function setupProducts(){
 products=staticViewProducts;
 renderProducts();
 
-await Promise.all([refreshSupabaseProducts(),refreshStoreReels()]);
-refreshBestSellers();
+if(window.supabase?.createClient){
+ await Promise.all([refreshSupabaseProducts(),refreshStoreReels()]);
+ refreshBestSellers();
+}
 
 /* Keep the customer catalogue synced with Admin/Supabase while the page
    remains open. No design or existing product data is changed. */
 if(!window.__espozaProductRefreshTimer){
 const refreshStorefrontData=()=>{
-refreshSupabaseProducts();
+if(window.supabase?.createClient)refreshSupabaseProducts();
 refreshStoreReels();
 if(typeof loadAdminStoreData==="function"){
 loadAdminStoreData().catch(error=>console.warn("Store content refresh failed:",error));
@@ -7674,8 +7711,7 @@ wa
 
 
 $("whatsappHeader").href=waUrl;
-$("mobileWhatsApp").href=waUrl;
-$("mobileWhatsApp").hidden=!wa;
+updateWhatsAppLinks();
 
 
 $("footerWhatsapp")
@@ -8590,6 +8626,7 @@ function readCollectionRoute(){
  const route=/^[a-z0-9][a-z0-9_-]{0,63}$/i.test(value||"")?value:null;
  document.body.dataset.storeView=route?"collection":"home";
  currentCategory=!route||route==="categories"?"all":normalizeShopCategory(route);
+ setMobileCurrentTab(route?"catalog":"home");
 }
 
 function navigateCollection(route){
@@ -8657,6 +8694,25 @@ function renderShopFilters(){
 function clearShopFilters(){
  for(const id of shopFilterIds)$(id).value="";
  renderProducts();
+}
+
+function updateWhatsAppLinks(){
+ const number=String(store.whatsapp||"").replace(/\D/g,"");
+ const [label,greeting]={
+  ar:["واتساب","مرحبًا، أود الاستفسار عن هذا المنتج:"],
+  en:["WhatsApp","Hello, I’d like to ask about this product:"],
+  he:["וואטסאפ","שלום, אשמח לשאול על המוצר הזה:"]
+ }[lang];
+ const floating=$("mobileWhatsApp");
+ floating.hidden=!number;
+ floating.href=number?"https://wa.me/"+number:"#";
+ floating.setAttribute("aria-label",label);
+ const link=$("productWhatsApp");
+ link.hidden=!number||!currentProduct?.dbId;
+ if(link.hidden){link.removeAttribute("href");return;}
+ const message=[greeting,productDisplayName(currentProduct),productPublicUrl(currentProduct).href].join("\n");
+ link.href=floating.href+"?text="+encodeURIComponent(message);
+ link.querySelector("span").textContent=label;
 }
 
 function productPublicUrl(product){
@@ -8876,6 +8932,7 @@ function toggleWishlistByProduct(id){
 
 function scrollToWishlist(){
 if(document.body.dataset.storeView==="collection")goStoreHome({scroll:false});
+setMobileCurrentTab("wishlist");
 const el=$("wishlistSection"); if(el)el.scrollIntoView({behavior:"smooth",block:"start"});
 updateWishlistUI();
 }
@@ -9714,6 +9771,7 @@ $("buyNowBtn").disabled=!canAdd;
 $("buyNowBtn").textContent=browseText().buy;
 $("shareProductBtn").textContent=browseText().share;
 $("shareProductBtn").hidden=!currentProduct.dbId;
+updateWhatsAppLinks();
 
 
 $("openOrderBtn")
@@ -10279,8 +10337,13 @@ function undoCartRemoval(){
  renderCartModal();
 }
 
+let tabBeforeCart;
 function openCartModal(){
 
+if(!$("cartModal").classList.contains("open")){
+ tabBeforeCart=$("mobileStoreNav").querySelector('[aria-current="true"]')?.dataset.storeTab;
+ setMobileCurrentTab("cart");
+}
 renderCartModal();
 
 
@@ -11335,6 +11398,10 @@ restoreScroll=true
 
 if(id==="orderModal"&&orderSubmissionPending&&!$("checkoutSaving").hidden)return;
 
+if(id==="cartModal"&&tabBeforeCart){
+ setMobileCurrentTab(tabBeforeCart);
+ tabBeforeCart=null;
+}
 if(id==="productModal"){
  stopProductGalleryVideo();
  currentProduct=null;
@@ -11840,12 +11907,15 @@ function renderMobileNavigation(){
  ["Home","Catalog","Cart","Wishlist","Account"].forEach((key,index)=>$("mobile"+key+"Label").textContent=labels[index]);
 }
 
-function selectMobileTab(tab){
- if(tab==="account"){openCustomerAccount();return;}
+function setMobileCurrentTab(tab){
  for(const button of $("mobileStoreNav").querySelectorAll("[data-store-tab]")){
   if(button.dataset.storeTab===tab)button.setAttribute("aria-current","true");
   else button.removeAttribute("aria-current");
  }
+}
+
+function selectMobileTab(tab){
+ if(tab==="account"){openCustomerAccount();return;}
  if(tab==="home")goStoreHome();
  else if(tab==="catalog")goCategory("all");
  else if(tab==="cart")openCartModal();
@@ -12278,10 +12348,12 @@ init();
       window.clearInterval(timer);
       setupAdminConnections();
       setupCustomerAuth();
-      refreshSupabaseProducts();
+      refreshSupabaseProducts().then(refreshBestSellers);
       refreshStoreReels();
     }else if(attempts>=40){
       window.clearInterval(timer);
+      homeOffersLoading=false;
+      renderHomeProductSections();
       console.warn("Supabase CDN unavailable; built-in storefront remains usable.");
     }
   },250);
@@ -12323,8 +12395,6 @@ try{
   console.warn("feedback arrow animation failed:",error);
 }
 
-if(window.EspozaSeasons)window.EspozaSeasons.startOpening();
-else setTimeout(()=>$("espozaSplash").classList.add("hide"),2500);
 </script>
 
 
@@ -12437,7 +12507,7 @@ else setTimeout(()=>$("espozaSplash").classList.add("hide"),2500);
 <div id="espozaTurnstile" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:300px;min-height:65px;z-index:99999;background:transparent;padding:4px;visibility:hidden"></div>
 
 <div id="espozaAssistantWidget" dir="rtl" lang="ar">
-  <button id="espozaAssistantLauncher" type="button" onclick="toggleEspozaAssistant()" aria-controls="espozaAssistantPanel" aria-expanded="false"><span class="elyra-launcher-mark">✦</span><span id="espozaAssistantLauncherText">تحدثي مع ELARA AI</span></button>
+  <button id="espozaAssistantLauncher" type="button" onclick="toggleEspozaAssistant()" aria-controls="espozaAssistantPanel" aria-expanded="false" aria-label="تحدثي مع إيلارا"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h18v12H10l-5 4v-4H3zM8 11h.01m4 0h.01m4 0h.01"/></svg></button>
   <section id="espozaAssistantPanel" class="hidden" role="dialog" aria-label="ELARA AI" aria-modal="false">
     <div class="espoza-assistant-head">
       <div class="elyra-avatar" aria-hidden="true">E</div>
@@ -12582,6 +12652,6 @@ else setTimeout(()=>$("espozaSplash").classList.add("hide"),2500);
 
   <script src="./clothing-runway.js?v=2" defer></script>
 
-  <script src="./elara.js?v=1" defer></script>
+  <script src="./elara.js?v=2" defer></script>
 </body>
 </html>

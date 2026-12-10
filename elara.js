@@ -43,7 +43,7 @@ function applyAssistantLanguage(){
  const widget=document.getElementById("espozaAssistantWidget");
  if(widget){widget.dir=x.dir;widget.lang=lang;}
  const set=(id,value)=>{const el=document.getElementById(id);if(el&&value!=null)el.textContent=value;};
- set("espozaAssistantLauncherText",x.assistantLauncher);
+ document.getElementById("espozaAssistantLauncher")?.setAttribute("aria-label",x.assistantLauncher);
  set("espozaAssistantSubtitle",x.assistantSubtitle);
  set("espozaAssistantWelcome",x.assistantWelcome);
  set("elyraOnlineText",lang==="he"?"זמינה כעת":lang==="en"?"Online now":"متاحة الآن");

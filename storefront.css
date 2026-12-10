@@ -15,7 +15,7 @@ body.espoza-editorial { background: var(--editorial-paper) !important; color: va
 .espoza-editorial :focus-visible { outline: 2px solid #8d6b36; outline-offset: 4px; }
 .espoza-editorial .store-skip { position: fixed; inset-block-start: 8px; inset-inline-start: 12px; z-index: 30000; padding: 12px; color: white; background: var(--wine); transform: translateY(-150%); }
 .espoza-editorial .store-skip:focus { transform: translateY(0); }
-.espoza-editorial .top-note, .espoza-editorial #espozaSplash { display: none !important; }
+.espoza-editorial .top-note { display: none !important; }
 
 .espoza-editorial header { background: var(--editorial-paper) !important; border-bottom: 1px solid var(--editorial-rule); box-shadow: none !important; backdrop-filter: none !important; }
 .espoza-editorial header .nav { min-height: 82px !important; max-width: 1440px !important; padding: 12px clamp(16px, 4vw, 64px) !important; display: grid !important; grid-template-columns: 1fr auto 1fr !important; gap: 14px !important; }
@@ -136,7 +136,7 @@ html:lang(en) .espoza-editorial .store-hero-gallery .hero-copy { direction: ltr 
 .espoza-editorial .store-catalog-top .search { min-height: 48px; background: transparent !important; border: 1px solid #bca9a1 !important; border-radius: 0 !important; box-shadow: none !important; width: 100%; }
 .espoza-editorial #shopSectionHead { border: 0 !important; border-bottom: 1px solid var(--editorial-rule) !important; padding: 0 0 14px !important; margin: 0 0 20px !important; background: transparent !important; box-shadow: none !important; }
 .espoza-editorial #shopSectionHead h2, .espoza-editorial .home-editorial h2, .espoza-editorial #story h2, .espoza-editorial #feedback h2, .espoza-editorial #publicWishesSection h2, .espoza-editorial .wishlist-section h2 { font: 650 clamp(27px, 3.2vw, 46px)/1.25 var(--editorial-display) !important; color: var(--wine) !important; margin-block: 0 10px !important; }
-.espoza-editorial .feedback-gallery-nav { display: flex; justify-content: end; gap: 8px; }
+.espoza-editorial .feedback-gallery-nav { display: flex; justify-content: center; gap: 8px; }
 .espoza-editorial .feedback-gallery-nav[hidden], .espoza-editorial #feedbackShowcase[hidden] { display: none; }
 .espoza-editorial .feedback-gallery-nav button { width: 44px; min-height: 44px; border: 1px solid var(--editorial-rule); background: var(--editorial-paper); color: var(--wine); font-size: 24px; line-height: 1; }
 .espoza-editorial .feedback-gallery-nav button:disabled { opacity: .4; }
@@ -417,6 +417,8 @@ body:has(dialog.order-service-dialog[open]) { overflow: hidden; }
 .product-fabric-gallery img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; background: #eee4db; }
 
 .standalone-tracking { --wine: #641f34; margin: 0; background: #fbf8f3; color: #321722; font: 16px/1.55 system-ui, sans-serif; }
+.standalone-tracking:lang(ar) { font-family: Cairo, "Noto Sans Arabic", Tahoma, Arial, sans-serif; }
+.standalone-tracking :is(button, select, input) { font: inherit; }
 .standalone-tracking *, .standalone-tracking *::before, .standalone-tracking *::after { box-sizing: border-box; }
 .standalone-tracking [hidden] { display: none !important; }
 .standalone-tracking :focus-visible { outline: 2px solid #8d6b36; outline-offset: 3px; }

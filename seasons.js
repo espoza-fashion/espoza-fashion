@@ -79,7 +79,7 @@
     opening.addEventListener("keydown",event=>{
       if(event.key==="Escape"){event.preventDefault();closeOpening();}
     });
-    setTimeout(closeOpening,matchMedia("(prefers-reduced-motion: reduce)").matches?1250:2850);
+    setTimeout(closeOpening,matchMedia("(prefers-reduced-motion: reduce)").matches?900:1500);
   }
 
   let lastRender;
