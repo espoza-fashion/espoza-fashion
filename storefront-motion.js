@@ -13,6 +13,7 @@
     let holdUntil = 0;
     let start;
     let timer;
+    let previousFrame;
     function updateButton() {
       const labels = copy[document.documentElement.lang] || copy.ar;
       const label = labels[playing ? 0 : 1];
@@ -21,16 +22,25 @@
       button.setAttribute("aria-pressed",String(!playing));
       button.textContent = playing ? "⏸" : "▶";
     }
-    function later() {
-      clearTimeout(timer);
-      if (!playing || !visible || document.hidden) return;
-      timer = setTimeout(() => {
-        if (!section.hidden && !surface.contains(document.activeElement) &&
-            Date.now()>=holdUntil && !document.querySelector("dialog[open],.modal.open")) advance();
-        later();
-      },interval);
+    function stop() {
+      if(interval)clearTimeout(timer);
+      else cancelAnimationFrame(timer);
+      previousFrame=undefined;
     }
-    function hold() { holdUntil=Date.now()+interval*1.5; }
+    function schedule() {
+      if(!playing||!visible||document.hidden)return;
+      timer=interval?setTimeout(tick,interval):requestAnimationFrame(tick);
+    }
+    function tick(now) {
+      if(!section.hidden&&!surface.contains(document.activeElement)&&
+         Date.now()>=holdUntil&&!document.querySelector("dialog[open],.modal.open")){
+        advance(Math.min(50,now-(previousFrame??now)));
+      }
+      previousFrame=now;
+      schedule();
+    }
+    function later() { stop();schedule(); }
+    function hold() { holdUntil=Date.now()+(interval||1500); }
     button.addEventListener("click",() => { playing=!playing;updateButton();later(); });
     surface.addEventListener("pointerdown",hold);
     surface.addEventListener("wheel",hold,{passive:true});
@@ -55,19 +65,30 @@
     media.addEventListener("change",event=>{playing=!event.matches;updateButton();later();});
     document.addEventListener("visibilitychange",later);
     window.addEventListener("espoza:languagechange",updateButton);
-    window.addEventListener("pagehide",()=>clearTimeout(timer));
+    window.addEventListener("pagehide",stop);
     window.addEventListener("pageshow",later);
     updateButton();
     later();
+    return hold;
   }
 
   const hero=document.getElementById("storeHeroGallery");
   const feedback=document.getElementById("feedbackShowcase");
   setupMotion(hero,document.getElementById("hero"),document.getElementById("storeSlidePause"),5500,()=>moveSlide(1),moveSlide);
-  setupMotion(feedback.parentElement,feedback,document.getElementById("feedbackPause"),4200,()=>{
-    const maximum=feedback.scrollWidth-feedback.clientWidth;
-    if(maximum<=2)return;
-    if(Math.abs(feedback.scrollLeft)>=maximum-3)feedback.scrollTo({left:0,behavior:"smooth"});
-    else moveFeedbackGallery(1);
+  let feedbackPosition;
+  const holdFeedback=setupMotion(feedback.parentElement,feedback,document.getElementById("feedbackPause"),0,elapsed=>{
+    if(!feedback.hasAttribute("data-feedback-loop"))return;
+    const track=feedback.firstElementChild;
+    const repeat=track.querySelector("[data-feedback-repeat]");
+    const distance=repeat.offsetLeft-track.firstElementChild.offsetLeft;
+    if(distance<=0)return;
+
+    // Keep subpixel progress even on browsers that round each scroll position.
+    const rendered=feedback.scrollLeft;
+    if(feedbackPosition===undefined||Math.abs(rendered-feedbackPosition)>2)feedbackPosition=rendered;
+    feedbackPosition=(feedbackPosition+elapsed*.055)%distance;
+    feedback.scrollLeft=feedbackPosition;
   });
+  document.getElementById("feedbackPrevious").addEventListener("click",holdFeedback);
+  document.getElementById("feedbackNext").addEventListener("click",holdFeedback);
 })();

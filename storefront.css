@@ -102,17 +102,10 @@ body.espoza-editorial { background: var(--editorial-paper) !important; color: va
 .espoza-editorial .store-action:hover { background: #f1d4af; }
 .espoza-editorial .store-quiet-link { color: #fff6e9; text-decoration: underline; text-underline-offset: 5px; }
 .espoza-editorial .store-hero a:focus-visible { outline-color: #f4d29e; }
-.store-hero-portraits {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
-  gap: 3px;
-  min-width: 0;
-  background: #d9c2b3;
-  height: clamp(370px, 40vw, 568px);
+.espoza-editorial main .store-hero:has(.store-hero-intro.hidden, #storeHeroGallery[hidden]) {
+  grid-template-columns: minmax(0, 1fr);
 }
-.store-hero-portraits img { width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: center 22%; }
-.store-hero-intro.hidden + .store-hero-portraits { display: none; }
-.espoza-editorial main .store-hero:has(.store-hero-intro.hidden) { display: none !important; }
+.espoza-editorial main .store-hero:has(.store-hero-intro.hidden):has(#storeHeroGallery[hidden]) { display: none !important; }
 .espoza-editorial .store-hero-gallery { position: relative; min-width: 0; min-height: 0; background: #dec9bb; }
 .espoza-editorial .store-hero-gallery #hero { height: 100% !important; min-height: 540px !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: #dec9bb url("./images/shop-categories/dresses.webp") center 36% / cover no-repeat !important; }
 .espoza-editorial .store-hero-gallery #slidesTrack { position: absolute; inset: 0; height: 100% !important; }
@@ -126,12 +119,10 @@ html:lang(en) .espoza-editorial .store-hero-gallery .hero-copy { direction: ltr 
 .espoza-editorial .store-hero-gallery .hero-copy a { display: inline-flex; align-items: center; color: #fffaf3; min-height: 44px; text-decoration: underline; text-underline-offset: 4px; pointer-events: auto; }
 .espoza-editorial .store-hero-gallery .hero-copy :is(h2,a) { overflow-wrap: anywhere; }
 .espoza-editorial .store-campaigns {
-  width: min(calc(100% - 2 * clamp(16px, 4vw, 64px)), 1312px);
-  margin: clamp(32px, 5vw, 66px) auto 0;
+  width: 100%;
   overflow: hidden;
-  border-radius: 10px;
 }
-.espoza-editorial .store-campaigns #hero { min-height: 0 !important; height: clamp(210px, 32vw, 436px) !important; }
+.espoza-editorial .store-campaigns #hero { height: 100% !important; min-height: clamp(350px, 40vw, 540px) !important; }
 .espoza-editorial .store-hero-gallery.store-campaigns .hero-copy { max-width: calc(100% - 190px) !important; }
 .espoza-editorial #storeHeroGallery[hidden], .espoza-editorial #storeCarouselControls[hidden] { display: none; }
 .espoza-editorial .store-carousel-controls { position: absolute; inset-block-end: 18px; inset-inline-end: 18px; display: flex; align-items: center; gap: 6px; color: #fffaf3; font-size: 11px; }
@@ -150,11 +141,15 @@ html:lang(en) .espoza-editorial .store-hero-gallery .hero-copy { direction: ltr 
 .espoza-editorial .feedback-gallery-nav button { width: 44px; min-height: 44px; border: 1px solid var(--editorial-rule); background: var(--editorial-paper); color: var(--wine); font-size: 24px; line-height: 1; }
 .espoza-editorial .feedback-gallery-nav button:disabled { opacity: .4; }
 [dir="rtl"] .feedback-gallery-nav button span { display: inline-block; transform: scaleX(-1); }
-.espoza-editorial #feedbackShowcase { direction: inherit; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x proximity; scroll-padding-inline: 8px; touch-action: pan-x pan-y; cursor: auto; mask-image: none; margin-top: 0; }
+.espoza-editorial #feedbackShowcase { direction: inherit; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: none; scroll-behavior: auto !important; scroll-padding-inline: 8px; touch-action: pan-x pan-y; cursor: auto; mask-image: none; margin-top: 0; }
 .espoza-editorial #feedbackShowcaseTrack { direction: inherit; min-width: 100%; padding-inline: 8px; animation: none; will-change: auto; }
-.espoza-editorial #feedbackShowcaseTrack .iphone-frame { scroll-snap-align: start; border: 0; }
+.espoza-editorial #feedbackShowcaseTrack .iphone-frame { border: 0; transform: none !important; }
 .espoza-editorial #feedbackShowcaseTrack .iphone-frame:focus-visible { outline: 3px solid var(--wine); outline-offset: 3px; }
 .espoza-editorial #feedbackShowcaseTrack .iphone-screen { display: block; background: var(--editorial-sand); }
+#feedbackShowcase:not([data-feedback-loop]) [data-feedback-repeat] { display: none !important; }
+#feedbackShowcase[data-feedback-loop] { scrollbar-width: none !important; }
+#feedbackShowcase[data-feedback-loop]::-webkit-scrollbar { display: none; }
+#slidesTrack[data-slider-jump] { transition: none !important; }
 .espoza-editorial #feedbackShowcaseTrack img:not([src]) { visibility: hidden; }
 .espoza-editorial .shop-category-grid { gap: clamp(9px, 1.5vw, 22px) !important; }
 .espoza-editorial .shop-category-card { background: var(--editorial-paper) !important; color: var(--wine) !important; border: 1px solid var(--editorial-rule) !important; border-radius: 0 !important; box-shadow: none !important; }
@@ -219,8 +214,8 @@ html:lang(en) .espoza-editorial .store-hero-gallery .hero-copy { direction: ltr 
   .espoza-editorial header .nav-side.end { gap: 0 !important; }
   .espoza-editorial header .wish-header-btn { display: none !important; }
   .espoza-editorial main .store-hero { grid-template-columns: minmax(0,1fr); padding: 0 !important; }
-  .store-hero-portraits { grid-row: 1; height: clamp(205px, 66vw, 355px); }
-  .store-hero-portraits img { object-position: center 18%; }
+  .espoza-editorial .store-campaigns { grid-row: 1; }
+  .espoza-editorial .store-campaigns #hero { height: clamp(210px, 59vw, 365px) !important; min-height: 0 !important; }
   .espoza-editorial .store-hero-intro .intro-card { padding: 25px 20px 27px !important; }
   .espoza-editorial #introTitle { font-size: clamp(32px,8vw,48px) !important; max-width: none; }
   .espoza-editorial #introText { margin-top: 10px !important; max-width: 44ch !important; }
@@ -444,7 +439,7 @@ body:has(dialog.order-service-dialog[open]) { overflow: hidden; }
 .track-order-fields:has(>input:only-child){grid-template-columns:minmax(0,1fr)}
 
 @media (max-width: 360px) and (max-height: 700px) {
-  .store-hero-portraits { height: 191px; }
+  .espoza-editorial .store-campaigns #hero { height: 194px !important; }
   .espoza-editorial .store-hero-kicker { margin-bottom: 8px !important; }
   .espoza-editorial #introText { margin-top: 12px !important; }
 }
