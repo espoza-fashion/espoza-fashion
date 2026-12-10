@@ -10,6 +10,14 @@
     en:{reels:"Reels",close:"Close",prev:"Previous reel",next:"Next reel",like:"Like",unlike:"Unlike",comments:"Comments",placeholder:"Write a comment…",post:"Post",signIn:"Sign in to interact",empty:"Be the first to comment.",member:"Espoza member",remove:"Delete my comment",error:"Something went wrong. Try again.",loading:"Loading interactions…",identity:"Your first name appears next to your comment."},
     he:{reels:"רילס",close:"סגירה",prev:"הסרטון הקודם",next:"הסרטון הבא",like:"לייק",unlike:"הסרת לייק",comments:"תגובות",placeholder:"כתבי תגובה…",post:"פרסום",signIn:"התחברי כדי להשתתף",empty:"היי הראשונה להגיב.",member:"חברה באספוזה",remove:"מחיקת התגובה שלי",error:"לא ניתן להשלים את הפעולה. נסי שוב.",loading:"טוענים תגובות ולייקים…",identity:"השם הפרטי שלך יופיע ליד התגובה."},
   };
+  const playerCopy={
+    ar:{play:"تشغيل",pause:"إيقاف مؤقت",sound:"تشغيل الصوت",mute:"كتم الصوت",share:"مشاركة",copied:"تم نسخ رابط الريل",comments:"التعليقات",videoError:"تعذّر تشغيل الفيديو."},
+    en:{play:"Play",pause:"Pause",sound:"Unmute",mute:"Mute",share:"Share",copied:"Reel link copied",comments:"Comments",videoError:"The video could not play."},
+    he:{play:"הפעלה",pause:"השהיה",sound:"הפעלת קול",mute:"השתקה",share:"שיתוף",copied:"הקישור הועתק",comments:"תגובות",videoError:"לא ניתן לנגן את הסרטון."}
+  };
+  const playerLabels=()=>playerCopy[document.documentElement.lang]||playerCopy.ar;
+  let linkedReelOpened=false;
+  let lastWheel=0;
   let feed=[];
   let index=0;
   let selection=0;
@@ -27,7 +35,9 @@
     like.textContent=(engagement?.liked?"♥":"♡")+" "+(engagement?.likes??"—");
     like.setAttribute("aria-label",engagement?.liked?words.unlike:words.like);
     like.setAttribute("aria-pressed",String(!!engagement?.liked));
-    $("reelCommentTitle").textContent=words.comments+(engagement?" · "+engagement.comment_count:"");
+    const commentLabel=words.comments+(engagement?" · "+engagement.comment_count:"");
+    $("reelCommentTitle").textContent=commentLabel;
+    $("reelCommentsToggle").textContent=commentLabel;
     if(!engagement)return;
     for(const comment of engagement.comments){
       const item=document.createElement("li");
@@ -54,7 +64,15 @@
     }
   }
 
+  function renderPlayerControls(){
+    const words=playerLabels();
+    $("reelPlay").textContent=video.paused?words.play:words.pause;
+    $("reelSound").textContent=video.muted?words.sound:words.mute;
+    $("reelShare").textContent=words.share;
+  }
+
   function renderLanguage(){
+    renderPlayerControls();
     const words=labels();
     const reel=feed[index];
     $("reelViewerTitle").textContent=words.reels;
@@ -139,6 +157,46 @@
     openCustomerAccount();
   }
 
+  function togglePlayback(){
+    if(video.paused)video.play().catch(()=>{$("reelStatus").textContent=playerLabels().videoError;});
+    else video.pause();
+  }
+
+  $("reelPlay").addEventListener("click",togglePlayback);
+  video.addEventListener("click",togglePlayback);
+  $("reelSound").addEventListener("click",()=>{
+    video.muted=!video.muted;
+  });
+  for(const event of ["play","pause","volumechange"])video.addEventListener(event,renderPlayerControls);
+  video.addEventListener("error",()=>{
+    if(dialog.open)$("reelStatus").textContent=playerLabels().videoError;
+  });
+  $("reelCommentsToggle").addEventListener("click",event=>{
+    const expanded=dialog.toggleAttribute("data-comments-open");
+    event.currentTarget.setAttribute("aria-expanded",String(expanded));
+  });
+  $("reelShare").addEventListener("click",async()=>{
+    const url=new URL(location.pathname,location.origin);
+    url.searchParams.set("lang",document.documentElement.lang);
+    url.searchParams.set("reel",feed[index].id);
+    try{
+      if(navigator.share)await navigator.share({title:$("reelTitle").textContent,url:url.href});
+      else{
+        await navigator.clipboard.writeText(url.href);
+        $("reelStatus").textContent=playerLabels().copied;
+      }
+    }catch(error){
+      if(error.name!=="AbortError")$("reelStatus").textContent=labels().error;
+    }
+  });
+  $("reelStage").addEventListener("wheel",event=>{
+    if(Math.abs(event.deltaY)<Math.abs(event.deltaX)||Math.abs(event.deltaY)<12)return;
+    event.preventDefault();
+    if(Date.now()-lastWheel<480)return;
+    lastWheel=Date.now();
+    show(index+Math.sign(event.deltaY));
+  },{passive:false});
+
   $("reelClose").addEventListener("click",()=>dialog.close());
   $("reelPrev").addEventListener("click",()=>show(index-1));
   $("reelNext").addEventListener("click",()=>show(index+1));
@@ -177,19 +235,31 @@
   },{passive:true});
   dialog.addEventListener("close",()=>{
     selection++;
+    dialog.removeAttribute("data-comments-open");
+    $("reelCommentsToggle").setAttribute("aria-expanded","false");
     video.pause();
     video.removeAttribute("src");
     video.load();
   });
   window.addEventListener("espoza:languagechange",()=>{if(dialog.open)renderLanguage();});
-  window.EspozaReels=Object.freeze({
-    open(list,id){
-      const selected=list.findIndex(reel=>reel.id===id);
-      if(selected<0||busy)return;
-      feed=list.slice();
-      member=false;
-      if(!dialog.open)dialog.showModal();
-      show(selected);
-    },
-  });
+  function open(list,id){
+    const selected=list.findIndex(reel=>reel.id===id);
+    if(selected<0||busy)return;
+    feed=list.slice();
+    member=false;
+    if(!dialog.open)dialog.showModal();
+    show(selected);
+  }
+
+  function openLinked(list){
+    const query=new URLSearchParams(location.search);
+    const id=query.get("reel");
+    if(linkedReelOpened||query.has("policy")||query.has("collection")||location.hash==="#account"||
+       !id||!list.some(reel=>reel.id===id))return;
+    linkedReelOpened=true;
+    open(list,id);
+  }
+
+  window.EspozaReels=Object.freeze({open,openLinked});
+  if(typeof publishedReels!=="undefined")openLinked(publishedReels);
 })();

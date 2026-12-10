@@ -1,15 +1,16 @@
 // GitHub Pages renders a new release script on each publication.
-// Service worker update checks include this import even when sw.js stays the same.
+// Cloudflare Pages serves the Jekyll template as-is, so use this shell release when it cannot run.
+const SHELL_RELEASE = "202612101";
 try {
   importScripts("./app-release.js");
 } catch (error) {
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(self.location.hostname);
-  if (!local) throw error;
+  if (!local && error.name !== "SyntaxError") throw error;
 }
 
 const CACHE_PREFIX = "espoza-shell-";
-const RELEASE = String(self.espozaRelease || "local");
-const CACHE_NAME = CACHE_PREFIX + "v32-" + RELEASE;
+const RELEASE = String(self.espozaRelease || SHELL_RELEASE);
+const CACHE_NAME = CACHE_PREFIX + "v33-" + RELEASE;
 const releaseParameter = "espoza-release";
 const scope = new URL(self.registration.scope);
 const home = scope.href;
@@ -24,9 +25,9 @@ function previousShellCaches() {
 
 self.addEventListener("install", event => {
   const shellFiles = [
-    "./", "./espoza-app.js", "./storefront.css?v=10", "./customer-sidebar.js?v=12", "./customer-sidebar.css?v=8",
-    "./storefront-reels.css?v=1", "./storefront-reels.js?v=1", "./storefront-motion.js?v=2", "./store-config.js?v=1", "./tracking-shared.js?v=3", "./slider-destination.js?v=1", "./catalog-previews.js?v=1",
-    "./manifest.webmanifest", "./clothing-runway.css?v=1", "./clothing-runway.js?v=1", "./christmas-theme.css?v=1", "./seasons.js?v=2", "./seasons.css?v=1", "./storefront-luxe.css?v=1", "./images/season-christmas-opening.webp", "./images/season-fitr-opening.webp", "./images/eid-adha-banner.webp", "./elara.css?v=1", "./elara.js?v=1", "./icons/espoza-luxe-emblem.svg", "./icons/espoza-app-192.png"
+    "./", "./espoza-app.js", "./storefront.css?v=14", "./customer-sidebar.js?v=14", "./customer-sidebar.css?v=8",
+    "./storefront-reels.css?v=2", "./storefront-reels.js?v=2", "./storefront-motion.js?v=3", "./store-config.js?v=1", "./tracking-shared.js?v=3", "./slider-destination.js?v=1", "./catalog-previews.js?v=1",
+    "./manifest.webmanifest", "./clothing-runway.css?v=1", "./clothing-runway.js?v=2", "./christmas-theme.css?v=1", "./seasons.js?v=2", "./seasons.css?v=1", "./storefront-luxe.css?v=2", "./images/catalog-previews/d5b1682e-b1af-43bd-a07c-4b10ec765d54.webp", "./images/catalog-previews/52b190e5-e6e2-43c4-bc0b-29bd4fff703d.webp", "./images/season-christmas-opening.webp", "./images/season-fitr-opening.webp", "./images/eid-adha-banner.webp", "./elara.css?v=2", "./elara.js?v=1", "./icons/espoza-luxe-emblem.svg", "./icons/espoza-app-192.png"
   ];
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(
     shellFiles.map(file => new Request(new URL(file, scope), { cache: "reload" }))

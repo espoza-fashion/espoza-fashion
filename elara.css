@@ -116,7 +116,12 @@
 }
 
 
-/* Strategic fixed placement: keep Elara and WhatsApp above the mobile store bar. */
+/* Keep floating chat out of the way while a store dialog is active. */
+body:has(.modal.open, dialog[open]) #espozaAssistantWidget {
+  display:none!important;
+}
+
+/* Keep the launchers on opposite sides above the mobile store bar. */
 #espozaAssistantWidget{
   position:fixed!important;
   left:max(16px,env(safe-area-inset-left))!important;
@@ -147,7 +152,8 @@
   }
   #mobileWhatsApp:not([hidden]){
     bottom:calc(78px + env(safe-area-inset-bottom))!important;
-    inset-inline-end:max(12px,env(safe-area-inset-right))!important;
+    left:auto!important;
+    right:max(12px,env(safe-area-inset-right))!important;
     z-index:929!important;
     min-height:44px!important;
   }
@@ -159,7 +165,8 @@
   }
 }
 @media(max-width:380px){
-  #espozaAssistantLauncher{padding:9px 11px!important;gap:7px!important;font-size:11px!important}
+  #espozaAssistantLauncher{width:44px;min-height:44px;padding:0!important;justify-content:center}
+  #espozaAssistantLauncherText{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   #espozaAssistantPanel{width:calc(100vw - 20px)!important}
   #mobileWhatsApp:not([hidden]){padding-inline:9px!important;font-size:10px!important}
 }

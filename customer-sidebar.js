@@ -4,7 +4,7 @@
 
   const $ = id => document.getElementById(id);
   const text = (ar, en, he) => ({ar, en, he})[document.documentElement.lang] || ar;
-  const triggers = [$("menuBtn"), document.querySelector('[data-store-tab="account"]')].filter(Boolean);
+  const triggers = [$("menuBtn")].filter(Boolean);
 
   const panel = document.createElement("dialog");
   panel.id = "espozaSidePanel";
@@ -81,7 +81,7 @@
     const account = actionButton(
       "esp-side-primary-account",
       text("حسابي", "My account", "החשבון שלי"),
-      () => window.openCustomerAccount(),
+      () => window.openCustomerAccount(opener),
       typeof customerProfile !== "undefined" && customerProfile
         ? text("طلباتي وبياناتي", "Orders and profile", "הזמנות ופרופיל")
         : text("الدخول أو إنشاء حساب", "Sign in or create an account", "התחברות או יצירת חשבון")
@@ -103,16 +103,8 @@
     tracking.prepend(truck);
     panel.querySelector(".esp-side-primary").replaceChildren(account, tracking);
 
-    const categories = typeof getShopCategories === "function" ? getShopCategories() : new Map();
-    const featured = new Map([
-      ["dresses",text("الفساتين","Dresses","שמלות")],
-      ["sets",text("الأطقم","Sets","חליפות")],
-      ["offers",text("العروضات","Offers","מבצעים")]
-    ]);
-    for (const [slug,name] of categories) {
-      if (!featured.has(slug) && products.some(product=>matchesShopCategory(product,slug))) featured.set(slug,name);
-    }
-    panel.querySelector(".esp-side-categories").replaceChildren(...Array.from(featured,([slug,name])=>{
+    const categories = window.visibleShopCategories();
+    panel.querySelector(".esp-side-categories").replaceChildren(...Array.from(categories,([slug,name])=>{
       const link = actionButton("esp-side-category", name, () => window.goCategory(slug));
       link.dataset.category = slug;
       if (active === slug) link.setAttribute("aria-current", "page");
@@ -127,7 +119,7 @@
       service(text("وصل حديثًا", "New arrivals", "חדש בחנות"), () => window.goCategory("latest")),
       service(text("سلة التسوق", "Shopping bag", "סל הקניות"), () => window.openCartModal()),
       service(text("المفضلة", "Wishlist", "מועדפים"), () => window.scrollToWishlist()),
-      service(text("اختيار المقاس حسب الوزن", "Find a size by weight", "בחירת מידה לפי משקל"), () => window.openWeightGuide()),
+      service(text("ما هو مقاسي؟", "What is my size?", "מה המידה שלי?"), () => window.openWeightGuide()),
       service(text("سياسات المتجر", "Store policies", "מדיניות החנות"), () => window.openModal("policiesModal")),
       service(text("آراء عميلاتنا", "Customer reviews", "ביקורות לקוחות"), () => {
         if(document.body.dataset.storeView==="collection")window.goStoreHome({scroll:false});

@@ -1,11 +1,14 @@
 import { catalogueQuery, escapeMarkup, languages, preferredCopy, storeUrl, uuid } from "./catalogue.js";
 
+const policyTopics = new Set(["all", "delivery", "payment", "exchange", "returns", "cancellation", "privacy", "other"]);
+
 function preference(request) {
   const query = new URL(request.url).searchParams;
   const language = query.get("lang");
   return {
     language: languages.includes(language) ? language : "ar",
-    productId: query.get("product"),
+    productId: query.has("policy") ? null : query.get("product"),
+    policy: policyTopics.has(query.get("policy")) ? query.get("policy") : null,
   };
 }
 
@@ -30,14 +33,19 @@ export async function onRequest(context) {
   if (request.method !== "GET" || !["/", "/index.html"].includes(url.pathname)
       || !response.ok || !response.headers.get("Content-Type")?.includes("text/html")) return response;
 
-  const { language, productId } = preference(request);
+  const { language, productId, policy } = preference(request);
   const product = productId && uuid.test(productId)
     ? await catalogueQuery(env, "products", {
       select: "id,name,name_en,name_he,description,description_en,description_he,editorial,price,stock,product_images(image_url,sort_order)",
       id: "eq." + productId, active: "eq.true", limit: "1",
     }).then(rows => rows[0]).catch(() => null)
     : null;
-  const canonical = storeUrl(url, language, product?.id).href;
+  const localizedUrl = locale => {
+    const page = storeUrl(url, locale, product?.id);
+    if (policy) page.searchParams.set("policy", policy);
+    return page.href;
+  };
+  const canonical = localizedUrl(language);
   const name = product && preferredCopy(product, "name", language);
   const title = product?.editorial?.searchTitle?.[language] || (name ? name + " · Espoza Fashion" : "Espoza Fashion");
   const description = product?.editorial?.searchDescription?.[language] || (product && preferredCopy(product, "description", language)) || {
@@ -47,7 +55,7 @@ export async function onRequest(context) {
   }[language];
   const image = (product && shareImage(env, product)) || new URL("/icons/espoza-app-512.png", url).href;
   const links = [...languages, "x-default"].map(locale =>
-    `<link rel="alternate" hreflang="${locale}" href="${escapeMarkup(storeUrl(url, locale === "x-default" ? "ar" : locale, product?.id).href)}">`
+    `<link rel="alternate" hreflang="${locale}" href="${escapeMarkup(localizedUrl(locale === "x-default" ? "ar" : locale))}">`
   ).join("");
   const rewriter = new HTMLRewriter()
     .on("html", { element(el) { el.setAttribute("lang", language); el.setAttribute("dir", language === "en" ? "ltr" : "rtl"); } })

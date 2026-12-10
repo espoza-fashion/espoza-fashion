@@ -2,7 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const vm=require('node:vm');
-const shop=fs.readFileSync('index.html','utf8'),admin=fs.readFileSync('admin/index.html','utf8');
+const shop=fs.readFileSync('index.html','utf8'),admin=fs.readFileSync('admin/index.html','utf8'),elara=fs.readFileSync('elara.js','utf8');
 const storefrontText=vm.runInNewContext(shop.slice(shop.indexOf('const TEXT={'),shop.indexOf('const t='))
  +'\nTEXT');
 function fn(source,name){
@@ -113,7 +113,7 @@ test('failed catalog refresh preserves the last available catalog',async()=>{
  const c=context(shop,['refreshSupabaseProducts'],{console:{warn(){}},loadSupabaseProducts:async()=>{throw Error('offline');},products:[{id:'old'}]});await c.refreshSupabaseProducts();assert.equal(c.products[0].id,'old');
 });
 test('the catalog opens on categories and shows product results only when requested',()=>{
- const c=context(shop,['renderProducts'],{
+ const c=context(shop,['visibleShopCategories','renderProducts'],{
   currentCategory:'all',lang:'en',
   products:[{category:'sets'}],matchesShopCategory:(product,slug)=>product.category===slug,
   getShopCategories:()=>new Map([['sets','Sets']]),renderCustomerCategories(){},renderShopFilters(){},
@@ -175,16 +175,16 @@ test('failed child insertion never deletes original records',async()=>{
  const sb=mockDB(true),c=context(admin,['syncProductChildren'],{sb});await assert.rejects(c.syncProductChildren('product_sizes','p','size',['44'],[{id:'old',size:'42',sort_order:0}]));assert.deepEqual(sb.calls.map(x=>x.action),['insert']);
 });
 test('AI concurrent submissions are ignored',async()=>{
- const c=context(shop,['sendEspozaAssistant'],{document:{getElementById:id=>c.$(id)}});c.$('espozaAssistantInput').value='hello';c.$('espozaAssistantSend').disabled=true;await c.sendEspozaAssistant({preventDefault(){}});
+ const c=context(elara,['sendEspozaAssistant'],{elaraText:()=>storefrontText.ar,document:{getElementById:id=>c.$(id)}});c.$('espozaAssistantInput').value='hello';c.$('espozaAssistantSend').disabled=true;await c.sendEspozaAssistant({preventDefault(){}});
 });
 test('AI offline response avoids network access',async()=>{
- let answer='';const c=context(shop,['sendEspozaAssistant'],{navigator:{onLine:false},document:{getElementById:id=>c.$(id)},addEspozaAssistantBubble:(role,text)=>answer=text});c.$('espozaAssistantInput').value='hello';await c.sendEspozaAssistant({preventDefault(){}});assert.equal(answer,storefrontText.ar.assistantOffline);
+ let answer='';const c=context(elara,['sendEspozaAssistant'],{elaraText:()=>storefrontText.ar,navigator:{onLine:false},document:{getElementById:id=>c.$(id)},addEspozaAssistantBubble:(role,text)=>answer=text});c.$('espozaAssistantInput').value='hello';await c.sendEspozaAssistant({preventDefault(){}});assert.equal(answer,storefrontText.ar.assistantOffline);
 });
 test('AI timeout restores input and releases send button',async()=>{
- let bubble;const c=context(shop,['sendEspozaAssistant'],{navigator:{onLine:true},document:{getElementById:id=>c.$(id)},espozaAssistantHistory:[],CUSTOMER_SUPABASE_KEY:'public-test-key',getEspozaTurnstileToken:async()=>'test-security-token',AbortController,setTimeout:()=>1,clearTimeout(){},setElyraTyping:()=>()=>{},addEspozaAssistantBubble:()=>bubble={textContent:''},fetch:async()=>{const e=Error('timeout');e.name='AbortError';throw e;}});c.$('espozaAssistantInput').value='hello';c.$('espozaAssistantInput').focus=()=>{};await c.sendEspozaAssistant({preventDefault(){}});assert.equal(bubble.textContent,storefrontText.ar.assistantTimeout);assert.equal(c.$('espozaAssistantInput').value,'hello');assert.equal(c.$('espozaAssistantSend').disabled,false);assert.equal(c.espozaAssistantHistory.length,0);
+ let bubble;const c=context(elara,['sendEspozaAssistant'],{elaraText:()=>storefrontText.ar,navigator:{onLine:true},document:{getElementById:id=>c.$(id)},espozaAssistantHistory:[],CUSTOMER_SUPABASE_KEY:'public-test-key',getEspozaTurnstileToken:async()=>'test-security-token',AbortController,setTimeout:()=>1,clearTimeout(){},setElyraTyping:()=>()=>{},addEspozaAssistantBubble:()=>bubble={textContent:''},fetch:async()=>{const e=Error('timeout');e.name='AbortError';throw e;}});c.$('espozaAssistantInput').value='hello';c.$('espozaAssistantInput').focus=()=>{};await c.sendEspozaAssistant({preventDefault(){}});assert.equal(bubble.textContent,storefrontText.ar.assistantTimeout);assert.equal(c.$('espozaAssistantInput').value,'hello');assert.equal(c.$('espozaAssistantSend').disabled,false);assert.equal(c.espozaAssistantHistory.length,0);
 });
 test('FAQ backend mode is disclosed and completed exchanges enter history',async()=>{
- let bubble;const c=context(shop,['sendEspozaAssistant'],{navigator:{onLine:true},document:{getElementById:id=>c.$(id)},espozaAssistantHistory:[],CUSTOMER_SUPABASE_KEY:'public-test-key',getEspozaTurnstileToken:async()=>'test-security-token',AbortController,setElyraTyping:()=>()=>{},addEspozaAssistantBubble:()=>bubble={textContent:''},fetch:async()=>({ok:true,json:async()=>({mode:'faq',answer:'store answer'})})});c.$('espozaAssistantInput').value='hello';c.$('espozaAssistantInput').focus=()=>{};await c.sendEspozaAssistant({preventDefault(){}});assert.match(bubble.textContent,/معلومات المتجر فقط/);assert.equal(c.espozaAssistantHistory.length,2);
+ let bubble;const c=context(elara,['sendEspozaAssistant'],{elaraText:()=>storefrontText.ar,navigator:{onLine:true},document:{getElementById:id=>c.$(id)},espozaAssistantHistory:[],CUSTOMER_SUPABASE_KEY:'public-test-key',getEspozaTurnstileToken:async()=>'test-security-token',AbortController,setElyraTyping:()=>()=>{},addEspozaAssistantBubble:()=>bubble={textContent:''},fetch:async()=>({ok:true,json:async()=>({mode:'faq',answer:'store answer'})})});c.$('espozaAssistantInput').value='hello';c.$('espozaAssistantInput').focus=()=>{};await c.sendEspozaAssistant({preventDefault(){}});assert.match(bubble.textContent,/معلومات المتجر فقط/);assert.equal(c.espozaAssistantHistory.length,2);
 });
 function checkoutContext(response,storedRequests=new Map()){
  const product={id:'p',name:'Dress',category:'dresses',price:100,product_sizes:[{size:'40'}],product_colors:[]};

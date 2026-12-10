@@ -10,7 +10,6 @@
   function setupMotion(section, surface, button, interval, advance, swipe) {
     let playing = !media.matches;
     let visible = true;
-    let hover = false;
     let holdUntil = 0;
     let start;
     let timer;
@@ -26,15 +25,13 @@
       clearTimeout(timer);
       if (!playing || !visible || document.hidden) return;
       timer = setTimeout(() => {
-        if (!section.hidden && !hover && !surface.contains(document.activeElement) &&
+        if (!section.hidden && !surface.contains(document.activeElement) &&
             Date.now()>=holdUntil && !document.querySelector("dialog[open],.modal.open")) advance();
         later();
       },interval);
     }
     function hold() { holdUntil=Date.now()+interval*1.5; }
     button.addEventListener("click",() => { playing=!playing;updateButton();later(); });
-    surface.addEventListener("pointerenter",event => { if(event.pointerType==="mouse")hover=true; });
-    surface.addEventListener("pointerleave",() => { hover=false; });
     surface.addEventListener("pointerdown",hold);
     surface.addEventListener("wheel",hold,{passive:true});
     if (swipe) {
