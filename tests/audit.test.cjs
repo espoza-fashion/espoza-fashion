@@ -116,7 +116,7 @@ test('the catalog opens on categories and shows product results only when reques
  const c=context(shop,['visibleShopCategories','renderProducts'],{
   currentCategory:'all',lang:'en',
   products:[{category:'sets'}],matchesShopCategory:(product,slug)=>product.category===slug,
-  getShopCategories:()=>new Map([['sets','Sets']]),renderCustomerCategories(){},renderShopFilters(){},
+  getShopCategories:()=>new Map([['sets','Sets']]),updateCatalogueMetadata(){},renderCustomerCategories(){},renderShopFilters(){},
   getShopCategoryImage:()=> './sets.webp',makeShopCategoryPhoto:src=>({src}),shopPhotoObserver:null,
   shopCatalogueText:{en:{title:'Shop by category',back:'All categories',search:'Search results',searchLabel:'Search products'}},
   filteredProducts:()=>[],t:()=>({piece:'items',noProducts:'Nothing found'}),setupScrollReveal(){}

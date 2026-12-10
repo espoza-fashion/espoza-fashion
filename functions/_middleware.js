@@ -1,69 +1,65 @@
-import { catalogueQuery, escapeMarkup, languages, preferredCopy, storeUrl, uuid } from "./catalogue.js";
+import {
+  activeCategories, builtInCollections, categorySlug, collectionCopy,
+  homeCopy, requestLanguage, socialImage, storeUrl, unavailableResponse, uuid,
+} from "./catalogue.js";
 
 const policyTopics = new Set(["all", "delivery", "payment", "exchange", "returns", "cancellation", "privacy", "other"]);
-
-function preference(request) {
-  const query = new URL(request.url).searchParams;
-  const language = query.get("lang");
-  return {
-    language: languages.includes(language) ? language : "ar",
-    productId: query.has("policy") ? null : query.get("product"),
-    policy: policyTopics.has(query.get("policy")) ? query.get("policy") : null,
-  };
-}
-
-function shareImage(env, product) {
-  const image = [...(product.product_images || [])]
-    .sort((a, b) => (a.sort_order ?? 0) - (b.sort_order ?? 0))[0]?.image_url;
-  if (!image) return null;
-  try {
-    const url = /^https:\/\//i.test(image)
-      ? new URL(image)
-      : new URL("/storage/v1/object/public/product-images/" + image.replace(/^product-images\//, ""), env.ESPOZA_CATALOGUE_URL);
-    return url.protocol === "https:" ? url.href : null;
-  } catch {
-    return null;
-  }
-}
 
 export async function onRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
-  const response = await context.next();
-  if (request.method !== "GET" || !["/", "/index.html"].includes(url.pathname)
-      || !response.ok || !response.headers.get("Content-Type")?.includes("text/html")) return response;
+  if (!["GET", "HEAD"].includes(request.method) || !["/", "/index.html"].includes(url.pathname)) {
+    return context.next();
+  }
 
-  const { language, productId, policy } = preference(request);
-  const product = productId && uuid.test(productId)
-    ? await catalogueQuery(env, "products", {
-      select: "id,name,name_en,name_he,description,description_en,description_he,editorial,price,stock,product_images(image_url,sort_order)",
-      id: "eq." + productId, active: "eq.true", limit: "1",
-    }).then(rows => rows[0]).catch(() => null)
-    : null;
-  const localizedUrl = locale => {
-    const page = storeUrl(url, locale, product?.id);
-    if (policy) page.searchParams.set("policy", policy);
-    return page.href;
-  };
-  const canonical = localizedUrl(language);
-  const name = product && preferredCopy(product, "name", language);
-  const title = product?.editorial?.searchTitle?.[language] || (name ? name + " · Espoza" : "Espoza");
-  const description = product?.editorial?.searchDescription?.[language] || (product && preferredCopy(product, "description", language)) || {
-    ar: "فساتين وأطقم نسائية من Espoza",
-    en: "Shop women's dresses and coordinated sets at Espoza.",
-    he: "שמלות וסטים לנשים מבית Espoza",
-  }[language];
-  const image = (product && shareImage(env, product)) || new URL("/icons/espoza-app-512.png", url).href;
-  const links = [...languages, "x-default"].map(locale =>
-    `<link rel="alternate" hreflang="${locale}" href="${escapeMarkup(localizedUrl(locale === "x-default" ? "ar" : locale))}">`
-  ).join("");
+  const language = requestLanguage(url);
+  const legacyProduct = url.searchParams.get("product");
+  if (url.searchParams.has("product") && !url.searchParams.has("policy")) {
+    if (!uuid.test(legacyProduct)) return new Response("Product not found.", { status: 404 });
+    url.pathname = "/product/" + legacyProduct.toLowerCase();
+    url.searchParams.delete("product");
+    url.searchParams.delete("collection");
+    url.searchParams.set("lang", language);
+    return Response.redirect(url.href, 301);
+  }
+
+  const policy = policyTopics.has(url.searchParams.get("policy")) ? url.searchParams.get("policy") : null;
+  let collection = policy ? null : categorySlug(url.searchParams.get("collection"));
+  if (collection === "all") collection = "categories";
+
+  let copy = homeCopy[language];
+  if (collection) {
+    if (!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(collection)) return new Response("Collection not found.", { status: 404 });
+    try {
+      const category = Object.hasOwn(builtInCollections, collection)
+        ? null : (await activeCategories(env)).find(row => categorySlug(row.slug) === collection);
+      if (!category && !Object.hasOwn(builtInCollections, collection)) return new Response("Collection not found.", { status: 404 });
+      copy = collectionCopy(collection, language, category) || copy;
+    } catch {
+      return unavailableResponse();
+    }
+  }
+
+  const response = await context.next();
+  if (!response.ok || !response.headers.get("Content-Type")?.includes("text/html")) return response;
+
+  const page = { collection, policy };
+  const canonical = storeUrl(language, page).href;
   const rewriter = new HTMLRewriter()
     .on("html", { element(el) { el.setAttribute("lang", language); el.setAttribute("dir", language === "en" ? "ltr" : "rtl"); } })
-    .on("title", { element(el) { el.setInnerContent(title); } })
-    .on("#storeMetaDescription, #storeOgDescription", { element(el) { el.setAttribute("content", description); } })
-    .on("#storeOgTitle", { element(el) { el.setAttribute("content", title); } })
-    .on("#storeOgImage", { element(el) { el.setAttribute("content", image); } })
+    .on("title", { element(el) { el.setInnerContent(copy.title); } })
+    .on("#storeMetaDescription, #storeOgDescription, #storeTwitterDescription", { element(el) { el.setAttribute("content", copy.description); } })
+    .on("#storeOgTitle, #storeTwitterTitle", { element(el) { el.setAttribute("content", copy.title); } })
+    .on("#storeOgImage, #storeTwitterImage", { element(el) { el.setAttribute("content", socialImage); } })
     .on("#storeOgUrl", { element(el) { el.setAttribute("content", canonical); } })
-    .on("#storeCanonical", { element(el) { el.setAttribute("href", canonical); el.after(links, { html: true }); } });
+    .on("#storeCanonical", { element(el) { el.setAttribute("href", canonical); } })
+    .on("link[data-store-alternate]", { element(el) {
+      const locale = el.getAttribute("hreflang");
+      el.setAttribute("href", storeUrl(locale === "x-default" ? "ar" : locale, page).href);
+    } });
+  if (collection && copy.name) {
+    rewriter.on("body", { element(el) { el.setAttribute("data-store-view", "collection"); } });
+    rewriter.on("#collectionTitle", { element(el) { el.setInnerContent(copy.name); } });
+  }
   return rewriter.transform(response);
 }

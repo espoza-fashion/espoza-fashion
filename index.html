@@ -5,16 +5,25 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <meta name="theme-color" content="#641f34">
-<title>Espoza</title>
-<meta name="description" id="storeMetaDescription" content="Espoza - فساتين وأطقم نسائية أنيقة">
+<title>Espoza Fashion | فساتين سهرة وأطقم نسائية</title>
+<meta name="description" id="storeMetaDescription" content="تسوّقي فساتين السهرة والمناسبات والأطقم النسائية من Espoza Fashion. تصفّحي التصاميم والمقاسات المتوفرة واختاري إطلالتكِ القادمة.">
 <meta property="og:type" content="website">
-<meta property="og:title" id="storeOgTitle" content="Espoza">
-<meta property="og:description" id="storeOgDescription" content="فساتين وأطقم نسائية من إسبوزا">
-<meta property="og:image" id="storeOgImage" content="https://espoza-fashion.github.io/espoza-fashion/icons/espoza-app-512.png">
-<meta property="og:url" id="storeOgUrl" content="https://espoza-fashion.github.io/espoza-fashion/">
-<link rel="canonical" id="storeCanonical" href="https://espoza-fashion.github.io/espoza-fashion/">
-<script type="application/ld+json" id="storeProductSchema"></script>
-<meta name="twitter:card" content="summary">
+<meta property="og:site_name" content="Espoza Fashion">
+<meta property="og:title" id="storeOgTitle" content="Espoza Fashion | فساتين سهرة وأطقم نسائية">
+<meta property="og:description" id="storeOgDescription" content="تسوّقي فساتين السهرة والمناسبات والأطقم النسائية من Espoza Fashion. تصفّحي التصاميم والمقاسات المتوفرة واختاري إطلالتكِ القادمة.">
+<meta property="og:image" id="storeOgImage" content="https://espoza-fashion.pages.dev/images/share/espoza-home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" id="storeOgUrl" content="https://espoza-fashion.pages.dev/?lang=ar">
+<link rel="canonical" id="storeCanonical" href="https://espoza-fashion.pages.dev/?lang=ar">
+<link rel="alternate" data-store-alternate hreflang="ar" href="https://espoza-fashion.pages.dev/?lang=ar">
+<link rel="alternate" data-store-alternate hreflang="en" href="https://espoza-fashion.pages.dev/?lang=en">
+<link rel="alternate" data-store-alternate hreflang="he" href="https://espoza-fashion.pages.dev/?lang=he">
+<link rel="alternate" data-store-alternate hreflang="x-default" href="https://espoza-fashion.pages.dev/?lang=ar">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" id="storeTwitterTitle" content="Espoza Fashion | فساتين سهرة وأطقم نسائية">
+<meta name="twitter:description" id="storeTwitterDescription" content="تسوّقي فساتين السهرة والمناسبات والأطقم النسائية من Espoza Fashion. تصفّحي التصاميم والمقاسات المتوفرة واختاري إطلالتكِ القادمة.">
+<meta name="twitter:image" id="storeTwitterImage" content="https://espoza-fashion.pages.dev/images/share/espoza-home.jpg">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="./icons/espoza-luxe-emblem.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/espoza-app-180.png">
@@ -3623,7 +3632,7 @@ body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNa
 @media(prefers-reduced-motion:reduce){.home-motion-panel:before,.home-motion-panel:after,.home-motion-title{animation:none!important}}
 </style>
 <link rel="stylesheet" href="./storefront.css?v=18">
-<script src="./store-config.js?v=2"></script>
+<script src="./store-config.js?v=3"></script>
 <script src="./tracking-shared.js?v=3"></script>
 <script src="./slider-destination.js?v=1"></script>
 <script src="./catalog-previews.js?v=1"></script>
@@ -7644,8 +7653,6 @@ $("receiptBrandName").textContent=name;
 $("footerBrand").textContent=name;
 
 
-document.title=
-name;
 
 
 for(
@@ -8661,8 +8668,8 @@ function updateWhatsAppLinks(){
 }
 
 function productPublicUrl(product){
- const url=new URL(location.pathname,location.origin);
- if(product?.dbId)url.searchParams.set("product",product.dbId);
+ const path=product?.dbId?"/product/"+encodeURIComponent(product.dbId):"/";
+ const url=new URL(path,"https://espoza-fashion.pages.dev");
  url.searchParams.set("lang",lang);
  return url;
 }
@@ -8673,13 +8680,13 @@ async function shareCurrentProduct(){
  try{
   if(navigator.share)await navigator.share({title:productDisplayName(currentProduct),url});
   else{await navigator.clipboard.writeText(url);toast(browseText().copied);}
- }catch(error){if(error.name!=="AbortError"){history.replaceState(history.state,"",url);toast(browseText().copyError);}}
+ }catch(error){if(error.name!=="AbortError"){toast(url);}}
 }
 
 let linkedProductOpened=false;
 function openLinkedProduct(){
  if(linkedProductOpened||location.hash==="#account"||new URLSearchParams(location.search).has("policy"))return;
- const id=new URLSearchParams(location.search).get("product");
+ const id=new URLSearchParams(location.hash.slice(1)).get("product")||new URLSearchParams(location.search).get("product");
  if(!id)return;
  const product=products.find(candidate=>candidate.dbId===id);
  if(!product)return;
@@ -9022,8 +9029,41 @@ const el=$("publicWishesSection"); if(el)el.scrollIntoView({behavior:"smooth",bl
 loadCustomerReviews();
 }
 
+function updateCatalogueMetadata(categories){
+ const params=new URLSearchParams(location.search);
+ if(params.has("policy"))return;
+ const collection=params.get("collection");
+ const locale=lang;
+ const copy={
+  ar:{home:"فساتين سهرة وأطقم نسائية",description:"تسوّقي فساتين السهرة والمناسبات والأطقم النسائية من Espoza Fashion. تصفّحي التصاميم والمقاسات المتوفرة واختاري إطلالتكِ القادمة.",categories:"أقسام المتجر",all:"جميع المنتجات",latest:"وصل حديثًا",category:name=>"تصفّحي "+name+" في Espoza Fashion واطّلعي على التصاميم والأسعار والمقاسات المتوفرة."},
+  en:{home:"Evening Dresses & Women’s Sets",description:"Shop evening dresses, occasionwear and women’s matching sets at Espoza Fashion. Explore the collection and find your next look.",categories:"Shop categories",all:"All products",latest:"New arrivals",category:name=>"Explore "+name+" at Espoza Fashion. Browse the collection, prices and available sizes."},
+  he:{home:"שמלות ערב וסטים לנשים",description:"גלי שמלות ערב, פריטים לאירועים וסטים לנשים ב-Espoza Fashion. עייני בקולקציה ובמידות הזמינות ובחרי את הלוק הבא שלך.",categories:"קטגוריות החנות",all:"כל המוצרים",latest:"חדש בחנות",category:name=>"גלי את "+name+" ב-Espoza Fashion ועייני בדגמים, במחירים ובמידות הזמינות."}
+ }[locale];
+ const slug=collection==="all"?"categories":normalizeShopCategory(collection);
+ const name=({"categories":copy.categories,"all-products":copy.all,"latest":copy.latest})[slug]||categories.get(slug);
+ if(collection&&!name)return;
+ const title=name?name+" | Espoza Fashion":"Espoza Fashion | "+copy.home;
+ const description=name?copy.category(name):copy.description;
+ function pageUrl(language){
+  const url=new URL("https://espoza-fashion.pages.dev/");
+  if(slug)url.searchParams.set("collection",slug);
+  url.searchParams.set("lang",language);
+  return url.href;
+ }
+ const canonical=pageUrl(locale);
+ document.title=title;
+ for(const id of ["storeOgTitle","storeTwitterTitle"])$(id).content=title;
+ for(const id of ["storeMetaDescription","storeOgDescription","storeTwitterDescription"])$(id).content=description;
+ $("storeCanonical").href=canonical;
+ $("storeOgUrl").content=canonical;
+ document.querySelectorAll("[data-store-alternate]").forEach(link=>{
+  link.href=pageUrl(link.hreflang==="x-default"?"ar":link.hreflang);
+ });
+}
+
 function renderProducts(){
 const categories=getShopCategories();
+updateCatalogueMetadata(categories);
 renderCustomerCategories(visibleShopCategories(categories));
 
 const search=$("searchInput");
@@ -9592,27 +9632,6 @@ function metadataImageUrl(value){
  }catch(_){return "";}
 }
 
-function updateProductMetadata(product){
- const title=product?.editorial?.searchTitle?.[lang]||(product?productDisplayName(product)+" · Espoza":"Espoza");
- const detailKey=lang==="en"?"description_en":lang==="he"?"description_he":"description";
- const description=product?.editorial?.searchDescription?.[lang]||product?.[detailKey]||"Espoza";
- const path=product?productPublicUrl(product).href:location.origin+location.pathname;
- document.title=title;
- $("storeMetaDescription").content=description;
- $("storeOgTitle").content=title;
- $("storeOgDescription").content=description;
- $("storeOgUrl").content=path;
- $("storeOgImage").content=metadataImageUrl(product?.images?.[0]?.url||"icons/espoza-app-512.png");
- $("storeCanonical").href=path;
- if(!product){$("storeProductSchema").textContent="";return;}
- $("storeProductSchema").textContent=JSON.stringify({
-  "@context":"https://schema.org","@type":"Product",name:productDisplayName(product),description,
-  image:product.images.map(photo=>metadataImageUrl(photo.url)).filter(Boolean),url:path,
-  offers:{"@type":"Offer",priceCurrency:"ILS",price:product.price,
-   availability:product.available?"https://schema.org/InStock":"https://schema.org/OutOfStock",url:path}
- });
-}
-
 function refreshProductModal(){
 
 if(
@@ -9625,7 +9644,6 @@ if(currentProduct.variants?.length&&getProductSizeStock(currentProduct,currentSi
 }
 resetZoom();
 renderProductEditorial(currentProduct);
-updateProductMetadata(currentProduct);
 
 renderProductGallery();
 
@@ -11354,7 +11372,6 @@ if(id==="cartModal"&&tabBeforeCart){
 if(id==="productModal"){
  stopProductGalleryVideo();
  currentProduct=null;
- updateProductMetadata(null);
 }
 $(id)
 .classList.remove(

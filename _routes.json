@@ -1,5 +1,5 @@
 {
   "version": 1,
-  "include": ["/", "/index.html", "/sitemap.xml", "/robots.txt"],
+  "include": ["/", "/index.html", "/product/*", "/sitemap.xml", "/robots.txt"],
   "exclude": []
 }
