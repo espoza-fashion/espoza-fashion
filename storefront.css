@@ -26,7 +26,7 @@ body.espoza-editorial { background: var(--editorial-paper) !important; color: va
 .espoza-editorial header .brand-main { color: var(--wine) !important; font: 600 clamp(24px, 3.25vw, 47px)/.9 "Playfair Display", Georgia, serif !important; letter-spacing: .1em !important; }
 .espoza-editorial header .brand-sub { margin-top: 8px; color: #805a28 !important; letter-spacing: .32em !important; font-size: 9px !important; }
 .espoza-editorial header .nav-side:not(.end) { grid-column: 3; grid-row: 1; align-self: center; justify-self: start; z-index: 1; }
-.espoza-editorial header .nav-side.end { grid-column: 3; grid-row: 1; justify-self: end; align-self: center; padding-inline-start: 55px; gap: 5px !important; }
+.espoza-editorial header .nav-side.end { grid-column: 3; grid-row: 1; justify-self: end; align-self: center; padding-inline-start: 96px; gap: 5px !important; }
 .espoza-editorial header .icon-btn { min-height: 44px; min-width: 44px; padding: 8px !important; background: none !important; color: var(--wine) !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
 .espoza-editorial header .icon-btn:hover { transform: none !important; background: var(--editorial-sand) !important; }
 .espoza-editorial header .wish-btn-label, .espoza-editorial header .cart-btn-label, .espoza-editorial header #whatsappHeader { display: none !important; }
@@ -208,7 +208,7 @@ html:lang(en) .espoza-editorial .store-hero-gallery .hero-copy { direction: ltr 
 .espoza-editorial .modal .close-btn { left: auto !important; inset-inline-end: 10px; min-height: 44px; min-width: 44px; color: var(--wine); background: var(--editorial-sand); }
 .espoza-editorial .mobile-store-nav { box-shadow: none !important; border-color: var(--editorial-rule); }
 
-@media (max-width: 950px) {
+@media (max-width: 1100px) {
   .espoza-editorial .store-head-links { display: none; }
   .espoza-editorial header .nav-side:not(.end) { grid-column: 1; padding-inline-start: 0; }
   .espoza-editorial header .nav-side.end { padding-inline-start: 0; }
@@ -610,3 +610,19 @@ body[data-policy-view] { padding-bottom: 0; }
     flex-basis: calc((100% - var(--home-card-gap)) / 2);
   }
 }
+
+
+@media (max-width: 360px) {
+  .espoza-editorial header .nav { padding-inline: 6px !important; }
+  .espoza-editorial header .nav-side { gap: 0 !important; }
+}
+.commerce-policy { font-size: .875rem; line-height: 1.55; }
+.commerce-policy a, #footerAboutLink { color: inherit; font-weight: 700; text-decoration: underline; }
+.commerce-policy p { margin: .45em 0; }
+#detailDeliveryInfo, #cartDeliveryInfo { margin-block: 10px; }
+#storyContactDetails { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 6px 16px; text-align: start; margin-inline: auto; width: fit-content; }
+#storyContactDetails dt { font-weight: 700; }
+#storyContactDetails dd { margin: 0; }
+#customerPhoneOtp { margin-block: 12px; }
+#customerPhoneOtp summary { cursor: pointer; }
+#customerPhoneOtp form { margin-top: 8px; }
