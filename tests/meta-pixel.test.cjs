@@ -6,14 +6,14 @@ const vm = require("node:vm");
 const source = readFileSync("meta-pixel.js", "utf8");
 const pixelId = "28849520931392261";
 
-function run({ legacy, choice, hostname = "espoza-fashion.pages.dev", search = "", dataset = {}, session = new Map() } = {}) {
+function run({ legacy, choice, hostname = "espoza-fashion.pages.dev", search = "", dataset = {}, session = new Map(), googleConfig = {} } = {}) {
   const consent = new Map([["espoza_analytics_consent", legacy], ["espoza_meta_pixel_consent", choice]]);
   const scripts = [];
   const listeners = {};
   const window = { addEventListener(name, handler) { listeners[name] = handler; } };
   const storage = store => ({ getItem: key => store.get(key), setItem: (key, value) => store.set(key, value) });
   vm.runInNewContext(source, {
-    window, EspozaStoreConfig: {metaPixelId: pixelId}, localStorage: storage(consent), sessionStorage: storage(session), URLSearchParams,
+    window, EspozaStoreConfig: {metaPixelId: pixelId, ...googleConfig}, localStorage: storage(consent), sessionStorage: storage(session), URLSearchParams,
     location: { hostname, search, hash: "" },
     document: { currentScript: { dataset }, createElement: () => ({}), head: { append: script => scripts.push(script.src) } },
   });
@@ -65,4 +65,21 @@ test("public product page tracks ViewContent and Purchase is deduplicated withou
   const reload = run({ choice: "yes", session });
   reload.pixel.purchase("order-1", 100, items);
   assert.equal(reload.window.fbq.queue.some(row => row[2] === "Purchase"), false);
+});
+
+test("loads GTM after consent and pushes ecommerce data without starting a second Google script", () => {
+  const { pixel, consent, scripts, window } = run({
+    googleConfig: { googleTagManagerId: "GTM-CONTAINER", ga4MeasurementId: "G-DIRECT" },
+  });
+  assert.equal(scripts.length, 0);
+  consent.set("espoza_meta_pixel_consent", "yes");
+  pixel.checkout([{ dbId: "dress", qty: 1, price: 250 }], 250);
+  assert(scripts.includes("https://www.googletagmanager.com/gtm.js?id=GTM-CONTAINER"));
+  assert.equal(scripts.some(url => url.includes("/gtag/js")), false);
+  const event = window.dataLayer.find(row => row.event === "begin_checkout");
+  assert.equal(event.ecommerce.value, 250);
+  assert.equal(event.ecommerce.items[0].item_id, "dress");
+  consent.set("espoza_meta_pixel_consent", "no");
+  pixel.productEvent("AddToCart", "dress", 250);
+  assert.equal(window.dataLayer.some(row => row.event === "add_to_cart"), false);
 });

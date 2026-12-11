@@ -3,9 +3,10 @@
 
   const config = globalThis.EspozaStoreConfig || {};
   const pixelId = /^\d+$/.test(config.metaPixelId || "") ? config.metaPixelId : "";
+  const gtmId = /^GTM-[A-Z0-9]+$/.test(config.googleTagManagerId || "") ? config.googleTagManagerId : "";
   const ga4Id = /^G-[A-Z0-9]+$/.test(config.ga4MeasurementId || "") ? config.ga4MeasurementId : "";
   const ga4Events = { ViewContent: "view_item", AddToCart: "add_to_cart", InitiateCheckout: "begin_checkout", Purchase: "purchase" };
-  let ga4Initialized = false;
+  let googleInitialized = false;
   const consentKey = "espoza_meta_pixel_consent";
   const purchases = new Set();
   const tag = document.currentScript;
@@ -45,23 +46,28 @@
     initialized = true;
   }
 
-  function configureGa4(allow) {
-    if (!ga4Id) return;
+  function configureGoogle(allow) {
+    if (!gtmId && !ga4Id) return;
     const status = allow ? "granted" : "denied";
-    if (!ga4Initialized && allow) {
+    if (!googleInitialized && allow) {
       window.dataLayer ||= [];
       window.gtag ||= function () { window.dataLayer.push(arguments); };
       window.gtag("consent", "default", {
         analytics_storage: status, ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied",
       });
-      window.gtag("js", new Date());
-      window.gtag("config", ga4Id, { send_page_view: false });
       const script = document.createElement("script");
       script.async = true;
-      script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(ga4Id);
+      if (gtmId) {
+        window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+        script.src = "https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(gtmId);
+      } else {
+        window.gtag("js", new Date());
+        window.gtag("config", ga4Id, { send_page_view: false });
+        script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(ga4Id);
+      }
       document.head.append(script);
-      ga4Initialized = true;
-    } else if (ga4Initialized) {
+      googleInitialized = true;
+    } else if (googleInitialized) {
       window.gtag("consent", "update", { analytics_storage: status });
     }
   }
@@ -75,17 +81,17 @@
     try {
       if (!allowed) {
         if (granted && initialized) window.fbq("consent", "revoke");
-        if (granted) configureGa4(false);
+        if (granted) configureGoogle(false);
         granted = false;
         return false;
       }
       if (pixelId && !initialized) initialize();
       else if (pixelId && !granted) window.fbq("consent", "grant");
-      if (!granted) configureGa4(true);
+      if (!granted) configureGoogle(true);
       granted = true;
       if (!pageViewSent) {
         if (pixelId) window.fbq("trackSingle", pixelId, "PageView");
-        if (ga4Initialized) window.gtag("event", "page_view", { send_to: ga4Id });
+        if (googleInitialized && !gtmId) window.gtag("event", "page_view", { send_to: ga4Id });
         pageViewSent = true;
       }
       return true;
@@ -101,14 +107,20 @@
         if (options) window.fbq("trackSingle", pixelId, name, data, options);
         else window.fbq("trackSingle", pixelId, name, data);
       }
-      if (ga4Initialized && ga4Events[name]) {
-        window.gtag("event", ga4Events[name], {
-          send_to: ga4Id, currency: data.currency, value: data.value,
+      if (googleInitialized && ga4Events[name]) {
+        const ecommerce = {
+          currency: data.currency, value: data.value,
           items: data.contents.map(item => ({ item_id: item.id, quantity: item.quantity, price: item.item_price })),
           ...(name === "Purchase" ? { transaction_id: options.eventID } : {}),
-        });
+        };
+        if (gtmId) {
+          window.dataLayer.push({ ecommerce: null });
+          window.dataLayer.push({ event: ga4Events[name], ecommerce });
+        } else {
+          window.gtag("event", ga4Events[name], { ...ecommerce, send_to: ga4Id });
+        }
       }
-      return !!pixelId || ga4Initialized;
+      return !!pixelId || googleInitialized;
     } catch {
       return false;
     }
