@@ -626,3 +626,11 @@ body[data-policy-view] { padding-bottom: 0; }
 #customerPhoneOtp { margin-block: 12px; }
 #customerPhoneOtp summary { cursor: pointer; }
 #customerPhoneOtp form { margin-top: 8px; }
+
+/* Storefront header actions */
+.espoza-editorial header .nav {
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important;
+  min-height: 60px !important;
+}
+.espoza-editorial header .nav-side:not(.end) { grid-column: 1; justify-self: start; }
+.espoza-editorial header .nav-side.end { grid-column: 2; justify-self: end; padding-inline-start: 0; }

@@ -1,6 +1,6 @@
 // GitHub Pages renders a new release script on each publication.
 // Cloudflare Pages serves the Jekyll template as-is, so use this shell release when it cannot run.
-const SHELL_RELEASE = "202612112";
+const SHELL_RELEASE = "202612113";
 try {
   importScripts("./app-release.js");
 } catch (error) {
@@ -10,7 +10,7 @@ try {
 
 const CACHE_PREFIX = "espoza-shell-";
 const RELEASE = String(self.espozaRelease || SHELL_RELEASE);
-const CACHE_NAME = CACHE_PREFIX + "v37-" + RELEASE;
+const CACHE_NAME = CACHE_PREFIX + "v38-" + RELEASE;
 const releaseParameter = "espoza-release";
 const scope = new URL(self.registration.scope);
 const home = scope.href;
@@ -25,8 +25,8 @@ function previousShellCaches() {
 
 self.addEventListener("install", event => {
   const shellFiles = [
-    "./", "./espoza-app.js", "./storefront.css?v=18", "./customer-sidebar.js?v=16", "./customer-sidebar.css?v=9",
-    "./storefront-reels.css?v=2", "./storefront-reels.js?v=3", "./storefront-motion.js?v=10", "./store-config.js?v=3", "./meta-pixel.js?v=1", "./tracking-shared.js?v=4", "./slider-destination.js?v=1", "./catalog-previews.js?v=1",
+    "./", "./espoza-app.js", "./storefront.css?v=19", "./customer-sidebar.js?v=16", "./customer-sidebar.css?v=9",
+    "./storefront-reels.css?v=3", "./storefront-reels.js?v=4", "./storefront-motion.js?v=10", "./store-config.js?v=3", "./meta-pixel.js?v=1", "./tracking-shared.js?v=4", "./slider-destination.js?v=1", "./catalog-previews.js?v=1",
     "./manifest.webmanifest", "./clothing-runway.css?v=3", "./clothing-runway.js?v=4", "./christmas-theme.css?v=1", "./seasons.js?v=4", "./seasons.css?v=1", "./storefront-luxe.css?v=2", "./luxury-motion.css?v=2", "./luxury-search.js?v=1", "./images/catalog-previews/d5b1682e-b1af-43bd-a07c-4b10ec765d54.webp", "./images/catalog-previews/52b190e5-e6e2-43c4-bc0b-29bd4fff703d.webp", "./images/season-christmas-opening.webp", "./images/season-fitr-opening.webp", "./images/eid-adha-banner.webp", "./elara.css?v=3", "./elara.js?v=3", "./icons/espoza-luxe-emblem.svg", "./icons/espoza-app-192.png"
   ];
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(

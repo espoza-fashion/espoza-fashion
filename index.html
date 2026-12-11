@@ -3434,7 +3434,7 @@ footer{
 }
 </style>
 <link rel="stylesheet" href="./customer-sidebar.css?v=9">
-<link rel="stylesheet" href="./storefront-reels.css?v=2">
+<link rel="stylesheet" href="./storefront-reels.css?v=3">
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <style id="espoza-customer-reviews">
 .customer-reviews-section{padding-top:8px!important;padding-bottom:42px!important}
@@ -3644,7 +3644,7 @@ body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNa
 @media(max-width:760px){.home-demo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.home-demo-image{height:205px}.home-new-tiles{grid-template-columns:1fr 1fr}.home-new-tile:first-child{grid-column:1/-1;height:220px}.home-new-tile{height:165px}.home-editorial{padding:25px 13px 8px}.home-editorial-head{align-items:start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.home-motion-panel:before,.home-motion-panel:after,.home-motion-title{animation:none!important}}
 </style>
-<link rel="stylesheet" href="./storefront.css?v=18">
+<link rel="stylesheet" href="./storefront.css?v=19">
 <script src="./store-config.js?v=3"></script>
 <script src="/meta-pixel.js?v=1"></script>
 <script src="./tracking-shared.js?v=4"></script>
@@ -3705,7 +3705,7 @@ body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNa
 <p id="storeAnnouncement">الدفع عند الاستلام</p>
 <div class="nav">
 
-<nav class="store-head-links" id="storeHeadLinks" aria-label="التنقل الرئيسي">
+<nav class="store-head-links" id="storeHeadLinks" hidden aria-label="التنقل الرئيسي">
  <a id="storeNavShop" href="?collection=categories">التشكيلة</a>
  <a id="storeNavNew" href="?collection=latest">وصل حديثًا</a>
  <a id="storeNavReels" href="#storeReels" hidden>الريلز</a>
@@ -3721,6 +3721,7 @@ body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNa
 
 <a
 class="brand"
+hidden
 href="./"
 aria-label="إسبوزا">
 
@@ -3732,11 +3733,11 @@ class="brand-main"id="brandMain">
 </a>
 
 <div class="nav-side end">
-<button class="icon-btn" id="storeAccountBtn" type="button" aria-label="حسابي"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg></button>
 
 <button
 class="icon-btn wish-header-btn"
 id="wishlistBtn"
+hidden
 type="button"
 onclick="scrollToWishlist()"
 aria-label="المفضلة">
@@ -4386,24 +4387,27 @@ onclick="changeQty(1)">
  <div class="reel-head"><h2 id="reelViewerTitle">الريلز</h2><button id="reelClose" type="button" aria-label="إغلاق" autofocus>×</button></div>
  <div class="reel-layout">
   <div id="reelStage">
-   <video id="reelViewerVideo" playsinline muted loop preload="metadata"></video>
-   <div class="reel-stage-caption"><h3 id="reelTitle"></h3><span id="reelCount" dir="ltr"></span></div>
-   <div class="reel-stage-actions">
-    <button id="reelPlay" type="button"></button>
-    <button id="reelSound" type="button"></button>
-    <button id="reelShare" type="button"></button>
-   </div>
+   <video id="reelViewerVideo" playsinline loop preload="metadata"></video>
+   <button id="reelPlaybackSurface" type="button" aria-label="تشغيل"></button>
+   <div class="reel-stage-caption"><h3 id="reelTitle"></h3></div>
+   <button id="reelSound" type="button" aria-label="كتم الصوت">
+    <svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true">
+     <path d="M3 9v6h4l5 4V5L7 9H3Z"/>
+     <path id="reelSoundOn" d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>
+     <path id="reelSoundOff" d="m16 10 5 5m0-5-5 5" hidden/>
+    </svg>
+   </button>
   </div>
   <div class="reel-details">
    <div class="reel-navigation">
-    <button id="reelPrev" type="button" aria-label="الفيديو السابق">↑</button>
-    <button id="reelNext" type="button" aria-label="الفيديو التالي">↓</button><button id="reelLike" type="button" aria-label="إعجاب" aria-pressed="false">♡</button>
+    <button id="reelLike" type="button" aria-label="إعجاب" aria-pressed="false">♡</button>
+    <button id="reelCommentsToggle" type="button" aria-expanded="false" aria-controls="reelInteractions">التعليقات</button>
    </div>
-   <button id="reelCommentsToggle" type="button" aria-expanded="false" aria-controls="reelInteractions"></button>
-   <div id="reelInteractions">
+   <p id="reelPlaybackStatus" role="status"></p>
+   <p id="reelStatus" role="status"></p>
+   <div id="reelInteractions" hidden>
    <h3 id="reelCommentTitle">التعليقات</h3>
    <ul id="reelCommentList"></ul>
-   <p id="reelStatus" role="status"></p>
    <button id="reelLogin" type="button" hidden>سجّلي الدخول للتفاعل</button>
    <form id="reelCommentForm" hidden>
     <textarea id="reelCommentInput" maxlength="500" rows="1" dir="auto" required></textarea>
@@ -11313,7 +11317,6 @@ function renderEditorialLanguage(){
  const languageTitle=lang==="en"?"Choose language":lang==="he"?"בחירת שפה":"اختيار اللغة";
  $("langBtn").setAttribute("aria-label",languageTitle);
  $("storeSearchBtn").setAttribute("aria-label",commerceText().search);
- $("storeAccountBtn").setAttribute("aria-label",commerceText().account);
  $("storeLanguageTitle").textContent=languageTitle;
  $("storeLanguageClose").setAttribute("aria-label",t().close);
  $("storeLanguageDialog").querySelectorAll("[data-store-language]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.storeLanguage===lang)));
@@ -11641,7 +11644,6 @@ function setStoreLanguage(language){
 function setupEvents(){
  $("customerPhoneOtpForm").addEventListener("submit",requestCustomerOtp);
  $("customerPhoneVerifyForm").addEventListener("submit",verifyCustomerOtp);
- $("storeAccountBtn").addEventListener("click",event=>openCustomerAccount(event.currentTarget));
  $("storeSearchBtn").addEventListener("click",()=>{
   if(currentCategory==="all")goCategory("all-products");
   else smoothToSection("shopCatalogue");
@@ -12184,7 +12186,7 @@ init();
 </script>
 <script src="./espoza-app.js" defer></script>
 <script src="./customer-sidebar.js?v=16" defer></script>
-<script src="./storefront-reels.js?v=3" defer></script>
+<script src="./storefront-reels.js?v=4" defer></script>
 <script src="./storefront-motion.js?v=10" defer></script>
 <script src="./luxury-search.js?v=1" defer></script>
 

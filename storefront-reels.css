@@ -87,21 +87,41 @@ body #feedbackShowcaseTrack{animation:none!important;transform:none!important;wi
   background: linear-gradient(transparent, #120b10e8);
   pointer-events: none;
 }
-.reel-stage-actions {
+#reelViewer #reelPlaybackSurface {
   position: absolute;
-  inset-block-start: 9px;
-  inset-inline-end: 9px;
-  display: flex;
-  gap: 4px;
+  inset: 0;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  touch-action: pan-x pinch-zoom;
 }
-#reelViewer .reel-stage-actions button {
+#reelViewer #reelPlaybackSurface:focus-visible {
+  outline: 2px solid #fff8f0;
+  outline-offset: -4px;
+}
+#reelViewer #reelSound {
+  position: absolute;
+  inset-block-start: 10px;
+  inset-inline-end: 10px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
   color: white;
   background: #1b0e16e8;
   border-color: #ffffff5f;
-  font-size: 12px;
 }
-#reelCommentsToggle { display: none; }
-#reelInteractions { display: grid; gap: 9px; }
+#reelSound svg { width: 22px; height: 22px; }
+#reelSound svg [hidden] { display: none !important; }
+.reel-navigation { justify-content: flex-start; }
+#reelCommentsToggle { flex: 1; }
+#reelInteractions:not([hidden]) { display: grid; gap: 9px; }
+#reelViewer :is(#reelStatus, #reelPlaybackStatus):empty { display: none; }
+#reelPlaybackStatus { margin: 0; color: inherit; font-size: .9rem; }
 @media (max-width:660px) {
   #reelViewer {
     position: fixed;
@@ -137,6 +157,5 @@ body #feedbackShowcaseTrack{animation:none!important;transform:none!important;wi
     color: #431321;
     border-radius: 9px;
   }
-  #reelViewer:not([data-comments-open]) #reelInteractions > :not(#reelStatus) { display: none !important; }
-  #reelViewer:not([data-comments-open]) #reelInteractions:not(:has(#reelStatus:not(:empty))) { display: none; }
+  #reelStatus { color: #f4c8d8; }
 }
