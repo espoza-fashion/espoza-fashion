@@ -83,6 +83,7 @@ ${image ? "" : '<meta property="og:image:width" content="1200"><meta property="o
 <meta name="twitter:description" content="${esc(summary)}">
 <meta name="twitter:image" content="${esc(share)}">
 <link rel="icon" href="/icons/espoza-luxe-emblem.svg" type="image/svg+xml">
+<script defer src="/meta-pixel.js?v=1" data-product-id="${esc(product.id)}" data-price="${esc(price)}"></script>
 <script type="application/ld+json">${JSON.stringify(structure).replace(/</g, "\\u003c")}</script>
 <style>
  body{margin:0;background:#fbf7f2;color:#2c1921;font:16px/1.65 system-ui,sans-serif}
