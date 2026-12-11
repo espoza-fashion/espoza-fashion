@@ -138,9 +138,8 @@
     draft=null;
     form.reset();
     const reel=feed[index];
-    const muted=video.muted||!video.currentSrc;
     video.pause();
-    video.muted=muted;
+    video.muted=true;
     video.poster=metadataImageUrl(reel.poster_url);
     video.src=storeVideoUrl(reel);
     $("reelPrev").disabled=index===0;
@@ -241,6 +240,19 @@
     video.removeAttribute("src");
     video.load();
   });
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)video.pause();});
+  window.addEventListener("pagehide",()=>video.pause());
+  document.addEventListener("play",event=>{
+    if(event.target!==video&&dialog.open)video.pause();
+  },true);
+  video.addEventListener("play",()=>{
+    document.querySelectorAll("video").forEach(other=>{if(other!==video)other.pause();});
+  });
+  if("IntersectionObserver" in window){
+    new IntersectionObserver(([entry])=>{
+      if(!entry.isIntersecting)video.pause();
+    },{threshold:.12}).observe(video);
+  }
   window.addEventListener("espoza:languagechange",()=>{if(dialog.open)renderLanguage();});
   function open(list,id){
     const selected=list.findIndex(reel=>reel.id===id);

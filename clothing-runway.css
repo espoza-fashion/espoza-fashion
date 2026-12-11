@@ -43,3 +43,48 @@
 #espozaClothingRunway .cr-dot[aria-current=true]{width:21px;background:var(--cr-gold)}
 @media(max-width:700px){#espozaClothingRunway{padding-inline:10px;margin-block:30px}#espozaClothingRunway .cr-heading{align-items:center}#espozaClothingRunway .cr-arrow{width:33px;height:33px}#espozaClothingRunway .cr-card{flex-basis:clamp(154px,54vw,205px)}#espozaClothingRunway .cr-runway-image{height:clamp(215px,72vw,285px)}#espozaClothingRunway .cr-rail-card{flex-basis:clamp(132px,43vw,170px)}#espozaClothingRunway .cr-rail-image{height:clamp(165px,54vw,215px)}#espozaClothingRunway .cr-spotlight{grid-template-columns:1fr;gap:12px;padding:12px}#espozaClothingRunway .cr-spotlight-visual{min-height:260px;max-height:360px}}
 @media(prefers-reduced-motion:reduce){#espozaClothingRunway *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+/* Storefront collection arches */
+#espozaClothingRunway { padding-inline: clamp(16px, 4vw, 64px); }
+#espozaClothingRunway .cr-heading h3 {
+  color: var(--luxury-wine);
+  font: 650 clamp(27px, 3.2vw, 46px)/1.25 var(--editorial-display);
+}
+#espozaClothingRunway .cr-controls,
+#espozaClothingRunway .cr-viewport { direction: inherit; }
+[dir="rtl"] #espozaClothingRunway .cr-arrow { transform: scaleX(-1); }
+#espozaClothingRunway .cr-arrow { min-width: 44px; min-height: 44px; }
+#espozaClothingRunway .cr-rail { padding-block-start: 0; }
+#espozaClothingRunway .cr-rail::before,
+#espozaClothingRunway .cr-rail-card::before { content: none; }
+#espozaClothingRunway .cr-track {
+  width: 100%;
+  gap: var(--cr-gap, 16px);
+}
+#espozaClothingRunway .cr-rail-card {
+  flex: 0 0 calc((100% - 3 * var(--cr-gap, 16px)) / 4);
+  padding: 8px 8px 0;
+  border: 1px solid var(--luxury-line);
+  border-radius: 50% 50% 20px 20px / 28% 28% 20px 20px;
+  background: var(--luxury-surface);
+  font: inherit;
+}
+#espozaClothingRunway .cr-rail-image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  padding: 18% 4% 4%;
+  border: 0;
+  border-radius: 50% 50% 12px 12px / 34% 34% 12px 12px;
+  background: var(--luxury-rose);
+}
+#espozaClothingRunway .cr-card-info { display: block; width: 100%; }
+#espozaClothingRunway .cr-card-name { font-size: clamp(14px, 1.25vw, 18px); white-space: normal; }
+#espozaClothingRunway .cr-card.cr-enter .cr-rail-image { animation: cr-arrive .48s var(--cr-delay, 0ms) var(--luxury-ease) both; }
+@keyframes cr-arrive {
+  from { opacity: .35; translate: 0 9px; }
+  to { opacity: 1; translate: none; }
+}
+@media (max-width: 760px) {
+  #espozaClothingRunway { --cr-gap: 12px; }
+  #espozaClothingRunway .cr-rail-card { flex-basis: calc((100% - var(--cr-gap)) / 2); }
+}

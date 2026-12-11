@@ -1336,6 +1336,27 @@ const adminOriginalText=new WeakMap();
 const adminOriginalAttributes=new WeakMap();
 const adminLastText=new WeakMap();
 let adminLanguage=localStorage.getItem("espoza_admin_language")||"ar";
+Object.assign(ADMIN_I18N,{
+ "مصدر المحادثة":["Conversation platform","מקור השיחה"],
+ "غير محدد":["Not specified","לא צוין"],
+ "راجعت هذه النسخة وأزلت الأسماء والصور الشخصية وأرقام الهواتف والعناوين وأرقام الطلبات وأي معرّفات منها قبل الرفع.":[
+  "I removed names, profile photos, phone numbers, addresses, order numbers and other identifiers from this copy before upload.",
+  "הסרתי מהעותק הזה שמות, תמונות פרופיל, מספרי טלפון, כתובות, מספרי הזמנות ומזהים אחרים לפני ההעלאה."
+ ],
+ "شغّلي ترحيل مراجعة خصوصية التقييمات لتفعيل النشر والرفع.":[
+  "Apply the feedback privacy migration to enable publishing and uploads.",
+  "יש להחיל את עדכון פרטיות המשובים כדי לאפשר פרסום והעלאה."
+ ],
+ "راجعي نسخة الصورة وأزيلي البيانات الشخصية قبل الرفع.":[
+  "Review and remove personal information before uploading the image.",
+  "בדקי את התמונה והסירי פרטים אישיים לפני ההעלאה."
+ ],
+ "راجعي الصورة وأزيلي البيانات الشخصية قبل نشرها.":[
+  "Review and remove personal information before publishing the image.",
+  "בדקי את התמונה והסירי פרטים אישיים לפני הפרסום."
+ ]
+});
+
 function translateAdminTree(root){
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  let node;
@@ -1390,6 +1411,7 @@ let orderNotificationPoll=null;
 let orderRealtimeChannel=null;
 let orderRealtimeTimer=null;
 let feedbackRows = [];
+let feedbackPrivacyAvailable = false;
 let customerReviewRows = [];
 let customerCarts = [], cartCustomers = [], cartsLoadError = "", cartsLoadedAt = null;
 let sliderRows = [], deliveryAreas = [], storeSettings = null;
@@ -3650,9 +3672,14 @@ async function deleteCustomerReview(id){
 
 /* ===================== Customer feedback ===================== */
 async function loadFeedback(){
- const {data,error}=await sb.from("feedback").select("id,image_url,title,alt_text,active,sort_order").order("sort_order",{ascending:true});
- if(error)throw error;
- feedbackRows=data||[];
+ const fields="id,image_url,title,alt_text,active,sort_order";
+ let result=await sb.from("feedback").select(fields+",privacy_reviewed,platform").order("sort_order",{ascending:true});
+ feedbackPrivacyAvailable=!result.error;
+ if(result.error?.code==="42703"){
+  result=await sb.from("feedback").select(fields).order("sort_order",{ascending:true});
+ }
+ if(result.error)throw result.error;
+ feedbackRows=result.data||[];
 }
 function renderFeedback(){
  const grid=$("feedbackGrid");grid.replaceChildren();
@@ -3664,7 +3691,7 @@ function renderFeedback(){
   image.addEventListener("error",()=>{image.hidden=true;unavailable.hidden=false;});
   image.src=normalizeImage(row.image_url);
   const body=document.createElement("div");body.className="pcard-body";
-  const title=document.createElement("p");title.textContent=(row.title||"تقييم")+(row.active?" — مفعّل":" — مخفي");
+  const title=document.createElement("p");title.textContent=(row.title||"تقييم")+(row.active&&row.privacy_reviewed?" — منشور":" — مخفي");
   const actions=document.createElement("div");actions.className="table-actions";
   const edit=document.createElement("button");edit.className="btn sm";edit.type="button";edit.textContent="تعديل";
   edit.addEventListener("click",()=>openFeedbackModal(row.id));
@@ -3695,14 +3722,23 @@ function openFeedbackModal(id){
  const row=feedbackRows.find(x=>x.id===id);
  $("modalRoot").innerHTML=`<div class="overlay"><div class="modal"><div class="modal-head"><div class="modal-title">${row?"تعديل تقييم":"إضافة تقييم"}</div><button class="modal-close" onclick="closeModal()">×</button></div><div class="modal-body">
  <div class="field"><label for="ff_image">رابط الصورة</label><input class="text-input" id="ff_image" value="${esc(row?.image_url||"")}"></div>
- <input id="ff_file" type="file" accept="image/jpeg,image/png,image/webp">
+ <label><input type="checkbox" id="ff_privacy" ${row?.privacy_reviewed?"checked":""} ${feedbackPrivacyAvailable?"":"disabled"}>
+  راجعت هذه النسخة وأزلت الأسماء والصور الشخصية وأرقام الهواتف والعناوين وأرقام الطلبات وأي معرّفات منها قبل الرفع.
+ </label>
+ <div class="field"><label for="ff_platform">مصدر المحادثة</label><select id="ff_platform" class="text-input">
+  <option value="">غير محدد</option>
+  ${Object.entries({instagram:"Instagram",messenger:"Messenger",whatsapp:"WhatsApp",tiktok:"TikTok",snapchat:"Snapchat"}).map(([key,label])=>
+   `<option value="${key}" ${row?.platform===key?"selected":""}>${label}</option>`).join("")}
+ </select></div>
+ <input id="ff_file" type="file" accept="image/jpeg,image/png,image/webp" ${feedbackPrivacyAvailable?"":"disabled"}>
+ ${feedbackPrivacyAvailable?"":'<p class="hint">شغّلي ترحيل مراجعة خصوصية التقييمات لتفعيل النشر والرفع.</p>'}
  <img class="feedback-admin-preview" id="ff_preview" alt="معاينة صورة التقييم" hidden>
  <p class="hint" id="ff_preview_status" role="status"></p>
  <div class="field"><label for="ff_title">العنوان</label><input class="text-input" id="ff_title" value="${esc(row?.title||"")}"></div>
  <div class="field"><label for="ff_alt">وصف الصورة</label><input class="text-input" id="ff_alt" value="${esc(row?.alt_text||"")}"></div>
  <div class="field"><label for="ff_sort">الترتيب</label><input class="text-input" type="number" id="ff_sort" value="${Number(row?.sort_order)||0}"></div>
  <label><input type="checkbox" id="ff_active" ${row?.active!==false?"checked":""}> إظهار التقييم</label>
- </div><div class="modal-foot"><button class="btn primary" id="ff_save">حفظ</button></div></div></div>`;
+ </div><div class="modal-foot"><button class="btn primary" id="ff_save" ${feedbackPrivacyAvailable?"":"disabled"}>حفظ</button></div></div></div>`;
  const save=$("ff_save"),fileInput=$("ff_file"),link=$("ff_image"),preview=$("ff_preview"),previewStatus=$("ff_preview_status");
  const showPreview=()=>{
   const url=normalizeImage(link.value);
@@ -3712,11 +3748,13 @@ function openFeedbackModal(id){
   else preview.removeAttribute("src");
  };
  preview.addEventListener("error",()=>{preview.hidden=true;previewStatus.textContent="الصورة غير متاحة.";});
+ link.addEventListener("input",()=>{$("ff_privacy").checked=false;});
  link.addEventListener("change",showPreview);
  showPreview();
  fileInput.addEventListener("change",async()=>{
   const file=fileInput.files[0];if(!file)return;save.disabled=true;
   try{
+   if(!feedbackPrivacyAvailable||!$("ff_privacy").checked)throw new Error("راجعي نسخة الصورة وأزيلي البيانات الشخصية قبل الرفع.");
    await requireAdminSession();
    if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>8*1024*1024)throw new Error("اختاري صورة JPG أو PNG أو WebP بحجم لا يتجاوز 8 MB.");
    const ext={"image/jpeg":"jpg","image/png":"png","image/webp":"webp"}[file.type];
@@ -3732,7 +3770,11 @@ function openFeedbackModal(id){
    await requireAdminSession();
    const image_url=$("ff_image").value.trim();
    if(!image_url)throw new Error("أضيفي صورة للتقييم أولًا.");
-   const payload={image_url,title:$("ff_title").value.trim(),alt_text:$("ff_alt").value.trim(),sort_order:Number($("ff_sort").value)||0,active:$("ff_active").checked};
+   const privacy_reviewed=$("ff_privacy").checked;
+   const active=$("ff_active").checked;
+   if(active&&!privacy_reviewed)throw new Error("راجعي الصورة وأزيلي البيانات الشخصية قبل نشرها.");
+   const payload={image_url,title:$("ff_title").value.trim(),alt_text:$("ff_alt").value.trim(),
+    sort_order:Number($("ff_sort").value)||0,active,privacy_reviewed,platform:$("ff_platform").value||null};
    const result=id?await sb.from("feedback").update(payload).eq("id",id).select("id").single():await sb.from("feedback").insert(payload).select("id").single();
    if(result.error)throw result.error;
    closeModal();await loadFeedback();renderFeedback();toast("تم حفظ التقييم");

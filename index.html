@@ -1,9 +1,21 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<meta charset="UTF-8">
+<script>
+(() => {
+ const supported=["ar","en","he"];
+ let language=new URLSearchParams(location.search).get("lang");
+ if(!supported.includes(language)){
+  try{language=localStorage.getItem("espoza_lang");}catch(_){}
+ }
+ if(!supported.includes(language))language=document.documentElement.lang;
+ document.documentElement.lang=supported.includes(language)?language:"ar";
+ document.documentElement.dir=language==="en"?"ltr":"rtl";
+})();
+</script>
 <meta name="google-site-verification" content="KC0y2HwyO9Ljn2KY5dwLdDwKT72LUJiDfFh6d-5VTiM" />
 <meta name="google-site-verification" content="IeR-sPv8GabJO9sbyf18VHX3b743z2qWeXQaii0IdQk" />
-<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <meta name="theme-color" content="#641f34">
 <title>Espoza Fashion | فساتين سهرة وأطقم نسائية</title>
@@ -3421,7 +3433,7 @@ footer{
   #menuBtn{min-width:34px;padding:7px 9px!important}
 }
 </style>
-<link rel="stylesheet" href="./customer-sidebar.css?v=8">
+<link rel="stylesheet" href="./customer-sidebar.css?v=9">
 <link rel="stylesheet" href="./storefront-reels.css?v=2">
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <style id="espoza-customer-reviews">
@@ -3635,24 +3647,38 @@ body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNa
 <link rel="stylesheet" href="./storefront.css?v=18">
 <script src="./store-config.js?v=3"></script>
 <script src="/meta-pixel.js?v=1"></script>
-<script src="./tracking-shared.js?v=3"></script>
+<script src="./tracking-shared.js?v=4"></script>
 <script src="./slider-destination.js?v=1"></script>
 <script src="./catalog-previews.js?v=1"></script>
-  <link rel="stylesheet" href="./clothing-runway.css?v=2">
+  <link rel="stylesheet" href="./clothing-runway.css?v=3">
   <link rel="stylesheet" href="./christmas-theme.css?v=1">
   <link rel="stylesheet" href="./seasons.css?v=1">
   <script src="./seasons.js?v=4"></script>
   <link rel="stylesheet" href="./storefront-luxe.css?v=2">
   <link rel="stylesheet" href="./elara.css?v=3">
+  <link rel="stylesheet" href="./luxury-motion.css?v=2">
 </head>
 
 <body class="espoza-editorial" id="storeTop">
 <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+ <symbol id="store-icon-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 21v-7h6v7"/></symbol>
+ <symbol id="store-icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2"/></symbol>
+ <symbol id="store-icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+ <symbol id="store-icon-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+ <symbol id="store-icon-truck" viewBox="0 0 24 24"><path d="M2 5h13v12H2zM15 9h4l3 4v4h-7"/><circle cx="8" cy="18" r="2"/><circle cx="19" cy="18" r="2"/></symbol>
+ <symbol id="store-icon-sparkle" viewBox="0 0 24 24"><path d="M12 2c0 6 4 10 10 10-6 0-10 4-10 10 0-6-4-10-10-10 6 0 10-4 10-10Z"/></symbol>
+ <symbol id="store-icon-tag" viewBox="0 0 24 24"><path d="M3 3h8l10 10-8 8L3 11V3Z"/><circle cx="7.5" cy="7.5" r="1"/></symbol>
+ <symbol id="store-icon-coat" viewBox="0 0 24 24"><path d="m9 3-5 3-2 10 4 1 1-5v9h10v-9l1 5 4-1-2-10-5-3-3 3zm3 3v15"/></symbol>
+ <symbol id="store-icon-measure" viewBox="0 0 24 24"><path d="m3 16 13-13 5 5L8 21zM12 7l2 2m-5 1 2 2m-5 1 2 2"/></symbol>
+ <symbol id="store-icon-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-9 12a3 3 0 0 0 6 0"/></symbol>
  <symbol id="store-icon-dress" viewBox="0 0 24 24"><path d="M8 3h2l2 4 2-4h2l-1 6 5 11c-4 2-12 2-16 0L9 9zM9 9h6"/></symbol>
  <symbol id="store-icon-bag" viewBox="0 0 24 24"><path d="M5 8h14l1 13H4zM9 8V6a3 3 0 0 1 6 0v2"/></symbol>
  <symbol id="store-icon-chat" viewBox="0 0 24 24"><path d="M3 4h18v13H10l-5 4v-4H3zM8 11h.01m4 0h.01m4 0h.01"/></symbol>
  <symbol id="store-icon-ghost" viewBox="0 0 24 24"><path d="M12 3a5 5 0 0 0-5 5v4l-3 3 3 1 1 3 2-1 2 3 2-3 2 1 1-3 3-1-3-3V8a5 5 0 0 0-5-5zM10 9h.01m4 0h.01"/></symbol>
  <symbol id="store-icon-heart" viewBox="0 0 24 24"><path d="M20.8 5.8a4.8 4.8 0 0 0-6.8 0l-2 2-2-2a4.8 4.8 0 1 0-6.8 6.8L12 21l8.8-8.4a4.8 4.8 0 0 0 0-6.8Z"/></symbol>
+ <symbol id="store-icon-shield" viewBox="0 0 24 24"><path d="m12 3 7 3v6c0 4-2 7-7 9-5-2-7-5-7-9V6zM9 12l2 2 4-4"/></symbol>
+ <symbol id="store-icon-quality" viewBox="0 0 24 24"><path d="m4 8 4-4h8l4 4-8 12zM4 8h16m-12 0 4 12 4-12"/></symbol>
+ <symbol id="store-icon-parcel" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4v10l-9 4-9-4zm0 0 9 4 9-4m-9 4v10m-4-16 8 4v4"/></symbol>
  <symbol id="store-icon-support" viewBox="0 0 24 24"><path d="M3 13v-2a9 9 0 0 1 18 0v2m0 4v1a3 3 0 0 1-3 3h-5"/><rect x="3" y="11" width="4" height="7" rx="2"/><rect x="17" y="11" width="4" height="7" rx="2"/></symbol>
 </svg>
 <a class="store-skip" id="storeSkip" href="#shopCatalogue">انتقلي إلى التشكيلة</a>
@@ -3675,9 +3701,8 @@ body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNa
 </div>
 
 
-<section id="espozaSeasonBanner" hidden><p id="espozaSeasonGreeting" dir="auto"></p></section>
 <header>
-<p id="storeAnnouncement" hidden></p>
+<p id="storeAnnouncement">الدفع عند الاستلام</p>
 <div class="nav">
 
 <nav class="store-head-links" id="storeHeadLinks" aria-label="التنقل الرئيسي">
@@ -3762,6 +3787,11 @@ rel="noopener">
         <a class="store-action" id="storeHeroShop" href="?collection=all-products">تسوّقي التشكيلة</a>
         <a class="store-quiet-link" id="storeHeroNew" href="?collection=latest">وصل حديثًا</a>
       </div>
+      <ul class="luxury-perks">
+        <li><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h13v12H2zM15 9h4l3 4v4h-7M2 17h3m6 0h6"/><circle cx="8" cy="18" r="2"/><circle cx="19" cy="18" r="2"/></svg><span id="luxuryPerkDelivery">توصيل سريع</span></li>
+        <li><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 16 13-13 5 5L8 21zM12 7l2 2m-5 1 2 2m-5 1 2 2"/></svg><span id="luxuryPerkSizes">مقاسات متنوعة</span></li>
+        <li><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l2 13H3zM9 8V6a3 3 0 0 1 6 0v2m-5 7 2 2 3-4"/></svg><span id="luxuryPerkOrder">اطلبي قطعتك بسهولة</span></li>
+      </ul>
       <div class="store-hero-meta"><span id="productTotal">—</span> <span id="productsLabel">موديل متوفر</span><span id="ordersLabel" hidden>للتواصل والطلبات</span></div>
     </div>
   </section>
@@ -3776,7 +3806,6 @@ rel="noopener">
   </div>
 </section>
 
-<section id="storeReels" class="home-editorial" hidden aria-labelledby="storeReelsTitle"><div class="home-editorial-head"><h2 id="storeReelsTitle"></h2></div><div id="storeReelPosters"></div></section>
 
 <section class="catalog" id="shopCatalogue" aria-labelledby="collectionTitle">
  <a class="store-collection-home" id="storeCollectionHome" href="./">الرئيسية</a>
@@ -3832,7 +3861,7 @@ placeholder="">
  <div class="home-editorial-head"><h2 id="storeRestockedTitle">رجعت المقاسات</h2></div>
  <div class="home-demo-grid" id="homeRestockedGrid"></div>
 </section>
-<section class="home-editorial" id="homeOffers" aria-labelledby="storeOffersTitle" aria-busy="true">
+<section class="home-editorial luxury-offers" id="homeOffers" aria-labelledby="storeOffersTitle" aria-busy="true">
  <div class="home-editorial-head"><div><h2 id="storeOffersTitle">عروض إسبوزا</h2></div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3h8l10 10-8 8L3 11V3Z"/><circle cx="7.5" cy="7.5" r="1"/></svg></div>
  <div class="home-demo-grid" id="homeOffersGrid">
   <div class="home-offer-skeleton" aria-hidden="true"></div>
@@ -3892,12 +3921,45 @@ function productCardDetails(product){
  const name=esc(productDisplayName(product));
  const price=esc(money(product.price));
  const oldPrice=product.oldPrice>product.price?`<del dir="ltr">₪${esc(money(product.oldPrice))}</del>`:"";
+ const colorLabel={ar:"الألوان المتاحة",en:"Available colors",he:"צבעים זמינים"}[lang];
+ const details={ar:"عرض التفاصيل",en:"View details",he:"הצגת פרטים"}[lang];
+ const verifiedColors=new Set((product.variants||[]).filter(item=>Number(item.stock)>0).map(item=>item.color));
+ const colors=(product.available?product.colorsData||[]:[]).filter(color=>
+  /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(color.hex)&&verifiedColors.has(color.name));
  return `
-  <button class="product-card-title" type="button" onclick="openProduct(${esc(JSON.stringify(product.id))})">
-   <span>${name}</span><span class="product-card-arrow" aria-hidden="true"></span>
-  </button>
+  <h3 class="product-card-title" dir="auto">${name}</h3>
   <div class="product-card-prices"><strong dir="ltr">₪${price}</strong>${oldPrice}</div>
-  ${productSizeChips(product)}`;
+  ${colors.length?`<ul class="luxury-card-colors" aria-label="${colorLabel}">${colors.map(color=>{
+   const label=esc((lang==="ar"?color.name:color["name_"+lang])||color.name);
+   return `<li style="--swatch:${color.hex}" aria-label="${label}" title="${label}"></li>`;
+  }).join("")}</ul>`:""}
+  ${productSizeChips(product)}
+  <button class="luxury-card-details" type="button" onclick="openProduct(${esc(JSON.stringify(product.id))})">${details}</button>`;
+}
+
+function roundedProductCard(product,{tag="",newArrival=false}={}){
+ const id=esc(JSON.stringify(product.id));
+ const name=esc(productDisplayName(product));
+ const images=Array.from(new Set((product.images||[]).map(image=>image.url).filter(Boolean)));
+ if(!images.length)images.push(PLACEHOLDER);
+ const saved=isWishlistedProduct(product);
+ const favorite=esc(saved?(t().removeFavorite||t().remove):t().addFavorite);
+ const badge=!product.available?`<span class="unavailable-badge">${esc(t().unavailable)}</span>`
+  :tag||product.oldPrice>product.price?`<span class="offer-badge">${esc(tag||t().offer)}</span>`:"";
+ return `<article class="product-card espoza-luxe-card luxury-product" data-product-id="${esc(product.id)}">
+  <div class="product-img luxury-card-media">
+   <div class="luxury-card-photos">
+    ${images.map(url=>`<button type="button" aria-label="${name}" onclick="openProduct(${id})">
+     <img src="${esc(catalogPreviewUrl(url))}" data-original="${esc(url)}" alt="" loading="lazy" decoding="async" fetchpriority="low" onerror="restoreCatalogOriginal(this)">
+    </button>`).join("")}
+   </div>
+   ${badge}
+   ${productRestockBadge(product)}
+   ${newArrival?`<span class="luxury-new-badge">${{ar:"جديد",en:"NEW",he:"חדש"}[lang]}</span>`:""}
+  </div>
+  <button class="heart-btn${saved?" active":""}" type="button" aria-label="${favorite}" aria-pressed="${saved}" onclick="toggleWishlistByProduct(${id})">${storeIcon("heart")}</button>
+  <div class="product-info">${productCardDetails(product)}</div>
+ </article>`;
 }
 
 let homeOffersLoading=true;
@@ -3905,15 +3967,14 @@ let homeOffersMarkup;
 function renderHomeProductSections(){
  const active=(Array.isArray(products)?products:[]).filter(p=>p&&p.active!==false);
  const list=active.filter(p=>p.images?.[0]?.url&&!String(p.images[0].url).includes("placeholder"));
- const card=(p,tag="")=>`<article class="home-demo-card espoza-luxe-card" data-product-id="${esc(p.id)}">
-  <button class="home-demo-image" type="button" onclick="openProduct(${esc(JSON.stringify(p.id))})">
-   <img loading="lazy" decoding="async" src="${esc(catalogPreviewUrl(p.images?.[0]?.url))}" data-original="${esc(p.images?.[0]?.url||"")}" alt="${esc(productDisplayName(p))}" onerror="restoreCatalogOriginal(this)">
-   ${tag?'<span class="home-demo-tag">'+esc(tag)+'</span>':''}
-   ${productRestockBadge(p)}
-  </button>
-  <div class="home-demo-info">${productCardDetails(p)}
-  </div></article>`;
- const fill=(id,items,tag)=>{$(id).innerHTML=items.map(product=>card(product,tag)).join("");};
+ const card=(product,tag="")=>roundedProductCard(product,{tag});
+ const fill=(id,items,options)=>{
+  const grid=$(id);
+  const markup=items.map(product=>roundedProductCard(product,options)).join("");
+  if(grid.dataset.markup===markup)return;
+  grid.dataset.markup=markup;
+  grid.innerHTML=markup;
+ };
  if(!homeOffersLoading){
   const offers=active.filter(p=>p.oldPrice>p.price);
   $("homeOffers").removeAttribute("aria-busy");
@@ -3927,13 +3988,15 @@ function renderHomeProductSections(){
  const byId=new Map(list.map(product=>[product.dbId,product]));
  const bestSellers=verifiedBestSellerIds.map(id=>byId.get(id)).filter(Boolean);
  $("homeBestSellers").hidden=!bestSellers.length;
- const newest=list.slice().sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0)).slice(0,6);
+ const newest=list.filter(product=>product.source==="supabase"&&Number.isFinite(Date.parse(product.createdAt)))
+  .sort((a,b)=>Date.parse(b.createdAt)-Date.parse(a.createdAt)).slice(0,8);
+ $("homeNewArrivals").hidden=!newest.length;
  const returned=active.filter(p=>returnedSizesForCard(p).length).sort((a,b)=>Date.parse(b.returnedAt)-Date.parse(a.returnedAt));
  $("homeRestocked").hidden=!returned.length;
  $("storeRestockedTitle").textContent=restockedCopy().title;
- fill("homeRestockedGrid",returned,"");
- fill("homeBestSellersGrid",bestSellers,"");
- fill("homeNewArrivalsGrid",newest,"");
+ fill("homeRestockedGrid",returned);
+ fill("homeBestSellersGrid",bestSellers);
+ fill("homeNewArrivalsGrid",newest,{newArrival:true});
 }
 
 </script>
@@ -3976,17 +4039,9 @@ function renderHomeProductSections(){
 </style>
 <!-- TRUST / FEATURES -->
 
-<section class="features" id="trust">
-
-<div class="features-slider" id="featuresSlider" style="margin-top:14px">
-<div
-class="features-track"
-id="featuresTrack">
-</div>
-</div>
-
-<div class="features-tagline" id="featuresTagline"></div>
-
+<section class="features luxury-trust" id="trust" aria-labelledby="featuresTaglineText">
+ <h2 id="featuresTagline"><span id="featuresTaglineText">تسوّقي بثقة مع Espoza Fashion</span></h2>
+ <ul class="luxury-trust-grid" id="featuresTrack"></ul>
 </section>
 
 <section class="wishlist-section" id="wishlistSection" hidden>
@@ -4026,43 +4081,10 @@ id="featuresTrack">
 <button class="customer-reviews-more" id="customerReviewsMore" type="button" onclick="toggleCustomerReviews()" hidden>عرض جميع التقييمات</button>
 <div class="feedback" id="feedback" hidden>
 
-<div class="feedback-head">
-
-<div class="feedback-story">
-
-<div class="feedback-daily" id="feedbackDaily" hidden>
-مئات الرسائل يوميًا
-</div>
-
-<svg class="feedback-drawn-arrow" viewBox="0 0 210 62" aria-hidden="true">
-<path d="M22 10 C55 4, 103 7, 141 25 C163 35, 178 43, 188 49"/>
-<path d="M177 39 L188 49 L175 51"/>
-</svg>
-
-<div class="feedback-platforms" aria-label="Customer messages platforms">
-<span class="feedback-platform"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#store-icon-chat"></use></svg> <b>WhatsApp</b></span>
-<span class="feedback-platform"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#store-icon-chat"></use></svg> <b>Messenger</b></span>
-<span class="feedback-platform">◎ <b>Instagram</b></span>
-<span class="feedback-platform"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#store-icon-ghost"></use></svg> <b>Snapchat</b></span>
-<span class="feedback-platform">♪ <b>TikTok</b></span>
-</div>
-
-<div class="feedback-swipe-hint">
-<span class="feedback-swipe-line"></span>
-<span id="feedbackSwipeHint">اسحبي لمشاهدة المزيد</span>
-<span class="feedback-swipe-line"></span>
-</div>
-
-</div>
-
-
-
-</div>
-
 <div class="feedback-gallery-nav" id="feedbackGalleryNav" hidden>
-  <button type="button" id="feedbackPrevious" aria-controls="feedbackShowcase" aria-label="الصور السابقة"><span aria-hidden="true">‹</span></button>
-  <button type="button" id="feedbackPause" aria-label="إيقاف الحركة التلقائية">⏸</button>
-  <button type="button" id="feedbackNext" aria-controls="feedbackShowcase" aria-label="الصور التالية"><span aria-hidden="true">›</span></button>
+  <button type="button" id="feedbackPrevious" aria-controls="feedbackShowcase" aria-label="الصور السابقة"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button>
+  <button type="button" id="feedbackPause" aria-label="إيقاف الحركة التلقائية"></button>
+  <button type="button" id="feedbackNext" aria-controls="feedbackShowcase" aria-label="الصور التالية"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg></button>
 </div>
 <p id="feedbackEmpty" hidden>لا توجد صور آراء منشورة حاليًا.</p>
 <div class="feedback-showcase" id="feedbackShowcase" role="region" aria-labelledby="customerReviewsTitle">
@@ -4080,10 +4102,11 @@ id="feedbackShowcaseTrack">
 </div>
 </section>
 
-<section class="story-section" id="story">
+<section class="story-section" id="story" aria-labelledby="storyTitle">
 <div class="story-inner">
 <div class="eyebrow2" id="storyEyebrow">حكايتنا • منذ 2019</div>
-<h2 id="storyTitle">قصة بداية إسبوزا</h2>
+<h1 id="storyTitle">قصة بداية إسبوزا</h1>
+<a id="storyBack" href="?lang=ar">العودة إلى المتجر</a>
 <p id="storyText">بدأت قصة إسبوزا عام 2019، من شغف حقيقي بالأناقة ورغبة في تقديم قطع مميزة تجمع بين الجودة والتصميم الراقي. ومع الوقت كبرت التشكيلة، وكبرت معها ثقة زبائننا، لنستمر في تقديم الفساتين والأطقم والقطع الأنيقة بعناية واهتمام بكل تفصيل.</p>
 <dl id="storyContactDetails" hidden></dl>
 <div class="story-tag" id="storyTag" hidden>مئات الرسائل يومياً • ثقة تتجدد مع كل طلب • إسبوزا</div>
@@ -4101,21 +4124,24 @@ id="feedbackShowcaseTrack">
 </section>
 
 
+<section id="espozaSeasonBanner" hidden><p id="espozaSeasonGreeting" dir="auto"></p></section>
+<section id="storeReels" class="home-editorial" hidden aria-labelledby="storeReelsTitle"><div class="home-editorial-head"><h2 id="storeReelsTitle"></h2></div><div id="storeReelPosters"></div></section>
+
 </main>
 
 <main id="storePolicyPage" aria-labelledby="policiesHeading" hidden>
  <a class="account-home" id="policyBack" href="./"></a>
  <nav id="policyPageNav" aria-label="سياسات المتجر"><ul class="footer-policy-list" id="policyPageList"></ul></nav>
- <h1 id="policiesHeading"></h1>
+ <div class="luxury-policy-hero"><span id="policyHeadingIcon"></span><h1 id="policiesHeading"></h1></div>
  <div class="policy-content" id="policyContent"></div>
 </main>
 
 <nav id="mobileStoreNav" class="mobile-store-nav" aria-label="تنقل المتجر">
- <button type="button" data-store-tab="home" aria-current="true"><span aria-hidden="true">⌂</span><span id="mobileHomeLabel">الرئيسية</span></button>
- <button type="button" data-store-tab="catalog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span id="mobileCatalogLabel">الأقسام</span></button>
- <button type="button" data-store-tab="cart"><span class="store-bag-icon" aria-hidden="true"></span><span id="mobileCartLabel">حقيبتي</span><span id="mobileCartCount" aria-live="polite">0</span></button>
- <button type="button" data-store-tab="wishlist"><span aria-hidden="true">♡</span><span id="mobileWishlistLabel">المفضلة</span></button>
- <button type="button" data-store-tab="account"><span aria-hidden="true">♙</span><span id="mobileAccountLabel">حسابي</span></button>
+ <button type="button" data-store-tab="home" aria-current="true"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#store-icon-home"/></svg><span id="mobileHomeLabel">الرئيسية</span></button>
+ <button type="button" data-store-tab="catalog"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#store-icon-grid"/></svg><span id="mobileCatalogLabel">الأقسام</span></button>
+ <button type="button" data-store-tab="cart"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#store-icon-bag"/></svg><span id="mobileCartLabel">حقيبتي</span><span id="mobileCartCount" aria-live="polite" hidden>0</span></button>
+ <button type="button" data-store-tab="wishlist"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#store-icon-heart"/></svg><span id="mobileWishlistLabel">المفضلة</span><span id="mobileWishlistCount" aria-live="polite" hidden>0</span></button>
+ <button type="button" data-store-tab="account"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#store-icon-user"/></svg><span id="mobileAccountLabel">حسابي</span></button>
 </nav>
 <a id="mobileWhatsApp" class="mobile-whatsapp" href="#" target="_blank" rel="noopener noreferrer" aria-label="واتساب" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.28-.1-.48-.15-.68.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.68-1.64-.93-2.24-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.21 5.09 4.5.71.31 1.26.49 1.7.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.42.25-.69.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35ZM12.05 2a9.93 9.93 0 0 0-8.56 14.98L2.1 22l5.15-1.35A9.94 9.94 0 1 0 12.05 2Zm0 18.2c-1.49 0-2.95-.4-4.23-1.16l-.3-.18-3.05.8.82-2.98-.2-.31a8.27 8.27 0 1 1 6.96 3.83Z"/></svg></a>
 
@@ -4130,11 +4156,8 @@ id="feedbackShowcaseTrack">
 ESPOZA
 </div>
 
-<span class="footer-section-title" id="footerStoryTitle">من أين بدأت قصة إسبوزا؟</span>
-
-<p class="footer-story" id="footerStoryText">
-بدأت قصة إسبوزا عام 2019، من شغف حقيقي بالأناقة ورغبة في تقديم قطع مميزة تجمع بين الجودة والتصميم الراقي. واليوم نواصل تقديم الملابس والأطقم والفساتين الأنيقة والرسمية وفساتين السهرة بعناية واهتمام بالتفاصيل.
-</p>
+<a id="footerAboutLink" href="?story=1&amp;lang=ar">قصة إسبوزا</a>
+<a id="footerReviewsLink" href="?lang=ar#publicWishesSection">آراء عميلاتنا</a>
 
 </div>
 
@@ -4149,27 +4172,27 @@ ESPOZA
 <div class="footer-contact-icons">
 
 <a class="footer-contact-item" id="footerContactWhatsapp" href="#" target="_blank" rel="noopener">
-<span class="footer-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 11.5a8.5 8.5 0 0 1-12.8 7.3L3.5 20l1.2-4A8.5 8.5 0 1 1 20.5 11.5Z"/><path d="M8.6 8.2c.3-.4.7-.4 1-.2l1.1 1c.3.2.3.6.1.9l-.6.8c.7 1.2 1.7 2.2 3 2.8l.7-.6c.3-.2.6-.2.9 0l1.1.8c.3.2.3.7.1 1-.4.6-1 1-1.7 1-1.6 0-3.7-1.1-5.2-2.7-1.4-1.5-2.3-3.3-2.3-4.8 0-.4.2-.8.8-1.2Z"/></svg></span>
+<span class="footer-icon"><img src="./icons/brands/whatsapp.svg" alt="" width="18" height="18" loading="lazy"></span>
 <span>WhatsApp</span>
 </a>
 
 <a class="footer-contact-item" id="footerContactInstagram" href="#" target="_blank" rel="noopener">
-<span class="footer-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="12" cy="12" r="3.5"/><circle cx="17.2" cy="6.9" r="1"/></svg></span>
+<span class="footer-icon"><img src="./icons/brands/instagram.svg" alt="" width="18" height="18" loading="lazy"></span>
 <span>Instagram</span>
 </a>
 
 <a class="footer-contact-item" id="footerContactSnapchat" href="#" target="_blank" rel="noopener">
-<span class="footer-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4.2c-3 0-4.8 2-4.8 5.1v2.2c0 .7-.4 1.2-1.2 1.7l-1.1.7c-.4.2-.3.8.1.9l2.4.6c.2 1 1 1.6 2.1 1.6.8 1.1 1.7 1.6 2.5 1.6s1.7-.5 2.5-1.6c1.1 0 1.9-.6 2.1-1.6l2.4-.6c.4-.1.5-.7.1-.9l-1.1-.7c-.8-.5-1.2-1-1.2-1.7V9.3c0-3.1-1.8-5.1-4.8-5.1Z"/></svg></span>
+<span class="footer-icon"><img src="./icons/brands/snapchat.svg" alt="" width="18" height="18" loading="lazy"></span>
 <span>Snapchat</span>
 </a>
 
 <a class="footer-contact-item" id="footerContactTiktok" href="#" target="_blank" rel="noopener">
-<span class="footer-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4v10.1a4 4 0 1 1-3-3.9"/><path d="M14 4c.5 2.4 2 3.9 4.5 4.1"/><path d="M14 7.2c1.1 1.3 2.5 2.1 4.5 2.2"/></svg></span>
+<span class="footer-icon"><img src="./icons/brands/tiktok.svg" alt="" width="18" height="18" loading="lazy"></span>
 <span>TikTok</span>
 </a>
 
 <a class="footer-contact-item" id="footerContactFacebook" href="#" target="_blank" rel="noopener">
-<span class="footer-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.7 20v-7h2.4l.4-2.8h-2.8V8.4c0-.8.2-1.4 1.4-1.4h1.5V4.5c-.3 0-1.1-.1-2.1-.1-2.1 0-3.6 1.3-3.6 3.7v2.1H8.5V13h2.4v7h2.8Z"/></svg></span>
+<span class="footer-icon"><img src="./icons/brands/facebook.svg" alt="" width="18" height="18" loading="lazy"></span>
 <span>Facebook</span>
 </a>
 
@@ -4178,10 +4201,9 @@ ESPOZA
 </div>
 
 <nav class="footer-column" id="footerPolicies" aria-labelledby="footerPoliciesTitle">
-<h3 id="footerPoliciesTitle">سياسات المتجر</h3>
+<h3 id="footerPoliciesTitle"><a id="footerTermsLink" href="?policy=all&amp;lang=ar">شروط وسياسات المتجر</a></h3>
 <ul class="footer-policy-list" id="footerPolicyList"></ul>
 <div id="footerPolicySummary" class="commerce-policy" hidden></div>
-<a id="footerAboutLink" href="?lang=ar#story">من نحن</a>
 </nav>
 
 </div>
@@ -5045,21 +5067,8 @@ let sliderWrap=null;
 let sliderWrapTimer;
 
 
-let featuresIndex=0;
 
-let featuresTimer=null;
-
-let lang="ar";
-const requestedLanguage=new URLSearchParams(location.search).get("lang");
-if(["ar","en","he"].includes(requestedLanguage))lang=requestedLanguage;
-else{
- try{
-  const savedLanguage=localStorage.getItem("espoza_lang");
-  if(["ar","en","he"].includes(savedLanguage))lang=savedLanguage;
- }catch(_){}
-}
-
-
+let lang=document.documentElement.lang;
 
 let swipeState={
 active:false,
@@ -6811,6 +6820,7 @@ let adminFeedback=null;
 let customerReviews=[];
 let customerReviewsExpanded=false;
 let adminCategories=null;
+let liveCatalogueLoaded=false;
 let adminSiteSections=null;
 let hiddenStoreSections=[];
 function getCustomerSupabase(){
@@ -7364,14 +7374,14 @@ const [settingsResult,deliveryResult,sliderResult,feedbackResult,reviewResult,ca
 db.from("store_settings").select("key,value").in("key",["store_name","whatsapp","welcome","welcome_he","delivery_time","delivery_time_en","delivery_time_he","return_policy","return_policy_en","return_policy_he","exchange_policy","exchange_policy_en","exchange_policy_he","store_address","store_hours","site_credit","facebook","instagram","tiktok","snapchat","facebook_followers","instagram_followers","tiktok_followers","snapchat_followers","site_content_ar","site_content_en","site_content_he","theme_wine","theme_gold","theme_cream","theme_dark","theme_columns","theme_radius","weight_size_guide","store_presentation","store_policies"]),
 db.from("delivery_areas").select("*").eq("active",true).order("sort_order",{ascending:true}),
 db.from("sliders").select("id,image_url,title,title_ar,title_en,title_he,subtitle,subtitle_ar,subtitle_en,subtitle_he,button_text_ar,button_text_en,button_text_he,link_url,active,sort_order,created_at").eq("active",true).order("sort_order",{ascending:true}).order("created_at",{ascending:false}),
-db.from("feedback").select("id,image_url,title,alt_text,active,sort_order,created_at").eq("active",true).order("sort_order",{ascending:true}).order("created_at",{ascending:true}),
+db.from("feedback").select("image_url,sort_order,created_at,platform").eq("active",true).eq("privacy_reviewed",true).order("sort_order",{ascending:true}).order("created_at",{ascending:true}),
 db.from("customer_reviews").select("id,reviewer_name,rating,review_text,created_at,language").eq("active",true).order("sort_order",{ascending:true}).order("created_at",{ascending:false}).limit(100),
 db.from("categories").select("id,slug,name_ar,name_en,name_he,active,sort_order").eq("active",true).order("sort_order",{ascending:true}),
 db.from("site_sections").select("id,section_key,title_ar,title_en,title_he,config,visible,sort_order").eq("visible",true).order("sort_order",{ascending:true}),
 db.rpc("espoza_hidden_storefront_sections")
 ]);
 for(const result of [settingsResult,deliveryResult,sliderResult,feedbackResult,reviewResult,categoryResult,sectionResult]){
-if(result.error)console.warn("Store section could not refresh:",result.error);
+if(result.error&&!(result===feedbackResult&&result.error.code==="42703"))console.warn("Store section could not refresh:",result.error);
 }
 const settings={};
 (settingsResult.data||[]).forEach(row=>settings[row.key]=normalizeAdminSettingValue(row.value,""));
@@ -7399,7 +7409,7 @@ applyThemeFromAdmin(settings);
 if(!deliveryResult.error)adminDeliveryAreas=deliveryResult.data||[];
 renderStorePresentation();
 if(!sliderResult.error)adminSliders=sliderResult.data||[];
-if(!feedbackResult.error)adminFeedback=(feedbackResult.data||[]).map(row=>({image_url:row.image_url,title:row.title||"",alt_text:row.alt_text||""}));
+adminFeedback=feedbackResult.error?[]:feedbackResult.data||[];
 if(!reviewResult.error){customerReviews=Array.isArray(reviewResult.data)?reviewResult.data:[];}
 else console.warn("Customer reviews unavailable:",reviewResult.error);
 renderCustomerReviews();
@@ -7413,7 +7423,7 @@ activeAutomaticOffers=offersResult.data||[];
 }catch(error){console.warn("Automatic offers unavailable:",error);activeAutomaticOffers=[];}
 applyStore();
 applyAdminSiteSections();
-renderCustomerCategories();
+renderCustomerCategories(visibleShopCategories());
 renderDeliveryOptions();
 renderCartModal();
 renderSlider();
@@ -7479,7 +7489,7 @@ const hasStock=variants.length?variants.some(option=>Number(option.stock)>0):
  (!sizes.length||Object.values(sizeStockBySize).some(stock=>stock>0));
 const available=p.active!==false&&(p.stock==null||Number(p.stock)>0)&&hasStock;
 const oldStatic=STATIC_PRODUCTS.find(x=>x.name===p.name);
-return{id:oldStatic?oldStatic.id:"db-"+p.id,dbId:p.id,source:"supabase",name:p.name,name_en:p.name_en||"",name_he:p.name_he||"",sku:p.sku||"ESP-"+String(index+1).padStart(3,"0"),description:p.description||"",description_en:p.description_en||"",description_he:p.description_he||"",category:p.category||"dresses",categorySlugs:Array.isArray(p.category_slugs)?p.category_slugs:[],price:Number(p.price||0),oldPrice:p.old_price==null?null:Number(p.old_price),offer:!!p.featured,available,active:p.active!==false,images:images.length?images:[{id:p.id+"-placeholder",url:PLACEHOLDER,color:""}],sizes,colors:[...new Set(colors)],colorsData:colorRows.map(x=>({name:String(x.name||""),name_en:String(x.name_en||""),name_he:String(x.name_he||"")})),sizeChart:p.size_chart||null,sizeChartHe:p.size_chart_he||null,sizeStockBySize,editorial:p.editorial||{},occasion:p.occasion||null,video:p.video||null,variants,returnedSizes:p.restock?.sizes||[],returnedAt:p.restock?.returned_at||null,createdAt:p.created_at||null};
+return{id:oldStatic?oldStatic.id:"db-"+p.id,dbId:p.id,source:"supabase",name:p.name,name_en:p.name_en||"",name_he:p.name_he||"",sku:p.sku||"ESP-"+String(index+1).padStart(3,"0"),description:p.description||"",description_en:p.description_en||"",description_he:p.description_he||"",category:p.category||"dresses",categorySlugs:Array.isArray(p.category_slugs)?p.category_slugs:[],price:Number(p.price||0),oldPrice:p.old_price==null?null:Number(p.old_price),offer:!!p.featured,available,active:p.active!==false,images:images.length?images:[{id:p.id+"-placeholder",url:PLACEHOLDER,color:""}],sizes,colors:[...new Set(colors)],colorsData:colorRows.map(x=>({name:String(x.name||""),name_en:String(x.name_en||""),name_he:String(x.name_he||""),hex:String(x.hex||"")})),sizeChart:p.size_chart||null,sizeChartHe:p.size_chart_he||null,sizeStockBySize,editorial:p.editorial||{},occasion:p.occasion||null,video:p.video||null,variants,returnedSizes:p.restock?.sizes||[],returnedAt:p.restock?.returned_at||null,createdAt:p.created_at||null};
 }
 async function loadSupabaseProducts(){
 const db=getCustomerSupabase();
@@ -7588,6 +7598,7 @@ async function refreshSupabaseProducts(){
 try{
 const remoteProducts=await loadSupabaseProducts();
 products=remoteProducts;
+liveCatalogueLoaded=true;
 homeOffersLoading=false;
 renderHomeProductSections();
 renderProducts();
@@ -7722,6 +7733,9 @@ store.social.tiktok||"#";
 $("footerContactFacebook")
 .href=
 store.social.facebook||"#";
+for(const link of document.querySelectorAll(".footer-contact-item")){
+ link.hidden=link.getAttribute("href")==="#";
+}
 
 
 $("copyright")
@@ -7770,7 +7784,7 @@ function normalizeShopCategory(value){
 }
 
 function getShopCategories(){
-  const source=Array.isArray(adminCategories)?adminCategories:fallbackShopCategories;
+  const source=adminCategories||[];
   const nameKey="name_"+lang;
   const categories=new Map();
   for(const row of source){
@@ -7786,13 +7800,19 @@ function getShopCategories(){
 }
 
 function visibleShopCategories(categories=getShopCategories()){
-  return new Map([...categories].filter(([slug])=>products.some(product=>matchesShopCategory(product,slug))));
+  if(!liveCatalogueLoaded)return new Map();
+  const order=fallbackShopCategories.map(category=>category.slug);
+  return new Map(order.filter(slug=>categories.has(slug)&&
+    products.some(product=>matchesShopCategory(product,slug))).map(slug=>[slug,categories.get(slug)]));
 }
 
 function getShopCategoryImage(slug){
-  return shopCategoryCovers.get(slug)||
-    products.find(product=>product.available&&matchesShopCategory(product,slug)&&
-      product.images?.[0]?.url&&product.images[0].url!==PLACEHOLDER)?.images[0].url;
+  for(const product of products){
+    if(!product.available||!matchesShopCategory(product,slug))continue;
+    const image=product.images?.find(item=>item?.url&&item.url!==PLACEHOLDER);
+    if(image)return image.url;
+  }
+  return shopCategoryCovers.get(slug);
 }
 
 function makeShopCategoryPhoto(source){
@@ -7964,9 +7984,21 @@ function renderCommerceInfo(){
   }else dd.textContent=value;
   return [dt,dd];
  }));
+ const [storyLabel,backLabel,termsLabel]={
+  ar:["قصة إسبوزا","العودة إلى المتجر","شروط وسياسات المتجر"],
+  en:["The Espoza story","Back to the store","Store terms and policies"],
+  he:["הסיפור של אספוזה","חזרה לחנות","תנאי החנות והמדיניות"]
+ }[lang];
  const link=$("footerAboutLink");
- link.textContent=copy.about;
- link.href="?lang="+encodeURIComponent(lang)+"#story";
+ link.textContent=storyLabel;
+ link.href="?story=1&lang="+encodeURIComponent(lang);
+ $("storyBack").href="?lang="+encodeURIComponent(lang);
+ $("storyBack").textContent=backLabel;
+ $("footerReviewsLink").textContent=$("customerReviewsTitle").textContent;
+ $("footerReviewsLink").href="?lang="+encodeURIComponent(lang)+"#publicWishesSection";
+ $("footerTermsLink").href=policyUrl();
+ $("footerTermsLink").textContent=termsLabel;
+ if(document.body.hasAttribute("data-story-view"))document.title=storyLabel+" · Espoza Fashion";
 }
 
 function deliveryList(){
@@ -8263,6 +8295,8 @@ function renderPolicies(){
   ?(x.policyItems.find(item=>item[0]==="08")||entry):entry);
  const topics=groupPolicies(clauses,x.policyTopicTitles);
  const active=topics.find(topic=>topic.id===selected);
+ const icons={delivery:"truck",payment:"bag",exchange:"tag",returns:"parcel",cancellation:"close",privacy:"shield",other:"chat"};
+ const policyIcon=topic=>storeIcon(icons[topic]||"shield");
  const rates=deliveryList();
  const whatsapp=String(store.whatsapp||"").replace(/\D/g,"");
  const heading=active?.title||x.policies;
@@ -8277,7 +8311,10 @@ function renderPolicies(){
  document.body.toggleAttribute("data-policy-view",!!selected);
  if(selected){
   $("policyPageList").innerHTML=links;
-  $("policyPageNav").setAttribute("aria-label",heading);
+  $("policyPageNav").hidden=!active;
+  $("policyPageNav").setAttribute("aria-label",x.policies);
+  $("policyHeadingIcon").innerHTML=policyIcon(selected);
+  content.classList.toggle("luxury-policy-index",!active);
   $("policyBack").textContent=lang==="en"?"Back to the shop":lang==="he"?"חזרה לחנות":"العودة إلى المتجر";
   $("policyBack").href="?lang="+encodeURIComponent(lang);
   $("policiesHeading").textContent=heading;
@@ -8290,7 +8327,9 @@ function renderPolicies(){
     ${entry.text.split(/\n\s*\n/).map(paragraph=>`<p>${esc(paragraph)}</p>`).join("")}
     ${entry.code==="03"?feeTable:""}
     ${entry.code==="04"&&deliveryDuration()?`<p>${esc(deliveryDuration())}</p>`:""}
-   </section>`).join(""):"";
+   </section>`).join(""):topics.map(topic=>`
+   <a class="luxury-policy-topic" href="${policyUrl(topic.id)}">${policyIcon(topic.id)}<span>${esc(topic.title)}</span></a>`
+  ).join("");
   if(whatsapp&&x.policyWhatsApp)content.insertAdjacentHTML("beforeend",
    `<a class="policy-wa" href="https://wa.me/${whatsapp}" target="_blank" rel="noopener noreferrer">${esc(x.policyWhatsApp)}</a>`);
  }
@@ -8302,126 +8341,23 @@ function storeIcon(name){
 }
 
 function renderFeatures(){
-
-const track=
-$("featuresTrack");
-
-
-if(!track)
-return;
-
-
-const x=
-t();
-
-
-const items=[
-[x.feat1Icon,x.feat1Title,x.feat1Text],
-[x.feat2Icon,x.feat2Title,x.feat2Text],
-[x.feat3Icon,x.feat3Title,x.feat3Text],
-[x.feat4Icon,x.feat4Title,x.feat4Text],
-[x.feat5Icon,x.feat5Title,x.feat5Text],
-[x.feat6Icon,x.feat6Title,x.feat6Text],
-["dress",x.feat7Title,x.feat7Text],
-["support",x.feat8Title,x.feat8Text]
-];
-
-const tag=$("featuresTagline");
-if(tag){
- if(!tag.firstChild)tag.innerHTML=storeIcon("bag")+' <span id="featuresTaglineText"></span> '+storeIcon("heart");
- $("featuresTaglineText").textContent=x.featuresTagline.replace(/[🛍💖\uFE0F]/gu,"").trim();
+ const x=t();
+ const title={
+  ar:"تسوّقي بثقة مع Espoza Fashion",
+  en:"Shop with confidence at Espoza Fashion",
+  he:"קני בביטחון ב-Espoza Fashion"
+ }[lang];
+ $("featuresTaglineText").textContent=title;
+ const items=[
+  ["shield",x.feat3Title,x.feat3Text],
+  ["quality",x.feat4Title,x.feat4Text],
+  ["parcel",x.feat2Title,x.feat2Text],
+  ["support",x.feat8Title,x.feat8Text],
+ ];
+ $("featuresTrack").innerHTML=items.map(([icon,heading,body])=>
+  `<li>${storeIcon(icon)}<h3>${esc(heading)}</h3><p>${esc(body)}</p></li>`
+ ).join("");
 }
-
-
-if(
-featuresIndex>=items.length
-)
-featuresIndex=0;
-
-
-track.innerHTML=
-items
-.map(
-([icon,title,text])=>
-`
-<div class="feature-slide${icon==="support"?" feature-support":""}">
-
-<div class="feature-icon">${icon==="dress"||icon==="support"?storeIcon(icon):esc(icon)}</div>
-
-<div class="feature-title">${esc(title)}</div>
-
-<div class="feature-text">${esc(text)}</div>
-
-</div>
-`
-)
-.join("");
-
-
-updateFeaturesTransform();
-
-}
-
-
-function updateFeaturesTransform(){
-
-const track=
-$("featuresTrack");
-
-
-if(!track)
-return;
-
-
-track.style.transform=
-`translateX(${(document.documentElement.dir==="rtl"?1:-1)*featuresIndex*100}%)`;
-Array.from(track.children).forEach((slide,index)=>slide.setAttribute("aria-current",String(index===featuresIndex)));
-
-}
-
-
-function moveFeature(){
-
-const track=
-$("featuresTrack");
-
-
-const count=
-track
-?
-track.children.length
-:
-0;
-
-
-if(!count)
-return;
-
-
-featuresIndex=
-(featuresIndex+1)%count;
-
-
-updateFeaturesTransform();
-
-}
-
-
-function startFeaturesSlider(){
-
-clearInterval(
-featuresTimer
-);
-
-
-featuresTimer=
-setInterval(
-moveFeature,
-3200
-);
-
-}
-
 
 /* ==========================================
    قسم آراء الزبونات (Customer Feedback)
@@ -8448,7 +8384,7 @@ function feedbackThumbnail(original){
 function updateFeedbackControls(){
  const showcase=$("feedbackShowcase");
  const maximum=showcase.scrollWidth-showcase.clientWidth;
- const position=showcase.scrollLeft;
+ const position=Math.abs(showcase.scrollLeft);
  $("feedbackGalleryNav").hidden=showcase.hidden||maximum<=2;
  $("feedbackPrevious").disabled=position<2;
  $("feedbackNext").disabled=position>=maximum-2;
@@ -8460,7 +8396,7 @@ function localizeFeedbackGallery(){
  $("feedbackImageClose").setAttribute("aria-label",t().close);
  $("feedbackEmpty").textContent=copy.empty;
  $("feedbackShowcaseTrack").querySelectorAll("button").forEach(button=>{
-  button.setAttribute("aria-label",button.dataset.feedbackLabel||copy.open);
+  button.setAttribute("aria-label",button.dataset.feedbackLabel?copy.open+" · "+button.dataset.feedbackLabel:copy.open);
  });
 }
 function loadFeedbackPreview(image){
@@ -8482,16 +8418,18 @@ function updateFeedbackLoop(){
  const track=$("feedbackShowcaseTrack");
  const repeat=track.querySelector("[data-feedback-repeat]");
  const last=repeat?repeat.previousElementSibling:track.lastElementChild;
- const hasOverflow=!!last&&last.offsetLeft+last.offsetWidth>showcase.clientWidth+2;
+ const first=track.firstElementChild;
+ const hasOverflow=!!last&&!!first&&Math.abs(last.offsetLeft-first.offsetLeft)+last.offsetWidth>showcase.clientWidth+2;
  showcase.toggleAttribute("data-feedback-loop",hasOverflow);
  updateFeedbackControls();
 }
 
 function renderFeedback(){
  const track=$("feedbackShowcaseTrack");
- const source=Array.isArray(adminFeedback)?adminFeedback:FEEDBACK_IMAGES.map(image_url=>({image_url}));
+ const platforms={instagram:"Instagram",messenger:"Messenger",whatsapp:"WhatsApp",tiktok:"TikTok",snapchat:"Snapchat"};
+ const source=Array.isArray(adminFeedback)?adminFeedback:[];
  const entries=source.filter(row=>typeof row?.image_url==="string"&&row.image_url.trim()).map(row=>({
-  original:metadataImageUrl(row.image_url),label:row.alt_text||row.title||""
+  original:metadataImageUrl(row.image_url),platform:Object.hasOwn(platforms,row.platform)?row.platform:""
  })).filter(row=>row.original);
  const signature=JSON.stringify(entries);
  if(signature!==feedbackImageSignature){
@@ -8506,7 +8444,8 @@ function renderFeedback(){
     }
    },{rootMargin:"180px 0px"});
   }
-  function frameFor({original,label},repeat=false){
+  function frameFor({original,platform},repeat=false){
+   const label=platforms[platform]||"";
    const frame=document.createElement("button");
    frame.className="iphone-frame";
    frame.type="button";
@@ -8532,6 +8471,15 @@ function renderFeedback(){
    });
    screen.append(image);
    frame.append(screen);
+   if(platform){
+    const brand=document.createElement("img");
+    brand.className="luxury-feedback-brand";
+    brand.alt="";
+    brand.width=18;
+    brand.height=18;
+    brand.src="./icons/brands/"+platform+".svg";
+    frame.append(brand);
+   }
    frame.addEventListener("click",()=>{
     const modalImage=$("feedbackImageModalImg");
     modalImage.src=original;
@@ -8551,7 +8499,7 @@ function renderFeedback(){
 }
 function moveFeedbackGallery(direction){
  const showcase=$("feedbackShowcase");
- showcase.scrollBy({left:direction*showcase.clientWidth*.8,behavior:
+ showcase.scrollBy({left:direction*(document.dir==="rtl"?-1:1)*showcase.clientWidth*.8,behavior:
   matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
 }
 $("feedbackPrevious").addEventListener("click",()=>moveFeedbackGallery(-1));
@@ -8560,7 +8508,10 @@ $("feedbackShowcase").addEventListener("scroll",updateFeedbackControls,{passive:
 window.addEventListener("resize",updateFeedbackLoop);
 
 function readCollectionRoute(){
- const value=new URL(location.href).searchParams.get("collection");
+ const params=new URL(location.href).searchParams;
+ const value=params.get("collection");
+ document.body.toggleAttribute("data-story-view",!params.has("policy")&&!value&&
+  (params.get("story")==="1"||location.hash==="#story"));
  const route=/^[a-z0-9][a-z0-9_-]{0,63}$/i.test(value||"")?value:null;
  document.body.dataset.storeView=route?"collection":"home";
  currentCategory=!route||route==="categories"?"all":normalizeShopCategory(route);
@@ -8572,6 +8523,7 @@ function navigateCollection(route){
  url.hash="";
  url.searchParams.delete("product");
  url.searchParams.delete("policy");
+ url.searchParams.delete("story");
  if(route)url.searchParams.set("collection",route);
  else url.searchParams.delete("collection");
  if(url.href!==location.href)history.pushState(history.state,"",url);
@@ -8715,7 +8667,19 @@ function renderRecentProducts(){
  const section=$("recentProductsSection");
  $("recentProductsTitle").textContent=browseText().recent;
  section.hidden=list.length<2;
- $("recentProductsGrid").innerHTML=list.map(product=>`<button class="recent-product" type="button" onclick="openProduct(${esc(JSON.stringify(product.id))})"><img src="${esc(catalogPreviewUrl(product.images?.[0]?.url))}" data-original="${esc(product.images?.[0]?.url||"")}" width="100" height="116" loading="lazy" alt="" onerror="restoreCatalogOriginal(this)"><span>${esc(productDisplayName(product))}</span></button>`).join("");
+ $("recentProductsGrid").innerHTML=list.map(product=>roundedProductCard(product)).join("");
+}
+
+const shopSearchIndex=new WeakMap();
+function productSearchFields(product){
+  const indexed=shopSearchIndex.get(product);
+  if(indexed)return indexed;
+  const colors=Array.isArray(product.colorsData)?product.colorsData:[];
+  const fields=[product.name,product.name_en,product.name_he,product.description,
+    product.description_en,product.description_he,product.sku,
+    ...colors.flatMap(color=>[color.name,color.name_en,color.name_he])].map(normalizeName);
+  shopSearchIndex.set(product,fields);
+  return fields;
 }
 
 function filteredProducts(){
@@ -8727,7 +8691,7 @@ function filteredProducts(){
   const sort=$("shopFilterSort")?.value;
   const needle=normalizeName($("searchInput").value);
   const offerKeywords=["عرض","عروض","عروضات","offer","offers","מבצע","מבצעים"];
-  const isOfferSearch=!!needle && offerKeywords.some(word=>needle.includes(normalizeName(word)));
+  const isOfferSearch=!!needle && offerKeywords.includes(needle);
   const results=products.filter(product=>{
     if(!matchesShopCategory(product,currentCategory))return false;
     if(occasion&&product.occasion?.ar!==occasion)return false;
@@ -8737,12 +8701,7 @@ function filteredProducts(){
     if((min&&product.price<Number(min))||(max&&product.price>Number(max)))return false;
     if(!needle)return true;
     if(isOfferSearch)return matchesShopCategory(product,"offers");
-    const fields=[product.name,product.name_en,product.name_he,product.description,
-      product.description_en,product.description_he,product.sku];
-    const colors=Array.isArray(product.colorsData)?product.colorsData:[];
-    return fields.some(value=>normalizeName(value||"").includes(needle)) ||
-      colors.some(color=>[color.name,color.name_en,color.name_he]
-        .some(value=>normalizeName(value||"").includes(needle)));
+    return productSearchFields(product).some(value=>value.includes(needle));
   });
   if(sort==="price-asc")return results.sort((first,second)=>first.price-second.price);
   if(sort==="price-desc")return results.sort((first,second)=>second.price-first.price);
@@ -8828,7 +8787,7 @@ function renderSharedFavorites(){
  const shared=products.filter(product=>product.dbId&&selected.has(product.dbId));
  $("sharedFavoritesTitle").textContent=favoritesShareText()[1];
  $("sharedFavoritesSection").hidden=!shared.length;
- $("sharedFavoritesGrid").innerHTML=shared.map(product=>`<button class="recent-product" type="button" onclick="openProduct(${esc(JSON.stringify(product.id))})"><img src="${esc(catalogPreviewUrl(product.images?.[0]?.url))}" data-original="${esc(product.images?.[0]?.url||"")}" width="100" height="116" loading="lazy" alt="" onerror="restoreCatalogOriginal(this)"><span>${esc(productDisplayName(product))}</span></button>`).join("");
+ $("sharedFavoritesGrid").innerHTML=shared.map(product=>roundedProductCard(product)).join("");
 }
 
 function updateWishlistUI(){
@@ -8838,27 +8797,18 @@ const quick=$("quickWishlistCount");
 const grid=$("wishlistGrid"); if(!grid)return;
 const list=products.filter(isWishlistedProduct);
 if(quick){quick.textContent=list.length;quick.hidden=!list.length;}
+const mobile=$("mobileWishlistCount");
+if(mobile){mobile.textContent=String(list.length);mobile.hidden=!list.length;}
 if($("shareFavoritesBtn")){
  $("shareFavoritesBtn").hidden=!list.some(product=>product.dbId);
  $("shareFavoritesBtn").textContent=favoritesShareText()[0];
 }
 $("wishlistSection").hidden=!list.length;
-if(!list.length){grid.replaceChildren();return;}
-grid.innerHTML=list.map(p=>{
-const image=p.images&&p.images[0]?p.images[0].url:PLACEHOLDER;
-return `
-<article class="product-card">
-<button class="heart-btn active" type="button" aria-label="${esc(t().removeFavorite||t().remove)}" onclick="event.stopPropagation();toggleWishlistByProduct(${esc(JSON.stringify(p.id))})">♥</button>
-<div class="product-img" onclick="openProduct(${esc(JSON.stringify(p.id))})">
-<img src="${esc(catalogPreviewUrl(image))}" data-original="${esc(image)}" alt="${esc(productDisplayName(p))}" loading="lazy" onerror="restoreCatalogOriginal(this)">
-${p.offer?'<span class="offer-badge">'+esc(t().offer)+'</span>':''}
-</div>
-<div class="product-info">
-<div class="product-name">${esc(productDisplayName(p))}</div>
-<div class="price-row"><span class="price">₪${money(p.price)}</span>${p.oldPrice?`<span class="old-price">₪${money(p.oldPrice)}</span>`:''}</div>
-</div>
-</article>`;
-}).join("");
+if(!list.length)grid.replaceChildren();
+grid.innerHTML=list.map(product=>roundedProductCard(product)).join("");
+renderHomeProductSections();
+renderRecentProducts();
+renderSharedFavorites();
 }
 
 function toggleWishlistByProduct(id){
@@ -9033,7 +8983,7 @@ loadCustomerReviews();
 
 function updateCatalogueMetadata(categories){
  const params=new URLSearchParams(location.search);
- if(params.has("policy"))return;
+ if(params.has("policy")||document.body.hasAttribute("data-story-view"))return;
  const collection=params.get("collection");
  const locale=lang;
  const copy={
@@ -9110,219 +9060,10 @@ lang==="ar"
  : lang==="he"&&list.length===1?"פריט אחד":lang==="en"&&list.length===1?"1 item":`${list.length} ${t().piece}`;
 
 
-const GROUP_SIZE=
-8;
-
-
-$("productsGrid")
-.innerHTML=
-
-list.length
-
-?
-
-list
-.map(
-(p,i)=>
-`
-${
-(
-i>0
-&&
-i%GROUP_SIZE===0
-)
-?
-marqueeDividerHTML(Math.floor(i/GROUP_SIZE)-1)
-:
-""
-}
-
-<article class="product-card espoza-luxe-card reveal-item" style="--reveal-delay:${Math.min(i%8,7)*120}ms">
-
-<button
-class="heart-btn"
-type="button"
-aria-label="${esc(t().addFavorite)}"
-onclick="event.stopPropagation();toggleWishlistByProduct(${esc(JSON.stringify(p.id))})">
-${isWishlistedProduct(p) ? "♥" : "♡"}
-</button>
-
-<button type="button"
-class="product-img"
-onclick="openProduct(${esc(JSON.stringify(p.id))})">
-
-<img
-src="${esc(catalogPreviewUrl(p.images[0]?.url))}"
-data-original="${esc(p.images[0]?.url||"")}"
-alt="${esc(productDisplayName(p))}"
-loading="lazy"
-decoding="async"
-fetchpriority="low"
-onerror="restoreCatalogOriginal(this)">
-
-${!p.available
- ? `<span class="unavailable-badge">${esc(t().unavailable)}</span>`
- : p.offer ? `<span class="offer-badge">${esc(t().offer)}</span>` : ""}
-${productRestockBadge(p)}
-</button>
-
-
-<div class="product-info">${productCardDetails(p)}</div>
-
-</article>
-`
-)
-.join("")
-
-:
-
-`
-<div class="empty">
-${t().noProducts}
-</div>
-`;
-
-
-try{
-
-setupScrollReveal();
-
-}catch(error){
-
-console.warn(
-"scroll reveal failed:",
-error
-);
+grid.innerHTML=list.length?list.map(product=>roundedProductCard(product)).join("")
+ :`<div class="empty">${t().noProducts}</div>`;
 
 }
-
-}
-
-
-/* ==========================================
-   الفاصل المتحرك بين مجموعات المنتجات
-   (Infinite Marquee)
-   ========================================== */
-
-function marqueeDividerHTML(index=0){
-const groupsByLanguage={
-ar:[
-["بدأنا من 2019","شغفنا بالأناقة مستمر","Espoza"],
-["Espoza","خيارك للتألق","إطلالتك تبدأ من هنا"],
-["أجود الأقمشة","أسعار تفضيلية","جودة نلاحظها من أول لمسة"],
-["تفاصيل تليق بإطلالتك","قصّات أنيقة","حضور مختلف في كل مناسبة"],
-["كل قطعة لها حكاية","اختاري ما يشبهك","أناقة بطريقتك"],
-["منذ 2019 ونحن نكبر معكم","ثقة نعتز بها","اختياراتك تصنع الفرق"],
-["أناقة يومية بلمسة فاخرة","ألوان وقصّات راقية","لأنك تستحقين الأجمل"],
-["تسوقي بثقة مع إسبوزا","قطع مختارة بعناية","تألقي في كل وقت"]
-],
-en:[
-["Since 2019","Our passion for elegance continues","Espoza"],
-["Espoza","Your choice to shine","Your look starts here"],
-["Quality fabrics","Special prices","Quality you can feel"],
-["Details made for your style","Elegant cuts","A distinctive look for every occasion"],
-["Every piece has a story","Choose what feels like you","Elegance, your way"],
-["Growing with you since 2019","Your trust means everything","Your choices make the difference"],
-["Everyday elegance with a luxury touch","Refined colors and silhouettes","Because you deserve the best"],
-["Shop with confidence at Espoza","Carefully selected pieces","Shine at every moment"]
-],
-he:[
-["מאז 2019","התשוקה שלנו לאלגנטיות ממשיכה","Espoza"],
-["Espoza","הבחירה שלך לזרוח","הסטייל שלך מתחיל כאן"],
-["בדים איכותיים","מחירים מיוחדים","איכות שמרגישים"],
-["פרטים שמשלימים את המראה שלך","גזרות אלגנטיות","מראה ייחודי לכל אירוע"],
-["לכל פריט יש סיפור","בחרי את מה שמתאים לך","אלגנטיות בדרך שלך"],
-["צומחים יחד איתך מאז 2019","האמון שלך חשוב לנו","הבחירות שלך עושות את ההבדל"],
-["אלגנטיות יומיומית בנגיעה יוקרתית","צבעים וגזרות מעודנים","כי מגיע לך הטוב ביותר"],
-["קנייה בראש שקט ב-Espoza","פריטים שנבחרו בקפידה","תזרחי בכל רגע"]
-]
-};
-const groups=groupsByLanguage[lang]||groupsByLanguage.ar;
-const selected=groups[Math.abs(Number(index)||0)%groups.length];
-const html=selected.map(x=>`<span lang="${lang}" dir="${lang==="en"?"ltr":"rtl"}">${esc(x)}</span>`).join("");
-return `<div class="marquee-divider" style="grid-column:1/-1"><div class="marquee-track" aria-label="${esc(selected.join(" — "))}" lang="${lang}" dir="ltr"><div class="marquee-copy">${html}</div><div class="marquee-copy" aria-hidden="true">${html}</div></div></div>`;
-}
-
-
-/* ==========================================
-   ظهور المنتجات أثناء النزول (Scroll Reveal)
-   ========================================== */
-
-const revealObserver=
-
-(
-"IntersectionObserver"
-in
-window
-)
-
-?
-
-new IntersectionObserver(
-entries=>{
-
-entries.forEach(entry=>{
-
-if(
-entry.isIntersecting
-){
-
-entry.target.classList.add(
-"revealed"
-);
-
-revealObserver.unobserve(
-entry.target
-);
-
-}
-
-}
-);
-
-},
-{
-threshold:0.14,
-rootMargin:"0px 0px -70px 0px"
-}
-)
-
-:
-
-null;
-
-
-function setupScrollReveal(){
-
-const items=
-document.querySelectorAll(
-".reveal-item:not(.revealed)"
-);
-
-
-if(
-!revealObserver
-){
-
-items.forEach(
-el=>
-el.classList.add(
-"revealed"
-)
-);
-
-return;
-
-}
-
-
-items.forEach(
-el=>
-revealObserver.observe(el)
-);
-
-}
-
 
 /* ==========================================
    تفاصيل المنتج
@@ -9518,8 +9259,7 @@ function renderStorePresentation(){
  const message=settings.announcementEnabled?settings.announcement?.[lang]:"";
  const announcement=$("storeAnnouncement");
  const delivery=deliveryList().length?commerceText().deliveryBanner:"";
- announcement.hidden=!message&&!delivery;
- announcement.textContent=[delivery,message].filter(Boolean).join(" • ");
+ announcement.textContent=[delivery||commerceText().cod,message].filter(Boolean).join(" • ");
  const featured=products.find(product=>product.video&&product.dbId===settings.heroVideo);
  const hero=$("storeFeatureVideo");
  hero.hidden=!featured;
@@ -9532,19 +9272,23 @@ function renderStorePresentation(){
   }));
  }
  const reels=$("storeReels");
- const heading=lang==="en"?"Reels":lang==="he"?"רילס":"الريلز";
+ const heading={ar:"إسبوزا عن قرب",en:"Espoza up close",he:"אספוזה מקרוב"}[lang];
  const nav=$("storeNavReels");
  const wasHidden=reels.hidden;
- reels.hidden=settings.reelsEnabled===false||publishedReels.length<2;
+ reels.hidden=settings.reelsEnabled===false||publishedReels.length===0;
  nav.hidden=reels.hidden;
  nav.href="?lang="+encodeURIComponent(lang)+"#storeReels";
- nav.textContent=heading;
+ nav.textContent={ar:"الريلز",en:"Reels",he:"רילס"}[lang];
  $("storeReelsTitle").textContent=heading;
  if(!reels.hidden){
   window.EspozaReels?.openLinked(publishedReels);
   if(wasHidden&&location.hash==="#storeReels")requestAnimationFrame(()=>reels.scrollIntoView());
  }
- $("storeReelPosters").replaceChildren(...(reels.hidden?[]:publishedReels.map(reel=>{
+ const posters=$("storeReelPosters");
+ const signature=JSON.stringify([lang,reels.hidden,publishedReels]);
+ if(posters.dataset.reelsSignature===signature)return;
+ posters.dataset.reelsSignature=signature;
+ posters.replaceChildren(...(reels.hidden?[]:publishedReels.map(reel=>{
   const title=reel.titles?.[lang]||reel.titles?.ar||reel.titles?.en||reel.titles?.he||heading;
   return presentationVideoPoster(reel,title,"icons/espoza-app-512.png",()=>{
    if(window.EspozaReels)window.EspozaReels.open(publishedReels,reel.id);
@@ -9567,8 +9311,11 @@ function presentationVideoPoster(record,title,fallbackImage,open){
  image.alt="";
  image.src=metadataImageUrl(record.poster_url)||fallbackImage||PLACEHOLDER;
  const label=document.createElement("span");
- label.textContent="▶ "+title;
- button.append(image,label);
+ label.textContent=title;
+ const play=document.createElement("i");
+ play.className="luxury-reel-play";
+ play.innerHTML='<svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 11 7-11 7z"/></svg>';
+ button.append(image,play,label);
  button.addEventListener("click",open);
  return button;
 }
@@ -9577,6 +9324,7 @@ function openStoreVideo(record,title,fallbackImage){
  const video=$("storeProductVideo");
  $("storeVideoTitle").textContent=title;
  $("storeVideoClose").textContent=trackingText().close;
+ video.muted=true;
  video.poster=metadataImageUrl(record.poster_url)||fallbackImage||"";
  video.src=storeVideoUrl(record);
  $("storeVideoDialog").showModal();
@@ -10126,6 +9874,11 @@ qty
 }
 
 
+const bagIcon=$("mobileStoreNav").querySelector('[data-store-tab="cart"] svg');
+if(bagIcon?.animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+ bagIcon.getAnimations().forEach(animation=>animation.cancel());
+ bagIcon.animate([{scale:"1"},{scale:"1.18"},{scale:"1"}],{duration:350,easing:"ease-out"});
+}
 recordStoreEvent("cart");
 window.EspozaMetaPixel?.productEvent("AddToCart",currentProduct.dbId,Number(currentProduct.price),qty);
 saveCart();
@@ -11566,9 +11319,15 @@ function renderEditorialLanguage(){
  $("storeLanguageDialog").querySelectorAll("[data-store-language]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.storeLanguage===lang)));
  $("storeCollectionHome").textContent=lang==="en"?"Home":lang==="he"?"בית":"الرئيسية";
  $("storeNavTrack").href="./track/?lang="+lang;
+ const perks={
+  ar:["توصيل سريع","مقاسات متنوعة","اطلبي قطعتك بسهولة"],
+  en:["Fast delivery","A range of sizes","Order with ease"],
+  he:["משלוח מהיר","מגוון מידות","הזמיני בקלות"]
+ }[lang];
+ ["luxuryPerkDelivery","luxuryPerkSizes","luxuryPerkOrder"].forEach((id,index)=>$(id).textContent=perks[index]);
  $("storeHeroNew").textContent=newItems;
  $("storeNewTitle").textContent=newItems;
- $("searchInput").placeholder=lang==="en"?"Search the collection":lang==="he"?"חיפוש בקולקציה":"ابحثي في التشكيلة";
+ $("searchInput").placeholder=$("searchInput").dataset.searchPlaceholder=lang==="en"?"Search the collection":lang==="he"?"חיפוש בקולקציה":"ابحثي في التشكيلة";
 }
 
 function applyLanguage(){
@@ -11734,22 +11493,6 @@ $("sendOrderBtn")
 x.send;
 
 
-$("feedbackDaily")
-.textContent=
-x.feedbackDaily;
-
-$("feedbackSwipeHint")
-.textContent=
-x.feedbackSwipeHint;
-
-$("footerStoryTitle")
-.textContent=
-x.footerStoryTitle;
-
-$("footerStoryText")
-.textContent=
-x.footerStoryText;
-
 if($("storyEyebrow"))$("storyEyebrow").textContent=x.storyEyebrow||"";
 if($("storyTitle"))$("storyTitle").textContent=x.storyTitle||"";
 if($("storyText"))$("storyText").textContent=x.storyText||"";
@@ -11809,7 +11552,6 @@ renderCheckoutStage();
 try{window.dispatchEvent(new CustomEvent("espoza:languagechange",{detail:{language:lang,direction:x.dir}}));}catch(_){}
 document.querySelectorAll("[data-espoza-language]").forEach(el=>{el.lang=lang;el.dir=x.dir;});
 
-$("footerPoliciesTitle").textContent=x.policies;
 renderPolicies();
 
 
@@ -12235,17 +11977,10 @@ error
 }
 
 
-try{
-
-setupAdminConnections();
-
-}catch(error){
-
-console.warn("admin connection setup failed:",error);
-
+if(window.supabase?.createClient){
+ setupAdminConnections();
+ setupCustomerAuth();
 }
-
-try{setupCustomerAuth();}catch(error){console.warn("customer auth setup failed:",error);}
 
 
 try{
@@ -12290,18 +12025,6 @@ console.warn("public wishes setup failed:",error);
 }
 
 
-try{
-
-startFeaturesSlider();
-
-}catch(error){
-
-console.warn(
-"features slider failed:",
-error
-);
-
-}
 
 }
 
@@ -12330,85 +12053,10 @@ init();
   },250);
 })();
 
-/* Feedback arrow: draw the existing arrow when the feedback section appears */
-function setupFeedbackArrowDraw(){
-  const arrow=document.querySelector(".feedback-drawn-arrow");
-  const section=document.getElementById("feedback");
-  if(!arrow || !section) return;
-
-  const draw=()=>{
-    arrow.classList.remove("is-drawing");
-    void arrow.offsetWidth;
-    arrow.classList.add("is-drawing");
-  };
-
-  if(!("IntersectionObserver" in window)){
-    draw();
-    return;
-  }
-
-  const observer=new IntersectionObserver((entries)=>{
-    entries.forEach(entry=>{
-      if(entry.isIntersecting){
-        draw();
-      }else{
-        arrow.classList.remove("is-drawing");
-      }
-    });
-  },{threshold:.2,rootMargin:"0px 0px -40px 0px"});
-
-  observer.observe(section);
-}
-
-try{
-  setupFeedbackArrowDraw();
-}catch(error){
-  console.warn("feedback arrow animation failed:",error);
-}
-
 </script>
 
 
-<script>
-/* ===== Espoza Premium Motion — additive only ===== */
-(function(){
-  const revealItems=document.querySelectorAll(
-    '.intro-card, .feedback-grid .iphone-frame, .section-head, .product-card, .social-link, .social-card, .feature-slide, .search-row, .cat'
-  );
 
-  if('IntersectionObserver' in window){
-    const revealObserver=new IntersectionObserver((entries)=>{
-      entries.forEach((entry)=>{
-        if(entry.isIntersecting){
-          entry.target.classList.add('visible');
-          revealObserver.unobserve(entry.target);
-        }
-      });
-    },{threshold:0.15});
-
-    revealItems.forEach((item,index)=>{
-      item.classList.add('reveal');
-      item.style.transitionDelay=Math.min(index*40,360)+'ms';
-      revealObserver.observe(item);
-    });
-  }else{
-    revealItems.forEach((item)=>item.classList.add('visible'));
-  }
-
-  const hero=document.querySelector('.hero');
-  if(hero && window.matchMedia('(prefers-reduced-motion: no-preference)').matches){
-    let ticking=false;
-    window.addEventListener('scroll',()=>{
-      if(ticking)return;
-      ticking=true;
-      requestAnimationFrame(()=>{
-        hero.style.transform='translateY('+(window.scrollY*.02)+'px)';
-        ticking=false;
-      });
-    },{passive:true});
-  }
-})();
-</script>
 
 
 <style id="espoza-content-protection">
@@ -12416,9 +12064,8 @@ try{
 .product-img img,
 .detail-main img,
 .product-image-viewer img,
-.thumb,
-.hero-slide img,
-.feedback-showcase img{
+.thumb img,
+.cr-rail-image img{
   -webkit-user-drag:none;
   user-select:none;
   -webkit-user-select:none;
@@ -12432,41 +12079,13 @@ try{
 </style>
 
 <script id="espoza-rights-protection">
-(function(){
-  const protectedSelector = [
-    ".product-img img",
-    ".detail-main img",
-    ".product-image-viewer img",
-    ".thumb",
-    ".hero-slide img",
-    ".feedback-showcase img"
-  ].join(",");
-
-  function protectImages(){
-    document.querySelectorAll(protectedSelector).forEach(img=>{
-      img.setAttribute("draggable","false");
-      img.setAttribute("oncontextmenu","return false");
-      img.addEventListener("dragstart",e=>e.preventDefault(),{passive:false});
-      img.addEventListener("contextmenu",e=>e.preventDefault(),{passive:false});
+(() => {
+  const photos=".product-img img,.detail-main img,.product-image-viewer img,.thumb img,.cr-rail-image img";
+  for(const event of ["dragstart","contextmenu"]){
+    document.addEventListener(event,interaction=>{
+      if(interaction.target?.matches?.(photos))interaction.preventDefault();
     });
   }
-
-  document.addEventListener("contextmenu",function(e){
-    if(e.target?.closest?.(protectedSelector)) e.preventDefault();
-  },{passive:false});
-
-  document.addEventListener("dragstart",function(e){
-    if(e.target?.closest?.(protectedSelector)) e.preventDefault();
-  },{passive:false});
-
-  document.addEventListener("selectstart",function(e){
-    if(e.target?.closest?.(protectedSelector)) e.preventDefault();
-  },{passive:false});
-
-  protectImages();
-  const observer=new MutationObserver(protectImages);
-  observer.observe(document.documentElement,{childList:true,subtree:true});
-
 })();
 </script>
 
@@ -12564,9 +12183,10 @@ try{
 })();
 </script>
 <script src="./espoza-app.js" defer></script>
-<script src="./customer-sidebar.js?v=14" defer></script>
-<script src="./storefront-reels.js?v=2" defer></script>
-<script src="./storefront-motion.js?v=5" defer></script>
+<script src="./customer-sidebar.js?v=16" defer></script>
+<script src="./storefront-reels.js?v=3" defer></script>
+<script src="./storefront-motion.js?v=10" defer></script>
+<script src="./luxury-search.js?v=1" defer></script>
 
 <script id="espoza-turnstile-client">
 (function(){
@@ -12618,7 +12238,7 @@ try{
 })();
 </script>
 
-  <script src="./clothing-runway.js?v=3" defer></script>
+  <script src="./clothing-runway.js?v=4" defer></script>
 
   <script src="./elara.js?v=3" defer></script>
 </body>

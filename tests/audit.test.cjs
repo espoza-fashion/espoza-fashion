@@ -107,14 +107,21 @@ test('stock zero cannot be purchased; unknown stock remains available',()=>{
  assert.equal(c.dynamicProductToView({id:'a',stock:0},0).available,false);assert.equal(c.dynamicProductToView({id:'b',stock:null},0).available,true);assert.equal(c.dynamicProductToView({id:'c',stock:2,active:false},0).available,false);
 });
 test('successful empty catalog removes stale products',async()=>{
- const c=context(shop,['refreshSupabaseProducts'],{loadSupabaseProducts:async()=>[],products:[{id:'old'}],renderHomeProductSections(){},renderProducts(){},updateWishlistUI(){}});await c.refreshSupabaseProducts();assert.equal(c.products.length,0);
+ const c=context(shop,['refreshSupabaseProducts'],{
+  loadSupabaseProducts:async()=>[],products:[{id:'old'}],wishlistUserId:null,
+  renderHomeProductSections(){},renderProducts(){},renderRecentProducts(){},renderStorePresentation(){},
+  renderSharedFavorites(){},openLinkedProduct(){},updateWishlistUI(){}
+ });
+ await c.refreshSupabaseProducts();
+ assert.equal(c.products.length,0);
+ assert.equal(c.liveCatalogueLoaded,true);
 });
 test('failed catalog refresh preserves the last available catalog',async()=>{
  const c=context(shop,['refreshSupabaseProducts'],{console:{warn(){}},loadSupabaseProducts:async()=>{throw Error('offline');},homeOffersLoading:false,products:[{id:'old'}]});await c.refreshSupabaseProducts();assert.equal(c.products[0].id,'old');
 });
 test('the catalog opens on categories and shows product results only when requested',()=>{
  const c=context(shop,['visibleShopCategories','renderProducts'],{
-  currentCategory:'all',lang:'en',
+  currentCategory:'all',lang:'en',liveCatalogueLoaded:true,fallbackShopCategories:[{slug:'sets'}],
   products:[{category:'sets'}],matchesShopCategory:(product,slug)=>product.category===slug,
   getShopCategories:()=>new Map([['sets','Sets']]),updateCatalogueMetadata(){},renderCustomerCategories(){},renderShopFilters(){},
   getShopCategoryImage:()=> './sets.webp',makeShopCategoryPhoto:src=>({src}),shopPhotoObserver:null,
@@ -154,8 +161,8 @@ test('category results include multiple tags, and an offer search stays inside t
   {id:'dress',category:'dresses',name:'Evening dress',offer:true},
   {id:'set',category:'sets',name:'Tailored set',offer:false}
  ];
- const c=context(shop,['normalizeShopCategory','matchesShopCategory','filteredProducts'],{
-  products,currentCategory:'winter-sets',normalizeName:value=>String(value).trim().toLowerCase()
+ const c=context(shop,['normalizeShopCategory','matchesShopCategory','productSearchFields','filteredProducts'],{
+  shopSearchIndex:new WeakMap(),products,currentCategory:'winter-sets',normalizeName:value=>String(value).trim().toLowerCase()
  });
  const ids=()=>Array.from(c.filteredProducts(),product=>product.id);
  assert.deepEqual(ids(),['winter']);

@@ -13,13 +13,13 @@
     <div class="esp-side-shell">
       <div class="esp-side-head">
         <div class="esp-side-brand" dir="ltr">ESPOZA <span>FASHION</span></div>
-        <button class="esp-side-close" type="button" autofocus>×</button>
+        <button class="esp-side-close" type="button" autofocus>${storeIcon("close")}</button>
       </div>
       <nav class="esp-side-body" aria-labelledby="sideMenuTitle">
         <h2 id="sideMenuTitle"></h2>
         <div class="esp-side-primary"></div>
         <section class="esp-side-catalog" aria-labelledby="sideCatalogTitle">
-          <div class="esp-side-section-top"><h3 id="sideCatalogTitle"></h3><button class="esp-side-all" type="button"></button></div>
+          <h3 id="sideCatalogTitle"></h3>
           <div class="esp-side-categories"></div>
         </section>
         <section aria-labelledby="sideServiceTitle">
@@ -28,12 +28,20 @@
         </section>
       </nav>
       <div class="esp-side-footer">
+        <span id="sideSettingsTitle"></span>
         <span id="sideLanguageTitle"></span>
         <div class="esp-side-languages" role="group" aria-labelledby="sideLanguageTitle">
           <button type="button" lang="ar" data-language="ar">العربية</button>
           <button type="button" lang="en" data-language="en">English</button>
           <button type="button" lang="he" data-language="he">עברית</button>
         </div>
+        <details class="esp-side-currency">
+          <summary id="sideCurrencyTitle"></summary>
+          <label><input type="radio" name="store-display-currency" value="ILS" checked aria-describedby="sideCurrencyNote">
+           <span id="sideCurrencyName"></span> <bdi>₪ ILS</bdi>
+          </label>
+          <p id="sideCurrencyNote"></p>
+        </details>
       </div>
     </div>`;
 
@@ -48,112 +56,107 @@
     action();
   }
 
-  function actionButton(className, label, action, description) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = className;
-    button.textContent = label;
-    if (description) {
-      const detail = document.createElement("small");
-      detail.textContent = description;
-      const copy = document.createElement("span");
-      copy.textContent = label;
+  function decorate(element, label, icon, description) {
+    const copy=document.createElement("span");
+    copy.textContent=label;
+    if(description){
+      const detail=document.createElement("small");
+      detail.textContent=description;
       copy.append(detail);
-      button.replaceChildren(copy);
     }
-    button.addEventListener("click", () => navigate(action));
+    element.innerHTML=storeIcon(icon);
+    element.append(copy);
+    return element;
+  }
+
+  function actionButton(label, icon, action, options={}) {
+    const button=document.createElement("button");
+    button.type="button";
+    button.className=options.primary?"esp-side-primary-account":"esp-side-service";
+    decorate(button,label,icon,options.description);
+    if(options.current)button.setAttribute("aria-current","page");
+    button.addEventListener("click",()=>navigate(action));
     return button;
   }
 
+  function linkButton(label, icon, url, external=false) {
+    const link=document.createElement("a");
+    link.className="esp-side-service";
+    link.href=url;
+    if(external){link.target="_blank";link.rel="noopener noreferrer";}
+    decorate(link,label,icon);
+    link.addEventListener("click",()=>panel.close());
+    return link;
+  }
+
   function renderMenu() {
-    $("sideMenuTitle").textContent = text("القائمة", "Menu", "תפריט");
-    $("sideCatalogTitle").textContent = text("الأقسام", "Categories", "קטגוריות");
-    $("sideServiceTitle").textContent = text("خدمة الزبائن", "Customer care", "שירות לקוחות");
-    $("sideLanguageTitle").textContent = text("اللغة", "Language", "שפה");
-    closeButton.setAttribute("aria-label", text("إغلاق القائمة", "Close menu", "סגירת התפריט"));
-    const all = panel.querySelector(".esp-side-all");
-    all.textContent = text("كل الأقسام", "All categories", "כל הקטגוריות");
-    const active = typeof currentCategory === "undefined" ? "all" : currentCategory;
-    all.setAttribute("aria-current", String(active === "all"));
-    for (const button of panel.querySelectorAll("[data-language]")) {
-      button.setAttribute("aria-pressed", String(button.dataset.language === document.documentElement.lang));
+    $("sideMenuTitle").textContent=text("القائمة","Menu","תפריט");
+    $("sideCatalogTitle").textContent=text("التسوق","Shop","קניות");
+    $("sideServiceTitle").textContent=text("الخدمات","Services","שירותים");
+    $("sideSettingsTitle").textContent=text("الإعدادات","Settings","הגדרות");
+    $("sideLanguageTitle").textContent=text("اللغة","Language","שפה");
+    $("sideCurrencyTitle").textContent=text("العملة · ₪","Currency · ₪","מטבע · ₪");
+    $("sideCurrencyName").textContent=text("الشيكل الإسرائيلي","Israeli new shekel","שקל חדש");
+    $("sideCurrencyNote").textContent=text("الأسعار والدفع بالشيكل.","Prices and payment are in ILS.","המחירים והתשלום בשקלים.");
+    closeButton.setAttribute("aria-label",text("إغلاق القائمة","Close menu","סגירת התפריט"));
+    const active=currentCategory;
+    const page=document.body.dataset.storeView;
+    for(const button of panel.querySelectorAll("[data-language]")){
+      button.setAttribute("aria-pressed",String(button.dataset.language===document.documentElement.lang));
     }
-    const account = actionButton(
-      "esp-side-primary-account",
-      text("حسابي", "My account", "החשבון שלי"),
-      () => window.openCustomerAccount(opener),
-      typeof customerProfile !== "undefined" && customerProfile
-        ? text("طلباتي وبياناتي", "Orders and profile", "הזמנות ופרופיל")
-        : text("الدخول أو إنشاء حساب", "Sign in or create an account", "התחברות או יצירת חשבון")
-    );
-    const accountIcon = document.createElement("span");
-    accountIcon.className = "esp-side-account-icon";
-    accountIcon.setAttribute("aria-hidden", "true");
-    account.prepend(accountIcon);
-    const tracking = actionButton(
-      "esp-side-primary-track",
-      text("تتبّع الطلب", "Track order", "מעקב אחר ההזמנה"),
-      () => window.openTrackingPage(),
-      text("معرفة أين وصل طلبك", "See where your order is", "בדקי היכן ההזמנה")
-    );
-    const truck = document.createElement("span");
-    truck.className = "esp-side-truck";
-    truck.setAttribute("aria-hidden","true");
-    truck.append(document.createElement("i"));
-    tracking.prepend(truck);
-    panel.querySelector(".esp-side-primary").replaceChildren(account, tracking);
+    const account=actionButton(text("حسابي","My account","החשבון שלי"),"user",
+      ()=>window.openCustomerAccount(opener),{
+       primary:true,
+       description:customerProfile
+        ?text("تم تسجيل الدخول","Signed in","מחוברת")
+        :text("دخول أو إنشاء حساب","Sign in or create an account","כניסה או יצירת חשבון"),
+      });
+    panel.querySelector(".esp-side-primary").replaceChildren(account);
 
-    const categories = window.visibleShopCategories();
-    panel.querySelector(".esp-side-categories").replaceChildren(...Array.from(categories,([slug,name])=>{
-      const link = actionButton("esp-side-category", name, () => window.goCategory(slug));
-      link.dataset.category = slug;
-      if (active === slug) link.setAttribute("aria-current", "page");
-      return link;
-    }));
+    const categoryIcons={"dresses":"dress","sets":"quality","winter-sets":"coat","winter-dresses":"dress","offers":"tag"};
+    const category=(label,icon,slug)=>actionButton(label,icon,()=>window.goCategory(slug),{current:page==="collection"&&active===slug});
+    const latest=category(text("وصل حديثًا","New arrivals","חדש בחנות"),"sparkle","latest");
+    const newBadge=document.createElement("small");
+    newBadge.className="esp-side-new";
+    newBadge.textContent=text("جديد","NEW","חדש");
+    latest.append(newBadge);
+    panel.querySelector(".esp-side-categories").replaceChildren(
+      actionButton(text("الرئيسية","Home","בית"),"home",()=>window.goStoreHome(),{current:page!=="collection"}),
+      category(text("جميع المنتجات","All products","כל המוצרים"),"grid","all-products"),
+      latest,
+      ...Array.from(window.visibleShopCategories(),([slug,name])=>category(name,categoryIcons[slug]||"grid",slug)),
+      actionButton(text("المفضلة","Wishlist","מועדפים"),"heart",()=>window.scrollToWishlist()),
+      actionButton(text("حقيبة التسوق","Shopping bag","סל הקניות"),"bag",()=>window.openCartModal()),
+      actionButton(text("ما هو مقاسي؟","What is my size?","מה המידה שלי?"),"measure",()=>window.openWeightGuide()),
+    );
 
-    const services = panel.querySelector(".esp-side-services");
-    const service = (name, action) => actionButton("esp-side-service", name, action);
+    const services=panel.querySelector(".esp-side-services");
     services.replaceChildren(
-      service(text("الرئيسية", "Home", "בית"), () => window.goStoreHome()),
-      service(text("جميع المنتجات", "All products", "כל המוצרים"), () => window.goCategory("all-products")),
-      service(text("وصل حديثًا", "New arrivals", "חדש בחנות"), () => window.goCategory("latest")),
-      service(text("سلة التسوق", "Shopping bag", "סל הקניות"), () => window.openCartModal()),
-      service(text("المفضلة", "Wishlist", "מועדפים"), () => window.scrollToWishlist()),
-      service(text("ما هو مقاسي؟", "What is my size?", "מה המידה שלי?"), () => window.openWeightGuide()),
-      service(text("سياسات المتجر", "Store policies", "מדיניות החנות"), () => window.openModal("policiesModal")),
-      service(text("آراء عميلاتنا", "Customer reviews", "ביקורות לקוחות"), () => {
+      actionButton(text("تتبّع طلبي","Track my order","מעקב הזמנה"),"truck",()=>window.openTrackingPage()),
+      actionButton(text("آراء عميلاتنا","Customer reviews","ביקורות לקוחות"),"chat",()=>{
         if(document.body.dataset.storeView==="collection")window.goStoreHome({scroll:false});
         window.smoothToSection("publicWishesSection");
       }),
-      service(text("إعدادات الخصوصية", "Privacy settings", "הגדרות פרטיות"), () => {
-        $("analyticsNotice").hidden = false;
+      linkButton(text("سياسات المتجر","Store policies","מדיניות החנות"),"shield",policyUrl()),
+      linkButton(text("سياسة الخصوصية","Privacy policy","מדיניות פרטיות"),"shield",policyUrl("privacy")),
+      actionButton(text("إعدادات الخصوصية","Privacy preferences","הגדרות פרטיות"),"shield",()=>{
+        $("analyticsNotice").hidden=false;
         $("analyticsDecline").focus();
-      })
+      }),
     );
-    if (!document.getElementById("storeReels")?.hidden) {
-      services.prepend(service(text("الريلز", "Reels", "רילס"), () => {
-        if (document.body.dataset.storeView==="collection") window.goStoreHome({scroll:false});
-        window.smoothToSection("storeReels");
-      }));
-    }
-    const whatsAppUrl = $("whatsappHeader")?.getAttribute("href");
-    if (whatsAppUrl && whatsAppUrl !== "#") {
-      const link = document.createElement("a");
-      link.className = "esp-side-service";
-      link.href = whatsAppUrl;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = text("تواصلي معنا عبر واتساب", "Contact us on WhatsApp", "צרי קשר בוואטסאפ");
-      link.addEventListener("click", () => panel.close());
-      services.append(link);
-    }
-    const app = window.espozaApp;
-    if (app?.canInstall?.()) services.append(service(text("تثبيت التطبيق", "Install app", "התקנת האפליקציה"), () => app.install()));
-    if (app?.hasUpdate?.()) services.append(service(text("تحديث التطبيق", "Update app", "עדכון האפליקציה"), () => app.openUpdate()));
-    if (app?.canManageNotifications?.()) services.append(service(text("إشعارات التحديث", "Update notifications", "התראות עדכון"), () => app.openNotificationSettings()));
+    const whatsapp=$("whatsappHeader")?.getAttribute("href");
+    if(whatsapp&&whatsapp!=="#")services.children[0].after(
+      linkButton(text("خدمة العميلات","Customer care","שירות לקוחות"),"support",whatsapp,true));
+    if(!$("storeReels").hidden)services.append(actionButton(text("الريلز","Reels","רילס"),"sparkle",()=>{
+      if(document.body.dataset.storeView==="collection")window.goStoreHome({scroll:false});
+      window.smoothToSection("storeReels");
+    }));
+    const app=window.espozaApp;
+    if(app?.canInstall?.())services.append(actionButton(text("تثبيت التطبيق","Install app","התקנת האפליקציה"),"bag",()=>app.install()));
+    if(app?.hasUpdate?.())services.append(actionButton(text("تحديث التطبيق","Update app","עדכון האפליקציה"),"bell",()=>app.openUpdate()));
+    if(app?.canManageNotifications?.())services.append(actionButton(text("الإشعارات والتحديثات","Notifications and updates","התראות ועדכונים"),"bell",()=>app.openNotificationSettings()));
   }
 
-  panel.querySelector(".esp-side-all").addEventListener("click", () => navigate(() => window.goCategory("all")));
   closeButton.addEventListener("click", () => panel.close());
   panel.addEventListener("click", event => {
     if (event.target === panel) panel.close();
