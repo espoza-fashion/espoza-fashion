@@ -3634,6 +3634,7 @@ body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNa
 </style>
 <link rel="stylesheet" href="./storefront.css?v=18">
 <script src="./store-config.js?v=3"></script>
+<script src="/meta-pixel.js?v=1"></script>
 <script src="./tracking-shared.js?v=3"></script>
 <script src="./slider-destination.js?v=1"></script>
 <script src="./catalog-previews.js?v=1"></script>
@@ -9348,6 +9349,7 @@ return;
 
 
 recordStoreEvent("product");
+window.EspozaMetaPixel?.productEvent("ViewContent",currentProduct.dbId,Number(currentProduct.price));
 rememberProduct(currentProduct);
 currentImageIndex=0;
 
@@ -10125,6 +10127,7 @@ qty
 
 
 recordStoreEvent("cart");
+window.EspozaMetaPixel?.productEvent("AddToCart",currentProduct.dbId,Number(currentProduct.price),qty);
 saveCart();
 
 updateCartBadge();
@@ -10780,9 +10783,9 @@ function analyticsPreference(){
 }
 
 function analyticsText(){
- const ar=["إعدادات الخصوصية","قياس الزيارات","السماح بقياس الزيارات ومصدرها داخل المتجر؟","سماح","رفض"];
- const en=["Privacy settings","Visit analytics","Allow the store to measure visits and their sources?","Allow","Decline"];
- const he=["הגדרות פרטיות","מדידת ביקורים","לאפשר לחנות למדוד ביקורים ואת המקורות שלהם?","אישור","דחייה"];
+ const ar=["إعدادات الخصوصية","قياس الزيارات","هل تسمحين بقياس الزيارات ومصدرها ومشاركة أحداث التصفح والسلة والشراء مع Meta لقياس الإعلانات؟","سماح","رفض"];
+ const en=["Privacy settings","Visit analytics","Allow visit analytics and sharing browsing, cart and purchase events with Meta to measure ads?","Allow","Decline"];
+ const he=["הגדרות פרטיות","מדידת ביקורים","לאפשר מדידת ביקורים ושיתוף אירועי גלישה, סל ורכישה עם Meta למדידת פרסומות?","אישור","דחייה"];
  return lang==="en"?en:lang==="he"?he:ar;
 }
 
@@ -10793,11 +10796,13 @@ function renderAnalyticsPreference(){
  $("analyticsNoticeText").textContent=message;
  $("analyticsAllow").textContent=allow;
  $("analyticsDecline").textContent=decline;
- $("analyticsNotice").hidden=analyticsPreference()!==null;
+ $("analyticsNotice").hidden=window.EspozaMetaPixel
+  ? window.EspozaMetaPixel.preference()!==null : analyticsPreference()!==null;
 }
 
 function setAnalyticsPreference(allow){
  try{
+  localStorage.setItem("espoza_meta_pixel_consent",allow?"yes":"no");
   localStorage.setItem("espoza_analytics_consent",allow?"yes":"no");
   if(!allow){
    localStorage.removeItem("espoza_order_attribution");
@@ -10805,6 +10810,7 @@ function setAnalyticsPreference(allow){
   }
  }catch(_){}
  $("analyticsNotice").hidden=true;
+ window.EspozaMetaPixel?.syncConsent();
  if(!allow){
   checkoutAttribution={};
   analyticsSessionId=null;
@@ -11122,6 +11128,7 @@ return;
 
 
 
+window.EspozaMetaPixel?.purchase(savedReceipt.id,Number(savedReceipt.payload.total),savedReceipt.payload.items);
 cart=[];
 removedCartItem=null;
 appliedManualCoupon=null;
