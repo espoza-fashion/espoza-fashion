@@ -29,7 +29,16 @@ function renderTrackingResult(result,order,labels,language){
  caption.textContent=labels.current;
  const title=document.createElement("h3");
  title.textContent=labels.statuses[order.status]||labels.unknown;
- status.append(caption,title);
+ const copy=document.createElement("div");
+ copy.append(caption,title);
+ status.append(copy);
+ if(order.status==="shipped"||order.status==="in_transit"){
+  const scene=document.createElement("div");
+  scene.className="luxury-tracking-scene";
+  scene.setAttribute("aria-hidden","true");
+  scene.innerHTML='<svg viewBox="0 0 56 36" class="luxury-tracking-truck"><path d="M3 8h30v20H3zM33 13h10l9 9v6H33M43 13v9h9"/><g class="luxury-tracking-wheel"><circle cx="15" cy="28" r="5"/><path d="M15 24v8m-4-4h8"/></g><g class="luxury-tracking-wheel"><circle cx="42" cy="28" r="5"/><path d="M42 24v8m-4-4h8"/></g></svg>';
+  status.append(scene);
+ }
  result.replaceChildren(status);
 
  const history=Array.isArray(order.history)?order.history.slice().reverse():[];

@@ -81,6 +81,12 @@ test("the app loads the latest page online and keeps a public shell for offline 
   assert.equal(await (await navigate(root + "admin/")).text(), "Admin");
   assert.ok(!storedResponses.has(root + "admin/"));
 
+  html = "Standalone route";
+  for (const query of ["policy=delivery", "story=1", "reel=fixture"]) {
+    assert.equal(await (await navigate(root + "?" + query)).text(), "Standalone route");
+  }
+  assert.equal(await storedResponses.get(root).clone().text(), "Latest store");
+
   network = false;
   assert.equal(await (await navigate(root)).text(), "Latest store");
   await assert.rejects(navigate(root + "admin/"), /Offline/);

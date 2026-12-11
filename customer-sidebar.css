@@ -241,3 +241,53 @@ html[dir=rtl] .esp-side-service::after { transform: rotate(-45deg); }
 .esp-side-truck::after{left:3px}.esp-side-truck i::before{right:-4px}
 .esp-side-truck i::after{content:"";position:absolute;top:3px;left:-9px;width:7px;height:2px;background:currentColor;box-shadow:-3px 5px 0 currentColor}
 #espozaSidePanel button:focus-visible,#espozaSidePanel a:focus-visible{outline:2px solid #ad7944;outline-offset:2px}
+
+#espozaSidePanel .esp-side-shell { background: var(--luxury-paper); }
+#espozaSidePanel .esp-side-head { background: var(--luxury-wine); }
+#espozaSidePanel .esp-side-close {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+#espozaSidePanel .store-inline-icon { width: 22px; height: 22px; flex: none; }
+#espozaSidePanel .esp-side-categories,
+#espozaSidePanel .esp-side-services { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; margin-top: 8px; }
+#espozaSidePanel .esp-side-service {
+  justify-content: flex-start;
+  gap: 12px;
+  padding-inline: 10px;
+  border-radius: var(--luxury-control);
+  border: 1px solid transparent;
+  font-size: 14px;
+}
+#espozaSidePanel .esp-side-service[aria-current="page"] {
+  background: var(--luxury-rose);
+  border-color: var(--luxury-line);
+  color: var(--luxury-wine);
+  font-weight: 800;
+}
+#espozaSidePanel .esp-side-service::after { margin-inline-start: auto; }
+#espozaSidePanel .esp-side-new { color: var(--luxury-wine); font-weight: 800; }
+.esp-side-footer {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr);
+  column-gap: 8px;
+  row-gap: 3px;
+}
+#sideSettingsTitle { grid-column: 1 / -1; color: var(--luxury-wine); }
+.esp-side-languages { justify-content: flex-end; }
+.esp-side-currency { grid-column: 1 / -1; }
+.esp-side-currency summary { display: list-item; min-height: 36px; padding-block: 8px; cursor: pointer; }
+.esp-side-currency label { display: inline-flex; gap: 6px; min-height: 36px; align-items: center; }
+@supports (transition-behavior: allow-discrete) {
+  @media (prefers-reduced-motion: no-preference) {
+    #espozaSidePanel { transition: transform .22s ease-out, overlay .22s allow-discrete, display .22s allow-discrete; transform: translateX(var(--side-entry)); }
+    #espozaSidePanel[open] { transform: none; animation: none; }
+    @starting-style {
+      #espozaSidePanel[open] { transform: translateX(var(--side-entry)); }
+    }
+  }
+}
+
+.esp-side-currency p { margin: 0 0 5px; font-weight: 500; color: var(--luxury-muted); }

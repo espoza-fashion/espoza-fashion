@@ -27,7 +27,13 @@ export async function onRequest(context) {
   let collection = policy ? null : categorySlug(url.searchParams.get("collection"));
   if (collection === "all") collection = "categories";
 
-  let copy = homeCopy[language];
+  const story = !policy && !collection && url.searchParams.get("story") === "1";
+  const storyCopy = {
+    ar: {title:"قصة إسبوزا | Espoza Fashion", description:"تعرّفي على قصة إسبوزا منذ 2019 وطرق التواصل مع المتجر."},
+    en: {title:"The Espoza Story | Espoza Fashion", description:"Read the Espoza story since 2019 and find the store’s contact details."},
+    he: {title:"הסיפור של אספוזה | Espoza Fashion", description:"הכירי את סיפורה של אספוזה מאז 2019 ואת דרכי הקשר עם החנות."},
+  };
+  let copy = story ? storyCopy[language] : homeCopy[language];
   if (collection) {
     if (!/^[a-z0-9][a-z0-9_-]{0,63}$/.test(collection)) return new Response("Collection not found.", { status: 404 });
     try {
@@ -43,7 +49,7 @@ export async function onRequest(context) {
   const response = await context.next();
   if (!response.ok || !response.headers.get("Content-Type")?.includes("text/html")) return response;
 
-  const page = { collection, policy };
+  const page = { collection, policy, story };
   const canonical = storeUrl(language, page).href;
   const rewriter = new HTMLRewriter()
     .on("html", { element(el) { el.setAttribute("lang", language); el.setAttribute("dir", language === "en" ? "ltr" : "rtl"); } })
@@ -57,6 +63,7 @@ export async function onRequest(context) {
       const locale = el.getAttribute("hreflang");
       el.setAttribute("href", storeUrl(locale === "x-default" ? "ar" : locale, page).href);
     } });
+  if (story) rewriter.on("body", { element(el) { el.setAttribute("data-story-view", ""); } });
   if (collection && copy.name) {
     rewriter.on("body", { element(el) { el.setAttribute("data-store-view", "collection"); } });
     rewriter.on("#collectionTitle", { element(el) { el.setInnerContent(copy.name); } });

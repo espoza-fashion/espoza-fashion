@@ -1,0 +1,26 @@
+/*
+  X-Content-Type-Options: nosniff
+
+/
+  Cache-Control: no-cache
+
+/index.html
+  Cache-Control: no-cache
+
+/sw.js
+  Cache-Control: no-cache
+
+/app-release.js
+  Cache-Control: no-cache
+
+/track/
+  Cache-Control: no-cache
+
+/admin/
+  Cache-Control: no-store
+
+/images/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/icons/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

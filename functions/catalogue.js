@@ -44,10 +44,11 @@ export async function catalogueQuery(env, table, params) {
   return rows;
 }
 
-export function storeUrl(language, { product, collection, policy } = {}) {
+export function storeUrl(language, { product, collection, policy, story } = {}) {
   const url = new URL(product ? "/product/" + product : "/", storeOrigin);
   if (collection) url.searchParams.set("collection", collection);
   if (policy) url.searchParams.set("policy", policy);
+  if (story) url.searchParams.set("story", "1");
   url.searchParams.set("lang", language);
   return url;
 }
