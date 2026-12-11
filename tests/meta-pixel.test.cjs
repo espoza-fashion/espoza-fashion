@@ -67,9 +67,9 @@ test("public product page tracks ViewContent and Purchase is deduplicated withou
   assert.equal(reload.window.fbq.queue.some(row => row[2] === "Purchase"), false);
 });
 
-test("loads GTM after consent and pushes ecommerce data without starting a second Google script", () => {
+test("loads GTM after consent when direct GA4 is absent", () => {
   const { pixel, consent, scripts, window } = run({
-    googleConfig: { googleTagManagerId: "GTM-CONTAINER", ga4MeasurementId: "G-DIRECT" },
+    googleConfig: { googleTagManagerId: "GTM-CONTAINER" },
   });
   assert.equal(scripts.length, 0);
   consent.set("espoza_meta_pixel_consent", "yes");
@@ -82,4 +82,19 @@ test("loads GTM after consent and pushes ecommerce data without starting a secon
   consent.set("espoza_meta_pixel_consent", "no");
   pixel.productEvent("AddToCart", "dress", 250);
   assert.equal(window.dataLayer.some(row => row.event === "add_to_cart"), false);
+});
+
+test("direct GA4 is preferred over GTM and ecommerce events target the measurement ID", () => {
+  const { pixel, consent, scripts, window } = run({
+    googleConfig: { googleTagManagerId: "GTM-CONTAINER", ga4MeasurementId: "G-BE0X7MWYG3" },
+  });
+  assert.equal(scripts.length, 0);
+  consent.set("espoza_meta_pixel_consent", "yes");
+  pixel.checkout([{ dbId: "dress", qty: 1, price: 250 }], 250);
+  assert(scripts.includes("https://www.googletagmanager.com/gtag/js?id=G-BE0X7MWYG3"));
+  assert.equal(scripts.some(url => url.includes("/gtm.js")), false);
+  const event = window.dataLayer.find(row => row[0] === "event" && row[1] === "begin_checkout");
+  assert.equal(event[2].send_to, "G-BE0X7MWYG3");
+  assert.equal(event[2].currency, "ILS");
+  assert.equal(event[2].items[0].item_id, "dress");
 });

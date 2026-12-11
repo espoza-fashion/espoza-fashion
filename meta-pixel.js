@@ -3,8 +3,8 @@
 
   const config = globalThis.EspozaStoreConfig || {};
   const pixelId = /^\d+$/.test(config.metaPixelId || "") ? config.metaPixelId : "";
-  const gtmId = /^GTM-[A-Z0-9]+$/.test(config.googleTagManagerId || "") ? config.googleTagManagerId : "";
   const ga4Id = /^G-[A-Z0-9]+$/.test(config.ga4MeasurementId || "") ? config.ga4MeasurementId : "";
+  const gtmId = !ga4Id && /^GTM-[A-Z0-9]+$/.test(config.googleTagManagerId || "") ? config.googleTagManagerId : "";
   const ga4Events = { ViewContent: "view_item", AddToCart: "add_to_cart", InitiateCheckout: "begin_checkout", Purchase: "purchase" };
   let googleInitialized = false;
   const consentKey = "espoza_meta_pixel_consent";
@@ -62,7 +62,9 @@
         script.src = "https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(gtmId);
       } else {
         window.gtag("js", new Date());
-        window.gtag("config", ga4Id, { send_page_view: false });
+        window.gtag("config", ga4Id, {
+          send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
+        });
         script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(ga4Id);
       }
       document.head.append(script);
