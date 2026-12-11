@@ -626,3 +626,23 @@ body[data-policy-view] { padding-bottom: 0; }
 #customerPhoneOtp { margin-block: 12px; }
 #customerPhoneOtp summary { cursor: pointer; }
 #customerPhoneOtp form { margin-top: 8px; }
+
+/* Keep reading and form text legible across storefront routes. */
+body.espoza-editorial { --muted: #6f5a62; }
+.espoza-editorial :is(#introText,.desc,.feature-text,.customer-review-text,.cart-line-info,.cart-line-meta,.story-inner p,.commerce-policy,.product-card-title,.product-name,#detailDeliveryInfo,#cartDeliveryInfo,#customerAccountIntro,#customerMenuNote,.footer-story,.footer-contact-note, #analyticsNoticeText) {
+  font-size: 16px !important;
+}
+.espoza-editorial :is(.modal,.account-card,.shop-filters) :is(input,textarea,select),
+.standalone-tracking :is(input,select,button,.track-order-message) {
+  font-size: 16px;
+}
+.espoza-editorial :is(#customerAccountIntro,#customerMenuNote,.cart-line-meta,.feature-text) {
+  color: #65515a !important;
+}
+.espoza-editorial :is(.footer-story,.footer-contact-note) { color: #f7eee9 !important; }
+.espoza-editorial :is(.product-card-title,.thumb,.heart-btn):focus-visible {
+  outline: 2px solid #641f34;
+  outline-offset: 2px;
+}
+.espoza-editorial button.thumb:not(.video-thumb) { padding: 0; overflow: hidden; background: #fff; }
+.espoza-editorial button.thumb > img { display: block; width: 100%; height: 100%; object-fit: cover; }

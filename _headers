@@ -1,0 +1,29 @@
+/images/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/icons/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/storefront.css
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/storefront-luxe.css
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/catalog-previews.js
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/meta-pixel.js
+  Cache-Control: public, max-age=3600, must-revalidate
+
+/index.html
+  Cache-Control: no-cache, must-revalidate
+
+/
+  Cache-Control: no-cache, must-revalidate
+
+/sw.js
+  Cache-Control: no-cache, must-revalidate
+
+/store-config.js
+  Cache-Control: no-cache, must-revalidate

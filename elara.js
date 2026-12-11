@@ -173,7 +173,7 @@ function renderElyraRecommendedProducts(products){
   const card=document.createElement("article");card.className="espoza-assistant-product-card";
   const images=Array.isArray(product.images)?product.images:[];
   const image=images.find((item)=>item&&item.url);
-  if(image){try{const url=new URL(String(image.url),window.location.href);if(url.protocol==="https:"||url.protocol==="http:"){const img=document.createElement("img");img.src=url.href;img.alt=String(image.alt||product.name||"صورة المنتج");img.loading="lazy";img.decoding="async";card.appendChild(img);}}catch(_){}}
+  if(image){try{const url=new URL(String(image.url),window.location.href);if(url.protocol==="https:"||url.protocol==="http:"){const img=document.createElement("img");img.loading="lazy";img.decoding="async";img.src=url.href;img.alt=String(image.alt||product.name||"صورة المنتج");img.loading="lazy";img.decoding="async";card.appendChild(img);}}catch(_){}}
   const info=document.createElement("div");info.className="espoza-assistant-product-info";
   const name=document.createElement("div");name.className="espoza-assistant-product-name";name.textContent=productDisplayName(product)||t().product;info.appendChild(name);
   const price=document.createElement("div");price.className="espoza-assistant-product-price";price.textContent=t().priceLabel+": "+(product.price==null?"—":"₪"+String(product.price));

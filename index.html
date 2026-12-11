@@ -3632,9 +3632,9 @@ body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNa
 @media(max-width:760px){.home-demo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.home-demo-image{height:205px}.home-new-tiles{grid-template-columns:1fr 1fr}.home-new-tile:first-child{grid-column:1/-1;height:220px}.home-new-tile{height:165px}.home-editorial{padding:25px 13px 8px}.home-editorial-head{align-items:start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.home-motion-panel:before,.home-motion-panel:after,.home-motion-title{animation:none!important}}
 </style>
-<link rel="stylesheet" href="./storefront.css?v=18">
-<script src="./store-config.js?v=3"></script>
-<script src="/meta-pixel.js?v=1"></script>
+<link rel="stylesheet" href="./storefront.css?v=19">
+<script src="./store-config.js?v=4"></script>
+<script src="/meta-pixel.js?v=2"></script>
 <script src="./tracking-shared.js?v=3"></script>
 <script src="./slider-destination.js?v=1"></script>
 <script src="./catalog-previews.js?v=1"></script>
@@ -4211,7 +4211,7 @@ id="productModal">
 <button
 class="close-btn"
 type="button"
-onclick="closeModal('productModal')">
+onclick="closeModal('productModal')" data-close-label aria-label="إغلاق">
 ×
 </button>
 
@@ -4306,7 +4306,7 @@ id="qtyTitle">
 
 <button
 type="button"
-onclick="changeQty(-1)">
+onclick="changeQty(-1)" data-quantity-label="decrease" aria-label="تقليل الكمية">
 −
 </button>
 
@@ -4314,7 +4314,7 @@ onclick="changeQty(-1)">
 
 <button
 type="button"
-onclick="changeQty(1)">
+onclick="changeQty(1)" data-quantity-label="increase" aria-label="زيادة الكمية">
 +
 </button>
 
@@ -4492,7 +4492,7 @@ onclick="closeModal('feedbackImageModal')">
 <div class="iphone-screen">
 
 <img
-id="feedbackImageModalImg"
+id="feedbackImageModalImg" loading="lazy" decoding="async"
 alt="">
 
 </div>
@@ -4515,7 +4515,7 @@ id="cartModal">
 <button
 class="close-btn"
 type="button"
-onclick="closeModal('cartModal')">
+onclick="closeModal('cartModal')" data-close-label aria-label="إغلاق">
 ×
 </button>
 
@@ -4586,7 +4586,7 @@ id="orderModal">
 <button
 class="close-btn"
 type="button"
-onclick="closeModal('orderModal')">
+onclick="closeModal('orderModal')" data-close-label aria-label="إغلاق">
 ×
 </button>
 
@@ -4759,7 +4759,7 @@ id="codNote">
  <div class="order-service-content">
   <div class="order-service-heading">
    <h2 id="trackOrderTitle">تتبّع طلبي</h2>
-   <button class="order-service-close" id="trackOrderClose" type="button" onclick="$('trackOrderDialog').close()">×</button>
+   <button class="order-service-close" id="trackOrderClose" type="button" data-close-label aria-label="إغلاق" onclick="$('trackOrderDialog').close()">×</button>
   </div>
   <p class="order-service-intro" id="trackOrderHint"></p>
   <form id="trackOrderForm">
@@ -8109,6 +8109,11 @@ function activeSlides(){
   button_link:row.link_url||"all"
  }));
 }
+const responsiveHeroImages={
+ "79c51f28-701d-4767-b2a2-03ed51f5663b.png":"new",
+ "48305c0f-cd76-4b77-9d96-c6111e85f75e.png":"sets",
+ "a85b3134-5035-43f8-9f98-266188b138e1.png":"dresses"
+};
 function createSliderSlide(slide){
  const frame=document.createElement("div");
  frame.className="hero-slide";
@@ -8117,7 +8122,21 @@ function createSliderSlide(slide){
   image.alt=slide.title||"Espoza";
   image.decoding="async";
   image.dataset.slideUrl=metadataImageUrl(slide.image_url)||PLACEHOLDER;
-  image.addEventListener("error",()=>{image.src=PLACEHOLDER;},{once:true});
+  const url=new URL(image.dataset.slideUrl,location.href);
+  const sameStore=url.origin===location.origin||url.hostname==="espoza-fashion.pages.dev"||
+   (url.hostname==="raw.githubusercontent.com"&&/^\/espoza-fashion\/espoza-fashion\//i.test(url.pathname));
+  const asset=sameStore&&responsiveHeroImages[url.pathname.split("/").at(-1).toLowerCase()];
+  if(asset){
+   image.dataset.responsiveHero=asset;
+   image.width=960;
+   image.height=540;
+  }
+  image.addEventListener("error",()=>{
+   if(image.hasAttribute("srcset")){
+    image.removeAttribute("srcset");
+    image.src=image.dataset.slideUrl;
+   }else if(image.src!==new URL(PLACEHOLDER,location.href).href)image.src=PLACEHOLDER;
+  });
   frame.append(image);
  }
  const overlay=document.createElement("div");
@@ -8200,8 +8219,15 @@ function updateSliderTransform(length,jump=false){
   const image=slide.querySelector("img[data-slide-url]");
   // Prepare the neighbors and the real slide behind an edge copy.
   if((Math.abs(index-position)<=1||Math.abs(index-actual)<=1)&&image&&!image.hasAttribute("src")){
-   image.fetchPriority=current?"high":"low";
-   image.src=image.dataset.slideUrl;
+   const visible=current&&document.body.dataset.storeView!=="collection"&&!document.body.hasAttribute("data-policy-view");
+   image.fetchPriority=visible?"high":"low";
+   image.loading=visible?"eager":"lazy";
+   const asset=image.dataset.responsiveHero;
+   if(asset){
+    image.sizes="(max-width: 760px) 100vw, 58vw";
+    image.srcset=`./images/hero/${asset}-480.webp 480w, ./images/hero/${asset}-960.webp 960w`;
+    image.src=`./images/hero/${asset}-960.webp`;
+   }else image.src=image.dataset.slideUrl;
   }
  });
 }
@@ -9142,7 +9168,8 @@ marqueeDividerHTML(Math.floor(i/GROUP_SIZE)-1)
 <button
 class="heart-btn"
 type="button"
-aria-label="${esc(t().addFavorite)}"
+aria-label="${esc(isWishlistedProduct(p)?t().removeFavorite:t().addFavorite)}"
+aria-pressed="${isWishlistedProduct(p)}"
 onclick="event.stopPropagation();toggleWishlistByProduct(${esc(JSON.stringify(p.id))})">
 ${isWishlistedProduct(p) ? "♥" : "♡"}
 </button>
@@ -9620,8 +9647,13 @@ function renderProductGallery(){
   image.src=picture?.url||PLACEHOLDER;
   image.alt=productDisplayName(product);
  }
- const photos=product.images.map((image,index)=>`<img class="thumb ${index===currentImageIndex?"active":""}"
-  src="${esc(image.url)}" alt="" onclick="setProductImage(${index})" onerror="this.src='${PLACEHOLDER}'">`);
+ const photos=product.images.map((photo,index)=>{
+  const label={ar:"عرض صورة المنتج",en:"Show product image",he:"הצגת תמונת מוצר"}[lang]+" "+(index+1);
+  return `<button type="button" class="thumb ${index===currentImageIndex?"active":""}" aria-label="${esc(label)}"
+   aria-pressed="${index===currentImageIndex}" onclick="setProductImage(${index})">
+   <img loading="lazy" decoding="async" src="${esc(catalogPreviewUrl(photo.url))}" data-original="${esc(photo.url)}" alt="" onerror="restoreCatalogOriginal(this)">
+  </button>`;
+ });
  if(product.video)photos.push(`<button type="button" class="thumb video-thumb ${isVideo?"active":""}"
   aria-label="${esc(PRODUCT_DETAIL_LABELS[lang].video)}" onclick="setProductImage(${videoIndex})">▶</button>`);
  $("detailThumbs").innerHTML=photos.length>1?photos.join(""):"";
@@ -10180,6 +10212,7 @@ cart
 <div class="cart-line">
 
 <img
+loading="lazy" decoding="async"
 src="${esc(item.image)}"
 alt="${esc(productDisplayName(item))}"
 onerror="this.src='${PLACEHOLDER}'">
@@ -10204,7 +10237,7 @@ esc(productColorDisplayName(item.color))+(item.size?" • ":"")
 
 <button
 type="button"
-onclick="changeCartQty(${idx},-1)">
+onclick="changeCartQty(${idx},-1)" aria-label="${esc({ar:"تقليل الكمية",en:"Decrease quantity",he:"הפחתת כמות"}[lang])}">
 −
 </button>
 
@@ -10212,14 +10245,14 @@ onclick="changeCartQty(${idx},-1)">
 
 <button
 type="button"
-onclick="changeCartQty(${idx},1)">
+onclick="changeCartQty(${idx},1)" aria-label="${esc({ar:"زيادة الكمية",en:"Increase quantity",he:"הגדלת כמות"}[lang])}">
 +
 </button>
 
 <button
 type="button"
 class="cart-remove"
-onclick="removeCartItem(${idx})">
+onclick="removeCartItem(${idx})" aria-label="${esc(t().remove)}">
 ×
 </button>
 
@@ -10393,6 +10426,7 @@ return;
 
 
 recordStoreEvent("checkout");
+window.EspozaMetaPixel?.checkout(cart,cartSubtotal());
 closeModal(
 "cartModal",
 false
@@ -11572,6 +11606,9 @@ function renderEditorialLanguage(){
 }
 
 function applyLanguage(){
+ document.querySelectorAll("[data-close-label]").forEach(button=>button.setAttribute("aria-label",t().close));
+ const quantityLabels={ar:{decrease:"تقليل الكمية",increase:"زيادة الكمية"},en:{decrease:"Decrease quantity",increase:"Increase quantity"},he:{decrease:"הפחתת כמות",increase:"הגדלת כמות"}}[lang];
+ document.querySelectorAll("[data-quantity-label]").forEach(button=>button.setAttribute("aria-label",quantityLabels[button.dataset.quantityLabel]));
  renderHomeProductSections();
  renderMobileNavigation();
  renderStorePresentation();
@@ -12620,6 +12657,6 @@ try{
 
   <script src="./clothing-runway.js?v=3" defer></script>
 
-  <script src="./elara.js?v=3" defer></script>
+  <script src="./elara.js?v=4" defer></script>
 </body>
 </html>

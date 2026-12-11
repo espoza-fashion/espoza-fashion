@@ -13,7 +13,7 @@ function run({ legacy, choice, hostname = "espoza-fashion.pages.dev", search = "
   const window = { addEventListener(name, handler) { listeners[name] = handler; } };
   const storage = store => ({ getItem: key => store.get(key), setItem: (key, value) => store.set(key, value) });
   vm.runInNewContext(source, {
-    window, localStorage: storage(consent), sessionStorage: storage(session), URLSearchParams,
+    window, EspozaStoreConfig: {metaPixelId: pixelId}, localStorage: storage(consent), sessionStorage: storage(session), URLSearchParams,
     location: { hostname, search, hash: "" },
     document: { currentScript: { dataset }, createElement: () => ({}), head: { append: script => scripts.push(script.src) } },
   });
