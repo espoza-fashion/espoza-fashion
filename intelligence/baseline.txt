@@ -1,0 +1,16 @@
+ar 100 classifier 94 engine 99 reject 10
+en 100 classifier 91 engine 94 reject 10
+he 100 classifier 86 engine 95 reject 9
+all 300 classifier 271 engine 288 reject 29
+عرفيني عن نفسك -> outside
+a dres for my wedding -> outside
+How much is delivry -> outside
+Can you share your number -> outside
+who owns this store -> outside
+tell me about the brand -> outside
+when did the store start -> outside
+איך פונים אליכם -> outside
+יש קופונים פעילים -> outside
+מה שם החנות -> outside
+מתי נוסדה החנות -> outside
+מי ראש הממשלה -> about

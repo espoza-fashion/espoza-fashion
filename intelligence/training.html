@@ -1,0 +1,25 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>AI Training Center</title><link rel="stylesheet" href="style.css">
+<main hidden id="panel">
+<header><div><small>ESPOZA INTELLIGENCE</small><h1>AI Training Center</h1></div><a href="./">اختبار المحادثة</a></header>
+<p>مساحة إدارة محلية على هذا الجهاز. راجعي الأمثلة واحذفي أي معلومات شخصية. لا تنتقل المسوّدات إلى المحرك قبل الاعتماد.</p>
+<article><h2>المراجعة والتصحيح</h2><div id="queue"></div>
+<label>سؤال تجريبي <input id="q" maxlength="250"></label>
+<button id="test">اختبار النسخة المعتمدة</button><div id="result"></div>
+<label>النية <select id="label"></select></label>
+<button id="example">إضافة مثال للتدريب القادم</button>
+<label>جواب موثوق لهذا السؤال فقط، دون أسعار أو مخزون متغيّر<textarea id="fact"></textarea></label>
+<button id="correct">حفظ تصحيح في المسوّدة</button></article>
+<article><h2>المناسبات</h2><select id="product"></select>
+<select id="occasion"><option value="evening">سهرة</option><option value="wedding">زفاف</option><option value="engagement">خطوبة</option><option value="formal">رسمي</option><option value="prom">تخرّج</option></select>
+<button id="assign">ربط القطعة بالمناسبة</button></article>
+<article><h2>مسوّدة المعرفة والتدريب</h2><div id="entries"></div>
+<label><input type="checkbox" id="enabled"> تفعيل المساعد بعد الاعتماد</label>
+<button id="approve">اعتماد إصدار محلي</button><span id="notice" role="status"></span></article>
+<article><h2>إصدارات النموذج</h2>
+<label>نموذج محلي موثوق بعد التدريب <input id="importModel" type="file" accept=".json"></label>
+<select id="models"></select> <button id="switchModel">استخدام النموذج المحدّد</button>
+<p>اختيار النموذج محلي فقط. أعيدي فتح المحادثة لتطبيقه. تظل التصحيحات المعتمدة مستقلة.</p></article>
+<article><h2>إصدارات المعرفة</h2><select id="versions"></select> <button id="rollback">استعادة</button> <button id="download">تصدير المعتمد للتدريب</button>
+<p>لا تؤثر الإصدارات المحلية على الموقع. تُستخدم أمثلة التدريب بعد تشغيل train.py ومراجعة النموذج الناتج فقط.</p></article>
+</main><p id="guard">هذا القسم متاح محليًا فقط.</p>
+<script src="../store-config.js"></script><script src="source.js"></script><script src="engine.js"></script><script src="app.js"></script><script src="training.js"></script></html>

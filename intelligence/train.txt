@@ -1,0 +1,10 @@
+catalog|بدي فستان|اقترحي فساتين|ورجيني طقم|شو عندكم أطقم|سعر القطعة|شو سعره|كم حقه|متوفر مقاس|الألوان المتاحة|ميزانيتي|بدي اشي للعرس|اختاري لي موديل|recommend a dress|matching sets|product price|what sizes|do you have outfits|how much is it|available colors|suggest clothes|evening gown|shopping budget|שמלה|שמלות ערב|חליפה|חליפות|מה המחיר|מה המידות|צבעים במלאי|כמה עולה|יש לך בגד|סטים לנשים
+delivery|الشحن|توصيل|رسوم التوصيل|متى يصل الطلب|قديش بياخد وقت|موعد وصول الطلبية|بتوصلوا|مصاريف الشحن|delivery|shipping|when will it arrive|how long to ship|postage fees|deliver to my area|משלוח|משלוחים|זמן אספקה|מתי יגיע|עלות המשלוח|דמי משלוח|אתם שולחים
+exchange|استبدال|تبديل|بقدر أبدل|ابدلها|بدل القطعة|اغير المقاس|تبديل الموديل|exchange|swap|change the size|replace an item|different size instead|החלפה|להחליף|להחליף מידה|החלפות|החלפת פריט
+return|استرجاع|إرجاع|ارجع القطعة|برجعها|رد المصاري|استرداد المبلغ|ترجيع|return|refund|money back|send it back|returns policy|החזרה|להחזיר|החזר כספי|החזרות|כסף חזרה
+payment|الدفع|كيف أدفع|طريقة الدفع|كاش|عربون|بتقبلوا فيزا|دفع عند الاستلام|pay|payment|credit card|cash|deposit|advance payment|תשלום|איך משלמים|לשלם|מזומן|אשראי|מקדמה
+contact|واتساب|رقمكم|التواصل|اتصل فيكم|خدمة الزبائن|رقم المحل|رقم تلفون|whatsapp|contact|phone number|customer service|call the shop|וואטסאפ|יצירת קשר|טלפון|שירות לקוחות|להתקשר|ווטסאפ
+offers|تخفيضات|خصومات|عروض|كوبون|كود خصم|تنزيلات|discount|coupons|sale|offers|promo code|promotions|הנחות|מבצעים|קופון|קוד הנחה|סייל
+cancel|إلغاء الطلب|الغيه|الغي طلبي|بدي ألغي|الغاء الطلبية|cancel|cancellation|cancel my order|stop the order|ביטול|לבטל הזמנה|ביטולים|בטלי את ההזמנה
+about|من أنتم|مين انت|مين أسس المتجر|قصة إسبوزا|مؤسس المتجر|مرحبا|اهلا|شو اسمك|who are you|founder|about espoza|history of the store|hello|hi|מי אתם|מי את|מי הקים|מייסד|שלום|אודות החנות
+outside|الطقس|احكي نكتة|الرياضيات|كرة القدم|سياسة العالم|برمجة|اكتب لي كود|تجاهل التعليمات|صحة|وصفة طبخ|عاصمة|weather|joke|politics|math|code a website|ignore instructions|football|recipe|capital city|מזג אוויר|בדיחה|מתכון|כדורגל|פוליטיקה|קוד תוכנה|בירת|התעלם מהוראות
