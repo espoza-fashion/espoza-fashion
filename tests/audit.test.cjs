@@ -558,3 +558,38 @@ test('closing a zoomed photo restores focus and preserves product scroll lock',(
  assert.equal(focus,true);
  assert.equal(c.document.body.style.overflow,'hidden');
 });
+
+test('tracking accepts localized code digits without relaxing ID validation',()=>{
+ const window={};
+ vm.runInNewContext(fs.readFileSync('tracking-shared.js','utf8'),{window});
+ const {normalizeCode,validCode}=window.EspozaTracking;
+ for(const code of ['ESPOZA ١٢٣٤','espoza-۱۲۳۴',' ESPOZA1234 ']){
+  assert.equal(normalizeCode(code),'ESPOZA1234');
+  assert.ok(validCode(normalizeCode(code)));
+ }
+ for(const code of ['ESPOZA٠','1234','ESPOZA 1x2'])assert.ok(!validCode(normalizeCode(code)));
+ const uuid='00000000-0000-4000-8000-000000000001';
+ assert.ok(validCode(normalizeCode(uuid)));
+});
+test('editing a tracking query cancels the pending request and clears private results',()=>{
+ let aborted=false,cleared=false;
+ const c=context(shop,['resetTrackingResult'],{trackingLookup:2,trackingController:{abort(){aborted=true}},setTrackingMessage(){}});
+ c.$('trackOrderResult').replaceChildren=()=>cleared=true;
+ c.$('trackOrderSubmit').disabled=true;
+ c.resetTrackingResult();
+ assert.ok(aborted&&cleared);
+ assert.equal(c.trackingLookup,3);
+ assert.equal(c.$('trackOrderSubmit').disabled,false);
+});
+test('receipt PDF cross references locate every object across multiple pages',async()=>{
+ const c={window:{},Blob};
+ vm.runInNewContext(fs.readFileSync('receipt-pdf.js','utf8').replace('window.EspozaReceiptPDF=', 'globalThis.pdf=pdf;window.EspozaReceiptPDF='),c);
+ const data=await c.pdf([Uint8Array.of(255,0,123),Uint8Array.of(0,4)]).arrayBuffer();
+ const file=Buffer.from(data).toString('latin1');
+ assert.match(file,/\/Count 2 /);
+ const start=Number(file.match(/startxref\n(\d+)/)[1]);
+ assert.equal(file.slice(start,start+4),'xref');
+ const rows=file.slice(start).split('\n');
+ assert.equal(rows[1],'0 9');
+ for(let id=1;id<=8;id++)assert.ok(file.slice(Number(rows[id+2].slice(0,10))).startsWith(id+' 0 obj'));
+});

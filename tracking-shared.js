@@ -71,6 +71,10 @@ function renderTrackingResult(result,order,labels,language){
  result.append(historyTitle,timeline);
 }
 
+function normalizeCode(code){
+ return code.trim().replace(/[٠-٩۰-۹]/g,digit=>String(digit.charCodeAt(0)&15))
+  .replace(/^espoza[ -]+(?=[0-9])/i,"ESPOZA");
+}
 function validTrackingCode(code){
  return /^(?:ESPOZA[1-9][0-9]{0,18}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i.test(code);
 }
@@ -89,5 +93,5 @@ function setPhoneLabels(labels){
  for(const [index,option] of Array.from(select.options).entries())option.textContent=option.value+" "+labels.options[index];
  document.getElementById("trackPhoneLabel").textContent=labels.phone;
 }
-window.EspozaTracking=Object.freeze({text:trackingText,render:renderTrackingResult,validCode:validTrackingCode,readPhone,setPhoneLabels});
+window.EspozaTracking=Object.freeze({text:trackingText,render:renderTrackingResult,normalizeCode,validCode:validTrackingCode,readPhone,setPhoneLabels});
 })();

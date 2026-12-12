@@ -363,7 +363,7 @@ body:has(dialog.order-service-dialog[open]) { overflow: hidden; }
   @page { size: A4; margin: 13mm; }
   body:has(#orderReceiptModal[open]) { background: white !important; padding: 0 !important; overflow: visible; }
   body:has(#orderReceiptModal[open]) > :not(#orderReceiptModal), #orderReceiptModal::backdrop { display: none !important; }
-  .espoza-editorial #orderReceiptModal { position: static; width: 100%; max-width: none; max-height: none; overflow: visible; box-shadow: none; background: white !important; border: 0 !important; }
+  .espoza-editorial #orderReceiptModal { margin: 0 !important; inset: auto !important; transform: none !important; position: static; width: 100%; max-width: none; max-height: none; overflow: visible; box-shadow: none; background: white !important; border: 0 !important; }
   #orderReceiptModal .order-service-content { padding: 0; }
   #orderReceiptModal .receipt-actions, .receipt-bar-actions, .receipt-share, #receiptCopyStatus { display: none !important; }
   #orderReceiptModal .receipt-meta, #orderReceiptModal .receipt-tracking, #orderReceiptModal .receipt-totals, #orderReceiptModal tr { break-inside: avoid; }

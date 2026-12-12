@@ -59,10 +59,19 @@
   history.replaceState(history.state, "", url);
   renderPage();
  });
+ let active;
+ form.addEventListener("input",()=>{
+  active?.abort();
+  active=null;
+  shownOrder=null;
+  result.replaceChildren();
+  announce(null);
+  submit.disabled=false;
+ });
  form.addEventListener("submit", async event => {
   event.preventDefault();
   if (submit.disabled) return;
-  const code = input.value.trim();
+  const code = tracking.normalizeCode(input.value);
   const phone = tracking.readPhone();
   shownOrder = null;
   result.replaceChildren();
@@ -76,6 +85,7 @@
   submit.disabled = true;
   announce("loading");
   const controller = new AbortController();
+  active=controller;
   const timeout = setTimeout(() => controller.abort(), 12000);
   try {
    const response = await fetch(config.url + "/rest/v1/rpc/espoza_track_order_verified", {
@@ -85,14 +95,16 @@
     signal: controller.signal
    });
    if (!response.ok) throw new Error("Tracking request failed");
-   shownOrder = await response.json();
+   const order=await response.json();
+   if(active!==controller)return;
+   shownOrder=order;
    announce(shownOrder ? null : "missing");
    if (shownOrder) tracking.render(result, shownOrder, tracking.text(language), language);
   } catch (_) {
-   announce("error");
+   if(active===controller)announce("error");
   } finally {
    clearTimeout(timeout);
-   submit.disabled = false;
+   if(active===controller){active=null;submit.disabled=false;}
   }
  });
  renderPage();

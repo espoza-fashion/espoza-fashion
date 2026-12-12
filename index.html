@@ -3673,10 +3673,11 @@ body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNa
 @media(max-width:760px){.home-demo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.home-demo-image{height:205px}.home-new-tiles{grid-template-columns:1fr 1fr}.home-new-tile:first-child{grid-column:1/-1;height:220px}.home-new-tile{height:165px}.home-editorial{padding:25px 13px 8px}.home-editorial-head{align-items:start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.home-motion-panel:before,.home-motion-panel:after,.home-motion-title{animation:none!important}}
 </style>
-<link rel="stylesheet" href="./storefront.css?v=19">
+<link rel="stylesheet" href="./storefront.css?v=20">
 <script src="./store-config.js?v=3"></script>
 <script src="/meta-pixel.js?v=1"></script>
-<script src="./tracking-shared.js?v=4"></script>
+<script defer src="./receipt-pdf.js?v=1"></script>
+<script src="./tracking-shared.js?v=5"></script>
 <script src="./slider-destination.js?v=1"></script>
 <script src="./catalog-previews.js?v=2"></script>
   <link rel="stylesheet" href="./clothing-runway.css?v=3">
@@ -4852,6 +4853,10 @@ id="codNote">
     <button class="receipt-print-control" type="button" id="printReceiptBtn" onclick="printOrderReceipt()"></button>
     <button class="order-service-close receipt-close" id="closeReceiptBtn" type="button" onclick="closeOrderReceipt()" autofocus>×</button>
    </div>
+  </div>
+  <div class="receipt-actions">
+   <button type="button" id="downloadReceiptBtn" hidden></button>
+   <span id="receiptPdfStatus" role="status" hidden></span>
   </div>
   <div id="orderReceiptContent"></div>
   <section class="receipt-tracking" id="receiptTracking" aria-labelledby="receiptTrackingLabel" hidden>
@@ -10643,9 +10648,9 @@ function formatOrderDate(value){
 
 function orderDocumentText(){
  return {
-  ar:{title:"تم استلام طلبك بنجاح",thanks:"سيتم التواصل معك لتأكيد التفاصيل. شكرًا لاختيارك إسبوزا.",note:"احتفظي بالإيصال ورمز التتبّع للرجوع إليهما.",number:"رقم الطلب",date:"تاريخ الطلب",customer:"اسم الزبونة",phone:"الهاتف",address:"عنوان التوصيل",products:"القطع",qty:"الكمية",unit:"سعر القطعة",price:"المبلغ",size:"المقاس",color:"اللون",subtotal:"مجموع المنتجات",discount:"الخصم",delivery:"التوصيل",total:"الإجمالي",copy:"نسخ الرمز",print:"طباعة / PDF",whatsapp:"مشاركة التفاصيل عبر واتساب"},
-  en:{title:"Order received",thanks:"We’ll contact you to confirm the details. Thank you for choosing Espoza.",note:"Keep this receipt and tracking code for your records.",number:"Order number",date:"Order date",customer:"Customer",phone:"Phone",address:"Delivery address",products:"Items",qty:"Qty",unit:"Unit price",price:"Amount",size:"Size",color:"Color",subtotal:"Subtotal",discount:"Discount",delivery:"Delivery",total:"Total",copy:"Copy code",print:"Print / PDF",whatsapp:"Share details on WhatsApp"},
-  he:{title:"ההזמנה התקבלה",thanks:"ניצור איתך קשר לאישור הפרטים. תודה שבחרת ב־Espoza.",note:"שמרי את האישור ואת קוד המעקב לעיון בהמשך.",number:"מספר הזמנה",date:"תאריך הזמנה",customer:"שם הלקוחה",phone:"טלפון",address:"כתובת למשלוח",products:"פריטים",qty:"כמות",unit:"מחיר ליחידה",price:"סכום",size:"מידה",color:"צבע",subtotal:"סכום ביניים",discount:"הנחה",delivery:"משלוח",total:"סה״כ",copy:"העתקת קוד",print:"הדפסה / PDF",whatsapp:"שיתוף פרטים בוואטסאפ"}
+  ar:{title:"تم استلام طلبك بنجاح",thanks:"سيتم التواصل معك لتأكيد التفاصيل. شكرًا لاختيارك إسبوزا.",note:"احتفظي بالإيصال ورمز التتبّع للرجوع إليهما.",number:"رقم الطلب",date:"تاريخ الطلب",customer:"اسم الزبونة",phone:"الهاتف",address:"عنوان التوصيل",products:"القطع",qty:"الكمية",unit:"سعر القطعة",price:"المبلغ",size:"المقاس",color:"اللون",subtotal:"مجموع المنتجات",discount:"الخصم",delivery:"التوصيل",total:"الإجمالي",copy:"نسخ الرمز",print:"طباعة",whatsapp:"مشاركة التفاصيل عبر واتساب"},
+  en:{title:"Order received",thanks:"We’ll contact you to confirm the details. Thank you for choosing Espoza.",note:"Keep this receipt and tracking code for your records.",number:"Order number",date:"Order date",customer:"Customer",phone:"Phone",address:"Delivery address",products:"Items",qty:"Qty",unit:"Unit price",price:"Amount",size:"Size",color:"Color",subtotal:"Subtotal",discount:"Discount",delivery:"Delivery",total:"Total",copy:"Copy code",print:"Print",whatsapp:"Share details on WhatsApp"},
+  he:{title:"ההזמנה התקבלה",thanks:"ניצור איתך קשר לאישור הפרטים. תודה שבחרת ב־Espoza.",note:"שמרי את האישור ואת קוד המעקב לעיון בהמשך.",number:"מספר הזמנה",date:"תאריך הזמנה",customer:"שם הלקוחה",phone:"טלפון",address:"כתובת למשלוח",products:"פריטים",qty:"כמות",unit:"מחיר ליחידה",price:"סכום",size:"מידה",color:"צבע",subtotal:"סכום ביניים",discount:"הנחה",delivery:"משלוח",total:"סה״כ",copy:"העתקת קוד",print:"הדפסה",whatsapp:"שיתוף פרטים בוואטסאפ"}
  }[lang];
 }
 
@@ -10724,6 +10729,7 @@ function showOrderReceipt(orderId,payload,whatsappUrl,trackingCode,createdAt,{fr
  $("closeReceiptBtn").setAttribute("aria-label",tracking.close);
  const dialog=$("orderReceiptModal");
  dialog.dataset.historyReceipt=String(fromHistory);
+ window.EspozaReceiptPDF?.setup(dialog,lang);
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;
 }
@@ -10870,7 +10876,15 @@ function loadCheckoutAttribution(){
 
 function trackingText(){return window.EspozaTracking.text(lang);}
 
-let trackingLookup=0;
+let trackingLookup=0,trackingController;
+function resetTrackingResult(){
+ trackingLookup++;
+ trackingController?.abort();
+ trackingController=null;
+ $("trackOrderSubmit").disabled=false;
+ $("trackOrderResult").replaceChildren();
+ setTrackingMessage();
+}
 
 function setTrackingMessage(message=""){
  const status=$("trackOrderMessage");
@@ -10889,10 +10903,8 @@ function openOrderTracking(code=""){
  $("trackOrderSubmit").textContent=labels.find;
  $("trackOrderClose").setAttribute("aria-label",labels.close);
  $("trackOrderCode").value=code;
- $("trackOrderResult").replaceChildren();
- $("trackOrderSubmit").disabled=false;
- trackingLookup++;
- setTrackingMessage();
+ resetTrackingResult();
+ $("trackPhone").value="";
  const dialog=$("trackOrderDialog");
  if(!dialog.open)dialog.showModal();
  if(code)$("trackPhone").focus();
@@ -10904,7 +10916,7 @@ async function lookupOrderTracking(event){
  const result=$("trackOrderResult");
  const button=$("trackOrderSubmit");
  if(button.disabled)return;
- const code=$("trackOrderCode").value.trim();
+ const code=window.EspozaTracking.normalizeCode($("trackOrderCode").value);
  const phone=window.EspozaTracking.readPhone();
  const request=++trackingLookup;
  result.replaceChildren();
@@ -10916,8 +10928,11 @@ async function lookupOrderTracking(event){
  if(!phone){setTrackingMessage(labels.invalidPhone);$("trackPhone").focus();return;}
  button.disabled=true;
  setTrackingMessage(labels.loading);
+ const controller=new AbortController();
+ trackingController=controller;
+ const timeout=setTimeout(()=>controller.abort(),12000);
  try{
-  const response=await getCustomerSupabase().rpc("espoza_track_order_verified",{p_code:code,p_phone:phone});
+  const response=await getCustomerSupabase().rpc("espoza_track_order_verified",{p_code:code,p_phone:phone}).abortSignal(controller.signal);
   if(request!==trackingLookup||!$("trackOrderDialog").open)return;
   if(response.error)throw response.error;
   if(!response.data){setTrackingMessage(labels.missing);return;}
@@ -10926,7 +10941,8 @@ async function lookupOrderTracking(event){
  }catch(_){
   if(request===trackingLookup&&$("trackOrderDialog").open)setTrackingMessage(labels.error);
  }finally{
-  if(request===trackingLookup)button.disabled=false;
+  clearTimeout(timeout);
+  if(request===trackingLookup){button.disabled=false;trackingController=null;}
  }
 }
 
@@ -12167,6 +12183,12 @@ $("deliverySelect")
 
 $("sendOrderBtn").addEventListener("click",reviewOrder);
 $("trackOrderForm").addEventListener("submit",lookupOrderTracking);
+$("trackOrderForm").addEventListener("input",resetTrackingResult);
+$("trackOrderDialog").addEventListener("close",()=>{
+ if($("trackOrderDialog").open)return;
+ resetTrackingResult();
+ $("trackOrderForm").reset();
+});
 $("orderConfirmation").addEventListener("close",event=>{
  renderCheckoutStage();
  if(event.currentTarget.returnValue==="confirm")sendOrder();
