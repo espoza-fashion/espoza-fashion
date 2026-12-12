@@ -2,12 +2,12 @@
 const ELARA_COPY = {
   ar: {
     assistantLauncher:"تحدثي مع إيلارا", assistantSubtitle:"مساعدتك الذكية في إسبوزا",
-    assistantWelcome:"مرحبًا! أنا إيلارا ✨ بساعدك تختاري القطعة المناسبة، وأجاوبك عن المنتجات والمقاسات والألوان والتوصيل والطلبات.",
-    assistantQuickSets:"شو عندكم أطقم؟", assistantQuickDresses:"شو الفساتين المتوفرة؟",
-    assistantQuickSizes:"📏 شو المقاسات المتوفرة؟", assistantQuickDelivery:"🚚 كم تكلفة التوصيل؟",
+    assistantWelcome:"أهلًا بكِ في إسبوزا فاشن. أنا إيلارا، مستشارتكِ للأناقة. ما المناسبة التي تختارين لها إطلالتكِ؟",
+    assistantQuickSets:"استعرضي الأطقم", assistantQuickDresses:"ما الفساتين المتوفرة؟",
+    assistantQuickSizes:"📏 ما المقاسات المتوفرة؟", assistantQuickDelivery:"🚚 كم تكلفة التوصيل؟",
     assistantPlaceholder:"اكتبي سؤالك...", assistantSend:"إرسال",
     assistantFoot:"إيلارا · معلومات المنتجات والمتجر حسب البيانات المتاحة",
-    assistantTyping:"إيلارا بتفكر...", assistantOffline:"الاتصال بالإنترنت غير متاح حاليًا. حاولي مرة ثانية.",
+    assistantTyping:"تُعدّ إيلارا ردّها…", assistantOffline:"الاتصال بالإنترنت غير متاح حاليًا. حاولي مرة ثانية.",
     assistantError:"تعذّر الحصول على إجابة الآن. حاولي مرة ثانية أو تواصلي معنا عبر واتساب.",
     assistantTimeout:"تأخر الرد. حاولي مرة ثانية."
   },
@@ -16,7 +16,7 @@ const ELARA_COPY = {
     assistantWelcome:"Hello! I'm Elara ✨ I can help you find the right piece and answer questions about products, sizes, colors, delivery and orders.",
     assistantQuickSets:"Available sets", assistantQuickDresses:"Available dresses",
     assistantQuickSizes:"📏 Available sizes", assistantQuickDelivery:"🚚 Delivery fees",
-    assistantPlaceholder:"Ask me anything...", assistantSend:"Send",
+    assistantPlaceholder:"Ask about Espoza…", assistantSend:"Send",
     assistantFoot:"Elara · Store and product details are based on available information",
     assistantTyping:"Elara is thinking...", assistantOffline:"You appear to be offline. Please try again when connected.",
     assistantError:"I couldn't get an answer right now. Please try again or contact us on WhatsApp.",
@@ -62,9 +62,9 @@ function applyAssistantLanguage(){
  const quick=document.getElementById("espozaAssistantQuickQuestions");
  if(quick){
   const bind=(id,message)=>{const button=document.getElementById(id);if(button)button.onclick=()=>sendEspozaQuickQuestion(message);};
-  bind("elyraQuickSets",lang==="he"?"אילו חליפות זמינות?":lang==="en"?"What sets are available?":"شو عندكم أطقم؟");
+  bind("elyraQuickSets",lang==="he"?"אילו חליפות זמינות?":lang==="en"?"What sets are available?":"استعرضي الأطقم");
   bind("elyraQuickDresses",lang==="he"?"הציגי לי שמלות זמינות":lang==="en"?"Show me available dresses":"بدي أشوف الفساتين المتوفرة");
-  bind("elyraQuickSizes",lang==="he"?"אילו מידות זמינות?":lang==="en"?"Which sizes are available?":"شو المقاسات المتوفرة؟");
+  bind("elyraQuickSizes",lang==="he"?"אילו מידות זמינות?":lang==="en"?"Which sizes are available?":"ما المقاسات المتوفرة؟");
   bind("elyraQuickDelivery",lang==="he"?"כמה עולה המשלוח?":lang==="en"?"How much is delivery?":"كم تكلفة التوصيل؟");
  }
  renderElaraFaqQuestions();
@@ -108,10 +108,10 @@ function showLocalElaraReply(message,{answer,tracking,sizing}){
 function verifiedElaraReply(message){
  const copy=(ar,en,he)=>lang==="he"?he:lang==="en"?en:ar;
  if(/تتبّ?ع|متابعة طلبي|وين طلبي|أين طلبي|מעקב|איפה ההזמנה|\b(?:track(?:ing)?(?: my| an| the)? order|order tracking|tracking code|where is my order)\b|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/i.test(message)){
-  return {tracking:true,answer:copy("أدخلي الرمز الموجود على الإيصال في صفحة التتبّع لتشوفي حالة طلبك وآخر تحديث.","Enter the code from your receipt on the tracking page to see your order status and its latest update.","הזיני את הקוד מהקבלה בעמוד המעקב כדי לראות את מצב ההזמנה ואת העדכון האחרון.")};
+  return {tracking:true,answer:copy("أدخلي الرمز الموجود على الإيصال في صفحة التتبّع للاطّلاع على حالة طلبك وآخر تحديث.","Enter the code from your receipt on the tracking page to see your order status and its latest update.","הזיני את הקוד מהקבלה בעמוד המעקב כדי לראות את מצב ההזמנה ואת העדכון האחרון.")};
  }
  if(/كيف (?:ب?أطلب|اطلب|ب?قدم الطلب)|طريقة الطلب|איך (?:מזמינים|מבצעים הזמנה)|\bhow (?:do|can) i (?:order|place an order)\b/i.test(message)){
-  return {answer:copy("اختاري القطعة والمقاس واللون وضيفيها للسلة. أدخلي معلومات التوصيل وراجعي الطلب ورسوم التوصيل قبل التأكيد. بعدها بتقدري تحفظي الإيصال ورمز التتبّع.","Choose an item, size and color and add it to your bag. Enter your delivery details and review the items and delivery fee before confirming. Then save your receipt and tracking code.","בחרי פריט, מידה וצבע והוסיפי לסל. הזיני פרטי משלוח ובדקי את הפריטים ואת דמי המשלוח לפני האישור. לאחר מכן תוכלי לשמור את הקבלה ואת קוד המעקב.")};
+  return {answer:copy("اختاري القطعة والمقاس واللون وأضيفيها إلى السلة. أدخلي معلومات التوصيل وراجعي الطلب ورسوم التوصيل قبل التأكيد. يمكنكِ بعدها حفظ الإيصال ورمز التتبّع.","Choose an item, size and color and add it to your bag. Enter your delivery details and review the items and delivery fee before confirming. Then save your receipt and tracking code.","בחרי פריט, מידה וצבע והוסיפי לסל. הזיני פרטי משלוח ובדקי את הפריטים ואת דמי המשלוח לפני האישור. לאחר מכן תוכלי לשמור את הקבלה ואת קוד המעקב.")};
  }
  const normalize=value=>value.normalize("NFKC").toLowerCase().replace(/[\p{P}\p{M}]/gu,"").replace(/\s+/g," ").trim();
  const question=normalize(message);
@@ -123,7 +123,7 @@ function verifiedElaraReply(message){
  const weight=Number(weightText[1].replace(/[٫,]/g,"."));
  const row=weight>=Number(weightSizeGuide.minimum)?weightSizeGuide.rows.find(item=>weight<=Number(item?.upper)):null;
  const size=typeof row?.size==="string"?row.size.trim().slice(0,20):"";
- if(!size)return {sizing:true,answer:copy("الجدول ما بيغطي هذا الوزن. قارني قياسات الصدر والخصر والأرداف والطول بجدول القطعة أو تواصلي معنا للمساعدة.","The size guide does not cover that weight. Compare your bust, waist, hip and height measurements with the item's size chart, or contact us for help.","מדריך המידות אינו מכסה את המשקל הזה. השווי את מידות החזה, המותניים, הירכיים והגובה לטבלת המוצר או פני אלינו לעזרה.")};
+ if(!size)return {sizing:true,answer:copy("الجدول لا يشمل هذا الوزن. قارني قياسات الصدر والخصر والأرداف والطول بجدول القطعة أو تواصلي معنا للمساعدة.","The size guide does not cover that weight. Compare your bust, waist, hip and height measurements with the item's size chart, or contact us for help.","מדריך המידות אינו מכסה את המשקל הזה. השווי את מידות החזה, המותניים, הירכיים והגובה לטבלת המוצר או פני אלינו לעזרה.")};
  const labels=weightGuideText();
  return {sizing:true,answer:labels.result+" "+size+". "+labels.caveat};
 }
@@ -165,6 +165,7 @@ function addEspozaAssistantBubble(role,text){
  box.scrollTop=box.scrollHeight;
  return bubble;
 }
+function productsInStore(id){return products.some(item=>String(item.id)===String(id));}
 function renderElyraRecommendedProducts(products){
  const box=document.getElementById("espozaAssistantMessages");
  if(!box||!Array.isArray(products)||!products.length)return;
@@ -186,6 +187,18 @@ function renderElyraRecommendedProducts(products){
    line.appendChild(chips);info.appendChild(line);}
   const sizes=Array.isArray(product.sizes)?product.sizes.filter(Boolean):[];
   if(sizes.length){const line=document.createElement("div");line.className="espoza-assistant-product-detail";line.textContent=t().sizesLabel+": "+sizes.join(lang==="he"?", ":"، ");info.appendChild(line);}
+  if(product.id){
+   const view=document.createElement("button");
+   view.type="button";
+   view.textContent=lang==="he"?"לפרטי הפריט":lang==="en"?"View details":"استكشفي القطعة";
+   view.style.cssText="background:#251e1d;color:white;border:0;border-radius:20px;padding:8px 16px;margin-top:8px;font:inherit;cursor:pointer";
+   view.onclick=()=>{
+    if(!productsInStore(product.id)){view.textContent=lang==="he"?"לא זמין":lang==="en"?"Unavailable":"غير متاحة حاليًا";return;}
+    toggleEspozaAssistant(false);
+    openProduct(product.id);
+   };
+   info.appendChild(view);
+  }
   card.appendChild(info);group.appendChild(card);
  });
  box.appendChild(group);box.scrollTop=box.scrollHeight;
@@ -219,7 +232,7 @@ async function sendEspozaAssistant(event){
    const response=await fetch("https://opqbcfxqtmyebxsafeea.supabase.co/functions/v1/espoza-assistant",{
     method:"POST",signal:controller.signal,
     headers:{"apikey":CUSTOMER_SUPABASE_KEY,"Content-Type":"application/json"},
-    body:JSON.stringify({message,history,language:lang,turnstileToken:token})
+    body:JSON.stringify({message,history,language:/\p{Script=Hebrew}/u.test(message)?"he":/\p{Script=Arabic}/u.test(message)?"ar":/[a-z]{3}/i.test(message)?"en":lang,turnstileToken:token})
    });
    const data=await response.json().catch(()=>({}));
    if(response.status===403&&!retry&&/security|verification|אימות|تحقق|الأمني/i.test(String(data.error||""))){
