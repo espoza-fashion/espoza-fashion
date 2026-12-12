@@ -386,3 +386,25 @@ for(const change of [{price:90},{size:"42"}]){
   assert.equal(c.$("sendOrderBtn").disabled,false);
  });
 }
+
+test('hero previews share assets across hosts and leave custom slides alone',()=>{
+ const runtime={URL,window:{}};
+ vm.runInNewContext(fs.readFileSync('catalog-previews.js','utf8'),runtime);
+ const {hero}=runtime.window.EspozaCatalogPreviews;
+ const base='https://espoza-fashion.pages.dev/';
+ const slides=fs.readdirSync('images/hero').filter(file=>!file.endsWith('-960.webp'));
+ assert.equal(slides.length,3);
+ for(const file of slides){
+  const png=file.replace('.webp','.png');
+  const pair=hero(png,base);
+  assert.deepEqual(pair,hero('https://espoza-fashion.github.io/espoza-fashion/'+png,base));
+  for(const url of Object.values(pair)){
+   const path=new URL(url).pathname.slice(1);
+   assert.ok(fs.statSync(path).size<fs.statSync(png).size);
+   assert.equal(fs.readFileSync(path).toString('ascii',8,12),'WEBP');
+  }
+  assert.equal(hero(png+'?v=2',base),null);
+  assert.equal(hero('https://another.example/'+png,base),null);
+ }
+ assert.equal(hero('new-slide.png',base),null);
+});

@@ -1,5 +1,6 @@
 (function(){
   const repositoryFiles=new Set([
+  "CDDB9175-C192-466A-A5F2-BAE98767E909.png",
   "03431a2b-ed8b-45db-8533-2765b0896f1f.jpeg",
   "0d60249c-784a-4aeb-9c1a-f0e00786b96d.jpeg",
   "10968618-b416-4abe-bf4d-65e80d4f2dc7.jpeg",
@@ -44,6 +45,8 @@
   "fcd71140-fe8b-4e20-82c2-15fa10856e17.jpeg"
 ]);
   const storagePreviews={
+  "https://opqbcfxqtmyebxsafeea.supabase.co/storage/v1/object/public/product-images/products/889122bb-7824-4484-bcb5-a57d33ebf7f2.jpeg": "889122bb-7824-4484-bcb5-a57d33ebf7f2.webp",
+  "https://opqbcfxqtmyebxsafeea.supabase.co/storage/v1/object/public/product-images/products/7d47ded5-cee5-4ef4-be06-fbb2bc30773b.jpeg": "7d47ded5-cee5-4ef4-be06-fbb2bc30773b.webp",
   "https://opqbcfxqtmyebxsafeea.supabase.co/storage/v1/object/public/product-images/library/products/1791325626274-0-IMG_3868.jpeg": "p-5b8aaa1ee58e8ebeed.webp",
   "https://opqbcfxqtmyebxsafeea.supabase.co/storage/v1/object/public/product-images/library/products/1791325627009-1-IMG_3865.jpeg": "p-f6dba9c99944dcdfda.webp",
   "https://opqbcfxqtmyebxsafeea.supabase.co/storage/v1/object/public/product-images/library/products/1791326742898-0-IMG_3867.jpeg": "p-7957ba76254445afdf.webp",
@@ -81,5 +84,21 @@
       return filename?new URL("images/catalog-previews/"+encodeURIComponent(filename),root).href:source;
     }catch{return source;}
   }
-  window.EspozaCatalogPreviews=Object.freeze({resolve});
+  const slides=new Set([
+    "79C51F28-701D-4767-B2A2-03ED51F5663B.png",
+    "48305C0F-CD76-4B77-9D96-C6111E85F75E.png",
+    "A85B3134-5035-43F8-9F98-266188B138E1.png"
+  ]);
+  function hero(source,base){
+    try{
+      const url=new URL(source,base);
+      const name=url.pathname.split("/").pop();
+      if(!slides.has(name)||url.search||url.hash)return null;
+      const folder=new URL("./",url).href;
+      if(folder!==new URL("./",base).href&&folder!=="https://espoza-fashion.github.io/espoza-fashion/")return null;
+      const stem=new URL("images/hero/"+name.slice(0,-4),base).href;
+      return {small:stem+"-960.webp",large:stem+".webp"};
+    }catch{return null;}
+  }
+  window.EspozaCatalogPreviews=Object.freeze({resolve,hero});
 })();

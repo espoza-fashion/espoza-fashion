@@ -43,6 +43,9 @@
 <meta name="apple-mobile-web-app-title" content="Espoza">
 <meta name="apple-mobile-web-app-capable" content="yes">
 
+<link rel="preload" as="image" type="image/webp" fetchpriority="high"
+      imagesrcset="./images/hero/79C51F28-701D-4767-B2A2-03ED51F5663B-960.webp 960w, ./images/hero/79C51F28-701D-4767-B2A2-03ED51F5663B.webp 1671w"
+      imagesizes="(max-width: 600px) 100vw, 1000px">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
@@ -3653,7 +3656,7 @@ body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNa
 <script src="/meta-pixel.js?v=1"></script>
 <script src="./tracking-shared.js?v=4"></script>
 <script src="./slider-destination.js?v=1"></script>
-<script src="./catalog-previews.js?v=1"></script>
+<script src="./catalog-previews.js?v=2"></script>
   <link rel="stylesheet" href="./clothing-runway.css?v=3">
   <link rel="stylesheet" href="./christmas-theme.css?v=1">
   <link rel="stylesheet" href="./seasons.css?v=1">
@@ -8163,7 +8166,12 @@ function createSliderSlide(slide){
   image.alt=slide.title||"Espoza";
   image.decoding="async";
   image.dataset.slideUrl=metadataImageUrl(slide.image_url)||PLACEHOLDER;
-  image.addEventListener("error",()=>{image.src=PLACEHOLDER;},{once:true});
+  image.addEventListener("error",()=>{
+   if(image.hasAttribute("srcset")){
+    image.removeAttribute("srcset");
+    image.src=image.dataset.slideUrl;
+   }else if(image.getAttribute("src")!==PLACEHOLDER)image.src=PLACEHOLDER;
+  });
   frame.append(image);
  }
  const overlay=document.createElement("div");
@@ -8247,7 +8255,12 @@ function updateSliderTransform(length,jump=false){
   // Prepare the neighbors and the real slide behind an edge copy.
   if((Math.abs(index-position)<=1||Math.abs(index-actual)<=1)&&image&&!image.hasAttribute("src")){
    image.fetchPriority=current?"high":"low";
-   image.src=image.dataset.slideUrl;
+   const preview=window.EspozaCatalogPreviews?.hero?.(image.dataset.slideUrl,document.baseURI);
+   if(preview){
+    image.sizes="(max-width: 600px) 100vw, 1000px";
+    image.srcset=preview.small+" 960w, "+preview.large+" 1671w";
+   }
+   image.src=preview?.large||image.dataset.slideUrl;
   }
  });
 }
