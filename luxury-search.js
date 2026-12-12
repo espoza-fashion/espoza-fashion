@@ -6,7 +6,7 @@
   const phrases = {
     ar: ["هل تبحثين عن منتج معيّن؟", "ابحثي عن إطلالتك القادمة", "اكتشفي أحدث الأطقم الشتوية", "اختاري فستانك المفضّل"],
     en: ["Looking for something specific?", "Find your next look", "Discover the latest winter sets", "Choose your favourite dress"],
-    he: ["מחפשת פריט מסוים?", "מצאי את הלוק הבא שלך", "גלי את הסטים החורפיים החדשים", "בחרי את השמלה האהובה עלייך"],
+    he: ["מחפשת פריט מסוים?", "מצאי את הלוק הבא שלך", "גלי את חליפות החורף החדשות", "בחרי את השמלה האהובה עלייך"],
   };
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let visible = false;

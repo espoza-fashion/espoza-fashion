@@ -163,7 +163,7 @@ test('category results include multiple tags, and an offer search stays inside t
   {id:'dress',category:'dresses',name:'Evening dress',offer:true},
   {id:'set',category:'sets',name:'Tailored set',offer:false}
  ];
- const c=context(shop,['normalizeShopCategory','matchesShopCategory','productSearchFields','filteredProducts'],{
+ const c=context(shop,['normalizeShopCategory','matchesShopCategory','productSearchFields','parseShopSearch','filteredProducts'],{
   shopSearchIndex:new WeakMap(),products,currentCategory:'winter-sets',normalizeName:value=>String(value).trim().toLowerCase()
  });
  const ids=()=>Array.from(c.filteredProducts(),product=>product.id);
@@ -407,4 +407,44 @@ test('hero previews share assets across hosts and leave custom slides alone',()=
   assert.equal(hero('https://another.example/'+png,base),null);
  }
  assert.equal(hero('new-slide.png',base),null);
+});
+
+test('size and color reservations use both limits and distinguish the last piece already in the bag',()=>{
+ const c=context(shop,['getProductSizeStock','purchaseState','productSizesForCard'],{cart:[]});
+ const p={dbId:'s',available:true,sizes:['50'],sizeStockBySize:{50:1},variants:[]};
+ assert.equal(c.purchaseState(p,'50','').remaining,1);
+ c.cart.push({dbId:'s',size:'50',color:'red',qty:1});
+ assert.equal(c.purchaseState(p,'50','').label,'في الحقيبة');
+ p.variants=[{size:'50',color:'red',stock:1},{size:'50',color:'blue',stock:2}];
+ assert.equal(c.purchaseState(p,'50','blue').remaining,0);
+ p.sizeStockBySize['50']=3;
+ assert.equal(c.purchaseState(p,'50','red').remaining,0);
+ assert.equal(c.purchaseState(p,'50','blue').remaining,2);
+ p.sizeStockBySize['50']=0;
+ assert.equal(c.purchaseState(p,'50','blue').label,c.t().soldOut);
+ assert.equal(c.productSizesForCard(p).length,0);
+});
+test('loading, failed and confirmed empty delivery lists have distinct messages',async()=>{
+ const c=context(shop,['deliveryStatusText','loadDeliveryAreas'],{deliveryState:'loading',deliveryRequest:0,adminDeliveryAreas:null,renderDeliveryOptions(){},renderCommerceInfo(){},renderCartModal(){},console:{warn(){}},commerceText:()=>({unavailable:'empty'})});
+ let finish;
+ const db={from(){return this},select(){return this},eq(){return this},order(){return new Promise(r=>finish=r)}};
+ const task=c.loadDeliveryAreas(db);
+ assert.equal(c.deliveryStatusText(),'جاري تحميل خيارات التوصيل');
+ finish({error:true});await task;
+ assert.match(c.deliveryStatusText(),/تعذّر/);
+ const retry=c.loadDeliveryAreas(db);
+ finish({data:[]});await retry;
+ assert.equal(c.deliveryStatusText(),'empty');
+});
+test('name plus size search uses live stock across languages and groups color synonyms',()=>{
+ const product={available:true,name:'طقم سوريل',name_en:'Sorelle Set',name_he:'חליפת סורל',sizes:['50'],sizeStockBySize:{50:1},colors:['بنفسجي غامق']};
+ const c=context(shop,['getProductSizeStock','filterColorKey','parseShopSearch','matchesSelection','productSearchFields','filteredProducts'],{products:[product],shopSearchIndex:new WeakMap(),currentCategory:'all',matchesShopCategory:()=>true,normalizeName:v=>String(v||'').trim().toLowerCase()});
+ c.$('shopFilterColor').value='بنفسجي داكن';
+ for(const query of ['سوريل 50','سوريل ٥٠','Sorelle 50','סורל 50']){
+  c.$('searchInput').value=query;
+  product.sizeStockBySize['50']=1;
+  assert.equal(c.filteredProducts().length,1);
+  product.sizeStockBySize['50']=0;
+  assert.equal(c.filteredProducts().length,0);
+ }
 });

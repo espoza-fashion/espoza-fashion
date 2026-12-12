@@ -131,7 +131,7 @@
       latest,
       ...Array.from(window.visibleShopCategories(),([slug,name])=>category(name,categoryIcons[slug]||"grid",slug)),
       actionButton(text("المفضلة","Wishlist","מועדפים"),"heart",()=>window.scrollToWishlist()),
-      actionButton(text("حقيبة التسوق","Shopping bag","סל הקניות"),"bag",()=>window.openCartModal()),
+      actionButton(text("حقيبة التسوّق","Shopping bag","סל הקניות"),"bag",()=>window.openCartModal()),
       actionButton(text("ما هو مقاسي؟","What is my size?","מה המידה שלי?"),"measure",()=>window.openWeightGuide()),
     );
 

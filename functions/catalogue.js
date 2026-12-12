@@ -8,7 +8,7 @@ export const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export const homeCopy = {
   ar: { title: "Espoza Fashion | فساتين سهرة وأطقم نسائية", description: "تسوّقي فساتين السهرة والمناسبات والأطقم النسائية من Espoza Fashion. تصفّحي التصاميم والمقاسات المتوفرة واختاري إطلالتكِ القادمة." },
   en: { title: "Espoza Fashion | Evening Dresses & Women’s Sets", description: "Shop evening dresses, occasionwear and women’s matching sets at Espoza Fashion. Explore the collection and find your next look." },
-  he: { title: "Espoza Fashion | שמלות ערב וסטים לנשים", description: "גלי שמלות ערב, פריטים לאירועים וסטים לנשים ב-Espoza Fashion. עייני בקולקציה ובמידות הזמינות ובחרי את הלוק הבא שלך." },
+  he: { title: "Espoza Fashion | שמלות ערב וחליפות לנשים", description: "גלי שמלות ערב, פריטים לאירועים וחליפות לנשים ב-Espoza Fashion. עייני בקולקציה ובמידות הזמינות ובחרי את הלוק הבא שלך." },
 };
 
 export function escapeMarkup(value) {

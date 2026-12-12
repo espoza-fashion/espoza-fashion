@@ -31,7 +31,8 @@ function imageUrls(product, env) {
 
 function productPage(product, variants, language, env, requestUrl) {
   const strings = copy[language];
-  const name = preferredCopy(product, "name", language);
+  const rawName = preferredCopy(product, "name", language);
+  const name = language === "he" ? rawName.replace(/^סט\s+/, "חליפת ") : rawName;
   const description = preferredCopy(product, "description", language) || strings.detail(name);
   const title = product.editorial?.searchTitle?.[language] || name + " | Espoza Fashion";
   const summary = String(product.editorial?.searchDescription?.[language] || description).replace(/\s+/g, " ").trim();
@@ -48,7 +49,7 @@ function productPage(product, variants, language, env, requestUrl) {
   const shopHref = "/?" + shop + "#product=" + product.id;
   const sizes = product.product_sizes || [];
   const available = (product.stock == null || Number(product.stock) > 0) && (variants.length
-    ? variants.some(row => Number(row.stock) > 0)
+    ? variants.some(row => Number(row.stock) > 0 && (!sizes.length || sizes.some(size => size.size === row.size && Number(size.stock ?? 1) > 0)))
     : !sizes.length || sizes.some(row => Number(row.stock ?? 1) > 0));
   const price = Number(product.price);
   const structure = {
@@ -121,13 +122,13 @@ export async function onRequestGet({ request, params, env }) {
   if (!uuid.test(id)) return notFound();
   try {
     const [product] = await catalogueQuery(env, "products", {
-      select: "id,name,name_en,name_he,description,description_en,description_he,editorial,price,stock,product_images(image_url,sort_order),product_sizes(stock)",
+      select: "id,name,name_en,name_he,description,description_en,description_he,editorial,price,stock,product_images(image_url,sort_order),product_sizes(size,stock)",
       id: "eq." + id, active: "eq.true", limit: "1",
     });
     if (!product) return notFound();
     if (!product.name || product.price == null || !Number.isFinite(Number(product.price))) return unavailableResponse();
     const variants = await catalogueQuery(env, "product_variant_inventory", {
-      select: "stock", product_id: "eq." + product.id,
+      select: "size,stock", product_id: "eq." + product.id,
     });
     return new Response(productPage(product, variants, language, env, requestUrl), {
       headers: { "Content-Type": "text/html; charset=utf-8", "Content-Language": language, "Cache-Control": "public, max-age=300" },
