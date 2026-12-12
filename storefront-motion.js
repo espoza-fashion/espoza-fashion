@@ -34,7 +34,7 @@
       timer=interval?setTimeout(tick,interval):requestAnimationFrame(tick);
     }
     function tick(now) {
-      if(!section.hidden&&!surface.contains(document.activeElement)&&!button.parentElement.contains(document.activeElement)&&
+      if(!section.hidden&&!surface.contains(document.activeElement)&&(document.activeElement===button||!button.parentElement.contains(document.activeElement))&&
          Date.now()>=holdUntil&&!document.querySelector("dialog[open],.modal.open")){
         advance(Math.min(50,now-(previousFrame??now)));
       }
@@ -82,7 +82,18 @@
         observer.unobserve(entry.target);
       }
     },{threshold:.12});
-    document.querySelectorAll("#trust,#categories,#homeNewArrivals,#homeBestSellers,#storeReels").forEach(section=>entrance.observe(section));
+    document.querySelectorAll("#trust,#homeNewArrivals,#homeBestSellers,#storeReels").forEach(section=>entrance.observe(section));
+    // Reveal each row as it enters the viewport, including cards replaced by live data.
+    const categories=document.getElementById("categories");
+    const cards=new IntersectionObserver(entries=>{
+      for(const entry of entries)entry.target.classList.toggle("category-in",entry.isIntersecting);
+    },{threshold:0});
+    function observeCards(){
+      cards.disconnect();
+      categories.querySelectorAll(".shop-category-card").forEach(card=>cards.observe(card));
+    }
+    new MutationObserver(observeCards).observe(categories,{childList:true});
+    observeCards();
     const offers=document.getElementById("homeOffers");
     if(offers.getAttribute("aria-busy")==="true"){
       const watchLoading=new MutationObserver(()=>{
@@ -110,7 +121,7 @@
     const rendered=Math.abs(feedback.scrollLeft);
     if(feedbackPosition===undefined||Math.abs(rendered-feedbackPosition)>2)feedbackPosition=rendered;
     feedbackPosition=(feedbackPosition+elapsed*.055)%distance;
-    feedback.scrollLeft=(document.dir==="rtl"?-1:1)*feedbackPosition;
+    feedback.scrollLeft=feedbackPosition;
   });
   let dragStart;
   let didDrag=false;

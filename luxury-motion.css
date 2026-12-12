@@ -325,12 +325,10 @@
   background: var(--luxury-surface);
 }
 .espoza-editorial #feedbackGalleryNav button { border-radius: 50%; }
-[dir="rtl"] :is(#feedbackPrevious, #feedbackNext) svg { transform: scaleX(-1); }
-
-html[dir="rtl"] .espoza-editorial #feedbackShowcase,
-html[dir="rtl"] .espoza-editorial #feedbackShowcaseTrack { direction: rtl !important; }
-html[dir="ltr"] .espoza-editorial #feedbackShowcase,
-html[dir="ltr"] .espoza-editorial #feedbackShowcaseTrack { direction: ltr !important; }
+/* The photo rails travel left in all locales. Keep captions in the page language. */
+.espoza-editorial :is(#feedbackGalleryNav, #feedbackShowcase, #feedbackShowcaseTrack, #slidesTrack, #storeSlideDots) {
+  direction: ltr !important;
+}
 .espoza-editorial #feedbackShowcase { touch-action: pan-x pan-y pinch-zoom; }
 .espoza-editorial #feedbackShowcaseTrack .iphone-frame {
   box-shadow: 0 3px 10px #2d192219 !important;
@@ -505,16 +503,16 @@ body[data-story-view] #story .story-inner { border-radius: var(--luxury-radius) 
 .luxury-policy-index .policy-wa { grid-column: 1 / -1; width: fit-content; }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(#categories, #homeNewArrivals, #homeBestSellers, #storeReels).luxury-enter
-    :is(.shop-category-card, .luxury-product, .video-poster) {
+  :is(#homeNewArrivals, #homeBestSellers, #storeReels).luxury-enter
+    :is(.luxury-product, .video-poster) {
     animation: luxury-offer-in .48s var(--luxury-ease) both;
   }
-  :is(#categories, #homeNewArrivals, #homeBestSellers, #storeReels).luxury-enter
-    :is(.shop-category-card, .luxury-product, .video-poster):nth-child(4n+2) { animation-delay: 55ms; }
-  :is(#categories, #homeNewArrivals, #homeBestSellers, #storeReels).luxury-enter
-    :is(.shop-category-card, .luxury-product, .video-poster):nth-child(4n+3) { animation-delay: 110ms; }
-  :is(#categories, #homeNewArrivals, #homeBestSellers, #storeReels).luxury-enter
-    :is(.shop-category-card, .luxury-product, .video-poster):nth-child(4n+4) { animation-delay: 165ms; }
+  :is(#homeNewArrivals, #homeBestSellers, #storeReels).luxury-enter
+    :is(.luxury-product, .video-poster):nth-child(4n+2) { animation-delay: 55ms; }
+  :is(#homeNewArrivals, #homeBestSellers, #storeReels).luxury-enter
+    :is(.luxury-product, .video-poster):nth-child(4n+3) { animation-delay: 110ms; }
+  :is(#homeNewArrivals, #homeBestSellers, #storeReels).luxury-enter
+    :is(.luxury-product, .video-poster):nth-child(4n+4) { animation-delay: 165ms; }
   .luxury-product .heart-btn, .luxury-card-details, .luxury-reel-play {
     transition: scale .16s var(--luxury-ease), background-color .18s var(--luxury-ease);
   }
@@ -543,4 +541,42 @@ body[data-story-view] #story .story-inner { border-radius: var(--luxury-radius) 
   margin: clamp(20px, 4vw, 48px) auto 0;
   width: min(calc(100% - 32px), 1312px);
   border-radius: var(--luxury-radius);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #categories .shop-category-card { --arrival: 0ms; }
+  #categories .shop-category-card:nth-child(even) { --arrival: 95ms; }
+  #categories .shop-category-photo { position: relative; isolation: isolate; }
+  #categories .category-in { animation: category-arrival .64s var(--luxury-ease) var(--arrival) backwards; }
+  #categories .category-in .shop-category-photo img {
+    animation: category-portrait 1.25s var(--luxury-ease) var(--arrival) backwards;
+    transition: scale .55s var(--luxury-ease);
+  }
+  #categories .category-in .shop-category-photo::before,
+  #categories .category-in .shop-category-photo::after {
+    content: ""; position: absolute; pointer-events: none; z-index: 1;
+  }
+  #categories .category-in .shop-category-photo::before {
+    inset: 0;
+    background: linear-gradient(110deg, transparent 31%, #fff8e65c 48%, transparent 65%);
+    opacity: 0;
+    animation: category-glint 1.15s ease-in-out calc(.15s + var(--arrival));
+  }
+  #categories .category-in .shop-category-photo::after {
+    bottom: 0; left: 12%; width: 76%; height: 2px;
+    background: linear-gradient(90deg, transparent, #c5994b, #fae6af, #c5994b, transparent);
+    animation: category-gold .8s var(--luxury-ease) calc(.28s + var(--arrival)) backwards;
+  }
+  @media (hover:hover) {
+    #categories .category-in:hover img { scale: 1.045; }
+  }
+  #categories .category-in:focus-visible img { scale: 1.045; }
+  @keyframes category-arrival { from { opacity: 0; transform: translateY(18px); } }
+  @keyframes category-portrait { from { transform: scale(1.09); } }
+  @keyframes category-glint {
+    from { transform: translateX(90%); }
+    45% { opacity: 1; }
+    to { transform: translateX(-90%); }
+  }
+  @keyframes category-gold { from { transform: scaleX(0); } }
 }
