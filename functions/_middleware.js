@@ -6,6 +6,20 @@ import {
 const policyTopics = new Set(["all", "delivery", "payment", "exchange", "returns", "cancellation", "privacy", "other"]);
 
 export async function onRequest(context) {
+  const response = await routeRequest(context);
+  if (!response.headers.get("Content-Type")?.includes("text/html")) return response;
+
+  const secured = new Response(response.body, response);
+  secured.headers.set("X-Content-Type-Options", "nosniff");
+  secured.headers.set("X-Frame-Options", "SAMEORIGIN");
+  const policy = "frame-ancestors 'self'; object-src 'none'; base-uri 'self'";
+  if (secured.headers.get("Content-Security-Policy") !== policy) {
+    secured.headers.append("Content-Security-Policy", policy);
+  }
+  return secured;
+}
+
+async function routeRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
   if (!["GET", "HEAD"].includes(request.method) || !["/", "/index.html"].includes(url.pathname)) {

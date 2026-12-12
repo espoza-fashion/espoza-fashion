@@ -123,3 +123,25 @@ test("product routes distinguish missing products from backend failure", async t
   fetch.mock.mockImplementation(async () => new Response("", { status: 500 }));
   assert.equal((await onRequestGet(input)).status, 503);
 });
+
+test("static pages and dynamic product HTML share browser protections without losing cache rules", async () => {
+  const { onRequest } = await import("../functions/_middleware.js");
+  const rules = require("node:fs").readFileSync(require("node:path").join(__dirname, "../_headers"), "utf8").split("\n\n")[0];
+  const response = await onRequest({
+    request: new Request(store + "/product/" + product), env,
+    next: () => new Response("product", {headers: {
+      "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=300",
+      "Content-Security-Policy": "form-action 'self'",
+    }}),
+  });
+  assert.equal(await response.text(), "product");
+  assert.equal(response.headers.get("Cache-Control"), "public, max-age=300");
+  assert.ok(response.headers.get("Content-Security-Policy").includes("form-action 'self'"));
+  for (const [name, value] of Object.entries({
+    "X-Frame-Options": "SAMEORIGIN", "X-Content-Type-Options": "nosniff",
+    "Content-Security-Policy": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+  })) {
+    assert.ok(rules.includes(name + ": " + value));
+    assert.ok(response.headers.get(name).includes(value));
+  }
+});
