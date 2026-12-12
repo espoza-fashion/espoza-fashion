@@ -1,13 +1,14 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const {stripTypeScriptTypes}=require('node:module');
 const code=stripTypeScriptTypes(fs.readFileSync('supabase/functions/espoza-assistant/index.ts','utf8').replace(/^import .*;\n/m,''));
-function handler(key,provider,storeData={}){
+function handler(key,provider,storeData={},groq){
  let serve;
  const c={Request,Response,FormData,AbortSignal,console:{error(){}},
-  Deno:{env:{get:name=>({SUPABASE_URL:'https://example.supabase.co',SUPABASE_ANON_KEY:'public',GEMINI_API_KEY:key,TURNSTILE_SECRET_KEY:'test-turnstile-secret'})[name]},serve:fn=>serve=fn},
+  Deno:{env:{get:name=>({SUPABASE_URL:'https://example.supabase.co',SUPABASE_ANON_KEY:'public',GROQ_API_KEY:groq?"mock":undefined,GEMINI_API_KEY:key,TURNSTILE_SECRET_KEY:'test-turnstile-secret'})[name]},serve:fn=>serve=fn},
   fetch:async(url,options)=>{
    const host=new URL(url).hostname;
    if(host==='challenges.cloudflare.com')return Response.json({success:true,hostname:'espoza-fashion.github.io',action:'elyra'});
+   if(host==='api.groq.com')return groq(options);
    if(host==='generativelanguage.googleapis.com')return provider(options);
    return Response.json(storeData[new URL(url).pathname.split('/').at(-1)]||[]);
   }
@@ -122,3 +123,53 @@ test('instruction override gets no products',async()=>{
  assert.equal(data.reason,'store_only');
  assert.deepEqual(data.products,[]);
 });
+const quota=()=>Response.json({},{status:429});
+for(const [language,shopping,answer,irrelevant,tracking] of [
+ ['ar','رشحي لي فستان مقاس M بأقل من ٢٠٠','ما اللون الذي تفضّلينه؟','ما عاصمة فرنسا؟','وين طلبي'],
+ ['en','Suggest a dress in size M under 200','Which colour do you prefer?','Explain gravity','Where is my order?'],
+ ['he','המלצה לשמלה במידה M עד 200','איזה צבע תעדיפי?','מה מזג האוויר?','איפה ההזמנה']
+]){
+ const invoke=async(run,q=shopping)=> (await run(request(q,[],language))).json();
+ const output=JSON.stringify({in_scope:true,answer,recommended_product_ids:[]});
+ const gem=(text=output)=>Response.json({candidates:[{content:{parts:[{text}]}}]});
+ const groq=()=>Response.json({choices:[{message:{content:output}}]});
+ for(const failure of ['quota','invalid','network']){
+  test(language+' Gemini to Groq '+failure,async()=>{
+   const run=handler('key',()=>{if(failure==='network')throw Error();return failure==='quota'?quota():gem('bad')},{},groq);
+   const data=await invoke(run);
+   assert.equal(data.provider,'groq');assert.equal(data.answer,answer);
+  });
+  test(language+' Groq to Gemini '+failure,async()=>{
+   let calls=0;
+   const run=handler('key',()=>++calls===1?gem('bad'):gem(),{},()=>{if(failure==='network')throw Error();return failure==='quota'?quota():Response.json({})});
+   assert.equal((await invoke(run)).mode,'faq');
+   assert.equal((await invoke(run)).provider,'gemini');
+  });
+ }
+ test(language+' quota cooldown and local fallback',async()=>{
+  let g=0,b=0;
+  const run=handler('key',()=>{g++;return quota()},{},()=>{b++;return quota()});
+  for(let i=0;i<2;i++)assert.equal((await invoke(run)).mode,'faq');
+  assert.deepEqual([g,b],[1,1]);
+ });
+ test(language+' off topic',async()=>{
+  const data=await invoke(handler('key',()=>gem('{"in_scope":false}')),irrelevant);
+  assert.equal(data.reason,'store_only');assert.deepEqual(data.products,[]);
+ });
+ test(language+' tracking',async()=>assert.match((await invoke(handler(),tracking)).reason,/track/));
+}
+for(const [language,q] of [['ar','اقترحي فستان'],['en','Suggest a dress'],['he','המלצה לשמלה']]){
+ test(language+' reverse on same request after successful failover',async()=>{
+  const seq=[];
+  const text=JSON.stringify({in_scope:true,answer:'Espoza',recommended_product_ids:[]});
+  const run=handler('key',()=>{
+   seq.push('gemini');
+   return seq.length===1?Response.json({},{status:503}):Response.json({candidates:[{content:{parts:[{text}]}}]});
+  },{},()=>{
+   seq.push('groq');
+   return seq.length===2?Response.json({choices:[{message:{content:text}}]}):quota();
+  });
+  for(const provider of ['groq','gemini'])assert.equal((await (await run(request(q,[],language))).json()).provider,provider);
+  assert.deepEqual(seq,['gemini','groq','groq','gemini']);
+ });
+}
