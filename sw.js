@@ -1,6 +1,6 @@
 // GitHub Pages renders a new release script on each publication.
 // Cloudflare Pages serves the Jekyll template as-is, so use this shell release when it cannot run.
-const SHELL_RELEASE = "202612130";
+const SHELL_RELEASE = "202612131";
 try {
   importScripts("./app-release.js");
 } catch (error) {

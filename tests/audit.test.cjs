@@ -517,3 +517,44 @@ test('price notification clicks stay on the storefront and open the selected pro
  }
  assert.deepEqual(opened,['https://example.org/shop/?lang=he#product='+id]);
 });
+
+test('gallery offers localized retry only for a failed visible resource',()=>{
+ const c=context(shop,['galleryLabels','galleryFailure'],{currentProduct:{}});
+ for(const lang of ['ar','en','he']){
+  c.lang=lang;
+  const retry=c.$('galleryRetry');
+  retry.hidden=true;
+  c.galleryFailure({hidden:true,complete:true,naturalWidth:0});
+  c.galleryFailure({complete:true,naturalWidth:500});
+  c.galleryFailure({id:'detailGalleryVideo',error:null});
+  assert.equal(retry.hidden,true);
+  const photo={complete:true,naturalWidth:0};
+  c.galleryFailure(photo);
+  assert.ok(photo.hidden&&!retry.hidden);
+  assert.equal(retry.textContent,c.galleryLabels()[1]);
+  const video={id:'detailGalleryVideo',error:{code:2}};
+  c.galleryFailure(video);
+  assert.equal(retry.textContent,c.galleryLabels()[2]);
+  assert.ok(video.hidden);
+ }
+});
+test('product gallery exposes selected thumbnails as keyboard controls',()=>{
+ const c=context(shop,['galleryLabels','renderProductGallery'],{
+  currentProduct:{images:[{url:'first'},{url:'second'}]},currentImageIndex:1,
+  document:{},stopProductGalleryVideo(){},productDisplayName:()=>'',esc:s=>s
+ });
+ c.$('detailThumbs').contains=()=>false;
+ c.renderProductGallery();
+ const html=c.$('detailThumbs').innerHTML;
+ assert.equal(html.match(/<button /g).length,2);
+ assert.equal(html.match(/aria-pressed="true"/g).length,1);
+ assert.match(html,/aria-label="صورة 2 \/ 2" aria-pressed="true"/);
+});
+test('closing a zoomed photo restores focus and preserves product scroll lock',()=>{
+ const c=context(shop,['closeProductImageViewer'],{document:{body:{style:{}}},currentProduct:{},resetProductViewer(){}});
+ let focus=false;
+ c.$('detailImage').focus=()=>focus=true;
+ c.closeProductImageViewer();
+ assert.equal(focus,true);
+ assert.equal(c.document.body.style.overflow,'hidden');
+});
