@@ -2439,8 +2439,9 @@ body.modal-lock{overflow:hidden!important;touch-action:none}
 #productEditorialDetails details{margin:8px 0}
 #productEditorialDetails p{white-space:pre-line}
 .detail-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-#recentProductsGrid{display:flex;gap:12px;overflow-x:auto;padding-block:6px}
-.recent-product{flex:0 0 112px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;color:var(--wine);overflow:hidden}
+#recentProductsSection{min-width:0}
+#recentProductsGrid{display:flex;max-width:100%;gap:12px;overflow-x:auto;padding-block:6px}
+.recent-product{min-width:0;overflow-wrap:anywhere;flex:0 0 112px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px;color:var(--wine);overflow:hidden}
 .recent-product img{width:100%;object-fit:cover;border-radius:7px}
 .recent-product span{display:block;margin-top:6px;font-size:12px}
 .analytics-notice{position:fixed;z-index:11000;inset-inline-start:12px;bottom:max(66px,env(safe-area-inset-bottom));width:min(350px,calc(100vw - 24px));background:#fff;color:var(--wine);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 6px 24px #0002}
@@ -3858,11 +3859,6 @@ placeholder="">
 
 
 
-
-<section class="home-editorial" id="recentProductsSection" hidden aria-labelledby="recentProductsTitle">
- <h2 id="recentProductsTitle">شاهدتِ مؤخرًا</h2>
- <div id="recentProductsGrid"></div>
-</section>
 
 <section class="home-editorial" id="homeRestocked" hidden aria-labelledby="storeRestockedTitle">
  <div class="home-editorial-head"><h2 id="storeRestockedTitle">رجعت المقاسات</h2></div>
@@ -8685,12 +8681,29 @@ function rememberProduct(product){
 }
 
 function renderRecentProducts(){
+ const section=$("recentProductsSection");
+ if(!section)return;
  const catalog=new Map(products.map(product=>[product.dbId,product]));
  const list=recentProducts.map(id=>catalog.get(id)).filter(Boolean);
- const section=$("recentProductsSection");
  $("recentProductsTitle").textContent=browseText().recent;
- section.hidden=list.length<2;
- $("recentProductsGrid").innerHTML=list.map(product=>roundedProductCard(product)).join("");
+ section.hidden=!list.length;
+ $("recentProductsGrid").replaceChildren(...list.map(product=>{
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="recent-product";
+  const image=document.createElement("img");
+  image.alt="";
+  image.loading="lazy";
+  image.src=product.images?.[0]?.url||PLACEHOLDER;
+  const name=document.createElement("span");
+  name.textContent=productDisplayName(product);
+  button.append(image,name);
+  button.onclick=()=>{
+   section.closest("dialog").close();
+   openProduct(product.id);
+  };
+  return button;
+ }));
 }
 
 const shopSearchIndex=new WeakMap();
@@ -12222,7 +12235,7 @@ init();
 })();
 </script>
 <script src="./espoza-app.js" defer></script>
-<script src="./customer-sidebar.js?v=16" defer></script>
+<script src="./customer-sidebar.js?v=17" defer></script>
 <script src="./storefront-reels.js?v=4" defer></script>
 <script src="./storefront-motion.js?v=12" defer></script>
 <script src="./luxury-search.js?v=1" defer></script>

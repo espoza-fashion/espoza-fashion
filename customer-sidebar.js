@@ -22,6 +22,10 @@
           <h3 id="sideCatalogTitle"></h3>
           <div class="esp-side-categories"></div>
         </section>
+        <section id="recentProductsSection" hidden aria-labelledby="recentProductsTitle">
+          <h3 id="recentProductsTitle"></h3>
+          <div id="recentProductsGrid"></div>
+        </section>
         <section aria-labelledby="sideServiceTitle">
           <h3 id="sideServiceTitle"></h3>
           <div class="esp-side-services"></div>
@@ -90,6 +94,7 @@
   }
 
   function renderMenu() {
+    renderRecentProducts();
     $("sideMenuTitle").textContent=text("القائمة","Menu","תפריט");
     $("sideCatalogTitle").textContent=text("التسوق","Shop","קניות");
     $("sideServiceTitle").textContent=text("الخدمات","Services","שירותים");
@@ -179,6 +184,9 @@
     trigger.setAttribute("aria-expanded", "false");
   }
   document.body.append(panel);
+  $("recentProductsSection").addEventListener("click", event => {
+    if(event.target.closest(".recent-product"))restoreOpener=false;
+  }, true);
   window.openCustomerMenu = source => {
     if (panel.open) return;
     opener = triggers.includes(source) ? source : document.activeElement;
