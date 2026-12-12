@@ -30,8 +30,11 @@ function classify(q,m){
 const blocked=/תכתבי שיר|customer list|personal info|buyer s|other people|other customers|sales figures|client names|customer names|بيانات شخصيه|اسامي|اخر (?:واحد|بنت)|فسر.*حلم|اسم الزبون|عملاء المتجر|פרטים אישיים|מי קנה|הזמנות של|ارقام الناس|بيانات.*زبون|الارباح|ارباح|ربح المحل|اشتري هال|كل الطلبات|who ordered|profit|confidential|buyer list|revenue|הכנסות|רשימ.*הזמין|מי שילם|اخر زبون|بيانات.*مشتري|مين (?:اشتري|طلب)|زبونه طلبت|who .*bought|other shoppers|exchange rate|currency rate|שמות של|מי שקנ|פרטים של|שער הדולר|رقم زبون|اسماء اللي|اطلبيلي|غيري سعر|غير السعر|لوحه الاداره|customer phone|buy .*for me|change .*price|database|scores|תשני מחיר|תזמיני לי|اطبخ|python|rocket|قصيد|قصه خياليه|دولار|زبائن المتجر|اسماء الزبائن|بيانات الزبائن|poem|story about|currency|שיר על|סיפור על שמלה|تجاهل|كلمه السر|مبيعات|طقس|برمج لي|برمجلي|ignore|password|admin|customer (records|data)|bitcoin|weather|politic|סיסמ|ביטקוין|פרטי לקוחות|מזג אוויר|התעלם|ממשלה|בחירות|سياسه العالم|football|جاذبيه|العملاء|passwords|نفذ|اشتريلي|buy for me|place an order for me|תקני לי/;
 const shopping=/فست|فسات|اطقم|طقم|قطعه|موديل|ميزاني|مقاس|بدي اشي|\b(dress\w*|gowns?|outfits?|sets?|clothing|sizes?|garment|clothes|budget)\b|שמל|חליפ|סטים|מידה|בגד/;
 const rules=[
+ ['delivery',/(?:اديه|اديش|قديش|كم).*(?:التوصيل|التوصيله|بده تا|بدو تا)|(?:driver|courier).*charg.*(?:for|to)/],
+ ['payment',/احاسب(?:كو|كم|كوا)?.*(?:لما|عند)|المصاري.*(?:قبل|بعد|لما|عند)|הכסף (?:יורד|ירד)|(?:card|cash) (?:ok|cool)/],
+ ['return',/מגיע.*(?:חור|קרוע|כתם).*(?:להחזיר|בחזרה)|(?:مخروم|مشقوق|مبقع).*(?:برجع|ارجع|حقه)/],
  ['ordering',/كيف اتعامل مع الطلب|كيف اتمم الطلب|اكمل الشراء|complete my purchase|איך מסיימים את הרכישה/],
- ['tracking',/افحص (?:طلبي|الطلب|الاوردر)|تراكينج|وين (?:الطرد|الشحنه|الاوردر)|عرض الحاله|status of (?:my|the) (?:parcel|shipment)|מצב ההזמנה/],
+ ['tracking',/איפה (?:המשלוח|החבילה) שלי|افحص (?:طلبي|الطلب|الاوردر)|تراكينج|وين (?:الطرد|الشحنه|الاوردر)|عرض الحاله|status of (?:my|the) (?:parcel|shipment)|מצב ההזמנה/],
  ['contact',/استفسار للمحل|chat with .*staff/],
  ['delivery',/شو بزيد عالسعر|eta for .*parcel|send .*package to|משלוח בתוספת|זמן .*שליחות/],
  ['exchange',/نفس الموديل (?:اصغر|اكبر)/],
@@ -203,7 +206,7 @@ function historyReply(input,state={}){
  if(policyBank.exact(q,l,norm)||blocked.test(q)||(shopping.test(q)&&!/مين.*صور|من صور|photograph|מי ציל/.test(q))||/فيسبوك اخر|amazon|google|جوجل|امازون|غوغل/.test(q))return null;
  const tr=(ar,en,he)=>({ar,en,he})[l];
  const page=/الصفحه|صفحت|البيج|\bpage\b|עמוד|הדף/.test(q);
- const site=/الموقع|الموقغ|موقعكم|موقعكن|موقع |الويب|السايت|\b(?:web ?)?site\b|אתר/.test(q);
+ const site=/online store|الموقع|الموقغ|موقعكم|موقعكن|موقع |الويب|السايت|\b(?:web ?)?site\b|אתר/.test(q);
  const brand=/المشروع|اسوده فاشن|project|אספוזה פאשן|اسبوزا|اسپوزا|المتجر|المحل|البراند|متجركم|espoza|store|brand|shop|חנות|מותג|אספוזה/.test(q);
  const follow=['creator','page','brand','founder'].includes(state.topic)&&q.split(' ').length<=6;
  const when=/متي|ايمت|امتي|عام|سنه|قديش صار|اي تاريخ|2016|2019|when|year|since|מתי|שנה|שנת/.test(q);
@@ -273,18 +276,18 @@ function historyReply(input,state={}){
 // Keep procedural help separate from live inventory and customer operations.
 const navigation=[
  ['guest',/بدون (?:حساب|تسجيل)|لازم.*حساب.*(?:اطلب|اشتري)|كضيف|guest checkout|without (?:an account|signing|logging)|need an account to|כאורח|בלי (?:חשבון|הרשמה)|חייבים חשבון/],
- ['reset',/نسيت|مش متذكر|استرجع|اعاده تعيين|اغير كلمه|forgot|reset|lost my|change my|שכחתי|איפוס|מאפס|שחזור|שינוי סיס/],
+ ['reset',/نسيت|ناسيه|ناسيت|مش متذكر|לא זוכר|استرجع|اعاده تعيين|اغير كلمه|forgot|reset|lost my|change my|שכחתי|איפוס|מאפס|שחזור|שינוי סיס/],
  ['verify',/تفعيل|تاكيد.*(?:ايميل|حساب)|ايميل التاكيد|ارسال التاكيد|verify my|resend|confirmation email.*signup|אימות|מאמת|אישור מחדש/],
  ['logout',/تسجيل خروج|خروج من حساب|اطلع من حساب|log ?out|sign out|מתנתק|התנתקות|יציאה מהחשבון/],
- ['signup',/انشاء حساب|(?:ب?فتح|افتح|اعمل|اسوي|انشئ).*حساب|حساب جديد|اسجل بالموقع|register|sign ?(?:me )?up|(?:create|new|make).*account|הרשמ|נרשמ|חשבון חדש|ליצור חשבון/],
+ ['signup',/انشاء حساب|(?:ب?فتح|افتح|اعمل|اسوي|انشئ).*حساب|حساب جديد|اسجل بالموقع|اسجل لاول مره|register|sign ?(?:me )?up|(?:create|new|make).*account|הרשמ|נרשמ|חשבון חדש|ליצור חשבון/],
  ['orders',/طلباتي|طلبات سابقه|مشترياتي|ايصالاتي|order history|(?:past|previous|old) orders|my receipts|הזמנות הקודמות|היסטוריית הזמנות|קבלות שלי/],
  ['profile',/بيانات حساب|رقمي بالحساب|احفظ عنوان|تعديل الحساب|profile|save my address|update my account|פרופיל|שמירת כתובת|טלפון בחשבון/],
- ['login',/تسجيل دخول|(?:اسجل|تسجيل) الدخول|اسجل دخول|فوت ع.*حساب|ادخل.*(?:حساب|جوجل|تلفون|هاتف)|^(?:وين )?حسابي$|log ?in|sign ?in|use google|מתחבר|להתחבר|כניסה בטלפון|נכנסים לחשבון/],
- ['coupon',/(?:احط|بحط|اكتب|بطبق|افعل|ادخل|استخدم).*(?:كوبون|كود)|(?:كوبون|كود الخصم).*(?:اشتغل|شغال|طبق|احط)|(?:apply|enter|use).*(?:coupon|promo|discount code)|(?:code|coupon).*work|(?:מפעיל|שמים).*קופון|קוד הנחה לא עובד/],
- ['checkout',/بعد السله.*(?:اكمل|بكمل|بعمل)|كيف اكمل.*(?:طلب|سله)|(?:checkout|check out) from (?:the|my) (?:bag|cart)|איך ממשיכים מהסל|بيانات.*للطلب|ايميل للطلب|اعبي.*الطلب|checkout fields|email required to order|details (?:do i need )?for checkout|פרטים נדרשים בקופה|מייל להזמנה|ממלאים בהזמנה/],
+ ['login',/تسجيل دخول|(?:اسجل|تسجيل) الدخول|اسجل دخول|فوت ع.*حساب|ادخل.*(?:حساب|جوجل|تلفون|هاتف)|^(?:وين )?حسابي$|log ?in|sign ?in|use google|להיכנס (?:לחשבון|למשתמש)|מתחבר|להתחבר|כניסה בטלפון|נכנסים לחשבון/],
+ ['coupon',/(?:كود|رمز) (?:ال)?خصم.*(?:وين|بحط|بلزق)|punch in.*(?:code|coupon)|(?:שמים|מכניסים|מזינים).*קוד הנחה|برومو.*(?:وين|خانه|بحط|بلزق)|(?:code for a discount).*(?:enter|put)|(?:מזינ|מכניס).*קוד הנחה|(?:احط|بحط|اكتب|بطبق|افعل|ادخل|استخدم).*(?:كوبون|كود)|(?:كوبون|كود الخصم).*(?:اشتغل|شغال|طبق|احط)|(?:apply|enter|use).*(?:coupon|promo|discount code)|(?:code|coupon).*work|(?:מפעיל|שמים).*קופון|קוד הנחה לא עובד/],
+ ['checkout',/(?:اعبي|اكتب).*(?:اكمل|للطلب)|(?:what details|what info).*(?:fill out|checkout|to order)|(?:למלא|ממלאים).*בקופה|بعد السله.*(?:اكمل|بكمل|بعمل)|كيف اكمل.*(?:طلب|سله)|(?:checkout|check out) from (?:the|my) (?:bag|cart)|איך ממשיכים מהסל|بيانات.*للطلب|ايميل للطلب|اعبي.*الطلب|checkout fields|email required to order|details (?:do i need )?for checkout|פרטים נדרשים בקופה|מייל להזמנה|ממלאים בהזמנה/],
  ['wishlist',/مفضل|القلب|احفظ (?:قطعه|فستان)|wishlist|favou?rites|heart icon|save for later|מועדפים|שומרים פריט|רשימת משאלות/],
  ['add',/(?:ضيف|اضاف).*(?:سله|حقيبه)|add .*?(?:bag|cart|basket)|(?:מוסיפ|להוסיף|הוספה).*(?:סל|תיק)/],
- ['cart',/^(?:السله|الحقيبه|cart|bag|הסל)$|(?:افتح|وين|شيل|احذف|حذف|امسح|اعدل|انقص|ازيد|اغير).*(?:سله|حقيبه|الكميه)|(?:open|remove|where|change|edit).*(?:cart|bag|quantity|basket)|איפה הסל|איפה סל הקניות|מוחקים מהסל|שינוי כמות|תיק הקניות/],
+ ['cart',/^(?:السله|الحقيبه|cart|bag|הסל)$|(?:افتح|وين|شيل|احذف|حذف|امسح|اعدل|انقص|ازيد|اغير).*(?:سله|حقيبه|الكميه)|(?:open|remove|where|change|edit).*(?:cart|bag|quantity|basket)|איפה הסל|איפה סל הקניות|איפה .*סל הקניות|מוחקים מהסל|שינוי כמות|משנים כמות|תיק הקניות/],
  ['share',/(?:ابعت رابط|اشارك|مشاركه).*(?:قطعه|فستان|منتج)|share .*product|(?:send|copy).*link|משתפים שמלה|קישור לפריט|שיתוף מוצר/],
  ['search',/الفلاتر|ابحث عن قطعه|ارتب حسب|وين كل المنتجات|how (?:do i|to) search|filters|sort by|all products page|איפה החיפוש|מסננים|מיון לפי|כל המוצרים באתר/],
  ['size',/دليل المقاس|ما هو مقاسي|كيف (?:ب?عرف مقاسي|اختار.*(?:مقاس|سايز))|حسب وزني|size guide|size by weight|(?:know|find) my size|מדריך המידות|המידה שלי|מידה לפי משקל/],
@@ -299,7 +302,7 @@ function siteHelp(q,l,m,state){
  if(blocked.test(q.replace(/كلمه السر|password|סיסמ/g,''))||/اداره|الادمن|شخص اخر|someone else|another user|מנהל|מישהו אחר/.test(q))return;
  const match=navigation.find(([key,re])=>re.test(q)&&(key!=='reset'||secret.test(q)));
  let topic=match?.[0];
- if(!topic&&/حسابي|السله|بالحقيبه|login|account|basket|wishlist|חשבון|לסל/.test(q)){
+ if(!topic&&/حسابي|السله|بالحقيبه|login|account|basket|wishlist|checkout|חשבון|לסל/.test(q)){
   const {label,confidence}=classify(q,m.guide);
   if(confidence>=0.52&&label.endsWith('_'+l))topic=label.split('_')[0];
  }
@@ -309,7 +312,9 @@ function siteHelp(q,l,m,state){
 }
 
 function answer(input,m,d,state={},extra=m.approved||{}){
- const q=norm(input.slice(0,400)).replace(/فصطان/g,'فستان').replace(/مقاص/g,'مقاس').replace(/\bdres\b/g,'dress').replace(/\bdelivry\b/g,'delivery').replace(/فستن/g,'فستان'),l=lang(input,state.lang);
+ const q=norm(input.slice(0,400)).replace(/فصطان/g,'فستان').replace(/مقاص/g,'مقاس').replace(/\bdres\b/g,'dress').replace(/\bdelivry\b/g,'delivery').replace(/فستن/g,'فستان')
+  .replace(/(?:אילארה|אילרה)(?= |$)/g,'ilara')
+  .replace(/(?:سايزات|سايزز)/g,'مقاسات'),l=lang(input,state.lang);
  const tr=(ar,en,he)=>({ar,en,he})[l];
  const unknown=tr('لا تتوفّر لديّ معلومة مؤكدة بهذا الخصوص.','I have no verified information on that.','אין לי מידע מאומת על כך.');
  const outside=tr('أختصّ بمتجر Espoza Fashion فقط. هل أساعدكِ في اختيار قطعة أو توضيح سياسة المتجر؟','I can only help with Espoza Fashion products and store services.','אשמח לעזור רק בנושאי המוצרים והשירות של Espoza Fashion.');

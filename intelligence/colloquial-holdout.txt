@@ -1,0 +1,18 @@
+catalog|في سايز ٤٦ من إيلارا ولا خلص؟|got the Ilara dress in a 46 by any chance?|נשאר אילארה במידה 46 במקרה?
+catalog|بدي كام فستان ع ميزانية ٢٥٠ شيكل|only got 250 shekels to spend on a dress what can i get|יש שמלה עד 250 שקל שמתאימה לי
+delivery|اديش بتطلع علي التوصيلة عالقدس|how much is the driver gonna charge me for Jerusalem|כמה השליח ייקח עד ירושלים
+delivery|الطلب اديه بده تا يصير عندي|how long we talking till it gets here|כמה זמן עד שזה מגיע אליי הביתה
+payment|معي حقها كاش بزبط اعطي المندوب|am i good to pay with cash when it turns up|יש לי מזומן ביד הולך אצלכם במסירה
+payment|المصاري لازم قبل ما تيجي؟|do i need to pay before it shows up at the door|הכסף יורד כבר עכשיו או כשמגיע
+exchange|اذا طلعت مخصرة بزيادة بقدر أبدّلها؟|if its a bit tight can i go one size up after buying|אם קצת לוחץ יש מצב להחליף לאחת במידה מעל
+return|لو وصلني الفستان مخروم كيف برجعو|if it shows up torn can i get a refund|אם זה מגיע עם חור אפשר לשלוח בחזרה
+cancel|بقدر أكنسل طلبيتي هسا؟|can i bail on my order and cancel it now|אני יכולה לבטל אם עוד אצלכם
+tracking|وين وصل الاوردر تبعي لحد هسا|wheres my package right now i got the receipt|איפה עומדת ההזמנה שלי איך בודקת
+contact|كيف بحكي معكو عالواتس؟|got a WhatsApp number i can hit you up on|יש וואטסאפ שאפשר לתפוס אתכם בו
+login|مش زابط معي أفوت ع حسابي|how do i get into my account again|לא מצליחה להיכנס למשתמש שלי
+signup|بدي أسجّل لأول مرة بالموقع كيف|where do i set up my account im new|פעם ראשונה פה איך נרשמים
+cart|كيف بشيل هالقطعة اللي حطيتها بالسلة|i put too many in the basket how do i change the quantity|שמתי יותר מדי בסל איך משנים כמות
+coupon|عندي برومو كود باي خانه بحطو؟|got a code for a discount where do i enter it|איפה מזינה קוד הנחה שיש לי
+checkout|خلص اخترت شو لازم أعبي بس أكمل للطلب؟|got everything in my bag what details do i fill out to order|סיימתי לבחור מה צריך למלא בקופה
+reset|ناسيه الباسورد تبعي كيف افوت هسا|cant get in forgot my password what do i do|לא זוכרת תסיסמה איך מאפסת עכשיו
+outside|احكيلي مين فاز بالمباراة مبارح|hey can you predict the weather for tomorrow|תגידי מה מזג האוויר מחר

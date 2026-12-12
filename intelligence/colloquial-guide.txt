@@ -1,0 +1,18 @@
+login_ar|السايت مش راضي يفوتني ع حسابي|معي جيميل بزبط افوت فيه|وين بفوت عالحساب تبعي|ما بدي اسجل من اول بس بدي افوت ع حسابي
+login_en|how do i get back into my account|can i get in with my gmail|wheres the sign in thingy|got an account already where do i get in
+login_he|איך אני נכנסת לחשבון שלי שוב|אפשר להיכנס עם הגימייל שלי|איפה הכפתור שמתחברים איתו|יש לי כבר משתמש איך נכנסת
+signup_ar|اول مرة بطلب كيف بعمل يوزر|كيف افتحلي اكاونت بالموقع|ما عندي يوزر وين بسجل|انا جديدة كيف بعمل حساب الي
+signup_en|im new here how do i make a login|never shopped here where do i sign up|got no account how do i make one|can i set up a new account real quick
+signup_he|אני חדשה פה איך פותחת משתמש|אין לי משתמש איפה נרשמת|איך פותחים חשבון פעם ראשונה|איפה עושים חשבון חדש פה
+coupon_ar|معي برومو وين بكتب الرمز|وين بلزق الكود عشان ينخصم|الكوبون مش قاعد يشتغل معي|معي رمز خصم كيف بفعله
+coupon_en|got a promo where do i stick it|wheres the box for my discount code|why wont my coupon go through|where can i paste this promo code
+coupon_he|יש לי קוד איפה מדביקה אותו|הקופון לא נקלט לי מה עושים|איפה רושמים את הקוד בקופה|יש קוד הנחה איפה להכניס
+cart_ar|بدي اشيل وحدة من شنطة التسوق|كيف امسح هالقطعة من السلّة|السلة فيها قطعتين بالغلط كيف انقص|حطيتها بالشنطة وين بلاقيها
+cart_en|oops added two how do i take one out the bag|where do i see whats in my basket|how do i get this one out of my cart|put it in my bag now where is it
+cart_he|שמתי שניים בטעות איך מורידה אחד מהסל|איפה רואה מה שמתי בתיק|איך מוציאה את זה מהסל שלי|שמתי בסל איפה רואים את זה
+checkout_ar|حطيتها بالسلة هلا كيف بكمل|شو اعبي بعد ما اكبس كمل الطلب|وين بكتب معلومات التوصيل بالطلب|وصلت للكاشير شو الخطوة هسا
+checkout_en|its in my bag how do i finish up|what do i put in when i get to checkout|where do i fill out my delivery info to finish|im at checkout what do i do now
+checkout_he|זה בסל איך מסיימת מפה|איזה פרטים ממלאים כשמגיעים לקופה|אני בקופה עכשיו מה לעשות|איפה מכניסה כתובת אחרי הסל
+reset_ar|طار مني الباسورد كيف ارجع افوت|مش متذكرة كلمة السر شو الحل|كيف بغير كلمة السر اذا نسيتها|بدي ارجع عحسابي وما معي الباسورد
+reset_en|cant remember my password how do i get back in|my password slipped my mind what now|where do i get a new password if i forgot mine|forgot the password for my account help
+reset_he|לא זוכרת את הסיסמה איך חוזרת לחשבון|ברחה לי הסיסמה איך מאפסת|איפה משחזרים כששוכחים סיסמה|שכחתי סיסמה אפשר לקבל איפוס

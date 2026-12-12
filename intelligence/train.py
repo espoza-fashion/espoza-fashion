@@ -17,20 +17,21 @@ def read(path):
             yield label, q
 
 def fit():
-    training=list(read('train.txt'))+list(read('expanded.txt'))
+    colloquial=list(read('colloquial.txt'))
+    training=list(read('train.txt'))+list(read('expanded.txt'))+colloquial
     approved={}
     if len(sys.argv)>1:
         approved=json.loads(Path(sys.argv[1]).read_text())
         for label,q in approved['examples']:
             assert label in dict(training) and not re.search(r'@|\d{5}',q)
             training.append((label,q))
-    assert not {clean(q) for _,q in training} & {clean(q) for path in ['holdout.txt','blind.txt','unseen.txt','finalcheck.txt'] for _,q in read(path)}
+    assert not {clean(q) for _,q in training} & {clean(q) for path in ['holdout.txt','blind.txt','unseen.txt','finalcheck.txt','colloquial-holdout.txt','colloquial-fresh.txt'] for _,q in read(path)}
     # Do not ship the raw review/training queue to browsers.
     approved={k:v for k,v in approved.items() if k in ('enabled','facts','occasions')}
     challenge={clean(x['q']) for x in json.loads(Path('challenge.json').read_text())}
     assert not {clean(q) for _,q in training} & challenge
     # Weight the original seed set so repeated informal prefixes do not dominate.
-    weighted=training+list(read('train.txt'))*15
+    weighted=training+list(read('train.txt'))*15+colloquial*3
     guide={}
     samples=[]
     lines=iter(Path('guide.txt').read_text().splitlines())
@@ -41,8 +42,9 @@ def fit():
             text,*examples=next(lines).split('|')
             guide[topic][lang]=text
             samples.extend((topic+'_'+lang,q) for q in examples)
+    samples.extend(read('colloquial-guide.txt'))
     assert not {clean(q) for _,q in samples} & challenge
-    assert not {clean(q) for _,q in samples} & {clean(q) for path in ['holdout.txt','blind.txt','unseen.txt','finalcheck.txt'] for _,q in read(path)}
+    assert not {clean(q) for _,q in samples} & {clean(q) for path in ['holdout.txt','blind.txt','unseen.txt','finalcheck.txt','colloquial-holdout.txt','colloquial-fresh.txt'] for _,q in read(path)}
     html=Path('../index.html').read_text()
     policies={}
     for lang,block,pay in zip(['ar','en','he'],re.findall(r'policyItems:(\[.*?\n\])',html,re.S),re.findall(r'paymentPolicyText:\s*"([^"]+)"',html)):

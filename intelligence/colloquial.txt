@@ -1,0 +1,24 @@
+catalog|شو سايزات هالقطعة|ورجيني طقم ع قد مصرياتي|بدي فستان مش غالي كتير|بدي اسود مش كحلي|في من هاد نمرة خمسة واربعين|موجود من هالموديل لون عنابي
+catalog|got any cute sets under 250|lemme see the blue ones|any of these in a large|need a dress that wont break the bank|yall got this in black|what sizes you got left
+catalog|יש כזה בשחור במקרה|יש לך שמלה שלא תקרע לי תכיס|תראי רגע את הסטים הכחולים|יש משהו עד מאתיים שקל|מה נשאר במידה לארג|איזה צבעים יש בדגם הזה
+delivery|اديش بتكلف التوصيلة لعندي|كم بتوخدو ع المشوار للقدس|بعد قديش بتكون عندي|بتوصلولي ع عكا|بتودوها ع نابلس|قديش بدها عبين ما تيجي
+delivery|whats it cost to get it to my door|how soon can i get it at my place|yall ship to the west bank|can it come to my place by tomorrow|how much extra for the driver|how many days till it gets to me
+delivery|יקר לשלוח עד אליי|יש מצב שיגיע לפני שבת|כמה יוצא להביא את זה אליי|מגיעים גם לעיר שלי|מתי זה יכול להיות אצלי|כמה זמן לוקח עד שאקבל
+payment|لازم ادفع هسا ولا لما تيجي|بدكو مصاري سلف|بقدر احاسب لما استلمها|بتاخدو بطاقة عند الباب|معي بس مصاري عالايد|لازم احطلكو دفعة اول
+payment|do i gotta pay right now|can i settle up at the door|money down or nah|can i use my card when it gets here|i only got cash is that cool|do i need to pay anything ahead
+payment|חייבת לשלם כבר עכשיו|סוגרים את החשבון עם השליח|צריך לשים כסף מראש|יש לי רק מזומן זה סבבה|אפשר באשראי כשזה מגיע|משלמת רק כשזה אצלי
+exchange|طلعت كتير واسعه بدي وحده اضيق|لو زنقتني بزبط ابدلها|بنفع اغيرها لنمرة اعلى|هاي وسعت علي كيف ابدلها|قديش بضل معي للتبديل|بنفع نفس القطعة بس بنمرة اكبر
+exchange|fits kinda snug can i swap it|can i trade it for the next size up|turns out its too loose can i exchange it|any chance i can switch sizes tomorrow|got the wrong fit can i get a smaller one instead|can i swap it if the label is still on
+exchange|זה יושב עליי צמוד אפשר להחליף|יצא רחב אפשר מידה פחות|אפשר לקחת אותו דבר במידה מעל|כמה זמן יש לי להחליף|אפשר החלפה אם הטיקט עוד על זה|יש מצב להחליף לדגם אחר
+return|الغرزه مفكوكة كيف برجعها|لو فيها خرم بترجعولي حقها|بدي ارجعها طلع فيها قطع|وصلني القماش مشقوق شو بعمل|ممكن استرد المصاري لو فيها مشكلة من المصنع|القطعة مبقعة عند الاستلام وبدي ارجعها
+return|theres a rip can i give it back|got here damaged can i get my money back|what if a seam came undone in shipping can i return it|its got a hole how do i send it back|came stained can i get a refund|one of the buttons broke before i wore it can i return it
+return|זה הגיע קרוע איך מחזירה|יש כתם ברגע שפתחתי אפשר החזר|הגיע עם חור יש החזר כספי|התפר פתוח אפשר להחזיר לכם|קיבלתי פריט פגום מה עושים עם ההחזרה|אפשר להחזיר אם הגיע מקולקל
+tracking|وين صارت الشحنة تبعتي|الاوردر تبعي وينه هسا|بدي اتطمن وين وصل الغرض|معي رمز الوصل بس كيف بتشيك|كيف اتابع الشحنة من الوصل|وين بتبين حالة الشحنة
+tracking|wheres my parcel at rn|got the receipt how do i see where it is|any way to see where my stuff is at|where do i stick the tracking number|how do i check on the box thats coming|got the code where do i track it
+tracking|איפה החבילה שלי עכשיו|יש לי קבלה איפה אני בודקת סטטוס|לאן מכניסים קוד מעקב|איך רואה איפה ההזמנה תקועה|איפה רואים מה קורה עם החבילה שלי|רוצה לבדוק אם ההזמנה שלי בדרך
+cancel|ما عاد بدي الاوردر بنفع اكنسله|ندمت ع الطلب بقدر اشطبه|لغيت فكرة الشرا كيف بوقفه قبل ما يطلع|بطلت محتاجتها ممكن الغيها|بتقدروا توقفو الطلب اذا لسا ما طلع|كيف بكنسل الشحنة قبل ما تبعتوها
+cancel|nvm can i cancel the order|changed my mind can i stop it before it goes out|can i back out of this order|dont need it now how do i cancel|can i nix the order if it hasnt shipped|how do i call the whole thing off before dispatch
+cancel|בסוף לא בא לי אפשר לבטל|איך עוצרת את ההזמנה לפני שיוצאת|התחרטתי אפשר לבטל עכשיו|לא צריכה את זה יותר איך מבטלים|אפשר לעצור לפני ששולחים|ירדתי מזה אפשר ביטול
+contact|شو رقمكو عالواتس|كيف ابعتلكو مسج|ردوا علي عالواتساب وين بلاقيكو|في حدا بالمحل احكي معه|مع مين بحكي اذا علقت|وين بقدر اكلمكم
+contact|how can i text you guys|can i dm someone at the shop|who do i message if i get stuck|got a whatsapp i can ping|where do i reach someone at espoza|whats the best way to get hold of yall
+contact|איך שולחת לכם הודעה|יש מספר שאפשר לסמס אליו|איך תופסים מישהו מהחנות|יש ווטסאפ שאפשר לכתוב לכם|עם מי אפשר לדבר אם נתקעתי|איפה כותבים לכם
