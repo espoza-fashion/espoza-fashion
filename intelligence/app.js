@@ -110,7 +110,7 @@ if($('ask')){
   }
  }
  reset();$('reset').onclick=reset;
- model.then(m=>{$('status').textContent='نسخة تطوير · '+m.count+' مثال تدريب · البحث عند الطلب'});
+ model.then(m=>{$('status').textContent='Espoza Intelligence · محرك محلي · البحث عند الطلب'});
  form.onsubmit=async e=>{
   e.preventDefault();const q=input.value.trim();if(!q||$('reset').disabled)return;
   $('reset').disabled=form.querySelector('button').disabled=true;

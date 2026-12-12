@@ -119,7 +119,7 @@ function termsOcc(p){return Object.values(p.occasion||{}).map(norm)}
 // Source: storefront footerCredit and storyText. Page creation year supplied by store owner.
 function historyReply(input,state={}){
  const q=norm(input),l=lang(input,state.lang);
- if(blocked.test(q)||shopping.test(q)||/فيسبوك اخر|amazon|google|جوجل|امازون|غوغل/.test(q))return null;
+ if(blocked.test(q)||(shopping.test(q)&&!/مين.*صور|من صور|photograph|מי ציל/.test(q))||/فيسبوك اخر|amazon|google|جوجل|امازون|غوغل/.test(q))return null;
  const tr=(ar,en,he)=>({ar,en,he})[l];
  const page=/الصفحه|صفحت|البيج|\bpage\b|עמוד|הדף/.test(q);
  const site=/الموقع|الموقغ|موقعكم|موقعكن|موقع |الويب|السايت|\b(?:web ?)?site\b|אתר/.test(q);
@@ -139,6 +139,39 @@ function historyReply(input,state={}){
  const brandStory=tr('بحسب قسم «حكايتنا»، بدأت قصة إسبوزا عام ٢٠١٩ بشغف بالأناقة، وتوسّعت التشكيلة لتشمل الفساتين والأطقم النسائية.','According to Our Story, Espoza began in 2019 with a passion for style. Its collection grew to include dresses and coordinated sets.','לפי עמוד הסיפור שלנו, דרכה של Espoza החלה בשנת 2019 מתוך אהבה לאופנה, והקולקציה התרחבה לשמלות ולחליפות.');
  const unknown=tr('لا تتوفر لديّ معلومة موثّقة عن اسم مؤسّس المتجر أو مالكه.','I have no verified name for the store founder or owner.','אין לי מידע מאומת על זהות המייסד או הבעלים של החנות.');
  const respond=(topic,...parts)=>({intent:'about',text:parts.filter(Boolean).join('\n'),lang:l,cards:[],state:{lang:l,topic}});
+ // Resolve elliptical questions against the last subject only.
+ const photo=tr('ما عندي اسم موثّق لمَن صوّر قطع إسبوزا. اسم مصمّم الموقع مذكور بالتذييل، لكن ما عندي دليل إنّه هو المصوّر.','I don’t have a verified photographer credit. The website credit only covers its design and creation.','אין לי שם מאומת של מי שצילם את הפריטים. הקרדיט באתר מתייחס לעיצוב ולבנייה בלבד.');
+ const clarify=tr('تقصد مين صمّم الموقع، مين صوّر القطع، ولا مين أسّس المتجر؟','Do you mean the site designer, the photographer or the store founder?','הכוונה למעצב האתר, לצלם או למייסד החנות?');
+ const short=q.split(' ').length<=9;
+ const nameOnly=short&&/^(?:(?:اه|طيب|طب|و|يعني|تمام|طبعا|بس|حلو|لا) ?)*(?:شو اسمو|شو اسمه|شو اسمها|اسمه شو|اسمو ايش|ايش اسمه|ايش اسمو|اسمو|اسمه|مين هو|مين هي|من هو|مين بالزبط|مين يعني|مين هاد|what s (?:his|her) name|who is that|his name|מה שמו|איך קוראים לו)(?: بالزبط)?$/.test(q);
+ const askingPhoto=/المصور|المصوره|التصوير|مين.*(?:صور|بصور|بيصور|التقط|اخد الصور)|من صور|photograph|who (?:shot|took)|מי ציל|הצלם/.test(q);
+ const wantsSite=site||/المبرمج|المطور|اللي صمم|الي برمج|الويبسايت/.test(q);
+ if(askingPhoto&&short&&!/فيلم|مباراه|مسلسل|عرسي|movie|match/.test(q)){
+  return respond('photo',photo,wantsSite&&authored&&credit);
+ }
+ if(state.topic==='clarify'&&short){
+  if(wantsSite)return respond('creator',credit);
+  if(brand||owner||founding)return respond('founder',unknown);
+  if(/صور|تصوير|الصور|العدسه/.test(q))return respond('photo',photo);
+  if(page)return respond('page',pageYear);
+ }
+ if(nameOnly){
+  if(state.topic==='creator')return respond('creator',credit);
+  if(state.topic==='photo')return respond('photo',photo);
+  if(state.topic==='founder')return respond('founder',unknown);
+  if(state.topic==='brand')return respond('brand','Espoza Fashion');
+  if(state.filters)return null;
+  return respond('clarify',clarify);
+ }
+ if(short&&owner&&who&&!wantsSite)return respond('founder',unknown);
+ if(short&&/^(?:طيب |طب |و)?(?:مين|من) (?:اللي |الي )?(?:عمل|عمله|عملو|سواه|سوا|صممه|بناه|انشاه|زبطه|عامل هاد|عمل هاد|made it)$|^who made it$|^מי עשה את זה$/.test(q)){
+  if(state.topic==='creator')return respond('creator',credit);
+  if(state.topic==='photo')return respond('photo',photo);
+  return respond('clarify',clarify);
+ }
+ if(short&&wantsSite&&/مين|المطور|مبرمج|مطور|عامل|مسوي|من عمل|من صمم/.test(q)&&!owner&&!when)return respond('creator',credit);
+ if(short&&state.topic==='photo'&&/نفسه|هو كمان|هو برضه|شو اسمه/.test(q))return respond('photo',photo);
+ if(short&&state.topic==='creator'&&/شو عمل|شو دوره|شو سوي|ايش عمل/.test(q))return respond('creator',credit);
  if((owner||who&&founding&&!site&&!page)&&(brand||follow||/المؤسس|the founder|המייסד/.test(q)))return respond('founder',unknown,follow&&state.topic==='creator'&&credit);
  if(follow&&state.topic==='creator'&&/^(شو اسمه|مين هو|من هو|his name|what is his name|מה שמו)$/.test(q))return respond('creator',credit);
  if(page&&brand&&story)return respond('brand',pageYear,brandStory);
@@ -162,9 +195,17 @@ function answer(input,m,d,state={},extra=m.approved||{}){
   const short=q.split(' ').length<=5;
   if(f.ids&&f.ids!==state.filters?.ids||short&&state.filters&&JSON.stringify(f)!==JSON.stringify(state.filters)||short&&key==='outside'&&(f.size||f.color)&&!state.filters)key='catalog';
  }
+ const turn=state.shown||[];
+ const rank=[/الاول|اول وحده|first one|הראשו/,/التاني|الثاني|تاني وحده|second one|השני/,/الثالث|التالت|third one|השלישי/,/الرابع|fourth one|הרביעי/].findIndex(re=>re.test(q));
+ const detail=/شو اسمو|شو اسمه|شو اسمها|شو سعره|بكم هاد|بقديش|حقه|حقها|سعرها|الوانه|الوانها|مقاساته|قياساتها|في منه|في منها|how much is (it|that)|what colors|כמה זה עולה/.test(q);
+ if(turn.length&&!blocked.test(q)&&!shopping.test(q)&&!f.ids?.some(id=>!turn.includes(id))&&(rank>=0||detail)&&(rank>=0&&q.split(' ').length<=2||!['delivery','payment','return','exchange','cancel'].includes(key))){
+  const id=turn[rank<0?0:rank];
+  if(!id||rank<0&&turn.length>1)return {intent:'catalog',text:tr('أي قطعة تقصدين؟ اكتبي ترتيبها، مثل «التانية»، أو اسمها.','Which item do you mean? Give its position or name.','לאיזה פריט התכוונת? אפשר לציין את המיקום או השם.'),cards:[],lang:l,state};
+  f.ids=[id];key='catalog';
+ }
  const combined=/شامل|مع التوصيل|including|with delivery|with shipping|כולל/.test(q)&&/توصيل|شحن|shipping|delivery|משלוח/.test(q);
  if(combined&&!blocked.test(q)&&(f.limit||state.filters||f.category))key='catalog';
- const reply=(text,cards=[])=>({intent:key,text,cards,lang:l,state:{lang:l,filters:key==='catalog'?f:undefined}});
+ const reply=(text,cards=[])=>({intent:key,text,cards,lang:l,state:{lang:l,filters:key==='catalog'?f:undefined,shown:cards.map(c=>c.id)}});
  if(blocked.test(q))return reply(outside);
  const correction=(extra.facts||[]).find(([question])=>norm(question)===q);
  if(correction){key='knowledge';return reply(correction[1])}

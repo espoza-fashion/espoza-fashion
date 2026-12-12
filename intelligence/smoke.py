@@ -32,6 +32,12 @@ with sync_playwright() as w:
  p.press("input","Enter")
  p.wait_for_function('!document.querySelector("#reset").disabled')
  assert "Yousef Ajra" in p.locator(".reply").last.inner_text()
+ for question,expected in [('شو اسمو','Yousef Ajra'),('مين صور الفساتين','المصوّر'),('شو اسمه','المصوّر')]:
+  p.fill('input',question)
+  p.press('input','Enter')
+  p.wait_for_function('!document.querySelector("#reset").disabled')
+  assert expected in p.locator('.reply').last.inner_text()
+ assert p.evaluate('data===undefined')
  print('delay and word interval',times)
  assert times[0]>=1990 and times[1]>40
  p.fill('input','فستان حتى ٣٠٠')
