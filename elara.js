@@ -165,7 +165,45 @@ function addEspozaAssistantBubble(role,text){
  box.scrollTop=box.scrollHeight;
  return bubble;
 }
-function productsInStore(id){return products.some(item=>String(item.id)===String(id));}
+function storeItem(id){
+ return products.find(item=>String(item.dbId||item.id)===String(id))||products.find(item=>String(item.id)===String(id));
+}
+function localSelection(message){
+ const q=message.toLowerCase().replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632));
+ const category=/فساتين|فستان|dress|שמלה|שמלות/.test(q)?"dresses":/طقم|أطقم|اطقم|\bsets?\b|חליפה|חליפות|סטים/.test(q)?"sets":"";
+ const budget=q.match(/(under|below|up to|أقل من|اقل من|حتى|لغاية|ميزانيتي|עד|פחות מ)\s*[₪$]?\s*(\d+(?:\.\d+)?)/);
+ const size=q.match(/\b(xxs|xs|s|m|l|xl|xxl|xxxl)\b/i)?.[1]?.toUpperCase();
+ const result=[];
+ for(const item of products){
+  if(!item.active||!item.available)continue;
+  if(category?!matchesShopCategory(item,category):![item.name,item.name_he,item.name_en].some(n=>n&&n.length>2&&q.includes(n.toLowerCase())))continue;
+  if(budget&&(item.price>Number(budget[2])||(/under|below|قل من|פחות/.test(budget[1])&&item.price===Number(budget[2]))))continue;
+  const sizes=(item.sizes||[]).filter(s=>getProductSizeStock(item,s,null)>0);
+  if(size&&!sizes.includes(size))continue;
+  const colors=(item.colorsData||[]).filter(c=>productColorAvailable(item,c.name)&&(!size||getProductSizeStock(item,size,c.name)>0));
+  if(item.variants?.length&&!colors.length)continue;
+  result.push({...item,id:item.dbId||item.id,sizes,colors,old_price:item.oldPrice});
+  if(result.length===4)break;
+ }
+ return result;
+}
+function showCatalogFallback(message,pending){
+ const cards=localSelection(message);
+ const language=/\p{Script=Hebrew}/u.test(message)?"he":/\p{Script=Arabic}/u.test(message)?"ar":/[a-z]{3}/i.test(message)?"en":lang;
+ const copy=cards.length?{
+  ar:"تعذّر الرد الذكي حاليًا. إليكِ نتائج من كتالوج إسبوزا. افتحي القطعة للتأكّد من اللون والمقاس.",
+  en:"Live assistance is unavailable. Here are catalogue results. Open an item to check its colours and sizes.",
+  he:"המענה החכם אינו זמין כרגע. הנה תוצאות מהקטלוג. בחרי פריט לבדיקת הצבעים והמידות."
+ }:{
+  ar:"تعذّر الرد الذكي حاليًا. أختصّ بمتجر إسبوزا فاشن. يمكنكِ البحث باسم القطعة أو تصفّح الفساتين والأطقم.",
+  en:"Live assistance is unavailable. I can help with Espoza Fashion only. Search by item name or browse dresses and sets.",
+  he:"המענה החכם אינו זמין כרגע. אני כאן לשאלות על אספוזה בלבד. אפשר לחפש פריט לפי שם או לעיין בשמלות ובחליפות."
+ };
+ pending.textContent=copy[language];
+ if(cards.length)renderElyraRecommendedProducts(cards);
+ return cards.length;
+}
+
 function renderElyraRecommendedProducts(products){
  const box=document.getElementById("espozaAssistantMessages");
  if(!box||!Array.isArray(products)||!products.length)return;
@@ -193,9 +231,10 @@ function renderElyraRecommendedProducts(products){
    view.textContent=lang==="he"?"לפרטי הפריט":lang==="en"?"View details":"استكشفي القطعة";
    view.style.cssText="background:#251e1d;color:white;border:0;border-radius:20px;padding:8px 16px;margin-top:8px;font:inherit;cursor:pointer";
    view.onclick=()=>{
-    if(!productsInStore(product.id)){view.textContent=lang==="he"?"לא זמין":lang==="en"?"Unavailable":"غير متاحة حاليًا";return;}
+    const item=storeItem(product.id);
+    if(!item){view.textContent=lang==="he"?"לא זמין":lang==="en"?"Unavailable":"غير متاحة حاليًا";return;}
     toggleEspozaAssistant(false);
-    openProduct(product.id);
+    openProduct(item.id);
    };
    info.appendChild(view);
   }
@@ -251,8 +290,10 @@ async function sendEspozaAssistant(event){
   if(espozaAssistantHistory.length>12)espozaAssistantHistory.splice(0,espozaAssistantHistory.length-12);
  }catch(error){
   stopTyping();
-  pending.textContent=error.name==="AbortError"?elaraText().assistantTimeout:elaraText().assistantError;
-  input.value=message;
+  if(typeof products==="undefined"||!products.length){
+   pending.textContent=error.name==="AbortError"?elaraText().assistantTimeout:elaraText().assistantError;
+   input.value=message;
+  }else if(!showCatalogFallback(message,pending))input.value=message;
  }
  finally{clearTimeout(timeout);stopTyping();button.disabled=false;input.focus();}
 }

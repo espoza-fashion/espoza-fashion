@@ -173,3 +173,14 @@ for(const [language,q] of [['ar','اقترحي فستان'],['en','Suggest a dre
   assert.deepEqual(seq,['gemini','groq','groq','gemini']);
  });
 }
+const widget=fs.readFileSync('elara.js','utf8');
+const catalog={products:[{id:'db-abc',dbId:'abc',price:199,available:true,active:true,category:'dresses',sizes:['M','L'],colorsData:[{name:'Red'}]}],matchesShopCategory:(item,c)=>item.category===c,getProductSizeStock:(item,s)=>s==='M'?1:0,productColorAvailable:()=>true};
+vm.runInNewContext(widget.slice(widget.indexOf('function storeItem'),widget.indexOf('function renderElyraRecommendedProducts')),catalog);
+test('database ID opens correct storefront item',()=>assert.equal(catalog.storeItem('abc').id,'db-abc'));
+for(const q of ['فستان أقل من ٢٠٠','dress under 200','שמלה עד 200']){
+ test(q+' local stock and budget',()=>{
+  assert.equal(catalog.localSelection(q+' M').length,1);
+  assert.equal(catalog.localSelection(q+' L').length,0);
+  assert.equal(catalog.localSelection(q.replace(/200|٢٠٠/,'150')).length,0);
+ });
+}
