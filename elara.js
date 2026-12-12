@@ -1,35 +1,38 @@
 
 const ELARA_COPY = {
   ar: {
-    assistantLauncher:"تحدثي مع إيلارا", assistantSubtitle:"مساعدتك الذكية في إسبوزا",
-    assistantWelcome:"أهلًا بكِ في إسبوزا فاشن. أنا إيلارا، مستشارتكِ للأناقة. ما المناسبة التي تختارين لها إطلالتكِ؟",
+    assistantName:"مساعدة Espoza الذكية",
+    assistantLauncher:"تحدثي مع مساعدة Espoza الذكية", assistantSubtitle:"مساعدتك الذكية في إسبوزا",
+    assistantWelcome:"أهلًا بكِ في إسبوزا فاشن. أنا مساعدة Espoza الذكية، مستشارتكِ للأناقة. ما المناسبة التي تختارين لها إطلالتكِ؟",
     assistantQuickSets:"استعرضي الأطقم", assistantQuickDresses:"ما الفساتين المتوفرة؟",
     assistantQuickSizes:"📏 ما المقاسات المتوفرة؟", assistantQuickDelivery:"🚚 كم تكلفة التوصيل؟",
     assistantPlaceholder:"اكتبي سؤالك...", assistantSend:"إرسال",
-    assistantFoot:"إيلارا · معلومات المنتجات والمتجر حسب البيانات المتاحة",
-    assistantTyping:"تُعدّ إيلارا ردّها…", assistantOffline:"الاتصال بالإنترنت غير متاح حاليًا. حاولي مرة ثانية.",
+    assistantFoot:"مساعدة Espoza الذكية · معلومات المنتجات والمتجر حسب البيانات المتاحة",
+    assistantTyping:"جارٍ إعداد الرد…", assistantOffline:"الاتصال بالإنترنت غير متاح حاليًا. حاولي مرة ثانية.",
     assistantError:"تعذّر الحصول على إجابة الآن. حاولي مرة ثانية أو تواصلي معنا عبر واتساب.",
     assistantTimeout:"تأخر الرد. حاولي مرة ثانية."
   },
   en: {
-    assistantLauncher:"Chat with Elara", assistantSubtitle:"Your Espoza shopping assistant",
-    assistantWelcome:"Hello! I'm Elara ✨ I can help you find the right piece and answer questions about products, sizes, colors, delivery and orders.",
+    assistantName:"Espoza Smart Assistant",
+    assistantLauncher:"Chat with the Espoza Smart Assistant", assistantSubtitle:"Your Espoza shopping assistant",
+    assistantWelcome:"Hello! I'm the Espoza Smart Assistant. I can help you find the right piece and answer questions about products, sizes, colors, delivery and orders.",
     assistantQuickSets:"Available sets", assistantQuickDresses:"Available dresses",
     assistantQuickSizes:"📏 Available sizes", assistantQuickDelivery:"🚚 Delivery fees",
     assistantPlaceholder:"Ask about Espoza…", assistantSend:"Send",
-    assistantFoot:"Elara · Store and product details are based on available information",
-    assistantTyping:"Elara is thinking...", assistantOffline:"You appear to be offline. Please try again when connected.",
+    assistantFoot:"Espoza Smart Assistant · Store and product details are based on available information",
+    assistantTyping:"Preparing your reply…", assistantOffline:"You appear to be offline. Please try again when connected.",
     assistantError:"I couldn't get an answer right now. Please try again or contact us on WhatsApp.",
     assistantTimeout:"The reply took too long. Please try again."
   },
   he: {
-    assistantLauncher:"שוחחי עם אילרה", assistantSubtitle:"עוזרת הקניות שלך ב-Espoza",
-    assistantWelcome:"שלום! אני אילרה ✨ אשמח לעזור לך למצוא את הפריט המתאים ולענות על שאלות לגבי מוצרים, מידות, צבעים, משלוחים והזמנות.",
+    assistantName:"העוזרת החכמה של Espoza",
+    assistantLauncher:"שוחחי עם העוזרת החכמה של Espoza", assistantSubtitle:"עוזרת הקניות שלך ב-Espoza",
+    assistantWelcome:"שלום! אני העוזרת החכמה של Espoza ✨ אשמח לעזור לך למצוא את הפריט המתאים ולענות על שאלות לגבי מוצרים, מידות, צבעים, משלוחים והזמנות.",
     assistantQuickSets:"אילו חליפות זמינות?", assistantQuickDresses:"אילו שמלות זמינות?",
     assistantQuickSizes:"📏 אילו מידות זמינות?", assistantQuickDelivery:"🚚 כמה עולה המשלוח?",
     assistantPlaceholder:"כתבי את שאלתך...", assistantSend:"שליחה",
-    assistantFoot:"אילרה · פרטי החנות והמוצרים מבוססים על המידע הזמין",
-    assistantTyping:"אילרה חושבת...", assistantOffline:"אין כרגע חיבור לאינטרנט. נסי שוב לאחר החיבור.",
+    assistantFoot:"העוזרת החכמה של Espoza · פרטי החנות והמוצרים מבוססים על המידע הזמין",
+    assistantTyping:"מכינה תשובה…", assistantOffline:"אין כרגע חיבור לאינטרנט. נסי שוב לאחר החיבור.",
     assistantError:"לא ניתן לקבל תשובה כרגע. נסי שוב או פני אלינו ב-WhatsApp.",
     assistantTimeout:"התגובה מתעכבת. נסי שוב."
   }
@@ -44,6 +47,7 @@ function applyAssistantLanguage(){
  if(widget){widget.dir=x.dir;widget.lang=lang;}
  const set=(id,value)=>{const el=document.getElementById(id);if(el&&value!=null)el.textContent=value;};
  document.getElementById("espozaAssistantLauncher")?.setAttribute("aria-label",x.assistantLauncher);
+ set("espozaAssistantName",x.assistantName);
  set("espozaAssistantSubtitle",x.assistantSubtitle);
  set("espozaAssistantWelcome",x.assistantWelcome);
  set("elyraOnlineText",lang==="he"?"זמינה כעת":lang==="en"?"Online now":"متاحة الآن");
@@ -58,7 +62,7 @@ function applyAssistantLanguage(){
  set("espozaAssistantFoot",x.assistantFoot);
  const close=document.querySelector("#espozaAssistantPanel .elyra-close");
  if(close)close.setAttribute("aria-label",x.close);
- const panel=document.getElementById("espozaAssistantPanel");if(panel)panel.setAttribute("aria-label",lang==="he"?"ELARA AI — עוזרת קניות":lang==="en"?"ELARA AI shopping assistant":"إيلارا — مساعدة التسوق");
+ const panel=document.getElementById("espozaAssistantPanel");if(panel)panel.setAttribute("aria-label",x.assistantName);
  const quick=document.getElementById("espozaAssistantQuickQuestions");
  if(quick){
   const bind=(id,message)=>{const button=document.getElementById(id);if(button)button.onclick=()=>sendEspozaQuickQuestion(message);};
@@ -115,6 +119,9 @@ function verifiedElaraReply(message){
  }
  const normalize=value=>value.normalize("NFKC").toLowerCase().replace(/[\p{P}\p{M}]/gu,"").replace(/\s+/g," ").trim();
  const question=normalize(message);
+ if(/^(?:شو اسمك|ما اسمك|مين انتي|مين أنت|من أنت|من انت|مين انت)$/.test(question))return {answer:ELARA_COPY.ar.assistantWelcome};
+ if(/^(?:who are you|what is your name|whats your name)$/.test(question))return {answer:ELARA_COPY.en.assistantWelcome};
+ if(/^(?:איך קוראים לך|מה שמך|מי את)$/.test(question))return {answer:ELARA_COPY.he.assistantWelcome};
  const faq=elaraFaqEntries.slice(0,15).map(row=>row?.[lang]).find(item=>question&&typeof item?.question==="string"&&normalize(item.question)===question&&typeof item?.answer==="string"&&item.answer.trim());
  if(faq)return {answer:faq.answer.trim().slice(0,850)};
  const westernDigits=message.replace(/[٠-٩۰-۹]/g,digit=>String(digit.charCodeAt(0)%16));

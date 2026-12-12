@@ -12096,15 +12096,15 @@ init();
 <div id="espozaTurnstile" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:300px;min-height:65px;z-index:99999;background:transparent;padding:4px;visibility:hidden"></div>
 
 <div id="espozaAssistantWidget" dir="rtl" lang="ar">
-  <button id="espozaAssistantLauncher" type="button" onclick="toggleEspozaAssistant()" aria-controls="espozaAssistantPanel" aria-expanded="false" aria-label="تحدثي مع إيلارا"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h18v12H10l-5 4v-4H3zM8 11h.01m4 0h.01m4 0h.01"/></svg></button>
-  <section id="espozaAssistantPanel" class="hidden" role="dialog" aria-label="ELARA AI" aria-modal="false">
+  <button id="espozaAssistantLauncher" type="button" onclick="toggleEspozaAssistant()" aria-controls="espozaAssistantPanel" aria-expanded="false" aria-label="تحدثي مع مساعدة Espoza الذكية"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h18v12H10l-5 4v-4H3zM8 11h.01m4 0h.01m4 0h.01"/></svg></button>
+  <section id="espozaAssistantPanel" class="hidden" role="dialog" aria-label="مساعدة Espoza الذكية" aria-modal="false">
     <div class="espoza-assistant-head">
       <div class="elyra-avatar" aria-hidden="true">E</div>
-      <div class="elyra-head-copy"><b>ELARA AI</b><small id="espozaAssistantSubtitle">مساعدتك الذكية</small><span class="elyra-online"><i></i><span id="elyraOnlineText">متاحة الآن</span></span></div>
+      <div class="elyra-head-copy"><b id="espozaAssistantName">مساعدة Espoza الذكية</b><small id="espozaAssistantSubtitle">مساعدتك الذكية</small><span class="elyra-online"><i></i><span id="elyraOnlineText">متاحة الآن</span></span></div>
       <button class="elyra-close" type="button" onclick="toggleEspozaAssistant(false)" aria-label="إغلاق">×</button>
     </div>
     <div id="espozaAssistantMessages" aria-live="polite" aria-relevant="additions text">
-      <div id="espozaAssistantWelcome" class="espoza-assistant-bubble assistant" dir="auto">مرحبًا! أنا ELARA ✨ أساعدك في التسوق واختيار المنتجات والإجابة عن أسئلتك.</div>
+      <div id="espozaAssistantWelcome" class="espoza-assistant-bubble assistant" dir="auto">مرحبًا! أنا مساعدة Espoza الذكية، أساعدك في التسوق واختيار المنتجات والإجابة عن أسئلتك.</div>
       <div id="espozaAssistantQuickQuestions" class="espoza-assistant-quick-wrap" aria-label="أسئلة سريعة"><button id="elyraQuickSets" type="button"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#store-icon-bag"></use></svg> <span id="elyraQuickSetsLabel">شو عندكم أطقم؟</span></button><button id="elyraQuickDresses" type="button"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#store-icon-dress"></use></svg> <span id="elyraQuickDressesLabel">الفساتين المتوفرة</span></button><button id="elyraQuickSizes" type="button">📏 المقاسات المتوفرة</button><button id="elyraQuickDelivery" type="button">🚚 تكلفة التوصيل</button></div>
       <details id="espozaAssistantFaq" hidden><summary>الأسئلة الشائعة</summary><div class="espoza-assistant-quick-wrap"></div></details>
     </div>
@@ -12112,7 +12112,7 @@ init();
       <input id="espozaAssistantInput" type="text" maxlength="500" autocomplete="off" placeholder="اكتبي سؤالك..." aria-label="سؤالك" dir="auto">
       <button id="espozaAssistantSend" type="submit">إرسال</button>
     </form>
-    <div id="espozaAssistantFoot" class="espoza-assistant-foot">ELARA AI · معلومات المتجر حسب البيانات المتاحة.</div>
+    <div id="espozaAssistantFoot" class="espoza-assistant-foot">مساعدة Espoza الذكية · معلومات المتجر حسب البيانات المتاحة.</div>
   </section>
 </div>
 
@@ -12242,6 +12242,6 @@ init();
 
   <script src="./clothing-runway.js?v=4" defer></script>
 
-  <script src="./elara.js?v=3" defer></script>
+  <script src="./elara.js?v=4" defer></script>
 </body>
 </html>
