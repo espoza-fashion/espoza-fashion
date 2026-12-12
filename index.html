@@ -4852,7 +4852,7 @@ id="toast">
 </div>
 
 
-<script id="espoza-supabase-script" async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2" integrity="sha384-7i/4BYWz4Mn+lJfg2HWfEPfZQ7tmFKF3CTSKlXBpxWjNlLjcg+T6smpHG4gLmU1u" crossorigin="anonymous"></script>
+<script id="espoza-supabase-script" async src="./vendor/supabase-2.119.2.js" integrity="sha384-7i/4BYWz4Mn+lJfg2HWfEPfZQ7tmFKF3CTSKlXBpxWjNlLjcg+T6smpHG4gLmU1u" crossorigin="anonymous"></script>
 <script id="google-identity-services" defer src="https://accounts.google.com/gsi/client" onload="setupGoogleOneTap()"></script>
 
 
@@ -7423,7 +7423,7 @@ adminFeedback=feedbackResult.error?[]:feedbackResult.data||[];
 if(!reviewResult.error){customerReviews=Array.isArray(reviewResult.data)?reviewResult.data:[];}
 else console.warn("Customer reviews unavailable:",reviewResult.error);
 renderCustomerReviews();
-if(!categoryResult.error)adminCategories=categoryResult.data||[];
+if(!categoryResult.error&&categoryResult.data?.length)adminCategories=categoryResult.data;
 if(!sectionResult.error)adminSiteSections=sectionResult.data||[];
 if(!hiddenSectionResult.error)hiddenStoreSections=hiddenSectionResult.data||[];
 try{
@@ -7541,7 +7541,9 @@ const sizes=childData(sizesResult,"product_sizes");
 const colors=childData(colorsResult,"product_colors");
 const images=childData(imagesResult,"product_images");
 const productCategoryLinks=childData(productCategoriesResult,"product_categories");
-const availableCategories=childData(categoriesResult,"categories");
+const categoryRows=childData(categoriesResult,"categories");
+const availableCategories=categoryRows.length?categoryRows:fallbackShopCategories;
+if(categoryRows.length&&!adminCategories?.length)adminCategories=categoryRows;
 const categorySlugById=new Map(availableCategories.map(row=>[row.id,String(row.slug||"").replace(/^winter_sets$/,"winter-sets")]));
 const variantsBy=new Map();
 if(variantResult.status==="fulfilled"&&!variantResult.value.error){
@@ -7763,11 +7765,11 @@ $("footerSince").textContent=t().footerSince;
    محتوى وفئات الموقع من لوحة الإدارة
    ========================================== */
 const fallbackShopCategories=[
-  {slug:"dresses",name_ar:"الفساتين",name_en:"Dresses",name_he:"שמלות"},
-  {slug:"sets",name_ar:"الأطقم",name_en:"Sets",name_he:"חליפות"},
-  {slug:"offers",name_ar:"العروض",name_en:"Offers",name_he:"מבצעים"},
-  {slug:"winter-sets",name_ar:"الأطقم الشتوية",name_en:"Winter Sets",name_he:"חליפות חורף"},
-  {slug:"winter-dresses",name_ar:"الفساتين الشتوية",name_en:"Winter Dresses",name_he:"שמלות חורף"}
+  {id:"cd82b12f-1126-4c6f-a239-07e38d91bd94",slug:"dresses",name_ar:"الفساتين",name_en:"Dresses",name_he:"שמלות"},
+  {id:"e8b97eb8-84dc-4b1a-b926-4e5fadb7509c",slug:"sets",name_ar:"الأطقم",name_en:"Sets",name_he:"חליפות"},
+  {id:"1cd3c810-b753-45d7-8b00-6acd2d8f11aa",slug:"offers",name_ar:"العروض",name_en:"Offers",name_he:"מבצעים"},
+  {id:"611aee37-2a67-4b41-8739-8d9d561e4834",slug:"winter-sets",name_ar:"الأطقم الشتوية",name_en:"Winter Sets",name_he:"חליפות חורף"},
+  {id:"0408676a-4595-4be6-946d-9820451f8ae9",slug:"winter-dresses",name_ar:"الفساتين الشتوية",name_en:"Winter Dresses",name_he:"שמלות חורף"}
 ];
 const shopCategoryCovers=new Map([
   ["dresses","./images/shop-categories/dresses.webp"],
@@ -7794,7 +7796,7 @@ function normalizeShopCategory(value){
 }
 
 function getShopCategories(){
-  const source=adminCategories||[];
+  const source=adminCategories?.length?adminCategories:fallbackShopCategories;
   const nameKey="name_"+lang;
   const categories=new Map();
   for(const row of source){
@@ -7810,7 +7812,7 @@ function getShopCategories(){
 }
 
 function visibleShopCategories(categories=getShopCategories()){
-  if(!liveCatalogueLoaded)return new Map();
+  if(!liveCatalogueLoaded)return categories;
   const order=new Set([...fallbackShopCategories.map(category=>category.slug),...categories.keys()]);
   return new Map([...order].filter(slug=>categories.has(slug)&&
     products.some(product=>matchesShopCategory(product,slug))).map(slug=>[slug,categories.get(slug)]));
@@ -9067,7 +9069,19 @@ if(!showProducts){
 }
 
 const list=filteredProducts();
-
+if(!liveCatalogueLoaded&&!list.length&&["winter-sets","winter-dresses"].includes(currentCategory)){
+ count.textContent="";
+ const status=document.createElement("p");
+ status.className="empty";
+ status.textContent=lang==="en"?"Waiting for the live collection. ":lang==="he"?"ממתינים לחיבור לקטלוג. ":"بانتظار الاتصال بالكتالوج. ";
+ const retry=document.createElement("button");
+ retry.type="button";
+ retry.textContent=lang==="en"?"Retry":lang==="he"?"נסה שוב":"إعادة المحاولة";
+ retry.onclick=()=>window.supabase?.createClient?refreshSupabaseProducts():location.reload();
+ status.append(retry);
+ grid.replaceChildren(status);
+ return;
+}
 
 $("productCount")
 .textContent=
@@ -12050,26 +12064,21 @@ console.warn("public wishes setup failed:",error);
 
 init();
 
-/* Supabase must never block first paint. If its CDN arrives late, hydrate remote
-   catalogue/settings after the static storefront is already visible. */
+/* Hydrate even on slow connections where the SDK arrives after the timeout. */
 (function retrySupabaseBoot(){
-  if(window.supabase && typeof window.supabase.createClient==="function") return;
-  let attempts=0;
-  const timer=window.setInterval(()=>{
-    attempts++;
-    if(window.supabase && typeof window.supabase.createClient==="function"){
-      window.clearInterval(timer);
-      setupAdminConnections();
-      setupCustomerAuth();
-      refreshSupabaseProducts().then(refreshBestSellers);
-      refreshStoreReels();
-    }else if(attempts>=40){
-      window.clearInterval(timer);
-      homeOffersLoading=false;
-      renderHomeProductSections();
-      console.warn("Supabase CDN unavailable; built-in storefront remains usable.");
-    }
-  },250);
+  if(window.supabase?.createClient)return;
+  const timeout=window.setTimeout(()=>{
+    homeOffersLoading=false;
+    renderHomeProductSections();
+  },10000);
+  $("espoza-supabase-script").addEventListener("load",()=>{
+    if(!window.supabase?.createClient)return;
+    window.clearTimeout(timeout);
+    setupAdminConnections();
+    setupCustomerAuth();
+    refreshSupabaseProducts().then(refreshBestSellers);
+    refreshStoreReels();
+  },{once:true});
 })();
 
 </script>

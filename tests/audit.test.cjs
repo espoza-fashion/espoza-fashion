@@ -358,3 +358,11 @@ test('restoring cart snapshots merges duplicate variants and keeps the four-piec
  assert.equal(merged[0].productId,'new');
  assert.equal(red.qty,2);
 });
+
+test('storefront retains the five category cards before the live catalog arrives',()=>{
+ const slugs=['dresses','sets','offers','winter-sets','winter-dresses'];
+ const c=context(shop,['normalizeShopCategory','getShopCategories','visibleShopCategories'],{
+   liveCatalogueLoaded:false,adminCategories:null,fallbackShopCategories:slugs.map(slug=>({slug,name_ar:slug}))
+ });
+ assert.deepEqual(Array.from(c.visibleShopCategories().keys()),slugs);
+});
