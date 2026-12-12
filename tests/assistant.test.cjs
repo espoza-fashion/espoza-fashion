@@ -174,20 +174,13 @@ for(const [language,q] of [['ar','اقترحي فستان'],['en','Suggest a dre
  });
 }
 const widget=fs.readFileSync('elara.js','utf8');
-const catalog={products:[{id:'db-abc',dbId:'abc'}]};
+const catalog={products:[{id:'db-abc',dbId:'abc',price:199,available:true,active:true,category:'dresses',sizes:['M','L'],colorsData:[{name:'Red'}]}],matchesShopCategory:(item,c)=>item.category===c,getProductSizeStock:(item,s)=>s==='M'?1:0,productColorAvailable:()=>true};
 vm.runInNewContext(widget.slice(widget.indexOf('function storeItem'),widget.indexOf('function renderElyraRecommendedProducts')),catalog);
 test('database ID opens correct storefront item',()=>assert.equal(catalog.storeItem('abc').id,'db-abc'));
-const {answer}=require('../intelligence/engine');
-const model=require('../intelligence/model.json');
-const snapshot={
- products:[{id:'abc',name:'فستان روزا',name_en:'Rosa Dress',name_he:'שמלת רוזה',price:199,stock:1,category:'dresses'}],
- product_sizes:[{product_id:'abc',size:'M',stock:1},{product_id:'abc',size:'L',stock:0}],
- product_colors:[],product_variant_inventory:[],product_images:[],store_settings:[],delivery_areas:[],coupons:[]
-};
 for(const q of ['فستان أقل من ٢٠٠','dress under 200','שמלה עד 200']){
  test(q+' local stock and budget',()=>{
-  assert.equal(answer(q+' M',model,snapshot).cards.length,1);
-  assert.equal(answer(q+' L',model,snapshot).cards.length,0);
-  assert.equal(answer(q.replace(/200|٢٠٠/,'150'),model,snapshot).cards.length,0);
+  assert.equal(catalog.localSelection(q+' M').length,1);
+  assert.equal(catalog.localSelection(q+' L').length,0);
+  assert.equal(catalog.localSelection(q.replace(/200|٢٠٠/,'150')).length,0);
  });
 }

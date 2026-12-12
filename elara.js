@@ -1,13 +1,13 @@
 
 const ELARA_COPY = {
   ar: {
-    assistantName:"مساعد إسبوزا الذكي",
-    assistantLauncher:"تحدثي مع مساعد إسبوزا الذكي", assistantSubtitle:"مساعدتك الذكية في إسبوزا",
-    assistantWelcome:"أهلًا بكِ في إسبوزا فاشن. أنا مساعد إسبوزا الذكي، مستشارتكِ للأناقة. ما المناسبة التي تختارين لها إطلالتكِ؟",
+    assistantName:"مساعدة Espoza الذكية",
+    assistantLauncher:"تحدثي مع مساعدة Espoza الذكية", assistantSubtitle:"مساعدتك الذكية في إسبوزا",
+    assistantWelcome:"أهلًا بكِ في إسبوزا فاشن. أنا مساعدة Espoza الذكية، مستشارتكِ للأناقة. ما المناسبة التي تختارين لها إطلالتكِ؟",
     assistantQuickSets:"استعرضي الأطقم", assistantQuickDresses:"ما الفساتين المتوفرة؟",
     assistantQuickSizes:"📏 ما المقاسات المتوفرة؟", assistantQuickDelivery:"🚚 كم تكلفة التوصيل؟",
     assistantPlaceholder:"اكتبي سؤالك...", assistantSend:"إرسال",
-    assistantFoot:"مساعد إسبوزا الذكي · معلومات المنتجات والمتجر حسب البيانات المتاحة",
+    assistantFoot:"مساعدة Espoza الذكية · معلومات المنتجات والمتجر حسب البيانات المتاحة",
     assistantTyping:"جارٍ إعداد الرد…", assistantOffline:"الاتصال بالإنترنت غير متاح حاليًا. حاولي مرة ثانية.",
     assistantError:"تعذّر الحصول على إجابة الآن. حاولي مرة ثانية أو تواصلي معنا عبر واتساب.",
     assistantTimeout:"تأخر الرد. حاولي مرة ثانية."
@@ -40,17 +40,7 @@ const ELARA_COPY = {
 function elaraText(){ return Object.assign({}, t(), ELARA_COPY[lang] || ELARA_COPY.ar); }
 const elaraFaqEntries = [];
 
-let espozaIntelligenceState={};
-let espozaIntelligenceModule;
 const espozaAssistantHistory=[];
-const privateAssistantInput=message=>/@|(?:[+＋]?\p{Nd}[\p{Nd} ().-]*){7,}|\bESPOZA\s*\p{Nd}+|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/iu.test(message);
-function loadEspozaIntelligence(){
- espozaIntelligenceModule??=import('./intelligence/storefront.mjs?v=1').catch(error=>{
-  espozaIntelligenceModule=null;
-  throw error;
- });
- return espozaIntelligenceModule;
-}
 function applyAssistantLanguage(){
  const x=elaraText();
  const widget=document.getElementById("espozaAssistantWidget");
@@ -149,7 +139,11 @@ function submitElaraMessage(event){
  const input=document.getElementById("espozaAssistantInput");
  const message=input.value.trim();
  if(!message||document.getElementById("espozaAssistantSend").disabled)return;
- sendEspozaAssistant(event);
+ const response=verifiedElaraReply(message);
+ if(!response){sendEspozaAssistant(event);return;}
+ input.value="";
+ showLocalElaraReply(message,response);
+ input.focus();
 }
 function toggleEspozaAssistant(force){
  const panel=document.getElementById("espozaAssistantPanel");
@@ -157,7 +151,6 @@ function toggleEspozaAssistant(force){
  const open=typeof force==="boolean"?force:panel.classList.contains("hidden");
  panel.classList.toggle("hidden",!open);
  launcher.setAttribute("aria-expanded",String(open));
- if(open)loadEspozaIntelligence().catch(()=>{});
  if(open)setTimeout(()=>document.getElementById("espozaAssistantInput")?.focus(),40);
 }
 function sendEspozaQuickQuestion(message){
@@ -182,6 +175,42 @@ function addEspozaAssistantBubble(role,text){
 function storeItem(id){
  return products.find(item=>String(item.dbId||item.id)===String(id))||products.find(item=>String(item.id)===String(id));
 }
+function localSelection(message){
+ const q=message.toLowerCase().replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632));
+ const category=/فساتين|فستان|dress|שמלה|שמלות/.test(q)?"dresses":/طقم|أطقم|اطقم|\bsets?\b|חליפה|חליפות|סטים/.test(q)?"sets":"";
+ const budget=q.match(/(under|below|up to|أقل من|اقل من|حتى|لغاية|ميزانيتي|עד|פחות מ)\s*[₪$]?\s*(\d+(?:\.\d+)?)/);
+ const size=q.match(/\b(xxs|xs|s|m|l|xl|xxl|xxxl)\b/i)?.[1]?.toUpperCase();
+ const result=[];
+ for(const item of products){
+  if(!item.active||!item.available)continue;
+  if(category?!matchesShopCategory(item,category):![item.name,item.name_he,item.name_en].some(n=>n&&n.length>2&&q.includes(n.toLowerCase())))continue;
+  if(budget&&(item.price>Number(budget[2])||(/under|below|قل من|פחות/.test(budget[1])&&item.price===Number(budget[2]))))continue;
+  const sizes=(item.sizes||[]).filter(s=>getProductSizeStock(item,s,null)>0);
+  if(size&&!sizes.includes(size))continue;
+  const colors=(item.colorsData||[]).filter(c=>productColorAvailable(item,c.name)&&(!size||getProductSizeStock(item,size,c.name)>0));
+  if(item.variants?.length&&!colors.length)continue;
+  result.push({...item,id:item.dbId||item.id,sizes,colors,old_price:item.oldPrice});
+  if(result.length===4)break;
+ }
+ return result;
+}
+function showCatalogFallback(message,pending){
+ const cards=localSelection(message);
+ const language=/\p{Script=Hebrew}/u.test(message)?"he":/\p{Script=Arabic}/u.test(message)?"ar":/[a-z]{3}/i.test(message)?"en":lang;
+ const copy=cards.length?{
+  ar:"تعذّر الرد الذكي حاليًا. إليكِ نتائج من كتالوج إسبوزا. افتحي القطعة للتأكّد من اللون والمقاس.",
+  en:"Live assistance is unavailable. Here are catalogue results. Open an item to check its colours and sizes.",
+  he:"המענה החכם אינו זמין כרגע. הנה תוצאות מהקטלוג. בחרי פריט לבדיקת הצבעים והמידות."
+ }:{
+  ar:"تعذّر الرد الذكي حاليًا. أختصّ بمتجر إسبوزا فاشن. يمكنكِ البحث باسم القطعة أو تصفّح الفساتين والأطقم.",
+  en:"Live assistance is unavailable. I can help with Espoza Fashion only. Search by item name or browse dresses and sets.",
+  he:"המענה החכם אינו זמין כרגע. אני כאן לשאלות על אספוזה בלבד. אפשר לחפש פריט לפי שם או לעיין בשמלות ובחליפות."
+ };
+ pending.textContent=copy[language];
+ if(cards.length)renderElyraRecommendedProducts(cards);
+ return cards.length;
+}
+
 function renderElyraRecommendedProducts(products){
  const box=document.getElementById("espozaAssistantMessages");
  if(!box||!Array.isArray(products)||!products.length)return;
@@ -227,39 +256,6 @@ function setElyraTyping(bubble){
  const timer=window.setInterval(()=>{if(!bubble.isConnected){window.clearInterval(timer);return;}dots=(dots+1)%4;bubble.textContent=elaraText().assistantTyping+".".repeat(dots);},450);
  return ()=>window.clearInterval(timer);
 }
-function appendIntelligenceLink(bubble,label,url){
- const link=document.createElement("a");
- link.href=url;
- link.textContent=label;
- link.target="_blank";
- link.rel="noopener noreferrer";
- bubble.append(document.createElement("br"),link);
-}
-async function displayIntelligenceReply(pending,result){
- const text=result.text.replace(/\nhttps:\/\/espoza-fashion\.pages\.dev\/track\/[^\s]*/g,'');
- pending.removeAttribute("aria-label");
- pending.textContent="";
- const words=text.match(/\S+\s*/gu)||[];
- const batch=Math.max(1,Math.ceil(words.length/22));
- if(matchMedia("(prefers-reduced-motion: reduce)").matches)pending.textContent=text;
- else {
-  for(let i=0;i<words.length;i+=batch){
-   pending.append(words.slice(i,i+batch).join(""));
-   await new Promise(resolve=>setTimeout(resolve,36));
-  }
- }
- if(result.intent==="tracking")appendElaraTrackingLink(pending);
- for(const link of result.links||[])appendIntelligenceLink(pending,link.label,link.url);
- if(result.route){
-  const destination=new URL("./?lang="+result.lang+result.route,document.baseURI);
-  const label={ar:"افتحي الصفحة",en:"Open page",he:"פתיחת העמוד"}[result.lang];
-  appendIntelligenceLink(pending,label,destination.href);
- }
- renderElyraRecommendedProducts(result.cards.map(card=>({
-  id:card.id,name:card.name,price:card.price,old_price:card.previous,sizes:card.sizes,
-  colors:card.colors.map(name=>({name})),images:card.image?[{url:card.image}]:[]
- })));
-}
 async function sendEspozaAssistant(event){
  event.preventDefault();
  const input=document.getElementById("espozaAssistantInput");
@@ -267,49 +263,15 @@ async function sendEspozaAssistant(event){
  const message=input.value.trim();
  if(!message||button.disabled)return;
  if(!navigator.onLine){addEspozaAssistantBubble("assistant",elaraText().assistantOffline);return;}
- const privateInput=privateAssistantInput(message);
- addEspozaAssistantBubble("user",privateInput?"…":message);
- const history=espozaAssistantHistory.slice(-6).filter(item=>!privateAssistantInput(item.content));
+ addEspozaAssistantBubble("user",message);
+ const history=espozaAssistantHistory.slice(-6);
  input.value="";
  button.disabled=true;
  const pending=addEspozaAssistantBubble("assistant","");
  const stopTyping=setElyraTyping(pending);
  const controller=new AbortController();
- let timeout;
- let local;
- const minimum=new Promise(resolve=>setTimeout(resolve,2000));
+ const timeout=setTimeout(()=>controller.abort(),30000);
  try{
-  let engine;
-  if(!privateInput){
-   try{
-    engine=await loadEspozaIntelligence();
-    local=await engine.reply(message,espozaIntelligenceState);
-   }catch(error){console.warn("Espoza Intelligence could not read store data",error);}
-  }
-  if(local?.intent==="about"&&/^(?:شو اسمك|ما اسمك|مين (?:انت|انتي)|who are you|what is your name|מי את|איך קוראים לך)[?!؟ .]*$/i.test(message.normalize("NFKC"))){
-   local.text=ELARA_COPY[local.lang].assistantWelcome;
-  }
-  const verified=(!local||local.offline||local.unanswered||local.intent==="outside")?verifiedElaraReply(message):null;
-  if(verified||privateInput||local&& !engine.mayUseProvider(message,local,espozaIntelligenceState)){
-   await minimum;
-   stopTyping();
-   if(verified||privateInput){
-    pending.removeAttribute("aria-label");
-    pending.textContent=verified?.answer||(lang==="en"?"Please keep personal details out of the chat.":lang==="he"?"אין לשלוח פרטים אישיים בצ׳אט.":"خلي معلوماتك الشخصية برّا المحادثة حفاظًا على خصوصيتك.");
-    if(verified?.tracking)appendElaraTrackingLink(pending);
-   }else{
-    espozaIntelligenceState=local.state;
-    await displayIntelligenceReply(pending,local);
-   }
-   return;
-  }
-  if(engine&&!engine.mayUseProvider(message,local,espozaIntelligenceState)){
-   await minimum;
-   pending.removeAttribute("aria-label");
-   pending.textContent=elaraText().assistantError;
-   return;
-  }
-  timeout=setTimeout(()=>controller.abort(),30000);
   const requestAssistant=async(retry=false)=>{
    const token=await getEspozaTurnstileToken("elyra");
    if(typeof token!=="string"||token.length<10)throw new Error(elaraText().assistantError);
@@ -326,9 +288,7 @@ async function sendEspozaAssistant(event){
    return data;
   };
   const data=await requestAssistant();
-  await minimum;
   stopTyping();
-  pending.removeAttribute("aria-label");
   const storeOnly=lang==="en"?"Store information only":lang==="he"?"מידע החנות בלבד":"معلومات المتجر فقط";
   pending.textContent=data.mode==="faq"?storeOnly+" · "+data.answer:data.answer;
   if(data.action==="track_order")appendElaraTrackingLink(pending);
@@ -336,16 +296,11 @@ async function sendEspozaAssistant(event){
   espozaAssistantHistory.push({role:"user",content:message},{role:"assistant",content:data.answer});
   if(espozaAssistantHistory.length>12)espozaAssistantHistory.splice(0,espozaAssistantHistory.length-12);
  }catch(error){
-  await minimum;
   stopTyping();
-  pending.removeAttribute("aria-label");
-  if(local?.offline&&local.state.policyId){
-   espozaIntelligenceState=local.state;
-   await displayIntelligenceReply(pending,local);
-  }else{
+  if(typeof products==="undefined"||!products.length){
    pending.textContent=error.name==="AbortError"?elaraText().assistantTimeout:elaraText().assistantError;
-   if(!privateInput)input.value=message;
-  }
+   input.value=message;
+  }else if(!showCatalogFallback(message,pending))input.value=message;
  }
  finally{clearTimeout(timeout);stopTyping();button.disabled=false;input.focus();}
 }
