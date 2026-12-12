@@ -1,5 +1,7 @@
 // Public GETs only. No user input in URLs, no cookies, redirects, script execution or form submission.
 const SiteSearch=(()=>{
+ const {norm,lang,blocked}=globalThis.EspozaIntelligenceEngine;
+ const StorePolicies=globalThis.EspozaIntelligencePolicies;
  const paths={tracking:'/track/',labels:'/tracking-shared.js?v=4',store:'/'};
  const memory=new Map();
  function read(key){
@@ -198,3 +200,5 @@ const SiteSearch=(()=>{
  }
  return {find,socialRequest,social};
 })();
+
+globalThis.EspozaIntelligenceSearch=SiteSearch;

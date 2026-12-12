@@ -25,3 +25,5 @@ async function snapshot(){
  return result;
 }
 if(typeof module!=='undefined')module.exports={snapshot,queries};
+
+else globalThis.EspozaIntelligenceSnapshot=snapshot;

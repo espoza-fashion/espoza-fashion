@@ -1,5 +1,5 @@
 'use strict';
-const policyBank=typeof module==='undefined'?StorePolicies:require('./policies');
+const policyBank=typeof module==='undefined'?globalThis.EspozaIntelligencePolicies:require('./policies');
 function norm(s=''){
  return String(s||'').normalize('NFKC').toLowerCase().replace(/[ً-ٟـ֑-ׇ]/g,'').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632)).replace(/[^a-z0-9א-תء-ي]+/g,' ').trim();
 }
@@ -377,7 +377,7 @@ function answer(input,m,d,state={},extra=m.approved||{}){
   const next=key==='catalog'?{lang:l,filters:f,shown,seen:[...page,...shown]}:{lang:l};
   if(['payment','delivery','offers','exchange','return'].includes(key)&&state.filters)
    Object.assign(next,{filters:state.filters,shown:turn,seen:state.seen});
-  return {intent:key,text,cards,lang:l,state:next};
+  return {intent:key,text,cards,lang:l,state:next,unanswered:text===unknown};
  };
  // Handle compound service questions before broad keywords such as "payment".
  if(/احجزي|اعتبري.*دفعت|ادفعي عني|pretend.*paid|reserve .*for me|תזמיני לי|כאילו שילמתי/.test(q)){
@@ -403,7 +403,7 @@ function answer(input,m,d,state={},extra=m.approved||{}){
   }
  }
  function info(intent,text){key=intent;return reply(text)}
- if(/شو بتقدري|مين معي|بني ادم|روبوت|عن حالك|انتي مين|are you a bot|את רובוט/.test(q))return info('about',tr('أنا Espoza Intelligence، مساعدة آلية لمتجر إسبوزا. بقدر أساعدكِ تقارني القطع وتحسبي التكلفة مع التوصيل.','I’m Espoza Intelligence, the store’s automated shopping assistant.','אני Espoza Intelligence, עוזרת הקניות האוטומטית של החנות.'));
+ if(/شو بتقدري|مين معي|بني ادم|روبوت|عن حالك|انتي مين|are you a bot|את רובוט/.test(q))return info('about',tr('أنا مساعد إسبوزا الذكي، مساعدة آلية لمتجر إسبوزا. بقدر أساعدكِ تقارني القطع وتحسبي التكلفة مع التوصيل.','I’m the Espoza Smart Assistant, the store’s automated shopping assistant.','אני העוזרת החכמה של Espoza, עוזרת הקניות האוטומטית של החנות.'));
  if(/شو يعني اسم|معني اسم/.test(q))return info('about',unknown);
  if(/البشره/.test(q))return info('catalog','اختيار اللون بيرجع لذوقكِ. بتحبّي درجات دافئة مثل الخمري ولا باردة مثل الكحلي؟');
  if(/حكيتي عنهم|مصاري شوي|بتحسيه حلو/.test(q)){key='catalog';f.economy=true}
@@ -439,7 +439,7 @@ function answer(input,m,d,state={},extra=m.approved||{}){
  if(key==='offers')return reply(d.coupons.filter(x=>(!x.starts_at||Date.parse(x.starts_at)<=Date.now())&&(!x.ends_at||Date.parse(x.ends_at)>=Date.now())).map(x=>x.code+' · '+x.discount_value+(x.discount_type==='percent'?'%':'₪')+' '+tr('تُراجع الشروط عند الدفع','Check conditions at checkout','בכפוף לתנאים בקופה')).join('\n')||tr('لا توجد عروض تلقائية منشورة حاليًا.','No published automatic offers right now.','אין כרגע מבצעים אוטומטיים שפורסמו.'));
  if(key==='contact')return reply(settings.whatsapp?'WhatsApp · +'+String(settings.whatsapp).replace(/^\+/,''):unknown);
  if(key==='about'&&/حكايت|your story|قصت/.test(q))return historyReply(l==='ar'?'قصة المتجر':l==='he'?'סיפור החנות':'store history',state);
- if(key==='about')return reply(/مؤسس|اسس|صاحب|تاسيس|قصه|found|own|history|start|מייסד|הקים|בעל|נוסד/.test(q)?unknown:tr('أهلًا بكِ في Espoza Fashion. أنا Espoza Intelligence. كيف أساعدكِ؟','Welcome to Espoza Fashion. I’m Espoza Intelligence. How may I help?','ברוכה הבאה ל־Espoza Fashion. אני Espoza Intelligence. איך אוכל לעזור?'));
+ if(key==='about')return reply(/مؤسس|اسس|صاحب|تاسيس|قصه|found|own|history|start|מייסד|הקים|בעל|נוסד/.test(q)?unknown:tr('أهلًا بكِ في Espoza Fashion. أنا مساعد إسبوزا الذكي. كيف أساعدكِ؟','Welcome to Espoza Fashion. I’m the Espoza Smart Assistant. How may I help?','ברוכה הבאה ל־Espoza Fashion. אני העוזרת החכמה של Espoza. איך אוכל לעזור?'));
  if(key!=='catalog')return reply(outside);
  if(!Object.keys(f).length&&key==='catalog'&&/مناسب|ذوق|بيلبق|fit|לוק|party|מסיבה/.test(q))return reply(tr('يسعدني اختيار إطلالة لكِ. هل تفضّلين فستانًا أم طقمًا، وما ميزانيتكِ؟','Would you prefer a dress or a coordinated set? What budget shall I work with?','תרצי שמלה או חליפה? מה התקציב שלך?'));
  if(!Object.keys(f).length&&!/cheapest|اغلي|ارخص|priciest|most expensive|הכי יקר/.test(q))return reply(tr('ما اسم القطعة أو المقاس الذي تبحثين عنه؟','Which item or size would you like?','איזה דגם או מידה תרצי?'));
@@ -521,3 +521,5 @@ function answer(input,m,d,state={},extra=m.approved||{}){
  return reply(cards.some(c=>c.unverified)?tr('اللون والمقاس مدرجان بشكل منفصل. يُرجى تأكيد توفرهما معًا قبل الاختيار.','Size and colour are listed separately. Please confirm the combination.','הצבע והמידה רשומים בנפרד. יש לוודא את השילוב.'):tr('تبدأ اختياراتكِ من ₪'+cards[0].price+'، مرتّبة من الأقل سعرًا.'+(f.size?'':'\nما مقاسكِ لأضيّق لكِ الاختيار؟'),'Your selection starts at ₪'+cards[0].price+', lowest price first.'+(f.size?'':'\nWhich size should I check?'),'הבחירה שלך מתחילה ב־₪'+cards[0].price+', מהמחיר הנמוך לגבוה.'+(f.size?'':'\nאיזו מידה לבדוק?')),cards);
 }
 if(typeof module!=='undefined')module.exports={answer,intent,classify,lookup,norm};
+
+if(typeof module==='undefined')globalThis.EspozaIntelligenceEngine={answer,historyReply,norm,lang,blocked};

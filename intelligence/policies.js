@@ -209,3 +209,5 @@ function resolve(q,l,state,key,normalize,settings,d,region){
 return {topics,pairs,resolve,exact};
 })();
 if(typeof module!=='undefined')module.exports=StorePolicies;
+
+else globalThis.EspozaIntelligencePolicies=StorePolicies;
