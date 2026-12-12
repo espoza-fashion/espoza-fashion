@@ -2501,6 +2501,13 @@ body.esp-side-lock .mobile-whatsapp,body:has(.modal.open,dialog[open]) .mobile-w
 #detailThumbs .video-thumb{display:grid;place-items:center;flex:none;color:#fff;background:#641f34;font-size:19px}
 .video-poster img{width:100%;height:100%;object-fit:cover;object-position:center}
 .video-poster span{position:absolute;inset:auto 0 0;padding:10px;background:#431321dd}
+#wishlistNotify:not([hidden]){display:flex;align-items:center;gap:8px;font-size:14px;margin:10px 0;cursor:pointer}
+#wishlistNotifyInput{width:18px;height:18px;accent-color:#78354b}
+#wishlistDrops>div{display:flex;align-items:center;justify-content:space-between;background:#fff3ef;border-radius:14px;padding:6px 12px;margin-bottom:12px}
+#wishlistDrops button{font:inherit;font-size:14px;color:#692a40;background:none;border:0;cursor:pointer;text-align:start;padding:10px 4px}
+#wishlistDrops span{display:block;font-weight:700;color:#235a43}
+#wishlistDrops del{font-weight:400;color:#665555;margin-inline-end:6px}
+#wishlistDrops button+button{text-decoration:underline}
 </style>
 <style id="espoza-luxury-products">
 .products-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:24px 18px!important}
@@ -4071,6 +4078,8 @@ function renderHomeProductSections(){
 <span id="favoritesSubtitle">القطع التي حفظتها</span>
 <button class="chip clickable" type="button" id="shareFavoritesBtn" onclick="shareFavorites()" hidden>مشاركة المفضلة</button>
 </div>
+<label id="wishlistNotify" hidden><input id="wishlistNotifyInput" type="checkbox" onchange="togglePriceNotifications(this)"> <span id="wishlistNotifyText"></span></label>
+<div id="wishlistDrops" aria-live="polite"></div>
 <div class="wishlist-grid" id="wishlistGrid"></div>
 </section>
 <section class="wishlist-section" id="sharedFavoritesSection" hidden aria-labelledby="sharedFavoritesTitle">
@@ -8869,6 +8878,13 @@ function syncAccountFavorites(userId){
    const merged=new Set(matches.flatMap(product=>[product.dbId,String(product.id)]));
    guestWishlistIds=guestWishlistIds.filter(id=>!merged.has(id));
    storeGuestFavorites();
+   try{
+    const guest=JSON.parse(localStorage.getItem("espoza_prices_v1_guest"));
+    if(guest){
+     for(const id of save)delete guest[id];
+     localStorage.setItem("espoza_prices_v1_guest",JSON.stringify(guest));
+    }
+   }catch(_){}
   }
   updateWishlistUI();
   renderProducts();
@@ -8905,6 +8921,114 @@ function renderSharedFavorites(){
  $("sharedFavoritesGrid").innerHTML=shared.map(product=>roundedProductCard(product)).join("");
 }
 
+function wishlistPriceState(list,previous){
+ const next={},drops=[];
+ for(const item of list){
+  const id=item.dbId,price=Number(item.price);
+  if(!id)continue;
+  const prior=previous?.[id];
+  if(!Number.isFinite(price)||price<=0||!matchesSelection(item,"","")){
+   if(prior)next[id]=prior;
+   continue;
+  }
+  const fresh=price<prior?.last;
+  const from=fresh?prior.last:price===prior?.last?prior.from:null;
+  next[id]={last:price,from};
+  if(from>price)drops.push({item,price,from,fresh});
+ }
+ return {next,drops};
+}
+
+function wishlistPriceKey(){
+ return "espoza_prices_v1_"+(wishlistUserId||"guest");
+}
+
+function priceLabels(){
+ return lang==="en"?["Price drop","Save","Dismiss","Notify me on this device while the store is open","Device notifications unavailable"]
+ :lang==="he"?["המחיר ירד","חיסכון","הסתרה","קבלת התראות במכשיר הזה כשהחנות פתוחה","התראות במכשיר אינן זמינות"]
+ :["انخفض السعر","وفّري","إخفاء","نبّهيني على هذا الجهاز أثناء فتح المتجر","إشعارات الجهاز غير متاحة"];
+}
+
+async function togglePriceNotifications(input){
+ const key=wishlistPriceKey(),enable=input.checked;
+ input.disabled=true;
+ try{
+  if(enable&&await Notification.requestPermission()!=="granted")throw Error();
+  if(key!==wishlistPriceKey())return;
+  if(enable)localStorage.setItem(key+"_notify","1");
+  else localStorage.removeItem(key+"_notify");
+ }catch(_){toast(priceLabels()[4]);}
+ finally{input.disabled=false;renderWishlistPrices(products.filter(isWishlistedProduct));}
+}
+
+async function notifyWishlistDrop(key,item,price){
+ try{
+  const registration=await navigator.serviceWorker.getRegistration();
+  if(!registration||key!==wishlistPriceKey()||!isWishlistedProduct(item)||
+     localStorage.getItem(key+"_notify")!=="1"||Notification.permission!=="granted"||
+     JSON.parse(localStorage.getItem(key))?.[item.dbId]?.last!==price)return;
+  await registration.showNotification(priceLabels()[0],{
+   body:productDisplayName(item)+" · ₪"+money(price),tag:"price-"+item.dbId,
+   lang,dir:lang==="en"?"ltr":"rtl",data:{type:"wishlist-drop",id:item.dbId,lang}
+  });
+ }catch(_){}
+}
+
+function renderWishlistPrices(list){
+ const box=$("wishlistDrops"),toggle=$("wishlistNotify"),input=$("wishlistNotifyInput");
+ toggle.hidden=true;
+ if(!liveCatalogueLoaded||!list.length&&wishlistIds.length||wishlistUserId&&loadedWishlistUser!==wishlistUserId){
+  box.replaceChildren();
+  return;
+ }
+ const key=wishlistPriceKey(),labels=priceLabels();
+ let previous={};
+ try{previous=JSON.parse(localStorage.getItem(key))||{};}catch(_){}
+ const {next,drops}=wishlistPriceState(list,previous);
+ try{
+  const serialized=JSON.stringify(next);
+  if(list.length&&localStorage.getItem(key)!==serialized)localStorage.setItem(key,serialized);
+  if(!list.length)localStorage.removeItem(key);
+  if(window.Notification&&navigator.serviceWorker&&typeof Notification.requestPermission==="function"){
+   toggle.hidden=false;
+   input.checked=Notification.permission==="granted"&&localStorage.getItem(key+"_notify")==="1";
+   $("wishlistNotifyText").textContent=labels[3];
+   if(input.checked)for(const drop of drops)if(drop.fresh)notifyWishlistDrop(key,drop.item,drop.price);
+  }
+ }catch(_){}
+ const rows=drops.map(({item,from,price})=>{
+  const row=document.createElement("div"),open=document.createElement("button"),hide=document.createElement("button");
+  open.type=hide.type="button";
+  open.textContent=labels[0]+" · "+productDisplayName(item);
+  const detail=document.createElement("span"),old=document.createElement("del");
+  old.textContent="₪"+money(from);
+  detail.append(old,"   ₪"+money(price)+" · "+labels[1]+" ₪"+money(from-price));
+  open.append(detail);
+  open.onclick=()=>{
+   const product=products.find(p=>p.dbId===item.dbId);
+   if(product)openProduct(product.id);
+  };
+  hide.textContent=labels[2];
+  hide.onclick=()=>{
+   if(key!==wishlistPriceKey())return;
+   try{
+    const current=JSON.parse(localStorage.getItem(key));
+    if(current?.[item.dbId]?.last===price){
+     current[item.dbId].from=null;
+     localStorage.setItem(key,JSON.stringify(current));
+    }
+   }catch(_){}
+   row.remove();
+  };
+  row.append(open,hide);
+  return row;
+ });
+ if(box.textContent!==rows.map(row=>row.textContent).join("")||box.dataset.owner!==key){
+  box.dataset.owner=key;
+  box.replaceChildren(...rows);
+ }
+}
+
 function updateWishlistUI(){
 const count=wishlistIds.length;
 const badge=$("wishlistCount"); if(badge)badge.textContent=count;
@@ -8919,6 +9043,7 @@ if($("shareFavoritesBtn")){
  $("shareFavoritesBtn").textContent=favoritesShareText()[0];
 }
 $("wishlistSection").hidden=!list.length;
+renderWishlistPrices(list);
 if(!list.length)grid.replaceChildren();
 grid.innerHTML=list.map(product=>roundedProductCard(product)).join("");
 renderHomeProductSections();

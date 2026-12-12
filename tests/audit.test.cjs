@@ -481,3 +481,39 @@ test('recommendations honor selected size, available variants, bag and missing p
  assert.equal(c.lookSuggestions(source,'52','red').items.length,0);
  assert.equal(c.lookSuggestions(source,'','red').items.length,0);
 });
+
+test('wishlist drops compare observed prices once, survive reload and clear on rebound or removal',()=>{
+ const {wishlistPriceState:compare}=context(shop,['wishlistPriceState'],{matchesSelection:p=>p.available});
+ const item={dbId:'dress',available:true,oldPrice:400};
+ const check=(price,state)=>compare([{...item,price}],state);
+ const start=check(300,{});
+ assert.equal(start.drops.length,0);
+ const sale=check(250,start.next);
+ assert.equal(sale.drops[0].from,300);
+ assert.equal(sale.drops[0].fresh,true);
+ const reload=check(250,JSON.parse(JSON.stringify(sale.next)));
+ assert.equal(reload.drops[0].fresh,false);
+ assert.equal(check(260,reload.next).drops.length,0);
+ assert.equal(check(200,compare([],sale.next).next).drops.length,0);
+ reload.next.dress.from=null;
+ assert.equal(check(250,reload.next).drops.length,0);
+ assert.equal(check(230,reload.next).drops[0].from,250);
+});
+test('wishlist price checks skip missing prices and unavailable stock',()=>{
+ const {wishlistPriceState:compare}=context(shop,['wishlistPriceState'],{matchesSelection:p=>p.available});
+ for(const [price,available] of [[0,true],[null,true],[NaN,true],[120,false]]){
+  const result=compare([{dbId:'a',price,available}],{a:{last:150}});
+  assert.equal(result.next.a.last,150);
+  assert.equal(result.drops.length,0);
+ }
+});
+test('price notification clicks stay on the storefront and open the selected product',async()=>{
+ const events={},opened=[];
+ const self={registration:{scope:'https://example.org/shop/'},addEventListener:(type,handler)=>events[type]=handler,clients:{openWindow:url=>opened.push(url)}};
+ vm.runInNewContext(fs.readFileSync('sw.js','utf8'),{self,URL,importScripts(){}});
+ const id='c13133b1-d5a2-4a05-811a-b0af3743b0b4';
+ for(const value of [id,'https://other.example/']){
+  events.notificationclick({notification:{data:{type:'wishlist-drop',id:value,lang:'he'},close(){}},waitUntil(){}});
+ }
+ assert.deepEqual(opened,['https://example.org/shop/?lang=he#product='+id]);
+});

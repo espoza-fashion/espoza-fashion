@@ -1,6 +1,6 @@
 // GitHub Pages renders a new release script on each publication.
 // Cloudflare Pages serves the Jekyll template as-is, so use this shell release when it cannot run.
-const SHELL_RELEASE = "202612129";
+const SHELL_RELEASE = "202612130";
 try {
   importScripts("./app-release.js");
 } catch (error) {
@@ -134,7 +134,17 @@ self.addEventListener("push", event => {
 });
 
 self.addEventListener("notificationclick", event => {
-  if (event.notification.data?.type !== "release") return;
+  const data = event.notification.data;
+  if (data?.type === "wishlist-drop") {
+    event.notification.close();
+    if (!/^[a-f0-9-]{36}$/i.test(data.id)) return;
+    const url = new URL(home);
+    url.searchParams.set("lang", ["en","he","ar"].includes(data.lang) ? data.lang : "ar");
+    url.hash = "product=" + data.id;
+    event.waitUntil(self.clients.openWindow(url.href));
+    return;
+  }
+  if (data?.type !== "release") return;
   event.notification.close();
   event.waitUntil((async () => {
     const pages = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
