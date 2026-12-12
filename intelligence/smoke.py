@@ -12,11 +12,31 @@ with sync_playwright() as w:
  p.on('pageerror',lambda e: print('ERROR',e))
  p.on('response',lambda r:print('failure',r.status,r.url[:85]) if r.status>=400 else None)
  p.goto(base)
+ p.evaluate('''() => {
+   const box=document.querySelector('#messages');
+   new MutationObserver(()=>{
+    if(box.querySelector('.typing'))window.startDots??=performance.now();
+    if(box.querySelector('.phrase'))window.startWords??=performance.now();
+    if(box.querySelectorAll('.phrase').length>1)window.moreWords??=performance.now();
+    if(box.querySelector('.arrive'))window.firstCard??=performance.now();
+    if(box.querySelectorAll('.arrive').length>1)window.nextCard??=performance.now();
+   }).observe(box,{childList:true,subtree:true});
+ }''')
+ p.fill('input','متى انعملت الصفحة؟')
+ p.press('input','Enter')
+ assert p.locator('.typing i').count()==3
+ p.wait_for_function('!document.querySelector("#reset").disabled')
+ assert '٢٠١٦' in p.locator('.reply').last.inner_text()
+ times=p.evaluate('[startWords-startDots,moreWords-startWords]')
+ print('delay and word interval',times)
+ assert times[0]>=1990 and times[1]>40
  p.fill('input','فستان حتى ٣٠٠')
  p.press('input','Enter')
  p.wait_for_function('!document.querySelector("#reset").disabled')
  print(p.locator('#status').inner_text(),p.locator('.grid article').count())
  assert p.locator('.grid article').count()>0
+ if p.locator('.grid article').count()>1:
+  assert p.evaluate('nextCard-firstCard')>100
  assert p.evaluate('document.body.scrollWidth<=360')
  print(p.evaluate('data.products.length'))
  for q in ['price of Ilara dress','כמה עולה משלוח','What is the weather?']:

@@ -99,6 +99,25 @@ function lookup(d,f,l,extra={}){
  return results.sort((a,b)=>a.price-b.price);
 }
 function termsOcc(p){return Object.values(p.occasion||{}).map(norm)}
+// Page creation is distinct from the launch of the website or company.
+function historyReply(input,state={}){
+ const q=norm(input),l=lang(input,state.lang);
+ if(blocked.test(q)||shopping.test(q))return null;
+ const page=/الصفحه|صفحت|البيج|\bpage\b|עמוד|הדף/.test(q);
+ const site=/الموقع|موقعكم|ويب|\b(?:web)?site\b|אתר/.test(q);
+ const store=/اسبوزا|اسپوزا|المتجر|المحل|espoza|store|shop|חנות|אספוזה/.test(q);
+ const founding=/اسس|مؤسس|انشا|انعمل|تاسيس|تاسس|اسست|عمل|فتح|بلش|بدا|founder|founded|created|built|establish|launch|started|start|מייסד|הקים|הקימה|הוקם|נוסד|נוצר|פתח/.test(q);
+ const when=/متي|عام|سنه|ايام|من زمان|2016|when|year|since|מתי|שנה|שנת/.test(q);
+ const who=/مين|من (?:هو|هي|اسس|انشا|عمل|فتح)|مؤسس|who|founder|מייסד|מי /.test(q);
+ const story=/قصه|تاريخ|history|story|סיפור|היסטוריה/.test(q);
+ const follow=state.topic==='history'&&q.split(' ').length<=5&&(who||when);
+ if(!((page||site||store)&&(founding||story||page&&when)||follow||/^(?:مين المؤسس|من المؤسس|who is the founder|מי המייסד)$/.test(q)))return null;
+ const year={ar:'أُنشئت صفحة Espoza Fashion عام ٢٠١٦.',en:'The Espoza Fashion page was created in 2016.',he:'העמוד של Espoza Fashion נוצר בשנת 2016.'}[l];
+ const founder={ar:'لا يتوفر لديّ اسم موثّق للمؤسّس.',en:'I don’t have a verified name for the founder.',he:'אין לי שם מאומת של המייסד או המייסדת.'}[l];
+ const date={ar:'تاريخ إطلاق الموقع نفسه غير مؤكّد لديّ.',en:'I can’t confirm when the website itself launched.',he:'אין לי תאריך מאומת להשקת האתר עצמו.'}[l];
+ const text=[who?founder:'',year,site&&when?date:''].filter(Boolean).join(' ');
+ return {intent:'about',text,lang:l,cards:[],state:{lang:l,topic:'history'}};
+}
 function answer(input,m,d,state={},extra=m.approved||{}){
  const q=norm(input.slice(0,400)).replace(/\bdres\b/g,'dress').replace(/\bdelivry\b/g,'delivery').replace(/فستن/g,'فستان'),l=lang(input,state.lang);
  const tr=(ar,en,he)=>({ar,en,he})[l];
@@ -114,6 +133,7 @@ function answer(input,m,d,state={},extra=m.approved||{}){
  if(blocked.test(q))return reply(outside);
  const correction=(extra.facts||[]).find(([question])=>norm(question)===q);
  if(correction){key='knowledge';return reply(correction[1])}
+ const history=historyReply(input,state);if(history)return history;
  const settings=Object.fromEntries(d.store_settings.map(x=>[x.key,x.value]));
  const faq=(Array.isArray(settings.elara_faq)?settings.elara_faq:[]).find(x=>norm(x[l]?.question)===q);
  if(faq?.[l]?.answer){key='knowledge';return reply(faq[l].answer)}

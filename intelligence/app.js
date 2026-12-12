@@ -15,6 +15,8 @@ async function run(q,state={},test=false){
  const m=await model;
  const config=active()||m.approved;
  if(!test&&config.enabled===false)throw Error('disabled');
+ const history=historyReply(q,state);
+ if(history&&!(config.facts||[]).some(([question])=>norm(question)===norm(q)))return history;
  return answer(q,m,await refresh(),state,config);
 }
 function render(parent,a){
@@ -35,6 +37,40 @@ function render(parent,a){
  }
  parent.append(grid);
 }
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function follow(el){
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ el.scrollIntoView({block:'nearest',behavior:reduced?'instant':'smooth'});
+}
+async function reveal(parent,a){
+ const fragment=document.createDocumentFragment();
+ render(fragment,a);
+ const [bubble,grid]=fragment.children;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){
+  parent.append(fragment);follow(bubble);return;
+ }
+ const words=bubble.textContent.match(/\S+\s*/gu)||[];
+ bubble.replaceChildren();
+ bubble.classList.add('reply');bubble.setAttribute('aria-busy','true');
+ parent.append(bubble);
+ const batch=Math.max(1,Math.ceil(words.length/35));
+ for(let i=0;i<words.length;i+=batch){
+  const part=node('span',words.slice(i,i+batch).join(''),'phrase');
+  part.removeAttribute('dir');bubble.append(part);
+  if(i===0||i%(batch*5)===0)follow(bubble);
+  await delay(65);
+ }
+ bubble.removeAttribute('aria-busy');follow(bubble);
+ const cards=[...grid.children];grid.replaceChildren();
+ if(cards.length){
+  parent.append(grid);
+  for(const [i,card] of cards.entries()){
+   card.classList.add('arrive');grid.append(card);
+   if(i===0)follow(card);
+   await delay(155);
+  }
+ }
+}
 function review(q){
  if(!local||/@|https?:|\d{4}|[+]|(?:اسم[ي]|هاتف|عنواني|my name|address|שמי|כתובת)/i.test(q))return;
  if(!confirm('هل راجعتِ النص وتأكدتِ أنه سؤال تجريبي بلا بيانات شخصية وترغبين بإرساله لقائمة المراجعة المحلية؟'))return;
@@ -47,7 +83,7 @@ if($('ask')){
  let state={};
  function reset(){
   state={};box.replaceChildren(node('div','أهلًا بكِ في Espoza. اختاري سؤالًا أو اكتبيه بالعربية أو الإنجليزية أو العبرية.','bubble'));
-  for(const q of ['فستان حتى ٣٠٠','What is your exchange policy?','כמה עולה משלוח?']){
+  for(const q of ['متى انعملت الصفحة؟','فستان حتى ٣٠٠','What is your exchange policy?','כמה עולה משלוח?']){
    const b=node('button',q,'option');b.onclick=()=>{input.value=q;form.requestSubmit()};box.append(b);
   }
  }
@@ -57,12 +93,19 @@ if($('ask')){
   e.preventDefault();const q=input.value.trim();if(!q||$('reset').disabled)return;
   $('reset').disabled=form.querySelector('button').disabled=true;
   const user=node('div',q,'bubble user');box.append(user);input.value='';$('status').textContent='جارٍ التحقق…';
+  const dots=node('div','','bubble typing');
+  dots.setAttribute('role','status');dots.setAttribute('aria-label','Espoza Intelligence …');
+  dots.append(node('i'),node('i'),node('i'));box.append(dots);follow(dots);
   try{
-   const a=await run(q,state);state=a.state;render(box,a);
-   $('status').textContent='آخر قراءة للكتالوج · '+new Date(last).toLocaleTimeString();
+   // Start retrieval immediately. Keep the indicator while slow reads finish.
+   const [result]=await Promise.allSettled([run(q,state),delay(2000)]);
+   dots.remove();
+   if(result.status==='rejected')throw result.reason;
+   const a=result.value;state=a.state;await reveal(box,a);
+   $('status').textContent=a.state.topic==='history'?'معلومات الصفحة':('آخر قراءة للكتالوج · '+new Date(last).toLocaleTimeString());
    if(local){const b=node('button','مراجعة السؤال','option');b.onclick=()=>review(q);box.append(b)}
   }catch(err){
    $('status').textContent=err.message==='disabled'?'المساعد متوقف':'تعذّرت قراءة البيانات · Data unavailable · המידע לא זמין';input.value=q;
-  }finally{$('reset').disabled=form.querySelector('button').disabled=false;user.scrollIntoView({block:'start'})}
+  }finally{$('reset').disabled=form.querySelector('button').disabled=false;dots.remove()}
  };
 }
