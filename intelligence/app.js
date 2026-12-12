@@ -53,6 +53,7 @@ function render(parent,a){
    }
   }
   card.append(node('strong',c.name+' · ₪'+c.price));
+  if(c.previous)card.append(node('del','₪'+c.previous));
   if(c.total!=null)card.append(node('div',({ar:'مع التوصيل',en:'With delivery',he:'כולל משלוח'})[a.lang]+' · ₪'+c.total,'total'));
   for(const [i,list] of [c.sizes,c.colors].entries())if(list.length)card.append(node('div',labels[i]+' · '+list.join(a.lang==='ar'?'، ':', ')));
   const link=node('a',labels[2]);link.href=c.url;link.target='_blank';link.rel='noopener noreferrer';card.append(link);grid.append(card);

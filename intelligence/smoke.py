@@ -56,6 +56,13 @@ with sync_playwright() as w:
  p.press('input','Enter')
  p.wait_for_function('!document.querySelector("#reset").disabled')
  assert p.locator('.total').count()>0
+ p.click('#reset')
+ p.fill('input','بدي فستان بين 200 و300 شيكل')
+ p.press('input','Enter')
+ p.wait_for_function('!document.querySelector("#reset").disabled')
+ prices=[float(s.split('₪')[-1]) for s in p.locator('.grid article strong').all_inner_texts()]
+ print('prices on cards',prices)
+ assert prices and all(200<=v<=300 for v in prices)
  p.goto(base+'report.html')
  p.wait_for_function("document.querySelectorAll('#list article').length===677")
  p.select_option('#level','5')
