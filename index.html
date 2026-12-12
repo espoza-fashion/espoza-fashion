@@ -3537,6 +3537,9 @@ body:has(#espozaNotificationSettings) #espozaTurnstile{z-index:2147483003!import
   border-radius:999px;background:#fff9f4;color:var(--wine);font:inherit;font-size:.9rem;font-weight:750
 }
 .shop-back:hover{background:#f8e9e6}
+.shop-browse-links{display:flex;flex-wrap:wrap;gap:.5rem}
+.shop-browse-links .shop-back{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+#shopBrowseAll[hidden]{display:none!important}
 .shop-back:focus-visible,.shop-category-card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
 .shop-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.65rem,1.5vw,1.15rem)}
@@ -3812,7 +3815,10 @@ rel="noopener">
  <a class="store-collection-home" id="storeCollectionHome" href="./">الرئيسية</a>
   <div class="section-head shop-section-head" id="shopSectionHead" data-view="categories">
     <div class="shop-section-copy">
-      <button class="shop-back" id="shopBack" type="button" aria-controls="categories" hidden>كل الأقسام</button>
+      <nav class="shop-browse-links">
+        <a class="shop-back" id="shopBrowseAll" href="?collection=all-products" aria-controls="productsGrid">جميع المنتجات</a>
+        <button class="shop-back" id="shopBack" type="button" aria-controls="categories" hidden>كل الأقسام</button>
+      </nav>
       <h2 id="collectionTitle" tabindex="-1">تسوّقي حسب اختيارك</h2>
       <span id="productCount" aria-live="polite" hidden></span>
       <button class="catalog-size-link" id="catalogSizeQuiz" type="button" onclick="openWeightGuide()"></button>
@@ -7805,8 +7811,8 @@ function getShopCategories(){
 
 function visibleShopCategories(categories=getShopCategories()){
   if(!liveCatalogueLoaded)return new Map();
-  const order=fallbackShopCategories.map(category=>category.slug);
-  return new Map(order.filter(slug=>categories.has(slug)&&
+  const order=new Set([...fallbackShopCategories.map(category=>category.slug),...categories.keys()]);
+  return new Map([...order].filter(slug=>categories.has(slug)&&
     products.some(product=>matchesShopCategory(product,slug))).map(slug=>[slug,categories.get(slug)]));
 }
 
@@ -9024,7 +9030,8 @@ renderCustomerCategories(visibleShopCategories(categories));
 
 const search=$("searchInput");
 const text=shopCatalogueText[lang]||shopCatalogueText.ar;
-const preset=currentCategory==="all-products"?(lang==="en"?"All products":lang==="he"?"כל המוצרים":"جميع المنتجات"):currentCategory==="latest"?(lang==="en"?"New arrivals":lang==="he"?"חדש בחנות":"وصل حديثًا"):"";
+const allLabel=lang==="en"?"All products":lang==="he"?"כל המוצרים":"جميع المنتجات";
+const preset=currentCategory==="all-products"?allLabel:currentCategory==="latest"?(lang==="en"?"New arrivals":lang==="he"?"חדש בחנות":"وصل حديثًا"):"";
 const selectedCategory=categories.get(currentCategory);
 const showProducts=currentCategory!=="all" || search.value.trim()!=="";
 $("shopFilters").hidden=!showProducts;
@@ -9038,6 +9045,11 @@ search.setAttribute("aria-label",text.searchLabel);
 $("categories").hidden=showProducts;
 grid.hidden=!showProducts;
 count.hidden=!showProducts;
+const browseAll=$("shopBrowseAll");
+browseAll.hidden=currentCategory==="all-products"&&!search.value.trim()&&
+  !shopFilterIds.some(id=>id!=="shopFilterSort"&&$(id)?.value);
+browseAll.textContent=allLabel;
+browseAll.href="?collection=all-products&lang="+lang;
 $("shopBack").hidden=!showProducts;
 $("shopBack").textContent=text.back;
 cover.hidden=!coverSource;
@@ -11727,6 +11739,11 @@ $("checkoutBack").addEventListener("click",()=>{
 
 $("searchInput").addEventListener("input",renderProducts);
 $("shopBack").addEventListener("click",()=>goCategory("all"));
+$("shopBrowseAll").addEventListener("click",event=>{
+ if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+ event.preventDefault();
+ goCategory("all-products");
+});
 for(const id of shopFilterIds)$(id).addEventListener("change",renderProducts);
 $("shopFilterClear").addEventListener("click",clearShopFilters);
 if(location.hash==="#track-order")openOrderTracking();

@@ -121,7 +121,7 @@ test('failed catalog refresh preserves the last available catalog',async()=>{
 });
 test('the catalog opens on categories and shows product results only when requested',()=>{
  const c=context(shop,['visibleShopCategories','renderProducts'],{
-  currentCategory:'all',lang:'en',liveCatalogueLoaded:true,fallbackShopCategories:[{slug:'sets'}],
+  currentCategory:'all',lang:'en',liveCatalogueLoaded:true,shopFilterIds:[],fallbackShopCategories:[{slug:'sets'}],
   products:[{category:'sets'}],matchesShopCategory:(product,slug)=>product.category===slug,
   getShopCategories:()=>new Map([['sets','Sets']]),updateCatalogueMetadata(){},renderCustomerCategories(){},renderShopFilters(){},
   getShopCategoryImage:()=> './sets.webp',makeShopCategoryPhoto:src=>({src}),shopPhotoObserver:null,
@@ -138,6 +138,8 @@ test('the catalog opens on categories and shows product results only when reques
  assert.equal(c.$('productsGrid').hidden,true);
  assert.equal(cover.hidden,true);
  assert.equal(c.$('collectionTitle').textContent,'Shop by category');
+ assert.equal(c.$('shopBrowseAll').hidden,false);
+ assert.equal(c.$('shopBrowseAll').href,'?collection=all-products&lang=en');
 
  c.currentCategory='sets';
  c.renderProducts();
