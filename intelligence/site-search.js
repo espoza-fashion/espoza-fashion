@@ -68,17 +68,71 @@ const SiteSearch=(()=>{
   if(!text)throw Error('Empty source');
   return {...a,source:'store',evidence:text};
  }
+ const platforms={
+  facebook:['Facebook',/فيس ?بوك|facebook|פייסבוק/],
+  instagram:['Instagram',/انستا|انست[غجقك]رام|instagram|אינסטגרם/],
+  snapchat:['Snapchat',/سناب|snap ?chat|סנאפצ/],
+  tiktok:['TikTok',/تيك ?توك|tiktok|tik tok|טיקטוק|טיק טוק/]
+ };
+ function socialRequest(input,state){
+  const q=norm(input);
+  if(blocked.test(q)||/حسابي الشخصي|كيف (?:اعمل|افتح).*حساب|my personal|create .*account|החשבון הפרטי/.test(q))return null;
+  const matches=Object.keys(platforms).filter(key=>platforms[key][1].test(q));
+  const general=/السوشال|السوشيال|التواصل الاجتماعي|social (?:media|links)|רשתות ה?חברתיות/.test(q);
+  const request=/رابط|لينك|حساب|وين|عندكم|تبعكم|صفحتكم|تابع|كيف الاقيك|link|account|profile|your|find you|handle|official|קישור|חשבון|שלכם|איפה/.test(q);
+  const bare=q.replace(/^(?:و|and )/,'').trim();
+  if(general)return Object.keys(platforms);
+  if(matches.length&&(request||state.topic==='social'&&q.split(' ').length<=5||/^(?:فيس ?بوك|انستا(?:غرام|جرام)?|سناب(?: شات)?|تيك ?توك|facebook|instagram|snapchat|tiktok|פייסבוק|אינסטגרם|סנאפצ ט|טיקטוק)$/.test(bare)))return matches;
+  return null;
+ }
+ async function social(input,state,requested,settings){
+  const l=lang(input,state.lang);
+  let raw='';
+  try{raw=await read('store')}catch{}
+  const defaults=raw.match(/const STORE_DEFAULTS\s*=\s*\{[\s\S]*?social:\s*\{([^}]+)\}/)?.[1]||'';
+  const links=[];
+  for(const key of requested){
+   const configured=settings?.find(x=>x.key===key)?.value;
+   try{
+    const url=new URL(configured||literal(defaults,key));
+    if(url.protocol==='https:'&&[key+'.com','www.'+key+'.com'].includes(url.hostname)&&!url.username&&!url.password){
+     const handle=['instagram','tiktok'].includes(key)?url.pathname.split('/').filter(Boolean)[0]?.replace(/^@/,''):'';
+     links.push({label:platforms[key][0]+(handle?' · @'+handle:''),url:url.href});
+    }
+   }catch{}
+  }
+  const missing=requested.filter(key=>!links.some(link=>link.label.startsWith(platforms[key][0]))).map(key=>platforms[key][0]);
+  const lines=[];
+  if(links.length)lines.push(choice(l,'تابعي إسبوزا على هالحسابات ✨','Follow Espoza on its official accounts ✨','עקבי אחרי Espoza בחשבונות הרשמיים ✨'));
+  if(missing.length)lines.push(choice(l,'ما لقيت رابط موثّق لـ ','I couldn’t verify a link for ','לא נמצא קישור מאומת ל־')+missing.join(' · '));
+  return {intent:'social',text:lines.join('\n'),links,source:links.length?'store':undefined,lang:l,cards:[],state:{...state,lang:l,topic:'social'}};
+ }
  function searchPage(raw,a,q,d,baseline){
   const l=a.lang,i=index(l),topic=a.state.guide;
+  const settings=Object.fromEntries((d?.store_settings||[]).map(row=>[row.key,row.value]));
+  if(a.state.topic==='brand'&&/قص|حكاي|بدا|بلش|انطلق|2019|when|since|started|story|history|סיפור|מתי|התחיל/.test(q)){
+   const content=settings['site_content_'+l];
+   const story=content?.storyText||literal(raw,'storyText',i);
+   if(story)return {...a,source:'store',route:'#story',text:story};
+  }
   if(a.state.topic==='creator'){
-   const credit=literal(raw,'footerCredit',i);
+   const credit=(l==='en'&&settings.site_credit)||settings['site_content_'+l]?.footerCredit||literal(raw,'footerCredit',i);
    if(!credit)throw Error('No credit');
    const name=credit.split(/created by /i)[1];
-   if(!name)throw Error('No name');
+   if(!name)return evidence(a,credit);
+   if(/(?:\bwhen\b|سنه|عام|ايمت|امتي|متي|מתי|שנה)/.test(q))return evidence(a,credit);
    return {...a,source:'store',text:choice(l,'حسب توقيع الموقع، صمّم الموقع وأنشأه ','The site credits its design and creation to ','לפי הקרדיט באתר, העיצוב והבנייה הם של ')+name+'.'};
   }
-  const live=d?.store_settings?.find(x=>x.key==='store_policies')?.value?.[l];
-  const entries=extractPolicy(raw,l).map(([code,title,body])=>[code,title,code!=='08'&&Array.isArray(live)&&live.find(x=>String(x[0]).padStart(2,'0')===code)?.[2]||body]);
+  const live=settings.store_policies?.[l];
+  const content=settings['site_content_'+l];
+  const base=extractPolicy(raw,l);
+  const clauses=Array.isArray(content?.policyItems)?content.policyItems:base;
+  const entries=clauses.map(([rawCode,title,body])=>{
+   const code=String(rawCode).padStart(2,'0');
+   const updated=Array.isArray(live)&&live.find(x=>String(x[0]).padStart(2,'0')===code);
+   const text=code==='08'?content?.paymentPolicyText||base.find(x=>x[0]==='08')?.[2]||body:updated?.[2]||body;
+   return [code,updated?.[1]||title,text];
+  });
   const policy=StorePolicies.topics.find(t=>t.id===a.state.policyId);
   if(policy?.code){
    const clauses=policy.code.split('+').map(code=>entries.find(x=>x[0]===code)?.[2]);
@@ -131,7 +185,7 @@ const SiteSearch=(()=>{
     return {...a,offline:true,text:choice(a.lang,'ما قدرت أقرأ صفحة التتبّع هلّق. افتحيها من الرابط وتأكّدي من المطلوب هناك.','I couldn’t check the tracking page. Open it below to see the current steps.','לא ניתן לקרוא את עמוד המעקב כרגע. פתחי אותו בקישור למטה.')};
    }
   }
-  if(a.state.topic!=='creator'&&!a.state.policyId&&!['guide','ordering','outside'].includes(a.intent))return a;
+  if(!['creator','brand'].includes(a.state.topic)&&!a.state.policyId&&!['guide','ordering','outside'].includes(a.intent))return a;
   if(a.intent==='outside'&&(blocked.test(q)||!/متجر|موقع|حساب|قطع|طلب|تسوق|توصيل|اسبوزا|espoza|store|shop|account|order|delivery|חנות|אתר|הזמנה|חשבון/.test(q)))return a;
   try{return searchPage(await read('store'),a,q,d,baseline)}
   catch{
@@ -139,5 +193,5 @@ const SiteSearch=(()=>{
    return {...a,offline:true,text:choice(a.lang,'ما قدرت أتأكّد من الصفحة حاليًا. هاد آخر شرح محفوظ.','Page unavailable. Showing saved guidance.','העמוד לא זמין. זהו ההסבר השמור.')+'\n'+a.text};
   }
  }
- return {find};
+ return {find,socialRequest,social};
 })();

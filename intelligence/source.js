@@ -4,7 +4,7 @@ const queries={
  product_colors:'product_id,name,name_en,name_he&order=product_id,name',
  product_images:'product_id,image_url,sort_order&order=product_id,sort_order',
  product_variant_inventory:'product_id,size,color,stock&order=product_id,size,color',
- store_settings:'key,value&key=in.(store_policies,elara_faq,whatsapp,delivery_time,delivery_time_he)',
+ store_settings:'key,value&key=in.(store_policies,elara_faq,whatsapp,delivery_time,delivery_time_en,delivery_time_he,site_credit,facebook,instagram,tiktok,snapchat,site_content_ar,site_content_en,site_content_he)',
  delivery_areas:'area_name,area_name_ar,area_name_he,area_name_en,price&active=eq.true',
  coupons:'code,starts_at,ends_at,discount_type,discount_value,min_order,first_order_only,min_quantity,category_slugs,product_ids&active=eq.true&auto_apply=eq.true'
 };

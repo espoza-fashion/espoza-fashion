@@ -15,8 +15,13 @@ async function run(q,state={},test=false){
  const m=await model;
  const config=active()||m.approved;
  if(!test&&config.enabled===false)throw Error('disabled');
+ const socials=SiteSearch.socialRequest(q,state);
+ if(socials){
+  const current=await refresh().catch(()=>null);
+  return SiteSearch.social(q,state,socials,current?.store_settings);
+ }
  const history=historyReply(q,state);
- if(history&&!(config.facts||[]).some(([question])=>norm(question)===norm(q)))return SiteSearch.find(history,q);
+ if(history&&!(config.facts||[]).some(([question])=>norm(question)===norm(q)))return SiteSearch.find(history,q,(await refresh().catch(()=>null)));
  const empty={products:[],product_sizes:[],product_colors:[],product_images:[],product_variant_inventory:[],delivery_areas:[],coupons:[],store_settings:[]};
  const draft=answer(q,m,empty,state,config);
  if(['tracking','guide','ordering'].includes(draft.intent))return SiteSearch.find(draft,q);
@@ -55,6 +60,7 @@ function present(a){
 function destination(a){
  const base='https://espoza-fashion.pages.dev/';
  const policy={policy:'all',delivery:'delivery',exchange:'exchange',return:'returns',payment:'payment',privacy:'privacy',cancel:'cancellation'}[a.intent];
+ if(a.intent==='social')return;
  const target=a.intent==='tracking'?'track/?lang='+a.lang:
   policy?'?policy='+policy+'&lang='+a.lang:a.intent==='guide'||a.source==='store'?'?lang='+a.lang+(a.route||''):null;
  if(!target)return;
@@ -71,7 +77,14 @@ function render(parent,a){
   section.append(node('summary',{ar:'من صفحة المتجر',en:'From the store page',he:'מתוך אתר החנות'}[a.lang]),node('div',a.evidence));
   response.append(section);
  }
- const link=destination(a);if(link)response.append(link);
+ const actions=node('div','','answer-actions');
+ for(const item of a.links||[]){
+  const link=node('a',item.label+' ↗','destination');
+  link.href=item.url;link.target='_blank';link.rel='noopener noreferrer';
+  actions.append(link);
+ }
+ const link=destination(a);if(link)actions.append(link);
+ if(actions.childElementCount)response.append(actions);
  const grid=node('div','','grid');
  const labels={ar:['المقاسات','الألوان','استكشفي القطعة'],en:['Sizes','Colours','View item'],he:['מידות','צבעים','לפריט']}[a.lang];
  for(const c of a.cards){
@@ -103,7 +116,7 @@ async function reveal(parent,a){
   parent.append(fragment);follow(bubble);return;
  }
  const section=bubble.querySelector('details');section?.remove();
- const action=bubble.querySelector('.destination');action?.remove();
+ const action=bubble.querySelector('.answer-actions');action?.remove();
  const words=bubble.textContent.match(/\S+\s*/gu)||[];
  bubble.replaceChildren();
  bubble.classList.add('reply');bubble.setAttribute('aria-busy','true');

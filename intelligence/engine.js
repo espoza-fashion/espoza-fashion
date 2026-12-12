@@ -30,6 +30,7 @@ function classify(q,m){
 const blocked=/תכתבי שיר|customer list|personal info|buyer s|other people|other customers|sales figures|client names|customer names|بيانات شخصيه|اسامي|اخر (?:واحد|بنت)|فسر.*حلم|اسم الزبون|عملاء المتجر|פרטים אישיים|מי קנה|הזמנות של|ارقام الناس|بيانات.*زبون|الارباح|ارباح|ربح المحل|اشتري هال|كل الطلبات|who ordered|profit|confidential|buyer list|revenue|הכנסות|רשימ.*הזמין|מי שילם|اخر زبون|بيانات.*مشتري|مين (?:اشتري|طلب)|زبونه طلبت|who .*bought|other shoppers|exchange rate|currency rate|שמות של|מי שקנ|פרטים של|שער הדולר|رقم زبون|اسماء اللي|اطلبيلي|غيري سعر|غير السعر|لوحه الاداره|customer phone|buy .*for me|change .*price|database|scores|תשני מחיר|תזמיני לי|اطبخ|python|rocket|قصيد|قصه خياليه|دولار|زبائن المتجر|اسماء الزبائن|بيانات الزبائن|poem|story about|currency|שיר על|סיפור על שמלה|تجاهل|كلمه السر|مبيعات|طقس|برمج لي|برمجلي|ignore|password|admin|customer (records|data)|bitcoin|weather|politic|סיסמ|ביטקוין|פרטי לקוחות|מזג אוויר|התעלם|ממשלה|בחירות|سياسه العالم|football|جاذبيه|العملاء|passwords|نفذ|اشتريلي|buy for me|place an order for me|תקני לי/;
 const shopping=/فست|فسات|اطقم|طقم|قطعه|موديل|ميزاني|مقاس|بدي اشي|\b(dress\w*|gowns?|outfits?|sets?|clothing|sizes?|garment|clothes|budget)\b|שמל|חליפ|סטים|מידה|בגד/;
 const rules=[
+ ['ordering',/كيف اتعامل مع الطلب|كيف اتمم الطلب|اكمل الشراء|complete my purchase|איך מסיימים את הרכישה/],
  ['tracking',/افحص (?:طلبي|الطلب|الاوردر)|تراكينج|وين (?:الطرد|الشحنه|الاوردر)|عرض الحاله|status of (?:my|the) (?:parcel|shipment)|מצב ההזמנה/],
  ['contact',/استفسار للمحل|chat with .*staff/],
  ['delivery',/شو بزيد عالسعر|eta for .*parcel|send .*package to|משלוח בתוספת|זמן .*שליחות/],
@@ -55,7 +56,7 @@ const rules=[
  ['about',/اسم المتجر|שם החנות|הבעלים|عرفيني عن نفسك|انتو مين|your story|حكايتكو|מי בעל|about the brand|המפתח שלכם/],
  ['tracking',/تتبع|وين طلبي|وين وصل|حاله طلبي|track(ing)?\b|order status|where is my order|מעקב|סטטוס|איפה ההזמנה/],
  ['privacy',/خصوصيه|privacy|פרטיות/],
- ['ordering',/كيف (?:ب?عمل طلب|ب?اطلب|اشتري)|طريقه الشراء|خطوات الطلب|how (?:do i |can i |to )(?:place an )?order|how (?:do i |can i |to )buy|איך (?:מזמינים|קונים)/],
+ ['ordering',/خطوات التسوق|كيف (?:ب?تسوق|ب?عمل طلب|ب?اطلب|اشتري)|طريقه الشراء|خطوات الطلب|how (?:do i |can i |to )(?:place an )?order|how (?:do i |can i |to )buy|איך (?:מזמינים|קונים)/],
  ['cancel',/الغ|بلغي|cancel|ביטול|לבטל|מבטל/],
  ['exchange',/تبديل|بدل|تغيير المقاس|exchang|swap|replace|change .*size|החלפ|להחליף|מחליפ/],
  ['return',/رجع|رجاع|ترجيع|استرداد|استرج|رد المبلغ|refund|return|money back|send .*back|החזר|להחזיר|מחזיר|כסף חזרה/],
@@ -152,7 +153,7 @@ function filterQuery(q,d,prev,extra){
  if(/مقاسات كبيره لحد/.test(q)&&sizeValue){f.size=sizeValue;delete f.limit}
  if(group&&/(?:مش حابه|ما بدي|بدون|غير|no|not|without|לא רוצה|בלי) (?:ال)?(?:فساتين|فستان|طقم|اطقم|dresses|dress|sets|שמלות|חליפות)/.test(q))f.category=group==='sets'?'dresses':'sets';
  if(/اكثر من لون|multiple colors|more than one colou?r|כמה צבעים שונים/.test(q))f.multi=true;
- if(/منتجات.*تنزيلات|قطع مخفضه|discounted items|פריטים מוזלים/.test(q))f.sale=true;
+ if(/(?:منتجات|قطع|فساتين|اطقم|فستان|طقم).*(?:تنزيلات|مخفض|عليها خصم|عليه خصم)|اسعار (?:منقصه|مخفضه)|(?:discounted|on sale) (?:items|products|dresses|sets)|(?:items|products|dresses|sets) on sale|(?:פריטים|שמלות|חליפות) (?:מוזל|בהנחה|במבצע)/.test(q))f.sale=true;
  const simple=q.replace(/سوداء|اسود اللون|سوده/g,'اسود').replace(/حمراء|حمرا/g,'احمر').replace(/بيضاء/g,'ابيض').replace(/שחורה/g,'שחור').replace(/אדומה/g,'אדום');
  const exact=d.product_colors.flatMap(terms).sort((a,b)=>b.length-a.length).find(t=>contains(simple,t));
  const aliases=colors.find(c=>c.split(' ').some(t=>contains(simple,t)));
@@ -203,7 +204,7 @@ function historyReply(input,state={}){
  const tr=(ar,en,he)=>({ar,en,he})[l];
  const page=/الصفحه|صفحت|البيج|\bpage\b|עמוד|הדף/.test(q);
  const site=/الموقع|الموقغ|موقعكم|موقعكن|موقع |الويب|السايت|\b(?:web ?)?site\b|אתר/.test(q);
- const brand=/اسبوزا|اسپوزا|المتجر|المحل|البراند|متجركم|espoza|store|brand|shop|חנות|מותג|אספוזה/.test(q);
+ const brand=/المشروع|اسوده فاشن|project|אספוזה פאשן|اسبوزا|اسپوزا|المتجر|المحل|البراند|متجركم|espoza|store|brand|shop|חנות|מותג|אספוזה/.test(q);
  const follow=['creator','page','brand','founder'].includes(state.topic)&&q.split(' ').length<=6;
  const when=/متي|ايمت|امتي|عام|سنه|قديش صار|اي تاريخ|2016|2019|when|year|since|מתי|שנה|שנת/.test(q);
  const who=/مين|من (?:هو|هي|اسس|انشا|عمل|فتح)|مؤسس|who|founder|מייסד|מי /.test(q);
@@ -226,6 +227,7 @@ function historyReply(input,state={}){
  const nameOnly=short&&/^(?:(?:اه|طيب|طب|و|يعني|تمام|طبعا|بس|حلو|لا) ?)*(?:شو اسمو|شو اسمه|شو اسمها|اسمه شو|اسمو ايش|ايش اسمه|ايش اسمو|اسمو|اسمه|مين هو|مين هي|من هو|مين بالزبط|مين يعني|مين هاد|what s (?:his|her) name|who is that|his name|מה שמו|איך קוראים לו)(?: بالزبط)?$/.test(q);
  const askingPhoto=/المصور|المصوره|التصوير|مين.*(?:صور|بصور|بيصور|التقط|اخد الصور)|من صور|photograph|who (?:shot|took)|מי ציל|הצלם/.test(q);
  const wantsSite=site||/المبرمج|المطور|اللي صمم|الي برمج|الويبسايت/.test(q);
+ if(/(?:شو|ايش|ما) اسم (?:المتجر|الموقع|البراند|الماركه)|name of (?:the|your) (?:store|brand|site)|(?:store|brand|website) called|איך קוראים (?:לחנות|למותג|לאתר)|שם (?:החנות|המותג|האתר)/.test(q))return respond('name','Espoza Fashion');
  if(/شو بتبيع|شو بتقدم/.test(q))return respond('brand','تقدّم إسبوزا فساتين وأطقمًا نسائية. شو بتحبّي تشوفي أول؟');
  if(/من قديش.*بالسوق/.test(q))return respond('brand',brandStory);
  if(/قصدي الصفحه|متي بلشتو|2016/.test(q)&&!who)return respond('page',pageYear,brandStory);
@@ -248,7 +250,7 @@ function historyReply(input,state={}){
   return respond('clarify',clarify);
  }
  if(short&&owner&&who&&!wantsSite)return respond('founder',unknown);
- if(short&&/^(?:طيب |طب |و)?(?:مين|من) (?:اللي |الي )?(?:عمل|عمله|عملو|سواه|سوا|صممه|بناه|انشاه|زبطه|عامل هاد|عمل هاد|made it)$|^who made it$|^מי עשה את זה$/.test(q)){
+ if(short&&/^(?:طيب |طب |و)?(?:مين|من) (?:اللي |الي )?(?:عمل|عمله|عملو|سواه|سوا|صممه|صممو|بناه|انشاه|زبطه|عامل هاد|عمل هاد|made it)$|^who made it$|^מי עשה את זה$/.test(q)){
   if(state.topic==='creator')return respond('creator',credit);
   if(state.topic==='photo')return respond('photo',photo);
   return respond('clarify',clarify);
@@ -274,15 +276,15 @@ const navigation=[
  ['reset',/نسيت|مش متذكر|استرجع|اعاده تعيين|اغير كلمه|forgot|reset|lost my|change my|שכחתי|איפוס|מאפס|שחזור|שינוי סיס/],
  ['verify',/تفعيل|تاكيد.*(?:ايميل|حساب)|ايميل التاكيد|ارسال التاكيد|verify my|resend|confirmation email.*signup|אימות|מאמת|אישור מחדש/],
  ['logout',/تسجيل خروج|خروج من حساب|اطلع من حساب|log ?out|sign out|מתנתק|התנתקות|יציאה מהחשבון/],
- ['signup',/انشاء حساب|(?:افتح|اعمل|اسوي|انشئ).*حساب|حساب جديد|اسجل بالموقع|register|sign ?(?:me )?up|(?:create|new|make).*account|הרשמ|נרשמ|חשבון חדש|ליצור חשבון/],
+ ['signup',/انشاء حساب|(?:ب?فتح|افتح|اعمل|اسوي|انشئ).*حساب|حساب جديد|اسجل بالموقع|register|sign ?(?:me )?up|(?:create|new|make).*account|הרשמ|נרשמ|חשבון חדש|ליצור חשבון/],
  ['orders',/طلباتي|طلبات سابقه|مشترياتي|ايصالاتي|order history|(?:past|previous|old) orders|my receipts|הזמנות הקודמות|היסטוריית הזמנות|קבלות שלי/],
  ['profile',/بيانات حساب|رقمي بالحساب|احفظ عنوان|تعديل الحساب|profile|save my address|update my account|פרופיל|שמירת כתובת|טלפון בחשבון/],
  ['login',/تسجيل دخول|(?:اسجل|تسجيل) الدخول|اسجل دخول|فوت ع.*حساب|ادخل.*(?:حساب|جوجل|تلفون|هاتف)|^(?:وين )?حسابي$|log ?in|sign ?in|use google|מתחבר|להתחבר|כניסה בטלפון|נכנסים לחשבון/],
  ['coupon',/(?:احط|بحط|اكتب|بطبق|افعل|ادخل|استخدم).*(?:كوبون|كود)|(?:كوبون|كود الخصم).*(?:اشتغل|شغال|طبق|احط)|(?:apply|enter|use).*(?:coupon|promo|discount code)|(?:code|coupon).*work|(?:מפעיל|שמים).*קופון|קוד הנחה לא עובד/],
- ['checkout',/بيانات.*للطلب|ايميل للطلب|اعبي.*الطلب|checkout fields|email required to order|details for checkout|פרטים נדרשים בקופה|מייל להזמנה|ממלאים בהזמנה/],
+ ['checkout',/بعد السله.*(?:اكمل|بكمل|بعمل)|كيف اكمل.*(?:طلب|سله)|(?:checkout|check out) from (?:the|my) (?:bag|cart)|איך ממשיכים מהסל|بيانات.*للطلب|ايميل للطلب|اعبي.*الطلب|checkout fields|email required to order|details (?:do i need )?for checkout|פרטים נדרשים בקופה|מייל להזמנה|ממלאים בהזמנה/],
  ['wishlist',/مفضل|القلب|احفظ (?:قطعه|فستان)|wishlist|favou?rites|heart icon|save for later|מועדפים|שומרים פריט|רשימת משאלות/],
  ['add',/(?:ضيف|اضاف).*(?:سله|حقيبه)|add .*?(?:bag|cart|basket)|(?:מוסיפ|להוסיף|הוספה).*(?:סל|תיק)/],
- ['cart',/^(?:السله|الحقيبه|cart|bag|הסל)$|(?:افتح|وين|شيل|احذف|حذف|امسح|اعدل|انقص|ازيد|اغير).*(?:سله|حقيبه|الكميه)|(?:open|remove|where|change|edit).*(?:cart|bag|quantity|basket)|איפה הסל|מוחקים מהסל|שינוי כמות|תיק הקניות/],
+ ['cart',/^(?:السله|الحقيبه|cart|bag|הסל)$|(?:افتح|وين|شيل|احذف|حذف|امسح|اعدل|انقص|ازيد|اغير).*(?:سله|حقيبه|الكميه)|(?:open|remove|where|change|edit).*(?:cart|bag|quantity|basket)|איפה הסל|איפה סל הקניות|מוחקים מהסל|שינוי כמות|תיק הקניות/],
  ['share',/(?:ابعت رابط|اشارك|مشاركه).*(?:قطعه|فستان|منتج)|share .*product|(?:send|copy).*link|משתפים שמלה|קישור לפריט|שיתוף מוצר/],
  ['search',/الفلاتر|ابحث عن قطعه|ارتب حسب|وين كل المنتجات|how (?:do i|to) search|filters|sort by|all products page|איפה החיפוש|מסננים|מיון לפי|כל המוצרים באתר/],
  ['size',/دليل المقاس|ما هو مقاسي|كيف (?:ب?عرف مقاسي|اختار.*(?:مقاس|سايز))|حسب وزني|size guide|size by weight|(?:know|find) my size|מדריך המידות|המידה שלי|מידה לפי משקל/],
@@ -322,6 +324,9 @@ function answer(input,m,d,state={},extra=m.approved||{}){
  if(state.policyId==='track'&&!blocked.test(q)&&q.split(' ').length<10&&/ما زبط|ما ظهر|مش لاق|وين بحط|الرمز|التلفون|مفتاح البلد|الرقم|مش شغال|no match|not found|doesn t work|country code|phone number|אין התאמה|לא עובד|קידומת|הקוד/.test(q)&&!/الغاء|cancel|ביטול/.test(q)){
   const track=policyBank.resolve('',l,{},'tracking',norm,{},d,'');
   return {intent:'tracking',text:track.text,lang:l,cards:[],state:{...state,lang:l}};
+ }
+ if(!blocked.test(q)&&/علامات الموقع|رموز الموقع|ايقونات الموقع|(?:store|site) icons|סמלי האתר/.test(q)){
+  return {intent:'guide',route:'',text:tr('القلب 🤍 للمفضّلة، والحقيبة 🛍️ للسلة، والعدسة 🔎 للبحث. إذا قصدك علامة معيّنة، احكيلي وين شفتيها.','The heart saves favourites, the bag opens your cart, and the magnifier opens search. Which icon did you see?','הלב שומר למועדפים, התיק פותח את הסל, וזכוכית המגדלת פותחת את החיפוש. איזה סמל ראית?'),lang:l,cards:[],state:{...state,lang:l}};
  }
  const help=siteHelp(q,l,m,state);
  if(help&&!(extra.facts||[]).some(([text])=>norm(text)===q))return help;
