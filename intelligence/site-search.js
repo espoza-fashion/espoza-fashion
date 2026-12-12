@@ -79,7 +79,7 @@ const SiteSearch=(()=>{
   if(blocked.test(q)||/حسابي الشخصي|كيف (?:اعمل|افتح).*حساب|my personal|create .*account|החשבון הפרטי/.test(q))return null;
   const matches=Object.keys(platforms).filter(key=>platforms[key][1].test(q));
   const general=/السوشال|السوشيال|التواصل الاجتماعي|social (?:media|links)|רשתות ה?חברתיות/.test(q);
-  const request=/رابط|لينك|حساب|وين|عندكم|تبعكم|صفحتكم|تابع|كيف الاقيك|link|account|profile|your|find you|handle|official|קישור|חשבון|שלכם|איפה/.test(q);
+  const request=/اعطيني|عطيني|(?:ارسل|ابعت|ابعث|بعت) ?ل(?:ي|نا)|صفحه|رابط|لينك|حساب|وين|عندكم|تبعكم|صفحتكم|تابع|كيف الاقيك|link|account|profile|your|find you|handle|official|send me|give me|קישור|שלח|תני לי|חשבון|שלכם|איפה/.test(q);
   const bare=q.replace(/^(?:و|and )/,'').trim();
   if(general)return Object.keys(platforms);
   if(matches.length&&(request||state.topic==='social'&&q.split(' ').length<=5||/^(?:فيس ?بوك|انستا(?:غرام|جرام)?|سناب(?: شات)?|تيك ?توك|facebook|instagram|snapchat|tiktok|פייסבוק|אינסטגרם|סנאפצ ט|טיקטוק)$/.test(bare)))return matches;
@@ -103,7 +103,10 @@ const SiteSearch=(()=>{
   }
   const missing=requested.filter(key=>!links.some(link=>link.label.startsWith(platforms[key][0]))).map(key=>platforms[key][0]);
   const lines=[];
-  if(links.length)lines.push(choice(l,'تابعي إسبوزا على هالحسابات ✨','Follow Espoza on its official accounts ✨','עקבי אחרי Espoza בחשבונות הרשמיים ✨'));
+  if(links.length===1){
+   const platform=links[0].label.split(' · ')[0];
+   lines.push(choice(l,'تفضّلي، هاد رابط إسبوزا على '+platform+' ✨','Here’s Espoza’s official '+platform+' link ✨','הנה הקישור הרשמי של Espoza ב־'+platform+' ✨'));
+  }else if(links.length)lines.push(choice(l,'تابعي إسبوزا على هالحسابات ✨','Follow Espoza on its official accounts ✨','עקבי אחרי Espoza בחשבונות הרשמיים ✨'));
   if(missing.length)lines.push(choice(l,'ما لقيت رابط موثّق لـ ','I couldn’t verify a link for ','לא נמצא קישור מאומת ל־')+missing.join(' · '));
   return {intent:'social',text:lines.join('\n'),links,source:links.length?'store':undefined,lang:l,cards:[],state:{...state,lang:l,topic:'social'}};
  }

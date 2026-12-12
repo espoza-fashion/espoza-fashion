@@ -94,6 +94,22 @@ with sync_playwright() as playwright:
     state = page.evaluate("async () => (await run('شو روابط التواصل الاجتماعي')).state")
     follow = page.evaluate("state => run('والسناب؟', state)", state)
     assert len(follow['links']) == 1 and 'snapchat.com' in follow['links'][0]['url']
+    direct_requests = {
+        'أعطيني حسابكم الفيسبوك': 'facebook.com',
+        'أعطيني صفحة الإنستجرام': 'instagram.com',
+        'أعطيني سناب شات': 'snapchat.com',
+        'أعطيني تيك توك': 'tiktok.com',
+        'ارسل لي سناب شات': 'snapchat.com',
+        'ابعتلي تيك توك': 'tiktok.com',
+        'Send me Snapchat': 'snapchat.com',
+        'תני לי טיקטוק': 'tiktok.com',
+    }
+    for question, host in direct_requests.items():
+        answer = page.evaluate('q => run(q)', question)
+        assert answer['intent'] == 'social', question
+        assert len(answer['links']) == 1, question
+        assert answer['links'][0]['url'].split('/')[2].removeprefix('www.') == host, question
+    print(f'{len(direct_requests)}/{len(direct_requests)} direct social requests passed')
     page.fill('#ask input', 'شو روابط التواصل الاجتماعي')
     page.press('#ask input', 'Enter')
     page.wait_for_function('!document.querySelector("#reset").disabled')
