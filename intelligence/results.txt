@@ -1,14 +1,13 @@
 ar 100 classifier 94 engine 99 reject 10
-en 100 classifier 91 engine 97 reject 10
+en 100 classifier 91 engine 99 reject 10
 he 100 classifier 86 engine 97 reject 10
-all 300 classifier 271 engine 293 reject 30
+all 300 classifier 271 engine 295 reject 30
 عرفيني عن نفسك -> outside
 Can you share your number -> outside
-who owns this store -> outside
-tell me about the brand -> outside
 איך פונים אליכם -> outside
 יש קופונים פעילים -> outside
 מה שם החנות -> outside
 prices verified 156 retrieval 156 156
 filter queries 90 verified cards 219
 validated extra routes, stock, occasion and follow-up checks
+creator, history and follow-up cases passed

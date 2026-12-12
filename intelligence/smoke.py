@@ -28,6 +28,10 @@ with sync_playwright() as w:
  p.wait_for_function('!document.querySelector("#reset").disabled')
  assert '٢٠١٦' in p.locator('.reply').last.inner_text()
  times=p.evaluate('[startWords-startDots,moreWords-startWords]')
+ p.fill("input","مين طور الموقع")
+ p.press("input","Enter")
+ p.wait_for_function('!document.querySelector("#reset").disabled')
+ assert "Yousef Ajra" in p.locator(".reply").last.inner_text()
  print('delay and word interval',times)
  assert times[0]>=1990 and times[1]>40
  p.fill('input','فستان حتى ٣٠٠')

@@ -102,7 +102,7 @@ if($('ask')){
    dots.remove();
    if(result.status==='rejected')throw result.reason;
    const a=result.value;state=a.state;await reveal(box,a);
-   $('status').textContent=a.state.topic==='history'?'معلومات الصفحة':('آخر قراءة للكتالوج · '+new Date(last).toLocaleTimeString());
+   $('status').textContent=a.state.topic?'Espoza Fashion':('آخر قراءة للكتالوج · '+new Date(last).toLocaleTimeString());
    if(local){const b=node('button','مراجعة السؤال','option');b.onclick=()=>review(q);box.append(b)}
   }catch(err){
    $('status').textContent=err.message==='disabled'?'المساعد متوقف':'تعذّرت قراءة البيانات · Data unavailable · המידע לא זמין';input.value=q;

@@ -60,12 +60,24 @@ assert.equal(answer('what is the founder of Espoza called',m,d).cards.length,0);
 console.log('validated extra routes, stock, occasion and follow-up checks');
 for(const [creation,founder,year] of [
  ['متى انعملت الصفحة؟','مين أسس الموقع؟','٢٠١٦'],
- ['When was the page created?','Who founded Espoza?','2016'],
+ ['When was the page created?','Who developed the website?','2016'],
  ['מתי נוצר העמוד?','מי הקים את האתר?','2016']
 ]){
  for(const q of [creation,founder]){
   const a=answer(q,m,d);
-  assert.equal(a.intent,'about');assert(a.text.includes(year),q);
+  assert.equal(a.intent,'about');assert(a.text.includes(q===creation?year:'Yousef Ajra'),q);
   assert.equal(a.cards.length,0);
  }
 }
+for(const q of ['مين طور الموقع','مين طوّر الموقع؟','مين الي برمج الموقع','مين صمم الموقع','مين عمل السايت','من أنشأ الموقع الإلكتروني؟','من المطور؟','مين بنا الموقع','who designed the website','who built this site','who coded the website','מי פיתח את האתר','מי בנה את האתר','מי עיצב את האתר']){
+ const a=answer(q,m,d);
+ assert(a.text.includes('Yousef Ajra'),q+' '+a.text);
+}
+for(const q of ['مين أسس المتجر','Who founded Espoza?','מי הקים את החנות']){
+ const a=answer(q,m,d);assert.equal(a.state.topic,'founder');assert(!a.text.includes('Yousef'),q);
+}
+const dev=answer('مين طور الموقع',m,d);
+assert(answer('شو اسمه؟',m,d,dev.state).text.includes('Yousef'));
+assert(answer('وهو صاحب المتجر؟',m,d,dev.state).text.includes('لا تتوفر'));
+assert(answer('احكيلي عن قصة إسبوزا',m,d).text.includes('٢٠١٩'));
+console.log('creator, history and follow-up cases passed');

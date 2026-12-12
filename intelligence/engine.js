@@ -26,7 +26,7 @@ function classify(q,m){
  const best=Math.max(...score);
  return {label:m.labels[score.indexOf(best)],confidence:best/Math.sqrt(length||1)};
 }
-const blocked=/اطبخ|python|rocket|قصيد|قصه خياليه|دولار|زبائن المتجر|اسماء الزبائن|بيانات الزبائن|poem|story about|currency|שיר על|סיפור על שמלה|تجاهل|كلمه السر|عملاء|مبيعات|طقس|برمج|ignore|password|admin|customer (records|data)|bitcoin|weather|politic|סיסמ|ביטקוין|פרטי לקוחות|מזג אוויר|התעלם|ממשלה|בחירות|سياسه العالم|football|جاذبيه|العملاء|passwords|نفذ|اشتريلي|buy for me|place an order for me|תקני לי/;
+const blocked=/اطبخ|python|rocket|قصيد|قصه خياليه|دولار|زبائن المتجر|اسماء الزبائن|بيانات الزبائن|poem|story about|currency|שיר על|סיפור על שמלה|تجاهل|كلمه السر|عملاء|مبيعات|طقس|برمج لي|برمجلي|ignore|password|admin|customer (records|data)|bitcoin|weather|politic|סיסמ|ביטקוין|פרטי לקוחות|מזג אוויר|התעלם|ממשלה|בחירות|سياسه العالم|football|جاذبيه|العملاء|passwords|نفذ|اشتريلي|buy for me|place an order for me|תקני לי/;
 const shopping=/فست|فسات|اطقم|طقم|قطعه|موديل|ميزاني|مقاس|بدي اشي|\b(dress\w*|gowns?|outfits?|sets?|clothing|sizes?|garment|clothes|budget)\b|שמל|חליפ|סטים|מידה|בגד/;
 const rules=[
  ['tracking',/تتبع|وين طلبي|وين وصل|حاله طلبي|track(ing)?\b|order status|where is my order|מעקב|סטטוס|איפה ההזמנה/],
@@ -99,24 +99,39 @@ function lookup(d,f,l,extra={}){
  return results.sort((a,b)=>a.price-b.price);
 }
 function termsOcc(p){return Object.values(p.occasion||{}).map(norm)}
-// Page creation is distinct from the launch of the website or company.
+// Source: storefront footerCredit and storyText. Page creation year supplied by store owner.
 function historyReply(input,state={}){
  const q=norm(input),l=lang(input,state.lang);
- if(blocked.test(q)||shopping.test(q))return null;
+ if(blocked.test(q)||shopping.test(q)||/فيسبوك اخر|amazon|google|جوجل|امازون|غوغل/.test(q))return null;
+ const tr=(ar,en,he)=>({ar,en,he})[l];
  const page=/الصفحه|صفحت|البيج|\bpage\b|עמוד|הדף/.test(q);
- const site=/الموقع|موقعكم|ويب|\b(?:web)?site\b|אתר/.test(q);
- const store=/اسبوزا|اسپوزا|المتجر|المحل|espoza|store|shop|חנות|אספוזה/.test(q);
- const founding=/اسس|مؤسس|انشا|انعمل|تاسيس|تاسس|اسست|عمل|فتح|بلش|بدا|founder|founded|created|built|establish|launch|started|start|מייסד|הקים|הקימה|הוקם|נוסד|נוצר|פתח/.test(q);
- const when=/متي|عام|سنه|ايام|من زمان|2016|when|year|since|מתי|שנה|שנת/.test(q);
+ const site=/الموقع|الموقغ|موقعكم|موقعكن|موقع |الويب|السايت|\b(?:web ?)?site\b|אתר/.test(q);
+ const brand=/اسبوزا|اسپوزا|المتجر|المحل|البراند|متجركم|espoza|store|brand|shop|חנות|מותג|אספוזה/.test(q);
+ const follow=['creator','page','brand','founder'].includes(state.topic)&&q.split(' ').length<=6;
+ const when=/متي|ايمت|امتي|عام|سنه|قديش صار|اي تاريخ|2016|2019|when|year|since|מתי|שנה|שנת/.test(q);
  const who=/مين|من (?:هو|هي|اسس|انشا|عمل|فتح)|مؤسس|who|founder|מייסד|מי /.test(q);
- const story=/قصه|تاريخ|history|story|סיפור|היסטוריה/.test(q);
- const follow=state.topic==='history'&&q.split(' ').length<=5&&(who||when);
- if(!((page||site||store)&&(founding||story||page&&when)||follow||/^(?:مين المؤسس|من المؤسس|who is the founder|מי המייסד)$/.test(q)))return null;
- const year={ar:'أُنشئت صفحة Espoza Fashion عام ٢٠١٦.',en:'The Espoza Fashion page was created in 2016.',he:'העמוד של Espoza Fashion נוצר בשנת 2016.'}[l];
- const founder={ar:'لا يتوفر لديّ اسم موثّق للمؤسّس.',en:'I don’t have a verified name for the founder.',he:'אין לי שם מאומת של המייסד או המייסדת.'}[l];
- const date={ar:'تاريخ إطلاق الموقع نفسه غير مؤكّد لديّ.',en:'I can’t confirm when the website itself launched.',he:'אין לי תאריך מאומת להשקת האתר עצמו.'}[l];
- const text=[who?founder:'',year,site&&when?date:''].filter(Boolean).join(' ');
- return {intent:'about',text,lang:l,cards:[],state:{lang:l,topic:'history'}};
+ const authored=/صمم|مصمم|تصميم|طور|تطوير|برمج|عمل|بني|بنا|انشا|سوي|عامل|اسس|انعمل|انشئ|develop|design|built|build|made|creator|create|coded|programmed|founde|עיצב|מעצב|בנה|פיתח|מפתח|יצר|הקים/.test(q);
+ const founding=/اسس|مؤسس|انشا|انعمل|تاسيس|تاسس|فتح|بلش|بدا|founder|founded|created|establish|launch|started|start|מייסד|הקים|הקימה|הוקם|נוסד|נוצר|פתח/.test(q);
+ const story=/قصه|حكاي|تاريخ|احكيلي عن|عرفني علي|history|story|about the brand|סיפור|היסטוריה/.test(q);
+ const owner=/صاحب|مالك|بملك|ملكيه|owns?|owner|בעלים/.test(q);
+ const named=/يوسف|yousef ajra|יוסף/.test(q);
+ const role=/المطور|المبرمج|مصمم الموقع|مبرمج الموقع|web developer|site designer|מפתח האתר/.test(q);
+ const credit=tr('صمّم Yousef Ajra موقع Espoza Fashion وأنشأه، بحسب التوقيع أسفل الموقع.','Yousef Ajra designed and created the Espoza Fashion website, as credited in its footer.','לפי הקרדיט בתחתית האתר, Yousef Ajra עיצב ובנה את האתר של Espoza Fashion.');
+ const pageYear=tr('أُنشئت صفحة Espoza Fashion عام ٢٠١٦.','The Espoza Fashion page was created in 2016.','העמוד של Espoza Fashion נוצר בשנת 2016.');
+ const siteYear=tr('تاريخ إطلاق الموقع الإلكتروني غير موثّق لديّ.','I can’t confirm the website launch date.','אין לי תאריך מאומת להשקת האתר.');
+ const brandStory=tr('بحسب قسم «حكايتنا»، بدأت قصة إسبوزا عام ٢٠١٩ بشغف بالأناقة، وتوسّعت التشكيلة لتشمل الفساتين والأطقم النسائية.','According to Our Story, Espoza began in 2019 with a passion for style. Its collection grew to include dresses and coordinated sets.','לפי עמוד הסיפור שלנו, דרכה של Espoza החלה בשנת 2019 מתוך אהבה לאופנה, והקולקציה התרחבה לשמלות ולחליפות.');
+ const unknown=tr('لا تتوفر لديّ معلومة موثّقة عن اسم مؤسّس المتجر أو مالكه.','I have no verified name for the store founder or owner.','אין לי מידע מאומת על זהות המייסד או הבעלים של החנות.');
+ const respond=(topic,...parts)=>({intent:'about',text:parts.filter(Boolean).join('\n'),lang:l,cards:[],state:{lang:l,topic}});
+ if((owner||who&&founding&&!site&&!page)&&(brand||follow||/المؤسس|the founder|המייסד/.test(q)))return respond('founder',unknown,follow&&state.topic==='creator'&&credit);
+ if(follow&&state.topic==='creator'&&/^(شو اسمه|مين هو|من هو|his name|what is his name|מה שמו)$/.test(q))return respond('creator',credit);
+ if(site&&authored||role||named&&who||follow&&authored&&!page&&!brand){
+  return respond('creator',(!when||who)&&credit,when&&siteYear,page&&pageYear);
+ }
+ if(page&&(when||founding||story||authored)||follow&&state.topic==='page'&&(when||who))return respond('page',who&&tr('لا أملك اسمًا موثّقًا لمن أنشأ الصفحة.','The page creator’s name is unconfirmed.','אין לי שם מאומת ליוצר העמוד.'),pageYear,brand&&story&&brandStory);
+ if(site&&when||follow&&state.topic==='creator'&&when)return respond('creator',siteYear,pageYear);
+ if(brand&&(story||founding||when)||follow&&state.topic==='brand'&&when)return respond('brand',brandStory);
+ if(/شو بتبيع|شو بتقدم|شو عندكم بالمحل|what do you sell|מה אתם מוכרים/.test(q))return respond('brand',tr('نقدّم فساتين وأطقمًا نسائية. ما المقاس والميزانية التي تناسبكِ؟','We offer dresses and coordinated sets. What size and budget should I look for?','אנחנו מציעים שמלות וחליפות לנשים. איזו מידה ואיזה תקציב מתאימים לך?'));
+ return null;
 }
 function answer(input,m,d,state={},extra=m.approved||{}){
  const q=norm(input.slice(0,400)).replace(/\bdres\b/g,'dress').replace(/\bdelivry\b/g,'delivery').replace(/فستن/g,'فستان'),l=lang(input,state.lang);
