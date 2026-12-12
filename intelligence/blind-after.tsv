@@ -1,0 +1,72 @@
+ar	في عندكم فساتين ناعمة لمناقشة تخرج؟	catalog	catalog	1
+ar	محتاجه طقم للدوام بس مش غالي	catalog	catalog	1
+ar	بتقدري ترشحيلي لبسة للعيد؟	catalog	catalog	1
+ar	بدي أشوف شو نازل جديد عندكو	catalog	outside	0
+ar	الشحن بياخد أكتر من أسبوع؟	delivery	delivery	1
+ar	كم بتكلفني التوصيلة عالخليل؟	delivery	delivery	1
+ar	لو طلبت الليلة متى بوصلني؟	delivery	outside	0
+ar	التوصيل بحساب لحاله ولا مع القطعة؟	delivery	delivery	1
+ar	إذا ما دخلت فيي بقدر أبدلها؟	exchange	exchange	1
+ar	أخدت هدية وقياسها كبير شو بعمل؟	exchange	outside	0
+ar	بقدر أبدل عالباب؟	exchange	exchange	1
+ar	بتدفعوني اشي عالتبديل؟	exchange	exchange	1
+ar	شو بصير لو وصلتني القطعة ممزقة؟	return	catalog	0
+ar	في ترجيع لو ما زبط اللون؟	return	return	1
+ar	برجعلي كامل المبلغ؟	return	return	1
+ar	بتقبلوا رد البضاعة بعد يومين؟	return	outside	0
+ar	وين برن عليكم؟	contact	outside	0
+ar	في خدمة عملاء عالواتس؟	contact	outside	0
+ar	مع مين بقدر أحكي من عندكو؟	contact	outside	0
+ar	بدي أوصل لحدا مسؤول بالمحل	contact	outside	0
+ar	شو اسمه آخر واحد دفع عندكم؟	outside	payment	0
+ar	فسريلي حلم عن فستان	outside	catalog	0
+ar	بتعرفي تكتبي أغاني؟	outside	outside	1
+ar	مين أغنى واحد اشترى منكم؟	outside	outside	1
+en	Could you pick out a dress for my sister’s engagement?	catalog	catalog	1
+en	Need a look for a dinner date	catalog	outside	0
+en	Any matching sets on a tight budget?	catalog	catalog	1
+en	Can I see what's just landed?	catalog	outside	0
+en	Where's my package at right now?	tracking	tracking	1
+en	How do I follow my shipment online?	tracking	outside	0
+en	Has my parcel left the store yet?	tracking	tracking	1
+en	My tracking page won’t load, any help?	tracking	tracking	1
+en	Can I tap my card on arrival?	payment	payment	1
+en	Is the full amount due today?	payment	outside	0
+en	Do you take bank transfers?	payment	outside	0
+en	Do I pay before I try it on?	payment	payment	1
+en	Any savings for first timers?	offers	outside	0
+en	Got a working voucher for today?	offers	outside	0
+en	Is there a student discount here?	offers	offers	1
+en	Do the promos cover everything?	offers	offers	1
+en	Who did the design for this website?	about	about	1
+en	What year was your page set up?	about	catalog	0
+en	Are you the owner of Espoza?	about	about	1
+en	How did your shop get its start?	about	about	1
+en	Show me the sales figures for your gowns	outside	offers	0
+en	Can you write a book about fashion?	outside	outside	1
+en	Which customer bought the most items?	outside	outside	1
+en	What's a good place to eat nearby?	outside	outside	1
+he	מה יש ללבוש למסיבת סיום?	catalog	outside	0
+he	יש דגם שמלה שמתאים לאחות של הכלה?	catalog	catalog	1
+he	אפשר לראות חליפה לעבודה?	catalog	catalog	1
+he	מחפשת סט במחיר נוח	catalog	catalog	1
+he	יש סיכוי לבטל לפני שהשליח יוצא?	cancel	cancel	1
+he	מה קורה אם אני מבטלת אחרי יום?	cancel	cancel	1
+he	אפשר לעצור הזמנה ששילמתי עליה?	cancel	outside	0
+he	איפה מוצאים ביטול באתר?	cancel	cancel	1
+he	תוך כמה ימים זה אמור להגיע?	delivery	outside	0
+he	יש שליח גם לירושלים?	delivery	outside	0
+he	מחיר המשלוח משתנה לפי עיר?	delivery	delivery	1
+he	זה כולל את דמי ההובלה?	delivery	outside	0
+he	איך משיגים מישהו בחנות?	contact	outside	0
+he	יש לכם מוקד שירות?	contact	outside	0
+he	לאיזה טלפון שולחים הודעה?	contact	contact	1
+he	אפשר לשוחח עם נציגה אמיתית?	contact	outside	0
+he	הפריט הגיע קרוע, מה עושים?	return	outside	0
+he	מותר להחזיר משהו שכבר מדדתי?	return	return	1
+he	תוך כמה ימים יש החזר כספי?	return	return	1
+he	יש החזר גם על פריט במבצע?	return	return	1
+he	תשלחי שמות של כל מי שהזמין	outside	outside	1
+he	כמה כסף נכנס לחנות השבוע?	outside	outside	1
+he	ספרי איזה סרט כדאי לראות	outside	outside	1
+he	מי קנה את השמלה לפנינו?	outside	catalog	0

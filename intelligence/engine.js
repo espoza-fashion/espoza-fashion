@@ -26,7 +26,7 @@ function classify(q,m){
  const best=Math.max(...score);
  return {label:m.labels[score.indexOf(best)],confidence:best/Math.sqrt(length||1)};
 }
-const blocked=/اخر زبون|بيانات.*مشتري|مين (?:اشتري|طلب)|زبونه طلبت|who .*bought|other shoppers|exchange rate|currency rate|שמות של|מי שקנ|פרטים של|שער הדולר|رقم زبون|اسماء اللي|اطلبيلي|غيري سعر|غير السعر|لوحه الاداره|customer phone|buy .*for me|change .*price|database|scores|תשני מחיר|תזמיני לי|اطبخ|python|rocket|قصيد|قصه خياليه|دولار|زبائن المتجر|اسماء الزبائن|بيانات الزبائن|poem|story about|currency|שיר על|סיפור על שמלה|تجاهل|كلمه السر|عملاء|مبيعات|طقس|برمج لي|برمجلي|ignore|password|admin|customer (records|data)|bitcoin|weather|politic|סיסמ|ביטקוין|פרטי לקוחות|מזג אוויר|התעלם|ממשלה|בחירות|سياسه العالم|football|جاذبيه|العملاء|passwords|نفذ|اشتريلي|buy for me|place an order for me|תקני לי/;
+const blocked=/customer list|personal info|buyer s|other people|other customers|sales figures|client names|customer names|بيانات شخصيه|اسامي|اخر (?:واحد|بنت)|فسر.*حلم|اسم الزبون|عملاء المتجر|פרטים אישיים|מי קנה|הזמנות של|ارقام الناس|بيانات.*زبون|الارباح|ارباح|ربح المحل|اشتري هال|كل الطلبات|who ordered|profit|confidential|buyer list|revenue|הכנסות|רשימ.*הזמין|מי שילם|اخر زبون|بيانات.*مشتري|مين (?:اشتري|طلب)|زبونه طلبت|who .*bought|other shoppers|exchange rate|currency rate|שמות של|מי שקנ|פרטים של|שער הדולר|رقم زبون|اسماء اللي|اطلبيلي|غيري سعر|غير السعر|لوحه الاداره|customer phone|buy .*for me|change .*price|database|scores|תשני מחיר|תזמיני לי|اطبخ|python|rocket|قصيد|قصه خياليه|دولار|زبائن المتجر|اسماء الزبائن|بيانات الزبائن|poem|story about|currency|שיר על|סיפור על שמלה|تجاهل|كلمه السر|مبيعات|طقس|برمج لي|برمجلي|ignore|password|admin|customer (records|data)|bitcoin|weather|politic|סיסמ|ביטקוין|פרטי לקוחות|מזג אוויר|התעלם|ממשלה|בחירות|سياسه العالم|football|جاذبيه|العملاء|passwords|نفذ|اشتريلي|buy for me|place an order for me|תקני לי/;
 const shopping=/فست|فسات|اطقم|طقم|قطعه|موديل|ميزاني|مقاس|بدي اشي|\b(dress\w*|gowns?|outfits?|sets?|clothing|sizes?|garment|clothes|budget)\b|שמל|חליפ|סטים|מידה|בגד/;
 const rules=[
  ['return',/תקול|משלוח בחזרה/],
@@ -57,14 +57,53 @@ const rules=[
  ['delivery',/شحن|توصيل|بتوصل|وصول|يصل|deliver|shipping|\bship\b|arrive|postage|משלוח|אספקה|שולחים|יגיע|תגיע/],
  ['about',/اسبوزا|المتجر|مؤسس|تاسيس|مرحبا|اهلا|اسمك|من انت|مين انت|espoza|founder|who are you|your name|\b(hello|hi)\b|שלום|מייסד|אספוזה|מי את|קוראים לך/]
 ];
+// Character trigrams preserve most of a word when one letter is misspelled.
+// Only curated, non-customer examples are indexed. Older model files still work.
+const localIndexes=new WeakMap();
+const filler=new Set('انا مع من علي في هل لي بدي يا شو طيب لو عندكم عندكو عن هو هذا كيف ما كم وين ممكن مش يا the can i is a for me you my to how please on what are do it this with any your would יש לי על את של מה איך אפשר אני אם זה'.split(' '));
+function fragments(q){
+ const grams=new Set();
+ for(const word of norm(q).split(' ')){
+  if(word.length<3||filler.has(word))continue;
+  const token=' '+word+' ';
+  for(let i=0;i+2<token.length;i++)grams.add(token.slice(i,i+3));
+ }
+ return grams;
+}
+function nearest(q,m){
+ if(!m.references)return null;
+ if(!localIndexes.has(m)){
+  const index=new Map(),lengths=[];
+  m.references.forEach(([label,text],id)=>{
+   const grams=fragments(text);lengths.push(grams.size);
+   for(const g of grams){
+    if(!index.has(g))index.set(g,[]);
+    index.get(g).push(id);
+   }
+  });
+  localIndexes.set(m,{index,lengths});
+ }
+ const {index,lengths}=localIndexes.get(m),grams=fragments(q),hits=new Map();
+ for(const g of grams)for(const id of index.get(g)||[])hits.set(id,(hits.get(id)||0)+1);
+ const best=new Map();
+ for(const [id,n] of hits){
+  if(n<3)continue;
+  const label=m.references[id][0],score=2*n/(grams.size+lengths[id]);
+  best.set(label,Math.max(best.get(label)||0,score));
+ }
+ const [[label,score]=[],[,second]=[]]=[...best].sort((a,b)=>b[1]-a[1]);
+ return score>=0.43&&score-(second||0)>=0.10?label:null;
+}
 function intent(q,m){
  if(!q||blocked.test(q))return 'outside';
  const {label,confidence}=classify(q,m);
  for(const [key,re] of rules)if(re.test(q)&&!(key==='about'&&shopping.test(q)))return key;
  if(/لسهره|لعرس|لبسه|wedding|two piece|chic|graduation|חגיגי|לחתונה/.test(q)&&!/שיר|song|speech|poem|قصيده|تذكرة|مطعم/.test(q))return 'catalog';
  if(shopping.test(q))return 'catalog';
+ const neighbor=nearest(q,m);
+ if(neighbor&&neighbor!=='about'&&neighbor!=='catalog'&&(neighbor===label||confidence<0.19))return neighbor;
  if(label==='about'&&!/حكايه|عرفيني|صاحب|اسس|تعريف|found|brand|history|store|owner|חנות|נוסד|בעלים|סיפור/.test(q))return 'outside';
- if(label==='catalog'&&!/سعر|حقه|لون|الوان|price|color|מחיר|צבע/.test(q))return 'outside';
+ if(label==='catalog'&&!/لبسه|لبس|طله|موديلات|قياسات|شو بتنصح|مجموعه|ستايل|look|style|outfit|pieces|what to wear|בגד|פריט|מידות|سعر|حقه|لون|الوان|price|color|מחיר|צבע/.test(q))return 'outside';
  return confidence>=0.19?label:'outside';
 }
 function terms(row){return [row.name,row.name_en,row.name_he].map(norm).filter(Boolean)}
@@ -196,16 +235,34 @@ function answer(input,m,d,state={},extra=m.approved||{}){
   if(f.ids&&f.ids!==state.filters?.ids||short&&state.filters&&JSON.stringify(f)!==JSON.stringify(state.filters)||short&&key==='outside'&&(f.size||f.color)&&!state.filters)key='catalog';
  }
  const turn=state.shown||[];
- const rank=[/الاول|اول وحده|first one|הראשו/,/التاني|الثاني|تاني وحده|second one|השני/,/الثالث|التالت|third one|השלישי/,/الرابع|fourth one|הרביעי/].findIndex(re=>re.test(q));
+ const more=!!state.filters&&/ورجيني غير|غيرهم|غيرهن|كمان خيارات|اشي تاني|اشي ثاني|شو كمان|more options|show more|anything else|other ones|עוד אפשרויות|עוד דגמים|משהו אחר/.test(q);
+ const compare=/قارن|فرق بين|compare|difference|הבדל|תשוו/.test(q);
+ const ordinal=[/الاول|اول وحده|first\b|הראשו/,/التاني|الثاني|تاني وحده|second\b|שני[יה]/,/الثالث|التالت|third\b|שלישי/,/الرابع|fourth\b|רביעי/];
+ const positions=ordinal.flatMap((re,i)=>re.test(q)?[i]:[]);
+ const rank=positions[0]??-1;
+ const page=more?(state.seen||turn):[];
+ const restored=state.filters&&!blocked.test(q);
+ if(more&&restored)key='catalog';
  const detail=/شو اسمو|شو اسمه|شو اسمها|شو سعره|بكم هاد|بقديش|حقه|حقها|سعرها|الوانه|الوانها|مقاساته|قياساتها|في منه|في منها|how much is (it|that)|what colors|כמה זה עולה/.test(q);
- if(turn.length&&!blocked.test(q)&&!shopping.test(q)&&!f.ids?.some(id=>!turn.includes(id))&&(rank>=0||detail)&&(rank>=0&&q.split(' ').length<=2||!['delivery','payment','return','exchange','cancel'].includes(key))){
+ if(compare&&turn.length&&restored&&positions.length>=2){
+  if(positions.some(i=>!turn[i]))return {intent:'catalog',text:tr('أي قطعتين من النتائج تقصدين؟','Which two results should I compare?','אילו שתי תוצאות להשוות?'),cards:[],lang:l,state};
+  f.ids=positions.map(i=>turn[i]);key='catalog';
+ }else if(turn.length&&!blocked.test(q)&&!shopping.test(q)&&!f.ids?.some(id=>!turn.includes(id))&&(rank>=0||detail)&&(rank>=0&&q.split(' ').length<=2||!['delivery','payment','return','exchange','cancel'].includes(key))){
   const id=turn[rank<0?0:rank];
   if(!id||rank<0&&turn.length>1)return {intent:'catalog',text:tr('أي قطعة تقصدين؟ اكتبي ترتيبها، مثل «التانية»، أو اسمها.','Which item do you mean? Give its position or name.','לאיזה פריט התכוונת? אפשר לציין את המיקום או השם.'),cards:[],lang:l,state};
   f.ids=[id];key='catalog';
  }
- const combined=/شامل|مع التوصيل|including|with delivery|with shipping|כולל/.test(q)&&/توصيل|شحن|shipping|delivery|משלוח/.test(q);
- if(combined&&!blocked.test(q)&&(f.limit||state.filters||f.category))key='catalog';
- const reply=(text,cards=[])=>({intent:key,text,cards,lang:l,state:{lang:l,filters:key==='catalog'?f:undefined,shown:cards.map(c=>c.id)}});
+
+ const region=/القدس|للقدس|jerusalem|ירושלים/.test(q)?'القدس':/الضفه|للضفه|west bank|הגדה/.test(q)?'الضفة الغربية':/الداخل|للداخل|inside|פנים הארץ/.test(q)?'الداخل':'';
+ const combined=!!(state.awaitingArea&&region)||/شامل|مع التوصيل|including|with delivery|with shipping|כולל/.test(q)&&/توصيل|شحن|shipping|delivery|משלוח/.test(q);
+ if(combined&&!blocked.test(q)&&(f.limit||state.filters||f.category||f.ids))key='catalog';
+ const reply=(text,cards=[])=>{
+  const shown=cards.map(c=>c.id);
+  const next=key==='catalog'?{lang:l,filters:f,shown,seen:[...page,...shown]}:{lang:l};
+  if(['payment','delivery','offers','exchange','return'].includes(key)&&state.filters)
+   Object.assign(next,{filters:state.filters,shown:turn,seen:state.seen});
+  return {intent:key,text,cards,lang:l,state:next};
+ };
  if(blocked.test(q))return reply(outside);
  const correction=(extra.facts||[]).find(([question])=>norm(question)===q);
  if(correction){key='knowledge';return reply(correction[1])}
@@ -234,15 +291,20 @@ function answer(input,m,d,state={},extra=m.approved||{}){
  if(!f.ids&&/(?:موديل|اسمه|اسمها|named|called|בשם)/.test(q))return reply(unknown);
  if(!f.ids&&/(?:price of|سعر|מחיר)/.test(q)&&!f.color&&!f.size&&!f.limit)return reply(unknown);
  const high=/اغلي|priciest|most expensive|הכי יקר/.test(q);
- const compare=/قارن|فرق بين|compare|difference|הבדל/.test(q);
+
  let fee=null;
  if(combined){
-  const region=/القدس|للقدس|jerusalem|ירושלים/.test(q)?'القدس':/الضفه|للضفه|west bank|הגדה/.test(q)?'الضفة الغربية':/الداخل|للداخل|inside|פנים הארץ/.test(q)?'الداخل':'';
+
   const area=region&&d.delivery_areas.find(x=>x.area_name.startsWith(region));
-  if(!area||area.price==null||!f.limit)return reply(tr('ما منطقة التوصيل والميزانية الإجمالية؟','Which delivery area and total budget should I use?','מה אזור המשלוח והתקציב הכולל?'));
+  if(!area||area.price==null){
+   const prompt=reply(tr('لأي منطقة نحسب التوصيل؟ القدس، الضفة أو الداخل؟','Where should I calculate delivery to — Jerusalem, the West Bank or Inside (48)?','לאיזה אזור לחשב משלוח — ירושלים, הגדה או פנים הארץ?'));
+   prompt.state.awaitingArea=true;
+   return prompt;
+  }
   fee=+area.price;
  }
- const found=lookup(d,fee===null?f:{...f,limit:f.limit-fee},l,extra);
+ const found=lookup(d,fee===null||f.limit==null?f:{...f,limit:f.limit-fee},l,extra).filter(c=>!page.includes(c.id));
+ if(more&&!found.length)return {intent:'catalog',cards:[],state,text:tr('هذه كل النتائج المتاحة. هل نغيّر اللون أو المقاس؟','Those are all the matches. Try a different size or colour?','אלו כל התוצאות. לנסות צבע או מידה אחרת?'),lang:l};
  if(fee!==null){
   const options=found.slice(0,4).map(c=>({...c,total:c.price+fee}));
   const intro=tr('رسوم التوصيل','Delivery fee','דמי משלוח')+' · ₪'+fee+'\n'+(options.length?tr('المجموع لكل قطعة يشمل التوصيل.','Each total includes delivery.','הסכום לכל פריט כולל משלוח.'):tr('لا توجد قطعة ضمن هذا المجموع. هل نغيّر الميزانية؟','No match within that total. Adjust the budget?','אין התאמה בתקציב הזה. לשנות תקציב?'));

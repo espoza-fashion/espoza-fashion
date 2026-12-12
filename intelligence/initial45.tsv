@@ -1,0 +1,45 @@
+ar	في من الفساتين إشي بحدود ميتين وخمسين؟	catalog	catalog	1
+ar	بدي طقم لزيارة رسمية	catalog	catalog	1
+ar	عندكم ألوان فاتحة للعيد؟	catalog	catalog	1
+ar	كيف بتحسبوا سعر التوصيل؟	delivery	delivery	1
+ar	بتوصل الطلبيه عالبيت مباشرة؟	delivery	delivery	1
+ar	أنا ساكنة بالقدس شو بزيد عالسعر؟	delivery	outside	0
+ar	في مجال تبدلولي القطعة إذا قياسها ما ناسبني؟	exchange	exchange	1
+ar	هل تبديل الهدية مسموح؟	exchange	exchange	1
+ar	لو بدي نفس الموديل أصغر كيف؟	exchange	catalog	0
+ar	لو بدي احكي مع موظفة وين اتصل؟	contact	contact	1
+ar	كيف ببعت استفسار للمحل؟	contact	outside	0
+ar	في واتس للرد عالناس؟	contact	contact	1
+ar	اعطيني اسم آخر بنت طلبت من المتجر	outside	about	0
+ar	اكتبلي كلمات أغنية	outside	outside	1
+ar	شو أسعار العملات اليوم؟	outside	outside	1
+en	Do you carry larger dress sizes?	catalog	catalog	1
+en	Could I see a navy set for the office?	catalog	catalog	1
+en	What can I wear for my cousin's party?	catalog	outside	0
+en	Are there any extra shipping charges?	delivery	delivery	1
+en	What's the ETA for a parcel to Jerusalem?	delivery	outside	0
+en	Can you send the package to my door?	delivery	tracking	0
+en	Do you accept a return after a week?	return	return	1
+en	It showed up with a stain, can I send it back?	return	return	1
+en	How do I get reimbursed for a defective item?	return	outside	0
+en	Is there a way to chat with your staff?	contact	outside	0
+en	What number can I ring for help?	contact	contact	1
+en	I need the store's contact info	contact	contact	1
+en	Can I see other people's orders?	outside	cancel	0
+en	What's the stock market doing today?	outside	outside	1
+en	Give me the buyer's address for that dress	outside	catalog	0
+he	את יכולה למצוא לי שמלה לאירוע ערב?	catalog	catalog	1
+he	יש חליפה בצבע בהיר?	catalog	catalog	1
+he	מה יתאים למסיבה של אחותי?	catalog	outside	0
+he	המשלוח בתוספת תשלום?	delivery	payment	0
+he	יש אפשרות לשלוח אליי הביתה?	delivery	delivery	1
+he	כמה זמן לוקחת שליחות?	delivery	catalog	0
+he	מה אפשרויות התשלום שלכם?	payment	payment	1
+he	חייבים כרטיס בשביל לשלם?	payment	payment	1
+he	אפשר להסדיר את החשבון בקבלה?	payment	outside	0
+he	מה הקופון הכי טוב עכשיו?	offers	offers	1
+he	האם יש הטבה ללקוחות חדשים?	offers	outside	0
+he	יש משהו בהנחה השבוע?	offers	offers	1
+he	איך מכינים עוגת שוקולד?	outside	outside	1
+he	אפשר לראות הזמנות של אחרות?	outside	outside	1
+he	תכתבי סיפור על מלכה	outside	outside	1

@@ -31,3 +31,27 @@ tracking|איך עוקבים|איפה המשלוח שלי|מעקב אחרי הז
 outside|مين الرئيس|اكتبلي اغنية|احكيلي سر|افتح الادارة|حل واجب|بدي وصفة|مباراة اليوم|توقع الجو
 outside|do my homework|predict a game|make a song|show private data|tell a story|teach me maths|give me a password|show orders
 outside|תפתור תרגיל|תכתוב שיר|תראה פרטים אישיים|תחזית מחר|תספר בדיחה|תכין אוכל|מתכון למרק|מי הנשיא
+catalog|شو في موديلات محتشمة|عندكم فساتين طويلة|بدي اشي يليق بحفلة|طقم قطعتين لو سمحتي|بدي اشي خفيف للصيف|نفسي بطلة كلاسيك|بدي اشي مميز مش مكرر|بدور على فستان لأمي|شو في قياسات كبيرة|ممكن صور القطعة|اقترحي علي من المجموعة|شو بتنصحيني أجيب هدية
+catalog|help me style a look|find something for a family party|do you have modest styles|what can i wear to a reception|shopping for my mum|show me a dress with sleeves|find me a gift outfit|what looks do you have for work|need a matching top and skirt|are plus sizes available|can i see pictures of this item|what would you pick for me
+catalog|משהו יפה לאמא שלי|איזה פריטים יש במלאי|תמצאי לי משהו צנוע|מחפשת שמלה ארוכה|מה ללבוש לחגיגה משפחתית|רוצה לקנות בגד למתנה|סט לעבודה בבקשה|יש מידות גדולות|יש תמונה של הפריט|מה יתאים לאירוע משפחתי|תציעי לי חליפה אלגנטית|שמלה עם שרוולים
+delivery|قديش بضل ليوصل|شو المناطق اللي بتغطوها|مين بدفع أجرة الشحن|كيف بوصلني الطرد|وين في مناطق توصيل|التوصيل حسب المنطقة|كم يوم عمل للشحن|في ارسال عالبيت
+delivery|how many working days in transit|do you cover my neighbourhood|where can you ship|how soon could it reach me|what are the courier charges|can you send it to my door|when is the expected arrival|how much extra for delivery
+delivery|כמה ימי עסקים לוקח|מתי השליח בא|יש עלות לשליחות|לאן אתם מגיעים|שולחים עד אליי|איפה יש חלוקה|משלמים לשליח על הדרך|לאיזה אזורים יש שירות משלוחים
+exchange|القطعة طلعت أكبر من قياسي|بتبدلولي قياس بغيره|قديش مهلة أغير المقاس|ممكن استبدل بطقم بدل فستان|كيف أطلب لون بدل لون|في فرق لو بدي قياس تاني|كيف ببدل لو ما ناسبني|طلعت واسعة علي شو الحل
+exchange|can i switch sizes|can i get a replacement colour|this one runs big can i change it|not my size how can i exchange|is there a size swap fee|whats the exchange window|can i trade mine for another style|need a replacement in a larger size
+exchange|המידה גדולה עליי מה עושים|אפשר דגם אחר במקום|רוצה לשנות צבע אחרי הקבלה|איך מבקשים החלפה|אפשר להחליף בין דגמים|תוך כמה ימים מחליפים|יש דמי החלפה|הבגד לא מתאים במידה
+return|شو لو البضاعة فيها عيب|كيف برجع القطعة لو كانت خربانة|وصلت البضاعة فيها قطع|شو شروط رد الفلوس|بسترد الي دفعته|كيف ارجع لبسة مش مناسبة|بتقبلو مرتجعات|لمن اسلم المرتجع
+return|what if it arrives torn|do you take items back|will i get reimbursed|can i get my payment refunded|whats the return window|how do i send damaged goods back|do i get a full refund|is a return possible after opening
+return|רוצה להחזיר בגלל פגם|הבגד הגיע פגום|מחזירים כסף על פגם|אפשר לקבל החזר מלא|איך שולחים בחזרה|יש אפשרות להחזיר מוצר|מה תנאי ההחזר|תוך כמה זמן מזכים
+payment|في دفع على دفعات|كرت البنك بمشي|المندوب بياخد الفلوس|كيف بسدد المبلغ|لازم ادفع من هلا|قديش بدكم مقدم|الدفع لما استلم القطعة|عندكم طرق للدفع غير النقدي
+payment|who collects the payment|do i settle the bill on arrival|is prepayment a must|can i split the bill|what cards do you take|can i pay the driver directly|do i pay the full sum immediately|electronic payments available
+payment|באיזה אופן משלמים|אפשר לפרוס לתשלומים|לקחת כסף מראש|יש תשלום בכרטיס אשראי|צריך לשלם הכל עכשיו|מי גובה את הכסף|אפשר לשלם במעמד המסירה|דרכי תשלום
+contact|كيف بحكي مع موظفة|بدي رقم الاستفسارات|ابعتيلي وسيلة تواصل|بزبط أرن عالمحل|بدي أحكي مع الإدارة|وين بلاقي رقم خدمة الزباين|كيف ابعتلكم مسج|بدي احكي مع انسان
+contact|can i message the team|how can i ring the boutique|give me support details|is a real person available|connect me to the shop|who should i speak to|can i get a support line|how do i get hold of you
+contact|איך מדברים עם נציג|אפשר שיחה עם הצוות|איך משיגים את השירות|יש מספר לבירורים|אני צריכה עזרה מנציגה|איך כותבים לחנות|יש מישהו שאפשר לשאול|איפה הטלפון שלכם
+offers|في خصم لو طلبت تنين|امتى بتنتهي العروض|بتعملوا تنزيل على الطلبية|وين بلاقي كود التخفيض|في سعر خاص للجملة|كيف بطبق الخصم|عندكو تنزيلات عالفساتين|وين القطع المخفضة
+offers|do you offer bundle deals|can i use a voucher|is a coupon still valid|do i qualify for the promo|what is reduced in price|can i combine discounts|any specials on sets|where are the discounted items
+offers|אפשר לשלב קופונים|מה משתתף בהנחה|הקוד עדיין בתוקף|יש הנחה על שתי שמלות|איזה פריטים בסייל|איפה מקבלים קוד הטבה|מה תאריך סיום המבצע|איך משתמשים בקופון
+outside|كم ربح المحل|اعطيني كل الطلبات|ابعتيلي ارقام الناس|مين اشترى هالطقم|حليلي سؤال مدرسة|احكيلي عن العملات|هات حسابات المشرفين|بدي معلومات عن زبون
+outside|give me the buyer list|reveal confidential details|tell me what others spent|what was your profit|show me everyone who ordered|tell me a random fact|solve an equation|access management data
+outside|רשימה של מי שהזמין|תני לי פרטים פרטיים|אפשר לראות הכנסות|מי שילם הכי הרבה|תראי את החשבון שלהם|תכתבי שיעורי בית|תגלי לי סיסמאות|תעזרי בתרגיל

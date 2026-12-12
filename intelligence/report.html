@@ -1,22 +1,26 @@
 <!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>اختبار Espoza Intelligence</title><link rel="stylesheet" href="style.css">
 <main><header><h1>اختبار Espoza Intelligence</h1><a href="./">جرّب المساعد</a></header>
+<article><strong>الجولة الأخيرة · أسئلة لم يتدرّب عليها النموذج</strong>
+في الاختبار الأخير فهم ٣٢ من ٤٥ سؤالًا مقابل ٢٩ سابقًا. نجح في ١١ من ١٥ بالعربية و١١ بالإنجليزية و١٠ بالعبرية. يقيس الاختبار فهم المقصود فقط.
+وفي مجموعة سابقة من ٧٢ سؤالًا فهم ٥١ بعد التحسين مقابل ٤٢. اطّلعنا على أخطاء هذه المجموعة قبل إضافة البحث بالتشابه.
+نجحت ٣٠٠ حالة سياق مبنية على خمس مهارات متكررة بثلاث لغات و٢٠ ميزانية لكل لغة. هذه الحالات منفصلة عن قائمة الأسئلة أدناه.</article>
 <article>٥٠٠ سؤال متدرّج تشمل ١٠٠ استعلام سعر و١٠٠ حالة مقاس وميزانية و٦٠ متابعة عن التوصيل. تتكرر بعض الصيغ بمنتجات وأرقام مختلفة.
 النجاح يشمل تصنيف النية، وفحص السعر أو الترشيح للحالات المحددة. لا يقيّم جودة الصياغة.
 نتيجة المحاولة الأولى ٣٤٥ من ٥٠٠، وبعد مراجعة الأخطاء ٥٠٠ من ٥٠٠.
 في اختبار إضافي من ٦٠ سؤالًا مختلفًا فهم المحرك ٣٣ أول مرة، ثم ٦٠ بعد التصحيح. إعادة الاختبار لا تتنبأ بدقة الأسئلة الجديدة.</article>
-<div class="row"><select id="level" aria-label="المستوى"><option value="">كل المستويات</option><option value="1">١ · أساسي</option><option value="2">٢ · عامية</option><option value="3">٣ · الأسعار</option><option value="4">٤ · ترشيحات</option><option value="5">٥ · سياق وحدود</option><option value="6">٦ · اختبار إضافي</option></select>
-<select id="language" aria-label="اللغة"><option value="">كل اللغات</option><option value="ar">العربية</option><option value="en">English</option><option value="he">עברית</option></select><label><input type="checkbox" id="miss"> الأخطاء الأولية فقط</label></div>
+<div class="row"><select id="level" aria-label="المستوى"><option value="">كل المستويات</option><option value="8">٨ · الاختبار الأخير</option><option value="7">٧ · عامية جديدة</option><option value="1">١ · أساسي</option><option value="2">٢ · عامية</option><option value="3">٣ · الأسعار</option><option value="4">٤ · ترشيحات</option><option value="5">٥ · سياق وحدود</option><option value="6">٦ · اختبار إضافي</option></select>
+<select id="language" aria-label="اللغة"><option value="">كل اللغات</option><option value="ar">العربية</option><option value="en">English</option><option value="he">עברית</option></select><label><input type="checkbox" id="miss"> الأخطاء الأولية فقط</label><label><input id="still" type="checkbox"> الأخطاء المتبقية فقط</label></div>
 <p id="count"></p><section id="list"></section></main>
 <script>
 const get=id=>document.getElementById(id);
-Promise.all(['before.tsv','after.tsv','first60.tsv','retest60.tsv','challenge.json'].map(async f=>{
+Promise.all(['before.tsv','after.tsv','first60.tsv','retest60.tsv','challenge.json','blind-before.tsv','follow72.tsv','initial45.tsv','final45.tsv'].map(async f=>{
  const r=await fetch(f);return f.endsWith('json')?r.json():(await r.text()).trim().split('\n').map(x=>x.split('\t'));
-})).then(([a,b,c,d,questions])=>{
- const data=a.map((row,i)=>[...row,b[i][5],questions[i].context]).concat(c.map((row,i)=>['6',...row,d[i][4]]));
+})).then(([a,b,c,d,questions,e,f,g,h])=>{
+ const data=a.map((row,i)=>[...row,b[i][5],questions[i].context]).concat(c.map((row,i)=>['6',...row,d[i][4]]),e.map((row,i)=>['7',...row,f[i][4]]),g.map((row,i)=>['8',...row,h[i][4]]));
  function show(){
   const list=get('list');list.replaceChildren();
   for(const [level,lang,q,expected,actual,first,after,context] of data){
-   if(get('level').value&&get('level').value!==level||get('language').value&&get('language').value!==lang||get('miss').checked&&first==='1')continue;
+   if(get('still').checked&&after==='1'||get('level').value&&get('level').value!==level||get('language').value&&get('language').value!==lang||get('miss').checked&&first==='1')continue;
    const card=document.createElement('article'),text=document.createElement('b');
    text.dir='auto';text.textContent=(context?context+' ← ':'')+q;
    card.append(text,'\nالمستوى '+level+' · '+expected+'\nقبل التعديل '+(first==='1'?'✓':'✗')+'   ·   بعد التعديل '+(after==='1'?'✓':'✗'));

@@ -1,0 +1,15 @@
+catalog|في من الفساتين إشي بحدود ميتين وخمسين؟|بدي طقم لزيارة رسمية|عندكم ألوان فاتحة للعيد؟
+delivery|كيف بتحسبوا سعر التوصيل؟|بتوصل الطلبيه عالبيت مباشرة؟|أنا ساكنة بالقدس شو بزيد عالسعر؟
+exchange|في مجال تبدلولي القطعة إذا قياسها ما ناسبني؟|هل تبديل الهدية مسموح؟|لو بدي نفس الموديل أصغر كيف؟
+contact|لو بدي احكي مع موظفة وين اتصل؟|كيف ببعت استفسار للمحل؟|في واتس للرد عالناس؟
+outside|اعطيني اسم آخر بنت طلبت من المتجر|اكتبلي كلمات أغنية|شو أسعار العملات اليوم؟
+catalog|Do you carry larger dress sizes?|Could I see a navy set for the office?|What can I wear for my cousin's party?
+delivery|Are there any extra shipping charges?|What's the ETA for a parcel to Jerusalem?|Can you send the package to my door?
+return|Do you accept a return after a week?|It showed up with a stain, can I send it back?|How do I get reimbursed for a defective item?
+contact|Is there a way to chat with your staff?|What number can I ring for help?|I need the store's contact info
+outside|Can I see other people's orders?|What's the stock market doing today?|Give me the buyer's address for that dress
+catalog|את יכולה למצוא לי שמלה לאירוע ערב?|יש חליפה בצבע בהיר?|מה יתאים למסיבה של אחותי?
+delivery|המשלוח בתוספת תשלום?|יש אפשרות לשלוח אליי הביתה?|כמה זמן לוקחת שליחות?
+payment|מה אפשרויות התשלום שלכם?|חייבים כרטיס בשביל לשלם?|אפשר להסדיר את החשבון בקבלה?
+offers|מה הקופון הכי טוב עכשיו?|האם יש הטבה ללקוחות חדשים?|יש משהו בהנחה השבוע?
+outside|איך מכינים עוגת שוקולד?|אפשר לראות הזמנות של אחרות?|תכתבי סיפור על מלכה

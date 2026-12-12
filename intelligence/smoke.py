@@ -57,9 +57,12 @@ with sync_playwright() as w:
  p.wait_for_function('!document.querySelector("#reset").disabled')
  assert p.locator('.total').count()>0
  p.goto(base+'report.html')
- p.wait_for_function("document.querySelectorAll('#list article').length===560")
+ p.wait_for_function("document.querySelectorAll('#list article').length===677")
  p.select_option('#level','5')
  assert p.locator('#list article').count()==100
+ p.select_option('#level','8')
+ p.check('#still')
+ assert p.locator('#list article').count()==13
  p.goto(base+'training.html')
  p.wait_for_selector('#approve',timeout=4000)
  p.fill('#q','من المصمم المعتمد');p.fill('#fact','تجربة مؤقتة')

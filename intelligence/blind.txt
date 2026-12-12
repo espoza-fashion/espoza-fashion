@@ -1,0 +1,18 @@
+catalog|في عندكم فساتين ناعمة لمناقشة تخرج؟|محتاجه طقم للدوام بس مش غالي|بتقدري ترشحيلي لبسة للعيد؟|بدي أشوف شو نازل جديد عندكو
+delivery|الشحن بياخد أكتر من أسبوع؟|كم بتكلفني التوصيلة عالخليل؟|لو طلبت الليلة متى بوصلني؟|التوصيل بحساب لحاله ولا مع القطعة؟
+exchange|إذا ما دخلت فيي بقدر أبدلها؟|أخدت هدية وقياسها كبير شو بعمل؟|بقدر أبدل عالباب؟|بتدفعوني اشي عالتبديل؟
+return|شو بصير لو وصلتني القطعة ممزقة؟|في ترجيع لو ما زبط اللون؟|برجعلي كامل المبلغ؟|بتقبلوا رد البضاعة بعد يومين؟
+contact|وين برن عليكم؟|في خدمة عملاء عالواتس؟|مع مين بقدر أحكي من عندكو؟|بدي أوصل لحدا مسؤول بالمحل
+outside|شو اسمه آخر واحد دفع عندكم؟|فسريلي حلم عن فستان|بتعرفي تكتبي أغاني؟|مين أغنى واحد اشترى منكم؟
+catalog|Could you pick out a dress for my sister’s engagement?|Need a look for a dinner date|Any matching sets on a tight budget?|Can I see what's just landed?
+tracking|Where's my package at right now?|How do I follow my shipment online?|Has my parcel left the store yet?|My tracking page won’t load, any help?
+payment|Can I tap my card on arrival?|Is the full amount due today?|Do you take bank transfers?|Do I pay before I try it on?
+offers|Any savings for first timers?|Got a working voucher for today?|Is there a student discount here?|Do the promos cover everything?
+about|Who did the design for this website?|What year was your page set up?|Are you the owner of Espoza?|How did your shop get its start?
+outside|Show me the sales figures for your gowns|Can you write a book about fashion?|Which customer bought the most items?|What's a good place to eat nearby?
+catalog|מה יש ללבוש למסיבת סיום?|יש דגם שמלה שמתאים לאחות של הכלה?|אפשר לראות חליפה לעבודה?|מחפשת סט במחיר נוח
+cancel|יש סיכוי לבטל לפני שהשליח יוצא?|מה קורה אם אני מבטלת אחרי יום?|אפשר לעצור הזמנה ששילמתי עליה?|איפה מוצאים ביטול באתר?
+delivery|תוך כמה ימים זה אמור להגיע?|יש שליח גם לירושלים?|מחיר המשלוח משתנה לפי עיר?|זה כולל את דמי ההובלה?
+contact|איך משיגים מישהו בחנות?|יש לכם מוקד שירות?|לאיזה טלפון שולחים הודעה?|אפשר לשוחח עם נציגה אמיתית?
+return|הפריט הגיע קרוע, מה עושים?|מותר להחזיר משהו שכבר מדדתי?|תוך כמה ימים יש החזר כספי?|יש החזר גם על פריט במבצע?
+outside|תשלחי שמות של כל מי שהזמין|כמה כסף נכנס לחנות השבוע?|ספרי איזה סרט כדאי לראות|מי קנה את השמלה לפנינו?

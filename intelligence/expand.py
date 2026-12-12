@@ -1,7 +1,7 @@
 from train import clean,read
 from pathlib import Path
 import json
-banned={clean(q) for f in ['train.txt','holdout.txt'] for _,q in read(f)}
+banned={clean(q) for f in ['train.txt','holdout.txt','blind.txt','unseen.txt','finalcheck.txt'] for _,q in read(f)}
 banned.update(clean(c['q']) for c in json.load(open('challenge.json')))
 prefix=[['طيب','ممكن اعرف','لو سمحتي','طب احكيلي','يا ريت تحكيلي'],['hey','just wondering','quick question','btw','could you tell me'],['היי','תגידי','אפשר לדעת','סליחה','רק שאלה']]
 with open('expanded.txt','w') as out:

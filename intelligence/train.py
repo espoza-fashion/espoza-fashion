@@ -24,7 +24,7 @@ def fit():
         for label,q in approved['examples']:
             assert label in dict(training) and not re.search(r'@|\d{5}',q)
             training.append((label,q))
-    assert not {clean(q) for _,q in training} & {clean(q) for _,q in read('holdout.txt')}
+    assert not {clean(q) for _,q in training} & {clean(q) for path in ['holdout.txt','blind.txt','unseen.txt','finalcheck.txt'] for _,q in read(path)}
     # Do not ship the raw review/training queue to browsers.
     approved={k:v for k,v in approved.items() if k in ('enabled','facts','occasions')}
     challenge={clean(x['q']) for x in json.loads(Path('challenge.json').read_text())}
@@ -45,7 +45,9 @@ def fit():
         policies[lang]={n:b for n,_,b in json.loads(block)}
         policies[lang]['08']=pay
     assert len(policies)==3
-    data=dict(labels=clf.classes_.tolist(),vocab=vocab,policies=policies,count=len(training),approved=approved)
+    references=[(label,q) for path in ['train.txt','dialect.txt'] for label,q in read(path)
+                if (label,q) in training]
+    data=dict(references=references,labels=clf.classes_.tolist(),vocab=vocab,policies=policies,count=len(training),approved=approved)
     Path('model.json').write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')))
 if __name__=='__main__':
     fit()

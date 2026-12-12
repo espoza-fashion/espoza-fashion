@@ -1,7 +1,7 @@
-ar 100 classifier 94 engine 100 reject 10
-en 100 classifier 91 engine 100 reject 10
+ar 100 classifier 96 engine 100 reject 10
+en 100 classifier 92 engine 100 reject 10
 he 100 classifier 88 engine 100 reject 10
-all 300 classifier 273 engine 300 reject 30
+all 300 classifier 276 engine 300 reject 30
 
 prices verified 156 retrieval 156 156
 filter queries 90 verified cards 219
