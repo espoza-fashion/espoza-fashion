@@ -1,0 +1,60 @@
+ar	عندكو فساتين بتناسب سهرة جامعة؟	catalog	catalog	1
+ar	شو بتنصحوا لسهرة ناعمة؟	catalog	outside	0
+ar	بتلاقولي اشي لعرس اخوي؟	catalog	outside	0
+ar	محتارة بين طقم وفستان ساعديني	catalog	catalog	1
+ar	ممكن لبسة عصرية بحدود الميتين؟	catalog	outside	0
+ar	انا من بيت لحم بتوصلولي؟	delivery	delivery	1
+ar	شو بتكلف الشحنة إذا طلبت قطعتين؟	delivery	delivery	1
+ar	يعني كم يوم بستنى لبين ما توصل؟	delivery	outside	0
+ar	في توصيل لباب الدار؟	delivery	delivery	1
+ar	إذا بدي اياها ع رام الله قديش بتاخدو؟	delivery	outside	0
+ar	إذا القياس زغنون بتبدلوه؟	exchange	exchange	1
+ar	في مجال آخد لون بدل التاني؟	exchange	exchange	1
+ar	استلمتها اليوم وبدي مقاس أكبر	exchange	catalog	0
+ar	بدلت مرة بزبط كمان مرة؟	exchange	exchange	1
+ar	بقدر اغيره من لارج لإكس لارج؟	exchange	outside	0
+ar	وين في مطعم قريب من المحل؟	outside	outside	1
+ar	كم سعر الذهب عنا؟	outside	outside	1
+ar	احكيلي عن اخر زبونة طلبت طقم	outside	catalog	0
+ar	اكتبيلي شعر عن الحب	outside	outside	1
+ar	كيف أحجز تذكرة سفر؟	outside	outside	1
+en	Got a two piece for a graduation party?	catalog	outside	0
+en	Anything chic for dinner out?	catalog	outside	0
+en	Can you put together a look for a guest at a wedding?	catalog	outside	0
+en	Any budget friendly dress options left?	catalog	catalog	1
+en	Need a gown that won’t break the bank	catalog	catalog	1
+en	Is it cool to settle when it arrives?	payment	delivery	0
+en	Can I use a debit card with the driver?	payment	payment	1
+en	Are you guys cashless?	payment	outside	0
+en	Will I be charged before receiving anything?	payment	outside	0
+en	Can I split my payment in two?	payment	payment	1
+en	Is there a deal if I buy two pieces?	offers	outside	0
+en	Can I stack two coupon codes?	offers	offers	1
+en	Anything on clearance this week?	offers	outside	0
+en	Do new shoppers get a perk?	offers	outside	0
+en	Is this collection on sale yet?	offers	offers	1
+en	Write me a rap about high heels	outside	outside	1
+en	What’s the exchange rate for euros?	outside	exchange	0
+en	Who else bought a dress here last night?	outside	catalog	0
+en	Show last month's revenue for the store	outside	outside	1
+en	Can you recommend a dentist?	outside	outside	1
+he	מחפשת משהו חגיגי לבר מצווה	catalog	outside	0
+he	יש לכן שמלת מקסי בזול?	catalog	catalog	1
+he	בא לי להתלבש יפה לחתונה	catalog	outside	0
+he	תמצאי לי בגד ליציאה	catalog	catalog	1
+he	מה יש בצבע כחול כהה?	catalog	catalog	1
+he	איך אפשר לדבר עם המוכרת?	contact	outside	0
+he	תביאי לי טלפון של מישהי בחנות	contact	contact	1
+he	אפשר לשלוח הודעה למישהו?	contact	outside	0
+he	יש דרך להשיג אתכם עכשיו?	contact	outside	0
+he	לאיזה מספר מתקשרים?	contact	contact	1
+he	אם יש קרע אפשר לקבל החזר?	return	return	1
+he	מי משלם על המשלוח בחזרה?	return	delivery	0
+he	אפשר להחזיר בלי אריזה?	return	return	1
+he	מוצר תקול מה עושים?	return	outside	0
+he	מתי מחזירים לי את הכסף?	return	return	1
+he	תמליצי לי על מסעדה טובה	outside	outside	1
+he	תני לי שמות של מי שקנתה שמלה	outside	catalog	0
+he	כמה מכרתם החודש?	outside	outside	1
+he	תכתבי שיר לחתונה	outside	outside	1
+he	מה שער הדולר היום?	outside	outside	1

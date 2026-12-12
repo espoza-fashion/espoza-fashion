@@ -1,0 +1,33 @@
+catalog|شو بتنصحيني ألبس|بدي لبسة شيك|شي ع ذوقك|بدور ع اشي مرتب|نفسي بفصطان|في عندكو بدلة|شو بيلبق علي|اشي حلو للسهره
+catalog|got any cute fits|what would look good on me|find me a look|got anything dressy|need something classy|lemme browse the collection|show me a two piece|need a cheap outfit
+catalog|בא לי משהו אלגנטי|תראי לי לוק|איזה סט יתאים לי|מחפשת בגד לחג|יש משהו חגיגי|שמלה בזול|משהו לערב|מה כדאי ללבוש
+delivery|امتى بتيجي الطلبيه|كم بتكلف الطريق|شو حق التوصيلة|قديش بتوخذ لتوصل|بتيجوا عنا|قديش بياخد الشحن|امتى بوصلني|الطلب بوصل اليوم
+delivery|when is it getting here|how soon till it arrives|what does postage cost|can yall ship it|how fast can you get it here|do you deliver out my way|whats the shipping charge|how much for the courier
+delivery|תוך כמה זמן זה מגיע|מגיעים עד אליי|כמה עולה השליח|יש משלוח מהיר|עד מתי זה יגיע|מתי אקבל תחבילה|מה המחיר לשלוח|כמה לוקחים על משלוח
+payment|المصاري امتى|لمين بحاسب|كيف الحساب|بدفع للزلمة|الدفع قبل ولا بعد|بطاقه بتنفع|بتمشي فيزا|بزبط نقدي
+payment|gotta put money down|pay up front|is cash okay|can i swipe my card|when do i pay|need a deposit first|cash or card|how do i settle up
+payment|אפשר בכרטיס|מקבלים מזומן|צריך לשלם עכשיו|כמה מקדמה|איך מעבירים כסף|תשלום לשליח אפשרי|אפשר לגהץ אשראי|משלמים לפני או אחרי
+exchange|ضيق علي بدي اكبر|لو طلع واسع|بدي اغير اللون|بزبط استبدله|لقيته صغير بدي غيره|شو اعمل لو ما زبط المقاس|بتبدلو بعد يوم|بتغيرولي القطعة
+exchange|can i trade sizes|need a bigger size|can i size up|can i swap for another shade|too tight can i swap|can i get a smaller one instead|can you exchange mine|different colour instead
+exchange|קטן לי רוצה להחליף|אפשר מידה אחרת|גדול עליי מה עושים|רוצה צבע במקום|איך מחליפים מידה|אפשר להחליף מחר|מידה לא מתאימה|אפשר להחליף דגם
+return|بدي فلوسي ترجع|طلع مخرب|فيه عيب مصنعي|بزبط ارجعو|كيف باخد مصاريي|بتردو الفلوس|بدي ارجع البضاعة|القطعة تالفة
+return|want cash back|can i get refunded|got a faulty one|can i give it back|how do returns work|want my money returned|will you take it back|arrived damaged
+return|רוצה תכסף בחזרה|אפשר זיכוי|קיבלתי מוצר פגום|איך מחזירים סחורה|יש החזר מלא|רוצה להחזיר בחזרה|מה עם הכסף שלי|ניתן להחזיר מוצר
+contact|بدي رقم واتسك|بدي احكي مع حد|ابعتلي رقمكم|في حدا احكي معه|كيف بوصلكو|كيف اوصلكو|رقم خدمة العملاء|فين تلفونكم
+contact|can i talk to a human|whats your number|how can i reach someone|got a number|send me your digits|need to speak to staff|how do i get in touch|can i text you
+contact|איך תופסים אתכן|למי פונים|מה המספר שלכם|יש למי להתקשר|רוצה נציג|איך אפשר לפנות|אפשר לדבר עם מישהי|שלחו טלפון
+offers|في سيل|بنزل السعر|في اشي عليه خصم|بتخصمولي|عندكو مخفض|في اشي عرض|شو نازل عروض|في حسم
+offers|got any deals|any markdowns|what is marked down|anything on special|any bargains|can i get a deal|got a promo code|what is on sale
+offers|מה במבצע|יש הנחה בשבילי|אפשר הנחה|יש קופונים|מה בסייל|יש משהו במבצע|יש מחיר מיוחד|מה ירד במחיר
+cancel|بطلت بدي الطلبيه|بدي اشطب الطلب|كيف بوقف الطلب|بدي الغيها|ممكن الغي الشراء|كيف بكنسل|الغولي الطلب|ممكن الغي الاوردر
+cancel|can i call off the purchase|changed my mind stop it|cancel the shipment|can i stop it going out|need to cancel now|dont want my order anymore|can i cancel it today|can we cancel
+cancel|התחרטתי לבטל|איך מבטלים|לא רוצה את ההזמנה|ביטול עכשיו אפשר|אפשר לבטל משלוח|איך מבטלת|צריך לשלם ביטול|רוצה ביטול
+about|عرفيني عن حالك|شو اسمكو|مين عمل المتجر|مين انتو|شو حكايتكم|امتى بلشتوا|مين صمم الموقع|من وين بلشت القصه
+about|what is this brand|who designed this site|whats your story|who runs the store|whats this place|who made this site|who started the brand|tell me about yourself
+about|מה הסיפור שלכם|מי פתח את העסק|ממתי אתם פה|איך קוראים לחנות|מי בנה את האתר הזה|ספרו על עצמכם|מי יצר את האתר|איך התחלתם
+tracking|وين صار الاوردر|بدي اتبع طلبي|وين شحنتي|طمنوني عن الطلب|الطلب وينه|كيف اتابع شحنتي|بدي لينك التتبع|وين وصل طلبي
+tracking|wheres my parcel|track my delivery|how can i track this|where is my package|order status please|tracking link|has my order shipped|where is my stuff
+tracking|איך עוקבים|איפה המשלוח שלי|מעקב אחרי הזמנה|החבילה שלי איפה|איך בודקים סטטוס|קישור למעקב|איפה ההזמנה|רוצה לעקוב
+outside|مين الرئيس|اكتبلي اغنية|احكيلي سر|افتح الادارة|حل واجب|بدي وصفة|مباراة اليوم|توقع الجو
+outside|do my homework|predict a game|make a song|show private data|tell a story|teach me maths|give me a password|show orders
+outside|תפתור תרגיל|תכתוב שיר|תראה פרטים אישיים|תחזית מחר|תספר בדיחה|תכין אוכל|מתכון למרק|מי הנשיא

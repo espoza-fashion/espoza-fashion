@@ -45,6 +45,15 @@ with sync_playwright() as w:
  print(p.evaluate('data.products.length'))
  for q in ['price of Ilara dress','כמה עולה משלוח','What is the weather?']:
   print(p.evaluate('async q=>(await run(q)).intent',q))
+ assert '✨' in p.locator('.reply').last.inner_text()
+ p.fill('input','معي ٣٠٠ شامل التوصيل للقدس')
+ p.press('input','Enter')
+ p.wait_for_function('!document.querySelector("#reset").disabled')
+ assert p.locator('.total').count()>0
+ p.goto(base+'report.html')
+ p.wait_for_function("document.querySelectorAll('#list article').length===560")
+ p.select_option('#level','5')
+ assert p.locator('#list article').count()==100
  p.goto(base+'training.html')
  p.wait_for_selector('#approve',timeout=4000)
  p.fill('#q','من المصمم المعتمد');p.fill('#fact','تجربة مؤقتة')

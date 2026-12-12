@@ -11,3 +11,10 @@
 @keyframes enter{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
 @keyframes unveil{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.typing i,.reply,.arrive,.phrase{animation:none}}
+.answer{line-height:1.85;box-shadow:0 4px 18px #492c2310;border:1px solid #eee4da}
+.answer::first-line{color:#762947;font-weight:650}
+.grid article{display:flex;flex-direction:column;gap:6px;border:1px solid #ede4d9}
+.grid article strong{font-size:16px;color:#502635}
+.grid .total{font-weight:600;color:#66432b;background:#faf2e7;padding:5px;border-radius:8px}
+.grid article a{margin-top:auto;background:#63233c;color:white;text-decoration:none;text-align:center;padding:8px;border-radius:10px}
+.option{margin:3px}

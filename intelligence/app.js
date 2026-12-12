@@ -19,8 +19,29 @@ async function run(q,state={},test=false){
  if(history&&!(config.facts||[]).some(([question])=>norm(question)===norm(q)))return history;
  return answer(q,m,await refresh(),state,config);
 }
+function present(a){
+ const labels={
+  catalog:['✨','مختارات إسبوزا','Espoza selection','הבחירות של Espoza'],
+  delivery:['🚚','التوصيل','Delivery','משלוחים'],
+  payment:['💳','طرق الدفع','Payment','תשלום'],
+  exchange:['🔄','استبدال القطع','Exchanges','החלפות'],
+  return:['📦','سياسة الإرجاع','Returns','החזרות'],
+  contact:['💬','تواصلي معنا','Get in touch','יצירת קשר'],
+  offers:['🏷️','العروض الحالية','Current offers','מבצעים'],
+  cancel:['📝','إلغاء الطلب','Cancellation','ביטול הזמנה'],
+  tracking:['📦','تتبّع طلبكِ','Track your order','מעקב הזמנה'],
+  ordering:['🛍️','خطوات الشراء','How to order','איך מזמינים'],
+  privacy:['🔒','الخصوصية','Privacy','פרטיות'],
+  about:['✨','عن إسبوزا','About Espoza','על Espoza']
+ };
+ const label=labels[a.intent];
+ if(!label)return a.text;
+ const i={ar:1,en:2,he:3}[a.lang];
+ const title=a.intent==='catalog'&&!a.cards.length?['','مستشارتكِ للأناقة','Style advice','ייעוץ סטייל'][i]:label[i];
+ return label[0]+'  '+title+'\n\n'+a.text;
+}
 function render(parent,a){
- parent.append(node('div',a.text,'bubble'));
+ const response=node('div',present(a),'bubble answer');response.dir=a.lang==='en'?'ltr':'rtl';parent.append(response);
  const grid=node('div','','grid');
  const labels={ar:['المقاسات','الألوان','استكشفي القطعة'],en:['Sizes','Colours','View item'],he:['מידות','צבעים','לפריט']}[a.lang];
  for(const c of a.cards){
@@ -32,7 +53,8 @@ function render(parent,a){
    }
   }
   card.append(node('strong',c.name+' · ₪'+c.price));
-  for(const [i,list] of [c.sizes,c.colors].entries())if(list.length)card.append(node('div',labels[i]+' · '+list.join(', ')));
+  if(c.total!=null)card.append(node('div',({ar:'مع التوصيل',en:'With delivery',he:'כולל משלוח'})[a.lang]+' · ₪'+c.total,'total'));
+  for(const [i,list] of [c.sizes,c.colors].entries())if(list.length)card.append(node('div',labels[i]+' · '+list.join(a.lang==='ar'?'، ':', ')));
   const link=node('a',labels[2]);link.href=c.url;link.target='_blank';link.rel='noopener noreferrer';card.append(link);grid.append(card);
  }
  parent.append(grid);

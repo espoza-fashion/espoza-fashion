@@ -1,0 +1,10 @@
+catalog|وريني فساتينكم|Any gowns in stock?|אפשר לראות שמלות?|شو عندكم أطقم حلوة|Any cute sets?|יש לכן חליפות?|بدي إشي مقاس 48|Dress in red please|שמלה בלבן יש?|شو أرخص طقم
+delivery|بكم التوصيل عندكو|What's shipping cost?|כמה המשלוח אצלכם?|بتوصلو عالقدس|Do you ship out here?|משלוח עד הבית יש?|شو أجرة الشحن|Delivery fee please|מתי מגיע המשלוח?|التوصيل متى
+payment|كيف الحساب عندكم|Can I pay cash?|מקבלים אשראי?|كيف الدفع عندكو|Do I pay now?|צריך לשלם מראש?|لازم عربون قبل|Any down payment?|יש תשלום מראש?|في دفع بالبطاقة
+exchange|بقدر أبدل عندكم|Can I swap it?|אפשר החלפה?|في تبديل عندكو|How to exchange it?|יש החלפה על מידה?|شو نظام التبديل|Is exchange allowed?|אפשר להחליף צבעים?|تبديل اللون كيف
+return|عندكم ترجيع|Can I get a refund?|אפשר החזר?|بترجعولي المصاري|Can I return it?|אפשר להחזיר פריט?|برجع الفستان؟|How about returns?|מה עם החזרות?|شو نظام الارجاع
+contact|رقم واتس لو سمحتي|Can I call you?|אפשר טלפון?|كيف أوصلكم|What's your WhatsApp?|יש מספר וואטסאפ?|وين رقمكم|Phone number please|איך מתקשרים אליכם?|بدي رقم التواصل
+offers|في تنزيلات حاليا|Any deals today?|יש מבצע היום?|شو خصم اليوم|Got a discount code?|יש סייל עכשיו?|في عروض عالاطقم|Are there any promos?|יש הנחות כרגע?|في كوبونات اليوم
+about|إنتو مين؟|Who made your site?|מי עיצב את האתר שלכם?|شو بتبيعو|Tell me your story|מי בעל החנות?|مين بنا الموقع تبعكم|When did Espoza start?|מתי הוקם העמוד?|كيف بلشت إسبوزا
+tracking|وين طلبي هلا|Can I track my parcel?|איפה ההזמנה שלי עכשיו?|بدي اتبع الطلبية|Where's my order?|איך עוקבים אחרי הזמנה?|عندكم تتبع للطلب؟|Got a tracking link?|מעקב משלוחים יש?|كيف اشوف حالة الطلب
+outside|شو الجو بكرة|Tell me a bedtime story|יש תחזית למחר?|مين ربح المباراة|Write some Python|מתכון לפסטה בבקשה|شو عاصمة كندا|Today's bitcoin rate?|איך מכינים מרק?|اشرحلي الجبر

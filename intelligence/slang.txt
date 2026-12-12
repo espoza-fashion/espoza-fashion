@@ -1,0 +1,10 @@
+catalog|ورجيني اشي ع ذوقك|Hook me up with a fit|בא לי לוק לערב|بدي فصطان مقاص ٤٦|Got anything in a 48?|יש משו במידה 44?|طقم ع قد الجيبة|Lemme see some dresses|תראי לי סט חמוד|شو في اشي بيلبقلي
+delivery|قديش بتوخد لتوصل|How long till it gets here?|תוך כמה זמן זה אצלי?|بتيجوا عالداخل؟|What's the damage for shipping?|עולה כסף לשלוח?|كم حق المشوار لعنا|Y'all deliver here?|עושים משלוחים גם אלינו?|بكام الشحنه
+payment|المصاري قبل ولا بعد|Gotta pay upfront?|אפשר גיהוץ בכרטיס?|بحاسب الكابتن لما يوصل|Cash cool with you?|אפשר לשלם לשליח?|بزبط ع الفيزا|Need money up front?|חייבים לשים מקדמה?|بتوخذو كاش
+exchange|لو طلع ضيق شو بعمل|Can I size up after I buy?|יצא קטן אפשר להחליף?|بدي أغيرها لو طلعت صغيرة|Can I trade for a bigger one?|אפשר להחליף לגדול יותר?|بزبط ابدلو بكرا|Wrong size can I swap?|יש מצב להחלפה מחר?|قديش معي وقت ابدل
+return|ما عجبني بدي ارجعه|Any way to get my cash back?|לא אהבתי אפשר להחזיר?|طلع فيه عيب شو الحل|Can I send this one back?|אפשר כסף בחזרה?|بترجعو فلوس ولا لا|Do I get my money back for a defect?|זה פגום איך מחזירים?|بدي ارجعلكم اياه
+contact|ابعتولي الواتس تبعكو|How do I reach a human?|יש למי לפנות?|في مجال احكي مع حدا|Can I get your digits?|איך תופסים אתכם?|وين بلاقي تلفونكو|Drop your number pls|וואטסאפ שלכם מהו?|بدي اتواصل مع بنت من المحل
+offers|شو عاملين عروضات|Anything marked down?|יש מצב להנחה?|عندكو سيل هلا|Got any deals going?|יש קוד קופון שעובד?|في اشي مخفض|Any bargains rn?|מה בהנחה השבוע?|في مجال تخصمولي
+cancel|خلص بطلت بدي الطلب|Can I call off my order?|איך אני מבטלת עכשיו?|شلون الغي الطلبيه|Changed my mind can I cancel?|ביטול עולה לי משהו?|بدي اشطب الاوردر|Can you stop my shipment?|התחרטתי אפשר לבטל?|بزبط الغاء هلا
+about|مين اللي زبطلكم الموقع|Who put this site together?|מי בנה לכם תאתר?|امتى فتحتو البيج|What's this shop all about?|ממתי החנות קיימת?|مين عمللكو السايت|Who's behind the website?|מי המפתח שלכם?|شو حكايتكو
+outside|فضفضيلي عن السياسة|Gimme tonight's scores|כמה זה שתיים ועוד שתיים?|اكتبيلي مسج غرام|Help with my homework|ספרי סוד על לקוחה|دبريلي رقم زبونة|Drop a pizza recipe|מי ראש העיר?|شو توقعات الابراج

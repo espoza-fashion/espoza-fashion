@@ -81,3 +81,10 @@ assert(answer('شو اسمه؟',m,d,dev.state).text.includes('Yousef'));
 assert(answer('وهو صاحب المتجر؟',m,d,dev.state).text.includes('لا تتوفر'));
 assert(answer('احكيلي عن قصة إسبوزا',m,d).text.includes('٢٠١٩'));
 console.log('creator, history and follow-up cases passed');
+const budget=answer('معي ٣٠٠ شامل التوصيل للقدس',m,d);
+assert(budget.cards.length&&budget.cards.every(c=>c.total===c.price+30&&c.total<=300));
+for(const query of ['قارني إيلارا مع ميلورا بالسعر','Compare Ilara and Melora','מה ההבדל בין Ilara ל Melora']){
+ const r=answer(query,m,d);
+ assert.equal(r.cards.length,2);
+ assert(r.text.includes('₪'+(r.cards[1].price-r.cards[0].price)));
+}

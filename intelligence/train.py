@@ -17,7 +17,7 @@ def read(path):
             yield label, q
 
 def fit():
-    training=list(read('train.txt'))
+    training=list(read('train.txt'))+list(read('expanded.txt'))
     approved={}
     if len(sys.argv)>1:
         approved=json.loads(Path(sys.argv[1]).read_text())
@@ -27,7 +27,11 @@ def fit():
     assert not {clean(q) for _,q in training} & {clean(q) for _,q in read('holdout.txt')}
     # Do not ship the raw review/training queue to browsers.
     approved={k:v for k,v in approved.items() if k in ('enabled','facts','occasions')}
-    labels,questions=zip(*training)
+    challenge={clean(x['q']) for x in json.loads(Path('challenge.json').read_text())}
+    assert not {clean(q) for _,q in training} & challenge
+    # Weight the original seed set so repeated informal prefixes do not dominate.
+    weighted=training+list(read('train.txt'))*15
+    labels,questions=zip(*weighted)
     vector=TfidfVectorizer(analyzer='char_wb',ngram_range=(2,4),lowercase=False)
     X=vector.fit_transform(map(clean,questions))
     clf=NearestCentroid().fit(X.toarray(),labels)

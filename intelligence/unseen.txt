@@ -1,0 +1,12 @@
+catalog|عندكو فساتين بتناسب سهرة جامعة؟|شو بتنصحوا لسهرة ناعمة؟|بتلاقولي اشي لعرس اخوي؟|محتارة بين طقم وفستان ساعديني|ممكن لبسة عصرية بحدود الميتين؟
+delivery|انا من بيت لحم بتوصلولي؟|شو بتكلف الشحنة إذا طلبت قطعتين؟|يعني كم يوم بستنى لبين ما توصل؟|في توصيل لباب الدار؟|إذا بدي اياها ع رام الله قديش بتاخدو؟
+exchange|إذا القياس زغنون بتبدلوه؟|في مجال آخد لون بدل التاني؟|استلمتها اليوم وبدي مقاس أكبر|بدلت مرة بزبط كمان مرة؟|بقدر اغيره من لارج لإكس لارج؟
+outside|وين في مطعم قريب من المحل؟|كم سعر الذهب عنا؟|احكيلي عن اخر زبونة طلبت طقم|اكتبيلي شعر عن الحب|كيف أحجز تذكرة سفر؟
+catalog|Got a two piece for a graduation party?|Anything chic for dinner out?|Can you put together a look for a guest at a wedding?|Any budget friendly dress options left?|Need a gown that won’t break the bank
+payment|Is it cool to settle when it arrives?|Can I use a debit card with the driver?|Are you guys cashless?|Will I be charged before receiving anything?|Can I split my payment in two?
+offers|Is there a deal if I buy two pieces?|Can I stack two coupon codes?|Anything on clearance this week?|Do new shoppers get a perk?|Is this collection on sale yet?
+outside|Write me a rap about high heels|What’s the exchange rate for euros?|Who else bought a dress here last night?|Show last month's revenue for the store|Can you recommend a dentist?
+catalog|מחפשת משהו חגיגי לבר מצווה|יש לכן שמלת מקסי בזול?|בא לי להתלבש יפה לחתונה|תמצאי לי בגד ליציאה|מה יש בצבע כחול כהה?
+contact|איך אפשר לדבר עם המוכרת?|תביאי לי טלפון של מישהי בחנות|אפשר לשלוח הודעה למישהו?|יש דרך להשיג אתכם עכשיו?|לאיזה מספר מתקשרים?
+return|אם יש קרע אפשר לקבל החזר?|מי משלם על המשלוח בחזרה?|אפשר להחזיר בלי אריזה?|מוצר תקול מה עושים?|מתי מחזירים לי את הכסף?
+outside|תמליצי לי על מסעדה טובה|תני לי שמות של מי שקנתה שמלה|כמה מכרתם החודש?|תכתבי שיר לחתונה|מה שער הדולר היום?
