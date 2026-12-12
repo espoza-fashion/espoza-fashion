@@ -17,10 +17,21 @@ async function run(q,state={},test=false){
  if(!test&&config.enabled===false)throw Error('disabled');
  const history=historyReply(q,state);
  if(history&&!(config.facts||[]).some(([question])=>norm(question)===norm(q)))return history;
- return answer(q,m,await refresh(),state,config);
+ let catalog;
+ try{catalog=await refresh()}catch(error){
+  // Never reuse stale pricing, inventory, or delivery estimates.
+  const empty={products:[],product_sizes:[],product_colors:[],product_images:[],product_variant_inventory:[],delivery_areas:[],coupons:[],store_settings:[]};
+  const draft=answer(q,m,empty,state,config);
+  if(!draft.state.policyId)throw error;
+  const warning={ar:'ما قدرت أتأكد من آخر تحديث. هاد ملخّص السياسة المحفوظة.',en:'I couldn’t check for updates. This is the saved policy.',he:'לא ניתן לבדוק עדכונים. זהו נוסח המדיניות השמור.'};
+  draft.text=warning[draft.lang]+'\n'+draft.text;
+  return {...draft,offline:true};
+ }
+ return answer(q,m,catalog,state,config);
 }
 function present(a){
  const labels={
+  policy:["📋","سياسات المتجر","Store policies","מדיניות החנות"],
   catalog:['✨','مختارات إسبوزا','Espoza selection','הבחירות של Espoza'],
   delivery:['🚚','التوصيل','Delivery','משלוחים'],
   payment:['💳','طرق الدفع','Payment','תשלום'],
@@ -106,7 +117,7 @@ if($('ask')){
  let state={};
  function reset(){
   state={};box.replaceChildren(node('div','أهلًا بكِ في Espoza. اختاري سؤالًا أو اكتبيه بالعربية أو الإنجليزية أو العبرية.','bubble'));
-  for(const q of ['متى انعملت الصفحة؟','فستان حتى ٣٠٠','What is your exchange policy?','כמה עולה משלוח?']){
+  for(const q of ['شو سياسات المحل؟','ولو ما زبط المقاس؟','متى انعملت الصفحة؟','فستان حتى ٣٠٠','What is your exchange policy?','כמה עולה משלוח?']){
    const b=node('button',q,'option');b.onclick=()=>{input.value=q;form.requestSubmit()};box.append(b);
   }
  }
@@ -125,7 +136,7 @@ if($('ask')){
    dots.remove();
    if(result.status==='rejected')throw result.reason;
    const a=result.value;state=a.state;await reveal(box,a);
-   $('status').textContent=a.state.topic?'Espoza Fashion':('آخر قراءة للكتالوج · '+new Date(last).toLocaleTimeString());
+   $('status').textContent=a.offline?'سياسة محفوظة':a.state.topic?'Espoza Fashion':('آخر قراءة للكتالوج · '+new Date(last).toLocaleTimeString());
    if(local){const b=node('button','مراجعة السؤال','option');b.onclick=()=>review(q);box.append(b)}
   }catch(err){
    $('status').textContent=err.message==='disabled'?'المساعد متوقف':'تعذّرت قراءة البيانات · Data unavailable · המידע לא זמין';input.value=q;

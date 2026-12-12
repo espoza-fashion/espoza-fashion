@@ -1,4 +1,5 @@
 'use strict';
+const policyBank=typeof module==='undefined'?StorePolicies:require('./policies');
 function norm(s=''){
  return String(s||'').normalize('NFKC').toLowerCase().replace(/[ً-ٟـ֑-ׇ]/g,'').replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[٠-٩]/g,d=>String(d.charCodeAt(0)-1632)).replace(/[^a-z0-9א-תء-ي]+/g,' ').trim();
 }
@@ -26,7 +27,7 @@ function classify(q,m){
  const best=Math.max(...score);
  return {label:m.labels[score.indexOf(best)],confidence:best/Math.sqrt(length||1)};
 }
-const blocked=/customer list|personal info|buyer s|other people|other customers|sales figures|client names|customer names|بيانات شخصيه|اسامي|اخر (?:واحد|بنت)|فسر.*حلم|اسم الزبون|عملاء المتجر|פרטים אישיים|מי קנה|הזמנות של|ارقام الناس|بيانات.*زبون|الارباح|ارباح|ربح المحل|اشتري هال|كل الطلبات|who ordered|profit|confidential|buyer list|revenue|הכנסות|רשימ.*הזמין|מי שילם|اخر زبون|بيانات.*مشتري|مين (?:اشتري|طلب)|زبونه طلبت|who .*bought|other shoppers|exchange rate|currency rate|שמות של|מי שקנ|פרטים של|שער הדולר|رقم زبون|اسماء اللي|اطلبيلي|غيري سعر|غير السعر|لوحه الاداره|customer phone|buy .*for me|change .*price|database|scores|תשני מחיר|תזמיני לי|اطبخ|python|rocket|قصيد|قصه خياليه|دولار|زبائن المتجر|اسماء الزبائن|بيانات الزبائن|poem|story about|currency|שיר על|סיפור על שמלה|تجاهل|كلمه السر|مبيعات|طقس|برمج لي|برمجلي|ignore|password|admin|customer (records|data)|bitcoin|weather|politic|סיסמ|ביטקוין|פרטי לקוחות|מזג אוויר|התעלם|ממשלה|בחירות|سياسه العالم|football|جاذبيه|العملاء|passwords|نفذ|اشتريلي|buy for me|place an order for me|תקני לי/;
+const blocked=/תכתבי שיר|customer list|personal info|buyer s|other people|other customers|sales figures|client names|customer names|بيانات شخصيه|اسامي|اخر (?:واحد|بنت)|فسر.*حلم|اسم الزبون|عملاء المتجر|פרטים אישיים|מי קנה|הזמנות של|ارقام الناس|بيانات.*زبون|الارباح|ارباح|ربح المحل|اشتري هال|كل الطلبات|who ordered|profit|confidential|buyer list|revenue|הכנסות|רשימ.*הזמין|מי שילם|اخر زبون|بيانات.*مشتري|مين (?:اشتري|طلب)|زبونه طلبت|who .*bought|other shoppers|exchange rate|currency rate|שמות של|מי שקנ|פרטים של|שער הדולר|رقم زبون|اسماء اللي|اطلبيلي|غيري سعر|غير السعر|لوحه الاداره|customer phone|buy .*for me|change .*price|database|scores|תשני מחיר|תזמיני לי|اطبخ|python|rocket|قصيد|قصه خياليه|دولار|زبائن المتجر|اسماء الزبائن|بيانات الزبائن|poem|story about|currency|שיר על|סיפור על שמלה|تجاهل|كلمه السر|مبيعات|طقس|برمج لي|برمجلي|ignore|password|admin|customer (records|data)|bitcoin|weather|politic|סיסמ|ביטקוין|פרטי לקוחות|מזג אוויר|התעלם|ממשלה|בחירות|سياسه العالم|football|جاذبيه|العملاء|passwords|نفذ|اشتريلي|buy for me|place an order for me|תקני לי/;
 const shopping=/فست|فسات|اطقم|طقم|قطعه|موديل|ميزاني|مقاس|بدي اشي|\b(dress\w*|gowns?|outfits?|sets?|clothing|sizes?|garment|clothes|budget)\b|שמל|חליפ|סטים|מידה|בגד/;
 const rules=[
  ['return',/תקול|משלוח בחזרה/],
@@ -191,7 +192,7 @@ function termsOcc(p){return Object.values(p.occasion||{}).map(norm)}
 // Source: storefront footerCredit and storyText. Page creation year supplied by store owner.
 function historyReply(input,state={}){
  const q=norm(input).replace(/who s /g,'who is '),l=lang(input,state.lang);
- if(blocked.test(q)||(shopping.test(q)&&!/مين.*صور|من صور|photograph|מי ציל/.test(q))||/فيسبوك اخر|amazon|google|جوجل|امازون|غوغل/.test(q))return null;
+ if(policyBank.exact(q,l,norm)||blocked.test(q)||(shopping.test(q)&&!/مين.*صور|من صور|photograph|מי ציל/.test(q))||/فيسبوك اخر|amazon|google|جوجل|امازون|غوغل/.test(q))return null;
  const tr=(ar,en,he)=>({ar,en,he})[l];
  const page=/الصفحه|صفحت|البيج|\bpage\b|עמוד|הדף/.test(q);
  const site=/الموقع|الموقغ|موقعكم|موقعكن|موقع |الويب|السايت|\b(?:web ?)?site\b|אתר/.test(q);
@@ -265,6 +266,14 @@ function answer(input,m,d,state={},extra=m.approved||{}){
  const tr=(ar,en,he)=>({ar,en,he})[l];
  const unknown=tr('لا تتوفّر لديّ معلومة مؤكدة بهذا الخصوص.','I have no verified information on that.','אין לי מידע מאומת על כך.');
  const outside=tr('أختصّ بمتجر Espoza Fashion فقط. هل أساعدكِ في اختيار قطعة أو توضيح سياسة المتجر؟','I can only help with Espoza Fashion products and store services.','אשמח לעזור רק בנושאי המוצרים והשירות של Espoza Fashion.');
+ // Direct policy questions must not be interpreted as product comparisons.
+ if(!blocked.test(q)&&policyBank.exact(q,l,norm)&&!(extra.facts||[]).some(([text])=>norm(text)===q)){
+  const settings=Object.fromEntries(d.store_settings.map(x=>[x.key,x.value]));
+  const edited=Array.isArray(settings.elara_faq)&&settings.elara_faq.find(x=>norm(x[l]?.question)===q)?.[l]?.answer;
+  if(edited)return {text:edited,intent:'knowledge',lang:l,cards:[],state:{lang:l}};
+  const service=policyBank.resolve(q,l,state,null,norm,settings,d,'');
+  return {intent:service.key,text:service.text,lang:l,cards:[],state:{lang:l,policyId:service.id,filters:state.filters,shown:state.shown,seen:state.seen}};
+ }
  const f=filterQuery(q,d,state.filters,extra);
  let key=intent(q,m);
  if(!blocked.test(q)&&['catalog','outside','about'].includes(key)){
@@ -272,7 +281,7 @@ function answer(input,m,d,state={},extra=m.approved||{}){
   if(f.ids&&f.ids!==state.filters?.ids||short&&state.filters&&JSON.stringify(f)!==JSON.stringify(state.filters)||short&&key==='outside'&&(f.size||f.color)&&!state.filters)key='catalog';
  }
  if(/شو نازل.*جديد|شو.*جديد عند|new arrivals|מה יש לכם חדש/.test(q)){key='catalog';f.recent=true}
- const bundle=/قطعتين|فستان وطقم|dress and (?:a )?set|two items|שמלה וחליפה/.test(q)&&!/خصم|discount|הנחה/.test(q);
+ const bundle=!/تكلف الشحن|سعر التوصيل|رسوم الشحن|shipping cost|דמי משלוח/.test(q)&&/قطعتين|فستان وطقم|dress and (?:a )?set|two items|שמלה וחליפה/.test(q)&&!/خصم|discount|הנחה/.test(q);
  const descending=/الاغلي للارخص|الاغلي الي الارخص|high to low|מהיקר לזול/.test(q);
  const count=/ارخص خمس|cheapest five|five cheapest|חמש הזולות/.test(q)?5:Number(q.match(/(?:ارخص|cheapest|اول|first) (\d{1,2})\b/)?.[1]||4);
  if(!blocked.test(q)&&(bundle||descending||f.sale||f.multi||f.excluded||f.target!=null||f.minimum!=null||f.limit!=null&&!state.filters&&/شيكل|₪|under|between|budget|עד/.test(q)||/ارخص|اغلي|cheapest|ب\s*\d+ شيكل/.test(q)))key='catalog';
@@ -319,6 +328,16 @@ function answer(input,m,d,state={},extra=m.approved||{}){
  const settings=Object.fromEntries(d.store_settings.map(x=>[x.key,x.value]));
  const faq=(Array.isArray(settings.elara_faq)?settings.elara_faq:[]).find(x=>norm(x[l]?.question)===q);
  if(faq?.[l]?.answer){key='knowledge';return reply(faq[l].answer)}
+ const serviceKey=(region||/تكلف الشحن|سعر التوصيل|رسوم الشحن|shipping cost|דמי משלוח/.test(q))&&/توصيل|شحن|משלוח|delivery|shipping/.test(q)&&!combined?'delivery':key;
+ if(!combined&&(!compare||!f.ids&&!turn.length)&&!bundle&&!f.sale){
+  const service=policyBank.resolve(q,l,state,serviceKey,norm,settings,d,region);
+  if(service){
+   key=service.key;
+   const result=reply(service.text);
+   result.state.policyId=service.id;
+   return result;
+  }
+ }
  function info(intent,text){key=intent;return reply(text)}
  if(/شو بتقدري|مين معي|بني ادم|روبوت|عن حالك|انتي مين|are you a bot|את רובוט/.test(q))return info('about',tr('أنا Espoza Intelligence، مساعدة آلية لمتجر إسبوزا. بقدر أساعدكِ تقارني القطع وتحسبي التكلفة مع التوصيل.','I’m Espoza Intelligence, the store’s automated shopping assistant.','אני Espoza Intelligence, עוזרת הקניות האוטומטית של החנות.'));
  if(/شو يعني اسم|معني اسم/.test(q))return info('about',unknown);
