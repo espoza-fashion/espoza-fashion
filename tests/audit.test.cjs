@@ -593,3 +593,26 @@ test('receipt PDF cross references locate every object across multiple pages',as
  assert.equal(rows[1],'0 9');
  for(let id=1;id<=8;id++)assert.ok(file.slice(Number(rows[id+2].slice(0,10))).startsWith(id+' 0 obj'));
 });
+
+test('measurement headings use the storefront language and retain custom fields',()=>{
+ const c=context(shop,['translateSizeChartHeader']);
+ for(const [lang,expected] of [['en','Bust'],['he','היקף חזה'],['ar','محيط الصدر']]){
+  c.lang=lang;
+  assert.equal(c.translateSizeChartHeader('محيط الصدر'),expected);
+  assert.equal(c.translateSizeChartHeader('Custom 42'), 'Custom 42');
+ }
+});
+test('admin navigation, order forms and reports have both translations',()=>{
+ const labels=vm.runInNewContext(admin.slice(admin.indexOf('const ADMIN_I18N='),admin.indexOf('function translateAdminTree('))+'\nADMIN_I18N',{localStorage:{getItem:()=>null}});
+ for(const key of ['إدارة المتجر','سجل الإدارة','رقم الطلب أو الاسم أو الهاتف…','حفظ الكوبون','اسم المنتج بالعربية','تتبع الطلبات','رمز تسجيل تطبيق المصادقة','3 نجوم','دليل المقاسات']){
+  const [en,he]=labels[key];
+  assert.match(en,/[a-z]/i);
+  assert.match(he,/[א-ת]/);
+ }
+});
+test('admin language selection is available before sign-in as well as in the dashboard',()=>{
+ for(const id of ['adminLanguageSelect','loginLanguageSelect']){
+  const options=admin.split('id="'+id+'"')[1].split('</select>')[0];
+  for(const language of ['ar','en','he'])assert.ok(options.includes('value="'+language+'"'));
+ }
+});

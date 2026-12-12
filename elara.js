@@ -65,6 +65,7 @@ function applyAssistantLanguage(){
  const panel=document.getElementById("espozaAssistantPanel");if(panel)panel.setAttribute("aria-label",x.assistantName);
  const quick=document.getElementById("espozaAssistantQuickQuestions");
  if(quick){
+  quick.setAttribute("aria-label",lang==="he"?"שאלות מהירות":lang==="en"?"Quick questions":"أسئلة سريعة");
   const bind=(id,message)=>{const button=document.getElementById(id);if(button)button.onclick=()=>sendEspozaQuickQuestion(message);};
   bind("elyraQuickSets",lang==="he"?"אילו חליפות זמינות?":lang==="en"?"What sets are available?":"استعرضي الأطقم");
   bind("elyraQuickDresses",lang==="he"?"הציגי לי שמלות זמינות":lang==="en"?"Show me available dresses":"بدي أشوف الفساتين المتوفرة");

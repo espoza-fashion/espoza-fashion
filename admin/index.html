@@ -292,7 +292,8 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 </head>
 <body class="admin-editorial">
 
-<div id="authGate"><div class="auth-card"><div style="font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:800">ESPOZA FASHION</div><h1>لوحة التحكم</h1><p>الدخول محمي بحساب Supabase المصرّح له فقط. لا يمكن فتح بيانات المتجر أو تعديلها بدون جلسة موثّقة وصلاحية مدير.</p><form id="adminLoginForm" autocomplete="on"><label for="adminEmail">البريد الإلكتروني</label><input id="adminEmail" type="email" value="ywsfjrt84@gmail.com" autocomplete="username" readonly required><label for="adminPassword">كلمة المرور</label><input id="adminPassword" type="password" autocomplete="current-password" required><button class="btn primary" id="adminLoginBtn" type="submit">دخول آمن</button><div class="auth-error" id="adminLoginError"></div><div class="auth-lock" id="adminLoginLock"></div></form><button type="button" class="btn" id="adminForgotPasswordBtn" onclick="resetAdminPassword()">نسيت كلمة المرور؟</button><section id="adminRecoveryPanel" hidden><h2 style="margin:18px 0 8px;font-size:20px">تعيين كلمة مرور جديدة</h2><p style="font-size:13px;color:var(--muted)">أدخل كلمة مرور جديدة لحساب مدير Espoza Fashion.</p><form id="adminRecoveryForm"><label for="adminNewPassword">كلمة المرور الجديدة</label><input id="adminNewPassword" type="password" minlength="8" autocomplete="new-password" required><label for="adminConfirmPassword">تأكيد كلمة المرور</label><input id="adminConfirmPassword" type="password" minlength="8" autocomplete="new-password" required><button class="btn primary" id="adminRecoveryBtn" type="submit">حفظ كلمة المرور</button><div class="auth-error" id="adminRecoveryError"></div></form></section><form id="adminMfaForm" hidden><label for="adminMfaFactor">جهاز المصادقة</label><select id="adminMfaFactor"></select><label for="adminMfaCode">رمز المصادقة</label><input id="adminMfaCode" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" dir="ltr" required><button id="adminMfaVerify" type="submit">تحقق</button><button id="adminMfaCancel" type="button">العودة إلى الدخول</button><p id="adminMfaError" role="status"></p></form>
+<div id="authGate"><div class="auth-card">
+<select id="loginLanguageSelect" class="btn" style="margin-bottom:12px" aria-label="لغة لوحة الإدارة"><option value="ar">العربية</option><option value="en">English</option><option value="he">עברית</option></select><div style="font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:800">ESPOZA FASHION</div><h1>لوحة التحكم</h1><p>الدخول محمي بحساب Supabase المصرّح له فقط. لا يمكن فتح بيانات المتجر أو تعديلها بدون جلسة موثّقة وصلاحية مدير.</p><form id="adminLoginForm" autocomplete="on"><label for="adminEmail">البريد الإلكتروني</label><input id="adminEmail" type="email" value="ywsfjrt84@gmail.com" autocomplete="username" readonly required><label for="adminPassword">كلمة المرور</label><input id="adminPassword" type="password" autocomplete="current-password" required><button class="btn primary" id="adminLoginBtn" type="submit">دخول آمن</button><div class="auth-error" id="adminLoginError"></div><div class="auth-lock" id="adminLoginLock"></div></form><button type="button" class="btn" id="adminForgotPasswordBtn" onclick="resetAdminPassword()">نسيت كلمة المرور؟</button><section id="adminRecoveryPanel" hidden><h2 style="margin:18px 0 8px;font-size:20px">تعيين كلمة مرور جديدة</h2><p style="font-size:13px;color:var(--muted)">أدخل كلمة مرور جديدة لحساب مدير Espoza Fashion.</p><form id="adminRecoveryForm"><label for="adminNewPassword">كلمة المرور الجديدة</label><input id="adminNewPassword" type="password" minlength="8" autocomplete="new-password" required><label for="adminConfirmPassword">تأكيد كلمة المرور</label><input id="adminConfirmPassword" type="password" minlength="8" autocomplete="new-password" required><button class="btn primary" id="adminRecoveryBtn" type="submit">حفظ كلمة المرور</button><div class="auth-error" id="adminRecoveryError"></div></form></section><form id="adminMfaForm" hidden><label for="adminMfaFactor">جهاز المصادقة</label><select id="adminMfaFactor"></select><label for="adminMfaCode">رمز المصادقة</label><input id="adminMfaCode" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" dir="ltr" required><button id="adminMfaVerify" type="submit">تحقق</button><button id="adminMfaCancel" type="button">العودة إلى الدخول</button><p id="adminMfaError" role="status"></p></form>
 <section id="adminMfaEnrollPanel" hidden aria-labelledby="adminMfaEnrollTitle">
   <h2 id="adminMfaEnrollTitle">تفعيل التحقق بخطوتين</h2>
   <p>التحقق بخطوتين إلزامي للوحة الإدارة. امسحي رمز QR بتطبيق Google Authenticator أو Microsoft Authenticator أو أي تطبيق TOTP، ثم أدخلي الرمز المكوّن من 6 أرقام.</p>
@@ -748,7 +749,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
             <label>رابط صورة الخلفية <input class="text-input" name="background" type="url" maxlength="1500" dir="ltr"></label>
             <label>رفع صورة خلفية <input name="backgroundFile" type="file" accept="image/jpeg,image/png,image/webp,image/avif"></label>
             <label>التهنئة بالعربية <input class="text-input" name="ar" maxlength="100"></label>
-            <label>English greeting <input class="text-input" name="en" maxlength="100" dir="ltr"></label>
+            <label>التحية بالإنجليزية <input class="text-input" name="en" maxlength="100" dir="ltr"></label>
             <label>ברכה בעברית <input class="text-input" name="he" maxlength="100" dir="rtl"></label>
             <label><input name="ornaments" type="checkbox"> الزخارف</label>
             <label><input name="motion" type="checkbox"> الحركات</label>
@@ -1357,10 +1358,203 @@ Object.assign(ADMIN_I18N,{
  ]
 });
 
+Object.assign(ADMIN_I18N,{
+ "أدخل كلمة مرور جديدة لحساب مدير Espoza Fashion.":["Enter a new password for the Espoza Fashion admin account.", "יש להזין סיסמה חדשה לחשבון הניהול של Espoza Fashion."],
+ "رمز QR لتفعيل التحقق بخطوتين":["QR code for two-step verification", "קוד QR להפעלת אימות דו־שלבי"],
+ "المفتاح اليدوي:":["Manual key:", "מפתח להזנה ידנית:"],
+ "دليل المقاسات":["Size guide", "מדריך מידות"],
+ "الرئيسية":["Home", "ראשי"],
+ "طلبات جديدة":["New orders", "הזמנות חדשות"],
+ "جارٍ تحميل بيانات الفترة…":["Loading data for this period…", "טוענים נתונים לתקופה זו…"],
+ "إدارة المتجر":["Store management", "ניהול החנות"],
+ "كل وظائف Espoza Fashion من لوحة إدارة واحدة.":["Manage all Espoza Fashion tools in one place.", "כל כלי הניהול של Espoza Fashion במקום אחד."],
+ "المنتجات والكتالوج":["Products and catalog", "מוצרים וקטלוג"],
+ "إضافة وتعديل المنتجات والمخزون والصور":["Add and edit products, stock and photos", "הוספה ועריכה של מוצרים, מלאי ותמונות"],
+ "تنظيم أقسام المتجر وربط المنتجات":["Organize categories and link products", "סידור קטגוריות ושיוך מוצרים"],
+ "رفع فيديو وربطه بالمنتج ونشره":["Upload, link and publish product videos", "העלאת סרטונים, שיוך למוצר ופרסום"],
+ "إدارة الصور والملفات":["Manage images and files", "ניהול תמונות וקבצים"],
+ "طلبات الزبائن للخيارات غير المتوفرة":["Customer requests for unavailable options", "בקשות של לקוחות לאפשרויות שאזלו"],
+ "العروض والكوبونات":["Offers and coupons", "מבצעים וקופונים"],
+ "إدارة الخصومات وشروطها":["Manage discounts and conditions", "ניהול הנחות ותנאים"],
+ "مراجعة الطلبات التي وصلت حديثاً":["Review incoming orders", "סקירת הזמנות שהתקבלו לאחרונה"],
+ "بحث وتصفية وتحديث الحالات":["Search, filter and update statuses", "חיפוש, סינון ועדכון סטטוס"],
+ "عرض وطباعة فواتير الطلبات":["View and print order invoices", "הצגה והדפסה של חשבוניות להזמנות"],
+ "تتبع الطلبات":["Order tracking", "מעקב אחר הזמנות"],
+ "الحالة والشحن والملاحظات":["Status, shipping and notes", "סטטוס, משלוח והערות"],
+ "الحسابات والطلبات السابقة":["Accounts and previous orders", "חשבונות והזמנות קודמות"],
+ "متابعة السلات المحفوظة":["Review saved shopping bags", "מעקב אחר סלי קניות שמורים"],
+ "واجهة المتجر والمحتوى":["Storefront and content", "חזית החנות ותוכן"],
+ "صور وروابط الواجهة الرئيسية":["Homepage images and links", "תמונות וקישורים בדף הבית"],
+ "إضافة صور Feedback والتقييمات":["Add feedback images and reviews", "הוספת תמונות משוב וחוות דעת"],
+ "العناوين والأقسام وظهورها":["Section titles and visibility", "כותרות המקטעים והצגתם"],
+ "المناطق ورسوم التوصيل":["Delivery areas and fees", "אזורי משלוח ותעריפים"],
+ "إدارة نطاقات الوزن والمقاسات":["Manage weight ranges and sizes", "ניהול טווחי משקל ומידות"],
+ "التقارير والأمان والإعدادات":["Reports, security and settings", "דוחות, אבטחה והגדרות"],
+ "المبيعات والطلبات والمخزون":["Sales, orders and stock", "מכירות, הזמנות ומלאי"],
+ "مصادر الزيارات والطلبات":["Traffic and order sources", "מקורות תנועה והזמנות"],
+ "سجل الإدارة":["Admin activity log", "יומן פעילות הניהול"],
+ "العمليات والتغييرات المهمة":["Key actions and changes", "פעולות ושינויים חשובים"],
+ "بيانات المتجر والسياسات والعرض":["Store details, policies and display", "פרטי החנות, מדיניות ותצוגה"],
+ "المبيعات حسب تاريخ التسليم، والمرتجعات حسب تاريخ تسجيل الاسترداد، بتوقيت فلسطين. فترة المقارنة هي الفترة السابقة بنفس عدد الأيام.":["Sales use the delivery date and returns use the recorded refund date, in Palestine time. The comparison covers the same number of preceding days.", "המכירות מחושבות לפי תאריך המסירה וההחזרות לפי מועד רישום ההחזר הכספי, לפי שעון פלסטין. ההשוואה היא לתקופה הקודמת באותו אורך."],
+ "المؤشر":["Metric", "מדד"],
+ "المبيعات":["Sales", "מכירות"],
+ "الربح حسب المبيعات":["Net sales after refunds", "מכירות נטו לאחר החזרים"],
+ "المرتجعات":["Returns", "החזרות"],
+ "مقارنة المؤشرات اليومية":["Compare daily metrics", "השוואת מדדים יומיים"],
+ "الحملة":["Campaign", "קמפיין"],
+ "رقم الطلب أو الاسم أو الهاتف…":["Order number, name or phone…", "מספר הזמנה, שם או טלפון…"],
+ "بحث الطلبات":["Search orders", "חיפוש הזמנות"],
+ "الكل":["All", "הכול"],
+ "امسحي الرمز في تطبيق المصادقة أو أدخلي المفتاح فيه، ثم أدخلي رمز التحقق الحالي.":["Scan the code in your authenticator app or enter the key manually. Then enter the current verification code.", "סרקי את הקוד ביישומון האימות או הזיני בו את המפתח ידנית. לאחר מכן הזיני את קוד האימות הנוכחי."],
+ "رمز تسجيل تطبيق المصادقة":["Authenticator setup code", "קוד הגדרה ליישומון האימות"],
+ "ملف الفيديو":["Video file", "קובץ וידאו"],
+ "يُضغط الفيديو تلقائيًا قبل الرفع، وتُنشأ صورة مصغّرة عند عدم اختيار واحدة.":["Videos are compressed before upload. A thumbnail is generated if none is selected.", "הסרטון נדחס לפני ההעלאה. אם לא נבחרה תמונה ממוזערת, היא תיווצר אוטומטית."],
+ "ترتيب العرض":["Display order", "סדר תצוגה"],
+ "مرتجع":["Return", "החזרה"],
+ "تبديل":["Exchange", "החלפה"],
+ "المبلغ المسترد فعليًا (₪)":["Amount refunded (₪)", "סכום שהוחזר בפועל (₪)"],
+ "سلات الحسابات المسجّلة فقط؛ سلات الزائرات محفوظة في أجهزتهن. تُعد السلة غير نشطة بعد ساعة من آخر تعديل، وهذا لا يؤكد مغادرة الزبونة. لا تُرسل أي رسائل تلقائيًا.":["Only registered customers’ bags appear here. Guests’ bags stay on their devices. A bag is marked inactive after an hour without changes. This does not confirm the customer left. No messages are sent automatically.", "מוצגים רק סלים של לקוחות רשומות. סלים של אורחות נשמרים במכשיר שלהן. סל מסומן כלא פעיל אחרי שעה ללא שינוי, גם אם הלקוחה עדיין באתר. לא נשלחות הודעות אוטומטיות."],
+ "بحث بالاسم أو البريد أو الهاتف":["Search by name, email or phone", "חיפוש לפי שם, דוא״ל או טלפון"],
+ "بحث عن منتج…":["Search products…", "חיפוש מוצר…"],
+ "هذه التقييمات تظهر في القسم المختصر بالموقع للزائرات.":["These reviews appear in the storefront review summary.", "חוות הדעת האלה מופיעות בתקציר הביקורות בחנות."],
+ "بحث العميلات":["Search customers", "חיפוש לקוחות"],
+ "الاسم أو الهاتف أو البريد":["Name, phone or email", "שם, טלפון או דוא״ל"],
+ "المرحلة":["Stage", "שלב"],
+ "جديدة":["New", "חדשה"],
+ "نشطة":["Active", "פעילה"],
+ "للمتابعة":["Follow up", "למעקב"],
+ "البريد الإلكتروني وتاريخ إنشاء الحساب وآخر تسجيل دخول عند توفره. لا تُعرض كلمات المرور أو رموز الدخول.":["Email, account creation date and last sign-in when available. Passwords and sign-in codes are never displayed.", "דוא״ל, תאריך יצירת החשבון וכניסה אחרונה אם זמינה. סיסמאות וקודי כניסה אינם מוצגים."],
+ "المتابعة":["Follow-up", "מעקב"],
+ "قائمة الحسابات من Supabase Auth مع ربط ملفات الزبائن إن وجدت.":["Supabase Auth accounts linked to customer profiles where available.", "חשבונות Supabase Auth מקושרים לפרופילי לקוחות אם קיימים."],
+ "تعديل أسماء الأقسام وترتيبها وإظهارها على واجهة الزبائن.":["Edit category names, order and storefront visibility.", "עריכת שמות הקטגוריות, הסדר וההצגה בחנות."],
+ "إدارة أكواد الخصم وشروط استخدامها وتفعيلها.":["Manage discount codes, terms and activation.", "ניהול קודי הנחה, תנאי שימוש והפעלה."],
+ "مكان عرض الفيديو":["Video placement", "מיקום הסרטון"],
+ "معرض صور منتج":["Product gallery", "גלריית מוצר"],
+ "قسم الريلز":["Reels section", "מקטע סרטונים קצרים"],
+ "مكان العرض":["Placement", "מיקום תצוגה"],
+ "رفع الصور وتنظيمها وإدارة النصوص البديلة. الأرشفة لا تحذف ملفات التخزين حتى لا تنكسر الروابط.":["Upload and organize images and edit alt text. Archiving keeps stored files so existing links keep working.", "העלאה וסידור תמונות ועריכת טקסט חלופי. העברה לארכיון שומרת את הקבצים כדי שקישורים קיימים ימשיכו לפעול."],
+ "فيديوهات المنتجات والريلز":["Product videos and reels", "סרטוני מוצרים וסרטונים קצרים"],
+ "التقييمات وآراء العميلات":["Customer ratings and reviews", "דירוגים וחוות דעת של לקוחות"],
+ "التحكم في ظهور أقسام الصفحة الرئيسية وعناوينها وترتيبها.":["Manage homepage section visibility, titles and order.", "ניהול התצוגה, הכותרות והסדר של מקטעי דף הבית."],
+ "العنوان بالعربية":["Title in Arabic", "כותרת בערבית"],
+ "العنوان بالإنجليزية":["Title in English", "כותרת באנגלית"],
+ "عرض قسم الريلز":["Show reels section", "הצגת מקטע הסרטונים הקצרים"],
+ "قصة بداية Espoza Fashion — المحتوى بالعربية والإنجليزية":["How Espoza Fashion began — Arabic and English content", "הסיפור של Espoza Fashion — תוכן בערבית ובאנגלית"],
+ "العنوان الصغير بالعربية":["Small heading in Arabic", "כותרת משנה בערבית"],
+ "العنوان الصغير بالإنجليزية":["Small heading in English", "כותרת משנה באנגלית"],
+ "عنوان القصة بالعربية":["Story title in Arabic", "כותרת הסיפור בערבית"],
+ "عنوان القصة بالإنجليزية":["Story title in English", "כותרת הסיפור באנגלית"],
+ "نص القصة بالعربية":["Story text in Arabic", "תוכן הסיפור בערבית"],
+ "نص القصة بالإنجليزية":["Story text in English", "תוכן הסיפור באנגלית"],
+ "الخاتمة أسفل القصة بالعربية":["Closing line in Arabic", "שורת סיום בערבית"],
+ "الخاتمة أسفل القصة بالإنجليزية":["Closing line in English", "שורת סיום באנגלית"],
+ "عنوان قصة المتجر في التذييل بالعربية":["Footer story heading in Arabic", "כותרת סיפור החנות בתחתית הדף בערבית"],
+ "عنوان قصة المتجر في التذييل بالإنجليزية":["Footer story heading in English", "כותרת סיפור החנות בתחתית הדף באנגלית"],
+ "نص قصة المتجر في التذييل بالعربية":["Footer story text in Arabic", "סיפור החנות בתחתית הדף בערבית"],
+ "نص قصة المتجر في التذييل بالإنجليزية":["Footer story text in English", "סיפור החנות בתחתית הדף באנגלית"],
+ "يتم حفظ النصوص في إعدادات المحتوى التي يقرأها الموقع حسب اللغة المختارة.":["The storefront uses the saved content for the selected language.", "החנות מציגה את התוכן השמור בשפה שנבחרה."],
+ "فيسبوك (رابط أو معرّف)":["Facebook link or username", "קישור או שם משתמש בפייסבוק"],
+ "عدد متابعي فيسبوك":["Facebook followers", "מספר עוקבים בפייסבוק"],
+ "انستغرام (رابط أو معرّف)":["Instagram link or username", "קישור או שם משתמש באינסטגרם"],
+ "عدد متابعي انستغرام":["Instagram followers", "מספר עוקבים באינסטגרם"],
+ "تيك توك (رابط أو معرّف)":["TikTok link or username", "קישור או שם משתמש בטיקטוק"],
+ "عدد متابعي تيك توك":["TikTok followers", "מספר עוקבים בטיקטוק"],
+ "سناب شات (رابط أو معرّف)":["Snapchat link or username", "קישור או שם משתמש בסנאפצ׳ט"],
+ "عدد متابعي سناب شات":["Snapchat followers", "מספר עוקבים בסנאפצ׳ט"],
+ "تُستخدم هذه الأسعار إذا كان جدول \"مناطق التوصيل\" فارغًا.":["These fees apply when the delivery areas table is empty.", "תעריפים אלה חלים כשטבלת אזורי המשלוח ריקה."],
+ "المبلغ المستحق بعد الخصومات وقبل الاسترداد":["Amount due after discounts and before refunds", "סכום לתשלום לאחר הנחות ולפני החזרים"],
+ "المبيعات ناقص الاستردادات المسجّلة":["Sales less recorded refunds", "מכירות בניכוי החזרים שנרשמו"],
+ "المبالغ المستردة فعليًا":["Amounts refunded", "סכומים שהוחזרו בפועל"],
+ "الطلبات المكتملة قبل الاسترداد":["Completed orders before refunds", "הזמנות שהושלמו לפני החזרים"]
+});
+Object.assign(ADMIN_I18N,{
+ "منطقة جديدة":["New delivery area", "אזור משלוח חדש"],
+ "اسم المنطقة":["Area name", "שם האזור"],
+ "مفعّلة":["Enabled", "פעיל"],
+ "مثال: سارة":["Example — Sarah", "לדוגמה, שרה"],
+ "1 نجوم":["1 star", "כוכב אחד"],
+ "2 نجوم":["2 stars", "2 כוכבים"],
+ "3 نجوم":["3 stars", "3 כוכבים"],
+ "4 نجوم":["4 stars", "4 כוכבים"],
+ "5 نجوم":["5 stars", "5 כוכבים"],
+ "أدخلي نص التقييم كما ورد من العميلة":["Enter the review exactly as the customer wrote it", "הזיני את חוות הדעת כפי שנכתבה על ידי הלקוחה"],
+ "رابط الصورة":["Image URL", "קישור לתמונה"],
+ "العنوان":["Title", "כותרת"],
+ "وصف الصورة":["Image description", "תיאור התמונה"],
+ "إظهار التقييم":["Show review", "הצגת הביקורת"],
+ "رفع صورة إلى المكتبة":["Upload an image to the library", "העלאת תמונה לספרייה"],
+ "الصورة":["Image", "תמונה"],
+ "اسم/وصف بديل":["Name or alt text", "שם או טקסט חלופי"],
+ "المجلد":["Folder", "תיקייה"],
+ "رفع وحفظ":["Upload and save", "העלאה ושמירה"],
+ "منتج جديد":["New product", "מוצר חדש"],
+ "اسم المنتج بالعربية":["Product name in Arabic", "שם המוצר בערבית"],
+ "اسم المنتج بالإنجليزية":["Product name in English", "שם המוצר באנגלית"],
+ "رمز المنتج (SKU)":["Product code (SKU)", "מק״ט"],
+ "الأقسام التي يظهر فيها المنتج":["Product categories", "קטגוריות המוצר"],
+ "اختر قسمًا واحدًا أو أكثر. المنتج المفعّل يظهر تلقائيًا في «الكل».":["Choose one or more categories. Active products automatically appear under All.", "בחרי קטגוריה אחת או יותר. מוצרים פעילים מופיעים אוטומטית תחת ״הכול״."],
+ "أضف الأقسام أولًا من إدارة الأقسام.":["Add categories in category management first.", "תחילה הוסיפי קטגוריות בניהול הקטגוריות."],
+ "السعر (₪)":["Price (₪)", "מחיר (₪)"],
+ "السعر قبل الخصم (اختياري)":["Original price (optional)", "מחיר לפני הנחה (לא חובה)"],
+ "الوصف بالعربية":["Description in Arabic", "תיאור בערבית"],
+ "الوصف بالإنجليزية":["Description in English", "תיאור באנגלית"],
+ "اكتب مقاسًا واضغط إضافة":["Enter a size and select Add", "הזיני מידה ולחצי על הוספה"],
+ "إضافة":["Add", "הוספה"],
+ "لا توجد مقاسات بعد":["No sizes yet", "טרם נוספו מידות"],
+ "الألوان — الاسم بالعربية والإنجليزية":["Color names in Arabic and English", "שמות הצבעים בערבית ובאנגלית"],
+ "اسم اللون بالعربية":["Color name in Arabic", "שם הצבע בערבית"],
+ "إضافة اللون":["Add color", "הוספת צבע"],
+ "لا توجد ألوان بعد":["No colors yet", "טרם נוספו צבעים"],
+ "مثال: خمري / Burgundy. سيظهر الاسم حسب لغة الموقع.":["Example — Burgundy. The name follows the storefront language.", "לדוגמה, בורדו. השם יוצג בשפת החנות."],
+ "صور المنتج (روابط)":["Product image links", "קישורים לתמונות המוצר"],
+ "الصق رابط صورة":["Paste an image URL", "הדביקי קישור לתמונה"],
+ "يمكنك لصق رابط صورة مباشرة، أو رفع صورة من جهازك (يتطلب صلاحية رفع في مخزن Supabase).":["Paste an image URL or upload from your device. Uploads require permission in Supabase Storage.", "הדביקי קישור לתמונה או העלי קובץ מהמכשיר. נדרשת הרשאת העלאה לאחסון של Supabase."],
+ "لم تتم إضافة صور بعد":["No images added yet", "טרם נוספו תמונות"],
+ "فيديو المنتج (اختياري)":["Product video (optional)", "סרטון מוצר (לא חובה)"],
+ "سيُضغط الفيديو تلقائيًا ويظهر ضمن معرض صور المنتج لكل الألوان.":["The video is compressed automatically and appears in the product gallery for all colors.", "הסרטון יידחס אוטומטית ויופיע בגלריית המוצר בכל הצבעים."],
+ "عنوان الفيديو بالعربية":["Video title in Arabic", "כותרת הסרטון בערבית"],
+ "الصورة المصغّرة للفيديو (اختياري)":["Video thumbnail (optional)", "תמונה ממוזערת לסרטון (לא חובה)"],
+ "نشر الفيديو للزبائن في صفحة المنتج":["Show video to customers on the product page", "הצגת הסרטון ללקוחות בדף המוצר"],
+ "ترتيب الفيديو":["Video order", "סדר הסרטונים"],
+ "متوفر للطلب":["Available to order", "זמין להזמנה"],
+ "إظهار في قسم العروضات":["Show in offers", "הצגה במבצעים"],
+ "مفعّل وظاهر في المتجر":["Active and visible in the store", "פעיל וגלוי בחנות"],
+ "رفع صورة الشريحة":["Upload slide image", "העלאת תמונה לשקופית"],
+ "لا توجد طلبات مطابقة":["No matching orders", "לא נמצאו הזמנות מתאימות"],
+ "لا توجد منتجات مطابقة":["No matching products", "לא נמצאו מוצרים מתאימים"],
+ "لا توجد أقسام":["No categories", "אין קטגוריות"],
+ "لا توجد كوبونات":["No coupons", "אין קופונים"],
+ "إضافة قسم":["Add category", "הוספת קטגוריה"],
+ "اسم القسم بالعربية":["Category name in Arabic", "שם הקטגוריה בערבית"],
+ "اسم القسم بالإنجليزية":["Category name in English", "שם הקטגוריה באנגלית"],
+ "المعرّف اللاتيني":["URL slug in Latin characters", "מזהה קישור באותיות לטיניות"],
+ "ظاهر في المتجر":["Visible in the store", "גלוי בחנות"],
+ "حفظ القسم":["Save category", "שמירת קטגוריה"],
+ "إنشاء كوبون":["Create coupon", "יצירת קופון"],
+ "كود الخصم":["Discount code", "קוד הנחה"],
+ "نسبة مئوية":["Percentage", "אחוזים"],
+ "مبلغ ثابت":["Fixed amount", "סכום קבוע"],
+ "قيمة الخصم":["Discount value", "שווי ההנחה"],
+ "الحد الأدنى للطلب":["Minimum order amount", "סכום הזמנה מינימלי"],
+ "حد الاستخدام (فارغ = بلا حد)":["Usage limit (leave blank for unlimited)", "מגבלת שימוש (ריק ללא הגבלה)"],
+ "أقل كمية":["Minimum quantity", "כמות מינימלית"],
+ "تطبيق تلقائي":["Apply automatically", "החלה אוטומטית"],
+ "حفظ الكوبون":["Save coupon", "שמירת קופון"],
+ "عنوان الفيديو بالإنجليزية":["Video title in English", "כותרת הסרטון באנגלית"],
+ "عنوان الفيديو بالعبرية":["Video title in Hebrew", "כותרת הסרטון בעברית"],
+ "التحية بالإنجليزية":["Greeting in English", "ברכה באנגלית"],
+ "تعديل قسم":["Edit category", "עריכת קטגוריה"],
+ "تعديل كوبون":["Edit coupon", "עריכת קופון"],
+ "تعديل منطقة":["Edit delivery area", "עריכת אזור משלוח"],
+ "نقل للمحذوفات":["Move to trash", "העברה לאשפה"],
+ "استرجاع":["Restore", "שחזור"]
+});
 function translateAdminTree(root){
+ if(root.closest?.("script,style,textarea,[contenteditable=true],[translate=no]"))return;
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
  let node;
  while((node=walker.nextNode())){
+  if(node.parentElement?.closest("script,style,textarea,[contenteditable=true],[translate=no],option:not([value])"))continue;
   const current=node.nodeValue||"";
   let original;
   if(adminLastText.get(node)===current)original=adminOriginalText.get(node)||current;
@@ -1371,14 +1565,19 @@ function translateAdminTree(root){
   if(node.nodeValue!==next){node.nodeValue=next;adminLastText.set(node,next);}
   else adminLastText.set(node,next);
  }
- root.querySelectorAll?.("[placeholder],[title],[aria-label]").forEach(el=>{
+ const selector="[placeholder],[title],[aria-label],[alt]";
+ const targets=Array.from(root.querySelectorAll?.(selector)||[]);
+ if(root.matches?.(selector))targets.push(root);
+ targets.forEach(el=>{
+  if(el.closest("[translate=no]"))return;
   let originals=adminOriginalAttributes.get(el);
   if(!originals){originals={};adminOriginalAttributes.set(el,originals);}
-  ["placeholder","title","aria-label"].forEach(attr=>{
+  ["placeholder","title","aria-label","alt"].forEach(attr=>{
    const current=el.getAttribute(attr);if(current===null)return;
-   if(!Object.prototype.hasOwnProperty.call(originals,attr))originals[attr]=current;
-   const original=originals[attr],entry=ADMIN_I18N[original];
+   if(originals[attr]?.last!==current)originals[attr]={original:current};
+   const original=originals[attr].original,entry=ADMIN_I18N[original];
    const translated=entry&&adminLanguage!=="ar"?entry[adminLanguage==="en"?0:1]:original;
+   originals[attr].last=translated;
    if(current!==translated)el.setAttribute(attr,translated);
   });
  });
@@ -1386,10 +1585,12 @@ function translateAdminTree(root){
 function setAdminLanguage(language){
  adminLanguage=["ar","en","he"].includes(language)?language:"ar";
  localStorage.setItem("espoza_admin_language",adminLanguage);
+ document.title=({ar:"لوحة تحكم",en:"Dashboard",he:"לוח ניהול"})[adminLanguage]+" — Espoza Fashion";
  document.documentElement.lang=adminLanguage;
  document.documentElement.dir=adminLanguage==="en"?"ltr":"rtl";
  const select=document.getElementById("adminLanguageSelect");
  if(select)select.value=adminLanguage;
+ document.getElementById("loginLanguageSelect").value=adminLanguage;
  document.querySelectorAll("time[data-admin-activity]").forEach(el=>{el.textContent=formatActivityDate(el.dateTime);});
  translateAdminTree(document.body);
 }
@@ -1558,7 +1759,7 @@ function goPage(page){
   if(page==="dashboard"&&adminAuthSession){loadAdminStockAndUsage();loadRecentActivity();loadCommerceReport();}
 }
 $("refreshBtn").addEventListener("click",loadAll);
-$("adminLanguageSelect").addEventListener("change",e=>setAdminLanguage(e.target.value));
+for(const id of ["adminLanguageSelect","loginLanguageSelect"])$(id).addEventListener("change",e=>setAdminLanguage(e.target.value));
 setAdminLanguage(adminLanguage);
 
 /* ===================== Load everything ===================== */
@@ -2594,8 +2795,8 @@ function openProductModal(id){
           <video id="pf_video_preview" controls playsinline preload="metadata" ${currentVideoUrl?"":"hidden"} style="width:100%;max-height:220px;border-radius:10px" ${currentVideoUrl?`src="${esc(currentVideoUrl)}"`:""}></video>
           <div class="field-row">
             <label>عنوان الفيديو بالعربية <input class="text-input" id="pf_video_title_ar" maxlength="120" value="${esc(currentVideo?.titles?.ar||"")}"></label>
-            <label>English video title <input class="text-input" id="pf_video_title_en" maxlength="120" dir="ltr" value="${esc(currentVideo?.titles?.en||"")}"></label>
-            <label>כותרת הסרטון <input class="text-input" id="pf_video_title_he" maxlength="120" dir="rtl" value="${esc(currentVideo?.titles?.he||"")}"></label>
+            <label>عنوان الفيديو بالإنجليزية <input class="text-input" id="pf_video_title_en" maxlength="120" dir="ltr" value="${esc(currentVideo?.titles?.en||"")}"></label>
+            <label>عنوان الفيديو بالعبرية <input class="text-input" id="pf_video_title_he" maxlength="120" dir="rtl" value="${esc(currentVideo?.titles?.he||"")}"></label>
           </div>
           <label for="pf_video_poster">الصورة المصغّرة للفيديو (اختياري)</label>
           <input type="file" id="pf_video_poster" accept="image/jpeg,image/png,image/webp,image/avif">
@@ -3626,10 +3827,10 @@ function renderCustomerReviews(){
  for(const row of rows){
   const card=document.createElement("article");card.className="pcard review-admin-card";
   const body=document.createElement("div");body.className="pcard-body";
-  const name=document.createElement("strong");name.textContent=row.reviewer_name||"عميلة";
+  const name=document.createElement("strong");if(row.reviewer_name)name.translate=false;name.textContent=row.reviewer_name||"عميلة";
   const score=Math.max(0,Math.min(5,Number(row.rating)||0));
   const stars=document.createElement("div");stars.className="review-admin-stars";stars.textContent="★".repeat(score)+"☆".repeat(5-score);
-  const review=document.createElement("p");review.textContent=row.review_text||"";
+  const review=document.createElement("p");review.translate=false;review.textContent=row.review_text||"";
   const status=document.createElement("small");status.textContent=row.active?(adminLanguage==="en"?"Published":adminLanguage==="he"?"מפורסם":"منشور للزبائن"):(adminLanguage==="en"?"Hidden":adminLanguage==="he"?"מוסתר":"مخفي");status.className=row.active?"review-active":"review-hidden";
   const actions=document.createElement("div");actions.className="table-actions";
   const edit=document.createElement("button");edit.className="btn sm";edit.textContent="تعديل";edit.addEventListener("click",()=>openCustomerReviewModal(row.id));

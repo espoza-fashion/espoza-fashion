@@ -261,7 +261,8 @@
       if(!entry.isIntersecting)video.pause();
     },{threshold:.12}).observe(video);
   }
-  window.addEventListener("espoza:languagechange",()=>{if(dialog.open)renderLanguage();});
+  window.addEventListener("espoza:languagechange",renderLanguage);
+  renderLanguage();
   function open(list,id){
     const selected=list.findIndex(reel=>reel.id===id);
     if(selected<0||busy)return;

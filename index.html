@@ -4460,7 +4460,7 @@ onclick="changeQty(1)">
 <div class="modal" id="sizeGuideModal">
   <div class="modal-box" style="width:min(680px,100%);padding:22px">
     <button class="close-btn" type="button" onclick="closeModal('sizeGuideModal')" aria-label="Close">×</button>
-    <h2 id="sizeGuideTitle" style="margin:8px 0 16px">دليل المقاسات</h2>
+    <h2 id="sizeGuideTitle" style="margin:8px 48px 18px;text-align:center;line-height:1.35">دليل المقاسات</h2>
     <p id="sizeGuideNote" class="muted" style="margin:0 0 14px">القياسات بالسنتيمتر ما لم يُذكر غير ذلك.</p>
     <div id="sizeGuideTable" style="overflow:auto"></div>
   </div>
@@ -9223,7 +9223,7 @@ function renderCustomerReviews(){
     grid.innerHTML=shown.map(row=>{
       const date=row.created_at?new Date(row.created_at).toLocaleDateString(lang==="en"?"en-US":lang==="he"?"he-IL":"ar-PS"):"";
       const rating=Number(row.rating)>=1&&Number(row.rating)<=5?Number(row.rating):null;
-      return '<article class="customer-review-card"><div class="customer-review-top"><strong class="customer-review-name">'+esc(row.reviewer_name||"")+'</strong>'+(rating===null?'':'<span class="customer-review-stars" role="img" aria-label="'+esc(ratingLabel(rating))+'">'+("★".repeat(rating))+'<span class="empty-star">★</span>'.repeat(5-rating)+'</span>')+'</div><p class="customer-review-text" dir="auto">'+esc(row.review_text||"")+'</p><time class="customer-review-date">'+esc(date)+'</time></article>';
+      return '<article class="customer-review-card"><div class="customer-review-top"><strong class="customer-review-name">'+esc(row.reviewer_name==="عميلة إسبوزا"?({ar:"عميلة إسبوزا",en:"Espoza customer",he:"לקוחת Espoza"})[lang]:row.reviewer_name||"")+'</strong>'+(rating===null?'':'<span class="customer-review-stars" role="img" aria-label="'+esc(ratingLabel(rating))+'">'+("★".repeat(rating))+'<span class="empty-star">★</span>'.repeat(5-rating)+'</span>')+'</div><p class="customer-review-text" dir="auto">'+esc(row.review_text||"")+'</p><time class="customer-review-date">'+esc(date)+'</time></article>';
     }).join("");
   }
   const more=$("customerReviewsMore");
@@ -9289,7 +9289,7 @@ const preset=currentCategory==="all-products"?allLabel:currentCategory==="latest
 const selectedCategory=categories.get(currentCategory);
 const showProducts=currentCategory!=="all" || search.value.trim()!=="";
 $("shopFilters").hidden=!showProducts;
-if(showProducts)renderShopFilters();
+renderShopFilters();
 const grid=$("productsGrid");
 const count=$("productCount");
 const cover=$("shopCategoryCover");
@@ -9892,7 +9892,20 @@ renderLookSuggestions();
 }
 
 
-function translateSizeChartHeader(value){const key=String(value||"").trim().toLowerCase();const map={"المقاس":"מידה","القياس":"מידה","size":"מידה","الصدر":"היקף חזה","محيط الصدر":"היקף חזה","bust":"היקף חזה","chest":"היקף חזה","الخصر":"היקף מותניים","محيط الخصر":"היקף מותניים","waist":"היקף מותניים","الأرداف":"היקף ירכיים","الورك":"היקף ירכיים","hips":"היקף ירכיים","الطول":"אורך","length":"אורך"};return map[key]||value;}
+function translateSizeChartHeader(value){
+ const key=String(value||"").trim().toLowerCase();
+ const fields=[
+  [["المقاس","القياس","size","מידה"],"Size","מידה"],
+  [["الصدر","محيط الصدر","bust","chest","היקף חזה"],"Bust","היקף חזה"],
+  [["الخصر","محيط الخصر","waist","היקף מותניים"],"Waist","היקף מותניים"],
+  [["الأرداف","الورك","محيط الأرداف","hips","היקף ירכיים"],"Hips","היקף ירכיים"],
+  [["الطول","length","אורך"],"Length","אורך"],
+  [["طول الكم","sleeve length","אורך השרוול"],"Sleeve length","אורך השרוול"]
+ ];
+ const match=fields.find(([names])=>names.includes(key));
+ if(!match||lang==="ar"&&/[ء-ي]/.test(key))return value;
+ return lang==="en"?match[1]:lang==="he"?match[2]:match[0][0];
+}
 function productSizeChart(product){
  if(lang==="en"&&product.editorial?.sizeChartEn)return product.editorial.sizeChartEn;
  return lang==="he"?(product.sizeChartHe||product.sizeChart):product.sizeChart;
@@ -9907,7 +9920,7 @@ $("sizeGuideNote").textContent=t().sizeGuideNote;
 if(headers.length<2||!rows.length){
  $("sizeGuideTable").innerHTML='<p class="muted" style="padding:22px 14px;text-align:center;line-height:1.9">'+esc(t().sizeGuideUnavailable)+'</p>';
 }else{
- $("sizeGuideTable").innerHTML='<table style="width:100%;border-collapse:collapse;min-width:360px;text-align:center"><thead><tr>'+headers.map(h=>'<th style="padding:11px 12px;background:#641f34;color:#fff;border:1px solid #e7e0d9">'+esc(lang==="he"?translateSizeChartHeader(h):h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map((row,i)=>'<tr style="background:'+(i%2?'#fbf9f5':'#fff')+'">'+headers.map((_,j)=>'<td style="padding:10px 12px;border:1px solid #e7e0d9">'+esc(Array.isArray(row)?(row[j]??""):"")+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+ $("sizeGuideTable").innerHTML='<table style="width:100%;border-collapse:collapse;text-align:center"><thead><tr>'+headers.map(h=>'<th style="padding:11px 12px;background:#641f34;color:#fff;border:1px solid #e7e0d9">'+esc(translateSizeChartHeader(h))+'</th>').join('')+'</tr></thead><tbody>'+rows.map((row,i)=>'<tr style="background:'+(i%2?'#fbf9f5':'#fff')+'">'+headers.map((_,j)=>'<td style="padding:10px 12px;border:1px solid #e7e0d9">'+esc(Array.isArray(row)?(row[j]??""):"")+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 }
 $("sizeGuideModal").classList.add("open");
 document.body.style.overflow="hidden";
@@ -11787,6 +11800,15 @@ document.documentElement.lang=lang;
 document.body.dir=x.dir;
 document.body.lang=lang;
 document.body.dataset.language=lang;
+$("policyPageNav").setAttribute("aria-label",x.policies);
+$("storeLanguageClose").setAttribute("aria-label",x.close);
+renderPhoneOtp();
+window.EspozaTracking.setPhoneLabels(trackingText());
+$("trackOrderTitle").textContent=trackingText().title;
+for(const id of ["cartDiscountLabel","orderDiscountLabel"]){
+ if($(id).closest("[hidden],.hidden"))$(id).textContent=x.discountLabel;
+}
+if($("sizeGuideModal").classList.contains("open"))openSizeGuide();
 
 localizeFeedbackGallery();
 requestAnimationFrame(updateFeedbackControls);
@@ -12346,7 +12368,7 @@ function ensureModalCloseButtons(){
   document.querySelectorAll(".modal").forEach(modal=>{
     const box=modal.querySelector(".modal-box");
     if(!box) return;
-    let close=box.querySelector(".modal-close-fallback");
+    let close=box.querySelector(".close-btn");
     if(!close){
       close=document.createElement("button");
       close.type="button";
@@ -12636,7 +12658,7 @@ init();
 </script>
 <script src="./espoza-app.js" defer></script>
 <script src="./customer-sidebar.js?v=18" defer></script>
-<script src="./storefront-reels.js?v=4" defer></script>
+<script src="./storefront-reels.js?v=5" defer></script>
 <script src="./storefront-motion.js?v=12" defer></script>
 <script src="./luxury-search.js?v=2" defer></script>
 
@@ -12692,6 +12714,6 @@ init();
 
   <script src="./clothing-runway.js?v=4" defer></script>
 
-  <script src="./elara.js?v=4" defer></script>
+  <script src="./elara.js?v=5" defer></script>
 </body>
 </html>
