@@ -448,3 +448,36 @@ test('name plus size search uses live stock across languages and groups color sy
   assert.equal(c.filteredProducts().length,0);
  }
 });
+
+function suggestionFixture(){
+ const item=(id,price,category='sets',color='red')=>({
+  id,dbId:id,price,category,available:true,sizes:['50','52'],sizeStockBySize:{50:1,52:1},
+  colors:[color],images:[{color,url:id+'.webp'}],editorial:{}
+ });
+ const source=item('source',200);
+ const products=[source,item('blue',201,'sets','blue'),item('near',210),item('far',280),item('dress',200,'dresses')];
+ const c=context(shop,['getProductSizeStock','purchaseState','filterColorKey','lookSuggestions'],{products,cart:[],PLACEHOLDER:'placeholder'});
+ return {source,products,c,ids:()=>Array.from(c.lookSuggestions(source,'50','red').items,x=>x.item.id)};
+}
+test('similar styles favor the selected color then nearest price and exclude other categories',()=>{
+ const {ids}=suggestionFixture();
+ assert.deepEqual(ids(),['near','far','blue']);
+});
+test('curated recommendations keep their order without duplicates or the source item',()=>{
+ const {source,c,ids}=suggestionFixture();
+ source.editorial.related=['dress','source','missing','blue','dress'];
+ assert.equal(c.lookSuggestions(source,'50','red').curated,true);
+ assert.deepEqual(ids(),['dress','blue']);
+});
+test('recommendations honor selected size, available variants, bag and missing photos',()=>{
+ const {source,products,c,ids}=suggestionFixture();
+ products[1].sizeStockBySize['50']=0;
+ products[2].variants=[{size:'52',color:'red',stock:1}];
+ c.cart.push({dbId:'far'});
+ assert.deepEqual(ids(),[]);
+ assert.equal(c.lookSuggestions(source,'52','red').items.length,2);
+ products[1].images=[];
+ products[2].available=false;
+ assert.equal(c.lookSuggestions(source,'52','red').items.length,0);
+ assert.equal(c.lookSuggestions(source,'','red').items.length,0);
+});
