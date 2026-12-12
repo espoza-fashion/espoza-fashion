@@ -107,9 +107,9 @@ add('address','delivery','04',
 'Use a clear delivery address and a reachable phone number at checkout. If you’ve already ordered, message us on WhatsApp quickly to check whether an update is possible. I can’t edit it here.|what delivery details are needed|I forgot my house number|can I update my shipping address|I typed the wrong phone number|how should I write my address',
 'כתבי בהזמנה כתובת ברורה ומספר טלפון זמין. אם כבר הזמנת, כתבי לנו בהקדם בוואטסאפ כדי לבדוק אם ניתן לעדכן. אין אפשרות לערוך כאן.|מה לרשום בכתובת למשלוח|שכחתי מספר בית|איך משנים כתובת אחרי ההזמנה|טעיתי במספר הטלפון בהזמנה|אילו פרטים צריך למשלוח');
 add('track','tracking','',
-'بتلاقي رمز التتبّع على الإيصال. دخّليه بصفحة التتبّع بس، مش هون. إذا ضاع الإيصال احكي معنا عالواتساب.|كيف بتتبع طلبي|وين بلاقي كود التتبع|ضاع رمز الشحنة|بدي اعرف وين صار طلبي|كيف افحص حالة الطلب',
-'Your tracking code is on the receipt. Enter it on the tracking page only, not here. Lost the receipt? Contact us on WhatsApp.|how can I track my parcel|where is my tracking code|I lost my tracking number|how can I see my order status|where has my order got to',
-'קוד המעקב מופיע בקבלה. הזיני אותו רק בעמוד המעקב, לא כאן. אם הקבלה אבדה, כתבי לנו בוואטסאפ.|איך עוקבים אחרי חבילה|איפה הקוד למעקב|איבדתי את מספר המעקב|איך בודקים את מצב ההזמנה|איפה ההזמנה שלי');
+'افتحي «تتبّع طلبي» ودخّلي الرمز من الإيصال. اختاري مفتاح البلد واكتبي نفس رقم التلفون اللي طلبتي فيه، وبعدين اضغطي «عرض الحالة». إذا ما ظهر الطلب، راجعي الرقم والرمز. ضاع الإيصال؟ احكي معنا عالواتساب. ما تبعتي بياناتك هون.|كيف بتتبع طلبي|وين بلاقي كود التتبع|ضاع رمز الشحنة|بدي اعرف وين صار طلبي|كيف افحص حالة الطلب',
+'Open Track my order. Enter the tracking code from your receipt, select the country code and use the same phone number as at checkout. Tap Show status. Check both entries if there’s no match. Lost the receipt? Contact us on WhatsApp. Keep these details out of chat.|how can I track my parcel|where is my tracking code|I lost my tracking number|how can I see my order status|where has my order got to',
+'פתחי את עמוד המעקב והזיני את הקוד מהקבלה. בחרי קידומת מדינה והזיני את מספר הטלפון ששימש להזמנה. לחצי להצגת הסטטוס. אין התאמה? בדקי את שני הפרטים. אם הקבלה אבדה, פני אלינו בוואטסאפ. אל תשלחי פרטים כאן.|איך עוקבים אחרי חבילה|איפה הקוד למעקב|איבדתי את מספר המעקב|איך בודקים את מצב ההזמנה|איפה ההזמנה שלי');
 add('ordering','ordering','',
 'اختاري القطعة واللون والمقاس، وضيفيها للسلّة. عبّي معلومات التوصيل وراجعي المجموع مع الشحن، وبعدها أكّدي الطلب بنفسكِ واحفظي الإيصال.|كيف بطلب من هون|فهميني خطوات الشراء|شو اعمل بعد ما اختار الفستان|كيف بكمل الطلب من السلة|كيف اثبت طلبي',
 'Choose the item, colour and size, then add it to your bag. Enter delivery details, check the total with shipping, confirm the order yourself and keep the receipt.|how do I order here|walk me through checkout|what do I do after choosing a dress|how do I finish my cart order|how can I confirm my purchase',
@@ -159,7 +159,7 @@ const fit=/ما (?:زبط|ناسب)|ضيق|واسع|اكبر|اصغر|مقاس �
 function route(q,l,prior,key,normalize){
  const hit=exact(q,l,normalize);
  if(hit)return hit;
- if(/سياسات|سياسه (?:المتجر|المحل|اسبوزا)|شروطكم|شروط المتجر|store polic|your policies|terms and conditions|מדיניות החנות|תקנון/.test(q)&&!swap.test(q)&&!back.test(q)&&!pay.test(q)&&!/(شحن|التوصيل|خصوصيه|الغاء|shipping|privacy|cancel)/.test(q))return 'overview';
+ if(/سياسات|سياسه (?:الموقع|المتجر|المحل|اسبوزا)|شروطكم|شروط المتجر|(?:site|shop|store) polic|your policies|terms and conditions|מדיניות (?:האתר|החנות)|תקנון/.test(q)&&!swap.test(q)&&!back.test(q)&&!pay.test(q)&&!/(شحن|التوصيل|خصوصيه|الغاء|shipping|privacy|cancel)/.test(q))return 'overview';
  const short=q.split(' ').length<=9;
  const previous=topics.find(t=>t.id===prior)?.key;
  const exchanging=swap.test(q)||key==='exchange';

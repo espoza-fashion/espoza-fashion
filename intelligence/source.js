@@ -1,5 +1,5 @@
 const queries={
- products:'id,name,name_en,name_he,price,old_price,created_at,stock,category&active=eq.true&order=id',
+ products:'id,name,name_en,name_he,price,old_price,description,description_en,description_he,size_chart,size_chart_he,editorial,sku,created_at,stock,category&active=eq.true&order=id',
  product_sizes:'product_id,size,stock&order=product_id,size',
  product_colors:'product_id,name,name_en,name_he&order=product_id,name',
  product_images:'product_id,image_url,sort_order&order=product_id,sort_order',

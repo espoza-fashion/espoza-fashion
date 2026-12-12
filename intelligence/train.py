@@ -31,14 +31,18 @@ def fit():
     assert not {clean(q) for _,q in training} & challenge
     # Weight the original seed set so repeated informal prefixes do not dominate.
     weighted=training+list(read('train.txt'))*15
-    labels,questions=zip(*weighted)
-    vector=TfidfVectorizer(analyzer='char_wb',ngram_range=(2,4),lowercase=False)
-    X=vector.fit_transform(map(clean,questions))
-    clf=NearestCentroid().fit(X.toarray(),labels)
-    weights=normalize(clf.centroids_)
-    vocab={}
-    for j,term in enumerate(vector.get_feature_names_out()):
-        vocab[term]=[round(vector.idf_[j],5),*[v for i in np.flatnonzero(weights[:,j]) for v in (int(i),round(weights[i,j],6))]]
+    guide={}
+    samples=[]
+    lines=iter(Path('guide.txt').read_text().splitlines())
+    for header in lines:
+        topic,route=header.split('|')
+        guide[topic]={'route':route}
+        for lang in ['ar','en','he']:
+            text,*examples=next(lines).split('|')
+            guide[topic][lang]=text
+            samples.extend((topic+'_'+lang,q) for q in examples)
+    assert not {clean(q) for _,q in samples} & challenge
+    assert not {clean(q) for _,q in samples} & {clean(q) for path in ['holdout.txt','blind.txt','unseen.txt','finalcheck.txt'] for _,q in read(path)}
     html=Path('../index.html').read_text()
     policies={}
     for lang,block,pay in zip(['ar','en','he'],re.findall(r'policyItems:(\[.*?\n\])',html,re.S),re.findall(r'paymentPolicyText:\s*"([^"]+)"',html)):
@@ -47,7 +51,18 @@ def fit():
     assert len(policies)==3
     references=[(label,q) for path in ['train.txt','dialect.txt'] for label,q in read(path)
                 if (label,q) in training]
-    data=dict(references=references,labels=clf.classes_.tolist(),vocab=vocab,policies=policies,count=len(training),approved=approved)
+    data=dict(references=references,**classifier(weighted),guide=dict(**classifier(samples),topics=guide,count=len(samples)),policies=policies,count=len(training),approved=approved)
     Path('model.json').write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')))
+def classifier(weighted):
+    labels,questions=zip(*weighted)
+    vector=TfidfVectorizer(analyzer='char_wb',ngram_range=(2,4),lowercase=False)
+    X=vector.fit_transform(map(clean,questions))
+    clf=NearestCentroid().fit(X.toarray(),labels)
+    weights=normalize(clf.centroids_)
+    vocab={}
+    for j,term in enumerate(vector.get_feature_names_out()):
+        vocab[term]=[round(vector.idf_[j],5),*[v for i in np.flatnonzero(weights[:,j]) for v in (int(i),round(weights[i,j],6))]]
+    return dict(labels=clf.classes_.tolist(),vocab=vocab)
+
 if __name__=='__main__':
     fit()

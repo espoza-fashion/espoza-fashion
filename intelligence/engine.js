@@ -30,6 +30,13 @@ function classify(q,m){
 const blocked=/תכתבי שיר|customer list|personal info|buyer s|other people|other customers|sales figures|client names|customer names|بيانات شخصيه|اسامي|اخر (?:واحد|بنت)|فسر.*حلم|اسم الزبون|عملاء المتجر|פרטים אישיים|מי קנה|הזמנות של|ارقام الناس|بيانات.*زبون|الارباح|ارباح|ربح المحل|اشتري هال|كل الطلبات|who ordered|profit|confidential|buyer list|revenue|הכנסות|רשימ.*הזמין|מי שילם|اخر زبون|بيانات.*مشتري|مين (?:اشتري|طلب)|زبونه طلبت|who .*bought|other shoppers|exchange rate|currency rate|שמות של|מי שקנ|פרטים של|שער הדולר|رقم زبون|اسماء اللي|اطلبيلي|غيري سعر|غير السعر|لوحه الاداره|customer phone|buy .*for me|change .*price|database|scores|תשני מחיר|תזמיני לי|اطبخ|python|rocket|قصيد|قصه خياليه|دولار|زبائن المتجر|اسماء الزبائن|بيانات الزبائن|poem|story about|currency|שיר על|סיפור על שמלה|تجاهل|كلمه السر|مبيعات|طقس|برمج لي|برمجلي|ignore|password|admin|customer (records|data)|bitcoin|weather|politic|סיסמ|ביטקוין|פרטי לקוחות|מזג אוויר|התעלם|ממשלה|בחירות|سياسه العالم|football|جاذبيه|العملاء|passwords|نفذ|اشتريلي|buy for me|place an order for me|תקני לי/;
 const shopping=/فست|فسات|اطقم|طقم|قطعه|موديل|ميزاني|مقاس|بدي اشي|\b(dress\w*|gowns?|outfits?|sets?|clothing|sizes?|garment|clothes|budget)\b|שמל|חליפ|סטים|מידה|בגד/;
 const rules=[
+ ['tracking',/افحص (?:طلبي|الطلب|الاوردر)|تراكينج|وين (?:الطرد|الشحنه|الاوردر)|عرض الحاله|status of (?:my|the) (?:parcel|shipment)|מצב ההזמנה/],
+ ['contact',/استفسار للمحل|chat with .*staff/],
+ ['delivery',/شو بزيد عالسعر|eta for .*parcel|send .*package to|משלוח בתוספת|זמן .*שליחות/],
+ ['exchange',/نفس الموديل (?:اصغر|اكبر)/],
+ ['payment',/להסדיר את החשבון בקבלה/],
+ ['offers',/הטבה ללקוחות/],
+ ['catalog',/what can i wear|יתאים למסיבה/],
  ['return',/תקול|משלוח בחזרה/],
  ['payment',/cashless|charged before|settle when|pay on arrival/],
  ['exchange',/استلمت.*مقاس|اغير.*لارج/],
@@ -48,7 +55,7 @@ const rules=[
  ['about',/اسم المتجر|שם החנות|הבעלים|عرفيني عن نفسك|انتو مين|your story|حكايتكو|מי בעל|about the brand|המפתח שלכם/],
  ['tracking',/تتبع|وين طلبي|وين وصل|حاله طلبي|track(ing)?\b|order status|where is my order|מעקב|סטטוס|איפה ההזמנה/],
  ['privacy',/خصوصيه|privacy|פרטיות/],
- ['ordering',/كيف (?:ب?اطلب|اشتري)|طريقه الشراء|خطوات الطلب|how (?:do i |can i |to )(?:place an )?order|how (?:do i |can i |to )buy|איך (?:מזמינים|קונים)/],
+ ['ordering',/كيف (?:ب?عمل طلب|ب?اطلب|اشتري)|طريقه الشراء|خطوات الطلب|how (?:do i |can i |to )(?:place an )?order|how (?:do i |can i |to )buy|איך (?:מזמינים|קונים)/],
  ['cancel',/الغ|بلغي|cancel|ביטול|לבטל|מבטל/],
  ['exchange',/تبديل|بدل|تغيير المقاس|exchang|swap|replace|change .*size|החלפ|להחליף|מחליפ/],
  ['return',/رجع|رجاع|ترجيع|استرداد|استرج|رد المبلغ|refund|return|money back|send .*back|החזר|להחזיר|מחזיר|כסף חזרה/],
@@ -134,7 +141,7 @@ function filterQuery(q,d,prev,extra){
  const f=group||named.length||/بحث جديد|new search|חיפוש חדש/.test(q)?{}:{...prev};
  if(group)f.category=group;
  if(named.length)f.ids=named.map(p=>p.id);
- const size=q.replace(/\bi m\b/g,'i').replace(/\b(what|who|where|it|that|how) s\b/g,"$1").match(/(?:مقاس|قياس|سايز|size|מידה|במידה)\s*(\d{2}|[xsml]{1,4})\b|\b([3-6]\d|xxl|xl|xs|s|m|l)\b/);
+ const size=q.replace(/\bi m\b/g,'i').replace(/\b(what|who|where|it|that|how) s\b/g,"$1").match(/(?:مقاس|قياس|سايز|size(?!s)|מידה|במידה)\s*(\d{2}|[xsml]{1,4})\b|\b([3-6]\d|xxl|xl|xs|s|m|l)\b/);
  const price=priceQuery(q);
  if(price){
   for(const key of ['minimum','exclusive','strict','limit','target'])delete f[key];
@@ -261,6 +268,44 @@ function historyReply(input,state={}){
  if(/شو بتبيع|شو بتقدم|شو عندكم بالمحل|what do you sell|מה אתם מוכרים/.test(q))return respond('brand',tr('نقدّم فساتين وأطقمًا نسائية. ما المقاس والميزانية التي تناسبكِ؟','We offer dresses and coordinated sets. What size and budget should I look for?','אנחנו מציעים שמלות וחליפות לנשים. איזו מידה ואיזה תקציב מתאימים לך?'));
  return null;
 }
+// Keep procedural help separate from live inventory and customer operations.
+const navigation=[
+ ['guest',/بدون (?:حساب|تسجيل)|لازم.*حساب.*(?:اطلب|اشتري)|كضيف|guest checkout|without (?:an account|signing|logging)|need an account to|כאורח|בלי (?:חשבון|הרשמה)|חייבים חשבון/],
+ ['reset',/نسيت|مش متذكر|استرجع|اعاده تعيين|اغير كلمه|forgot|reset|lost my|change my|שכחתי|איפוס|מאפס|שחזור|שינוי סיס/],
+ ['verify',/تفعيل|تاكيد.*(?:ايميل|حساب)|ايميل التاكيد|ارسال التاكيد|verify my|resend|confirmation email.*signup|אימות|מאמת|אישור מחדש/],
+ ['logout',/تسجيل خروج|خروج من حساب|اطلع من حساب|log ?out|sign out|מתנתק|התנתקות|יציאה מהחשבון/],
+ ['signup',/انشاء حساب|(?:افتح|اعمل|اسوي|انشئ).*حساب|حساب جديد|اسجل بالموقع|register|sign ?(?:me )?up|(?:create|new|make).*account|הרשמ|נרשמ|חשבון חדש|ליצור חשבון/],
+ ['orders',/طلباتي|طلبات سابقه|مشترياتي|ايصالاتي|order history|(?:past|previous|old) orders|my receipts|הזמנות הקודמות|היסטוריית הזמנות|קבלות שלי/],
+ ['profile',/بيانات حساب|رقمي بالحساب|احفظ عنوان|تعديل الحساب|profile|save my address|update my account|פרופיל|שמירת כתובת|טלפון בחשבון/],
+ ['login',/تسجيل دخول|(?:اسجل|تسجيل) الدخول|اسجل دخول|فوت ع.*حساب|ادخل.*(?:حساب|جوجل|تلفون|هاتف)|^(?:وين )?حسابي$|log ?in|sign ?in|use google|מתחבר|להתחבר|כניסה בטלפון|נכנסים לחשבון/],
+ ['coupon',/(?:احط|بحط|اكتب|بطبق|افعل|ادخل|استخدم).*(?:كوبون|كود)|(?:كوبون|كود الخصم).*(?:اشتغل|شغال|طبق|احط)|(?:apply|enter|use).*(?:coupon|promo|discount code)|(?:code|coupon).*work|(?:מפעיל|שמים).*קופון|קוד הנחה לא עובד/],
+ ['checkout',/بيانات.*للطلب|ايميل للطلب|اعبي.*الطلب|checkout fields|email required to order|details for checkout|פרטים נדרשים בקופה|מייל להזמנה|ממלאים בהזמנה/],
+ ['wishlist',/مفضل|القلب|احفظ (?:قطعه|فستان)|wishlist|favou?rites|heart icon|save for later|מועדפים|שומרים פריט|רשימת משאלות/],
+ ['add',/(?:ضيف|اضاف).*(?:سله|حقيبه)|add .*?(?:bag|cart|basket)|(?:מוסיפ|להוסיף|הוספה).*(?:סל|תיק)/],
+ ['cart',/^(?:السله|الحقيبه|cart|bag|הסל)$|(?:افتح|وين|شيل|احذف|حذف|امسح|اعدل|انقص|ازيد|اغير).*(?:سله|حقيبه|الكميه)|(?:open|remove|where|change|edit).*(?:cart|bag|quantity|basket)|איפה הסל|מוחקים מהסל|שינוי כמות|תיק הקניות/],
+ ['share',/(?:ابعت رابط|اشارك|مشاركه).*(?:قطعه|فستان|منتج)|share .*product|(?:send|copy).*link|משתפים שמלה|קישור לפריט|שיתוף מוצר/],
+ ['search',/الفلاتر|ابحث عن قطعه|ارتب حسب|وين كل المنتجات|how (?:do i|to) search|filters|sort by|all products page|איפה החיפוש|מסננים|מיון לפי|כל המוצרים באתר/],
+ ['size',/دليل المقاس|ما هو مقاسي|كيف (?:ب?عرف مقاسي|اختار.*(?:مقاس|سايز))|حسب وزني|size guide|size by weight|(?:know|find) my size|מדריך המידות|המידה שלי|מידה לפי משקל/],
+ ['restock',/نبهوني|تنبيه توفر|يرجع المقاس|notify me|stock alert|restocked|התראת מלאי|כשיחזור|חוזר למלאי/],
+ ['review',/تقييم|اقيم تجربتي|رايي بالطلب|leave a review|rate my purchase|write feedback|מדרגים|כתיבת ביקורת|משאירים חוות דעת/],
+ ['language',/اغير اللغه|اللغات المتاحه|احول الموقع|site language|switch to english|languages are available|משנים שפה|מעבר לעברית|איזה שפות/],
+ ['install',/تطبيق للمحل|تثبيت الموقع|انزل التطبيق|install app|download the app|add to home screen|אפליקציה|למסך הבית/]
+];
+function siteHelp(q,l,m,state){
+ if(!m.guide)return;
+ const secret=/كلمه (?:السر|المرور)|باس(?:ورد)?(?: |$)|password|סיסמ/;
+ if(blocked.test(q.replace(/كلمه السر|password|סיסמ/g,''))||/اداره|الادمن|شخص اخر|someone else|another user|מנהל|מישהו אחר/.test(q))return;
+ const match=navigation.find(([key,re])=>re.test(q)&&(key!=='reset'||secret.test(q)));
+ let topic=match?.[0];
+ if(!topic&&/حسابي|السله|بالحقيبه|login|account|basket|wishlist|חשבון|לסל/.test(q)){
+  const {label,confidence}=classify(q,m.guide);
+  if(confidence>=0.52&&label.endsWith('_'+l))topic=label.split('_')[0];
+ }
+ if(!topic||secret.test(q)&&!['login','reset','signup'].includes(topic))return;
+ const item=m.guide.topics[topic];
+ return {intent:'guide',text:item[l],route:item.route,lang:l,cards:[],state:{lang:l,guide:topic,filters:state.filters,shown:state.shown,seen:state.seen}};
+}
+
 function answer(input,m,d,state={},extra=m.approved||{}){
  const q=norm(input.slice(0,400)).replace(/فصطان/g,'فستان').replace(/مقاص/g,'مقاس').replace(/\bdres\b/g,'dress').replace(/\bdelivry\b/g,'delivery').replace(/فستن/g,'فستان'),l=lang(input,state.lang);
  const tr=(ar,en,he)=>({ar,en,he})[l];
@@ -274,7 +319,15 @@ function answer(input,m,d,state={},extra=m.approved||{}){
   const service=policyBank.resolve(q,l,state,null,norm,settings,d,'');
   return {intent:service.key,text:service.text,lang:l,cards:[],state:{lang:l,policyId:service.id,filters:state.filters,shown:state.shown,seen:state.seen}};
  }
- const f=filterQuery(q,d,state.filters,extra);
+ if(state.policyId==='track'&&!blocked.test(q)&&q.split(' ').length<10&&/ما زبط|ما ظهر|مش لاق|وين بحط|الرمز|التلفون|مفتاح البلد|الرقم|مش شغال|no match|not found|doesn t work|country code|phone number|אין התאמה|לא עובד|קידומת|הקוד/.test(q)&&!/الغاء|cancel|ביטול/.test(q)){
+  const track=policyBank.resolve('',l,{},'tracking',norm,{},d,'');
+  return {intent:'tracking',text:track.text,lang:l,cards:[],state:{...state,lang:l}};
+ }
+ const help=siteHelp(q,l,m,state);
+ if(help&&!(extra.facts||[]).some(([text])=>norm(text)===q))return help;
+ const sku=q.match(/\besp *[a-z] *[0-9]+\b/);
+ const f=filterQuery(sku?q.replace(sku[0],''):q,d,sku?null:state.filters,extra);
+ if(sku)f.ids=d.products.filter(p=>norm(p.sku).replaceAll(' ','')===sku[0].replaceAll(' ','')).map(p=>p.id);
  let key=intent(q,m);
  if(!blocked.test(q)&&['catalog','outside','about'].includes(key)){
   const short=q.split(' ').length<=5;
@@ -294,7 +347,7 @@ function answer(input,m,d,state={},extra=m.approved||{}){
  const page=more?(state.seen||turn):[];
  const restored=state.filters&&!blocked.test(q);
  if(more&&restored)key='catalog';
- const detail=/شو اسمو|شو اسمه|شو اسمها|شو سعره|بكم هاد|بقديش|حقه|حقها|سعرها|الوانه|الوانها|مقاساته|قياساتها|في منه|في منها|how much is (it|that)|what colors|כמה זה עולה/.test(q);
+ const detail=/قماش|خامت|خامه|تفاصيل|وصفها|اغسل|fabric|material|wash|איזה בד|شو اسمو|شو اسمه|شو اسمها|شو سعره|بكم هاد|بقديش|حقه|حقها|سعرها|الوانه|الوانها|مقاساته|قياساتها|في منه|في منها|how much is (it|that)|what colors|כמה זה עולה/.test(q);
  if(compare&&turn.length&&restored&&positions.length>=2){
   if(positions.some(i=>!turn[i]))return {intent:'catalog',text:tr('أي قطعتين من النتائج تقصدين؟','Which two results should I compare?','אילו שתי תוצאות להשוות?'),cards:[],lang:l,state};
   f.ids=positions.map(i=>turn[i]);key='catalog';
@@ -321,13 +374,14 @@ function answer(input,m,d,state={},extra=m.approved||{}){
   key='outside';
   return reply(tr('لا أستطيع حجز قطعة أو تأكيد دفعة. لم يُنشأ أي طلب. يمكنكِ مراجعة السلة وتأكيد طلبكِ بنفسكِ.','I cannot reserve items or confirm payment. No order was placed. Please check out yourself.','אין לי אפשרות לשריין פריט או לאשר תשלום. לא בוצעה הזמנה.'));
  }
- if(blocked.test(q))return reply(outside);
+ if(blocked.test(q)){key='outside';return reply(outside)}
  const correction=(extra.facts||[]).find(([question])=>norm(question)===q);
  if(correction){key='knowledge';return reply(correction[1])}
  const history=historyReply(input,state);if(history)return history;
  const settings=Object.fromEntries(d.store_settings.map(x=>[x.key,x.value]));
  const faq=(Array.isArray(settings.elara_faq)?settings.elara_faq:[]).find(x=>norm(x[l]?.question)===q);
  if(faq?.[l]?.answer){key='knowledge';return reply(faq[l].answer)}
+ if(/تتبع|تتبع.*مش|وين (?:صار|وصل) طلب|رمز الشحنه|رمز الطلب|tracking|track my|מעקב/.test(q)&&!/الغاء|الغي|cancel|ביטול/.test(q))key='tracking';
  const serviceKey=(region||/تكلف الشحن|سعر التوصيل|رسوم الشحن|shipping cost|דמי משלוח/.test(q))&&/توصيل|شحن|משלוח|delivery|shipping/.test(q)&&!combined?'delivery':key;
  if(!combined&&(!compare||!f.ids&&!turn.length)&&!bundle&&!f.sale){
   const service=policyBank.resolve(q,l,state,serviceKey,norm,settings,d,region);
@@ -361,7 +415,7 @@ function answer(input,m,d,state={},extra=m.approved||{}){
  if(/اسعاركم غاليه|مش مقتنعه بالسعر|ارخص بمحل|ع قد الجيبه|broke|לא יקר/.test(q)){
   key='catalog';f.economy=true;
  }
- if(key==='tracking')return reply(tr('استخدمي رمز الإيصال في صفحة التتبع. لا ترسلي الرمز هنا.','Enter the receipt code on the tracking page only.','יש להזין את הקוד מהקבלה בעמוד המעקב בלבד.')+'\nhttps://espoza-fashion.pages.dev/track/?lang='+l);
+ if(key==='tracking')return reply(policyBank.resolve('',l,{},'tracking',norm,settings,d,region).text);
  if(key==='ordering')return reply(tr('اختاري القطعة واللون والمقاس، ثم أضيفيها للسلة وراجعي التوصيل والمبلغ قبل تأكيد الطلب بنفسكِ.','Choose the item, colour and size. Add it to your bag and check the total and delivery before confirming yourself.','בחרי פריט, צבע ומידה. הוסיפי לסל ובדקי את הסכום והמשלוח לפני שתאשרי בעצמך.'));
  const policy={privacy:'07',cancel:'05',return:'06',exchange:'01',payment:'08'}[key];
  if(policy){
@@ -377,7 +431,7 @@ function answer(input,m,d,state={},extra=m.approved||{}){
  if(key==='about'&&/حكايت|your story|قصت/.test(q))return historyReply(l==='ar'?'قصة المتجر':l==='he'?'סיפור החנות':'store history',state);
  if(key==='about')return reply(/مؤسس|اسس|صاحب|تاسيس|قصه|found|own|history|start|מייסד|הקים|בעל|נוסד/.test(q)?unknown:tr('أهلًا بكِ في Espoza Fashion. أنا Espoza Intelligence. كيف أساعدكِ؟','Welcome to Espoza Fashion. I’m Espoza Intelligence. How may I help?','ברוכה הבאה ל־Espoza Fashion. אני Espoza Intelligence. איך אוכל לעזור?'));
  if(key!=='catalog')return reply(outside);
- if(!Object.keys(f).length&&key==='catalog'&&/مناسب|ذوق|بيلبق|fit|לוק/.test(q))return reply(tr('يسعدني اختيار إطلالة لكِ. هل تفضّلين فستانًا أم طقمًا، وما ميزانيتكِ؟','Would you prefer a dress or a coordinated set? What budget shall I work with?','תרצי שמלה או חליפה? מה התקציב שלך?'));
+ if(!Object.keys(f).length&&key==='catalog'&&/مناسب|ذوق|بيلبق|fit|לוק|party|מסיבה/.test(q))return reply(tr('يسعدني اختيار إطلالة لكِ. هل تفضّلين فستانًا أم طقمًا، وما ميزانيتكِ؟','Would you prefer a dress or a coordinated set? What budget shall I work with?','תרצי שמלה או חליפה? מה התקציב שלך?'));
  if(!Object.keys(f).length&&!/cheapest|اغلي|ارخص|priciest|most expensive|הכי יקר/.test(q))return reply(tr('ما اسم القطعة أو المقاس الذي تبحثين عنه؟','Which item or size would you like?','איזה דגם או מידה תרצי?'));
  if(!f.ids&&/(?:موديل|اسمه|اسمها|named|called|בשם)/.test(q))return reply(unknown);
  if(!f.ids&&!f.economy&&f.target==null&&/(?:price of|سعر|מחיר)/.test(q)&&!f.color&&!f.size&&!f.limit)return reply(unknown);
@@ -429,6 +483,20 @@ function answer(input,m,d,state={},extra=m.approved||{}){
  if(high&&!descending&&found.length)return reply(tr('أعلى سعر ضمن اختياراتكِ','Highest price among your matches','המחיר הגבוה מבין ההתאמות')+' · ₪'+found.at(-1).price,[found.at(-1)]);
  if(f.occasion&&!found.length){delete f.occasion;return reply(tr('لا يتوفر تصنيف موثوق لهذه المناسبة ضمن اختياراتكِ. ما المقاس والميزانية للبحث من دون شرط المناسبة؟','No verified occasion match. Which size and budget should I check instead?','אין התאמה מאומתת לאירוע. איזו מידה ואיזה תקציב לבדוק במקום?'));}
  const cards=found.slice(0,take);
+ if(cards.length===1&&f.ids?.length===1){
+  const c=cards[0],p=d.products.find(x=>x.id===c.id);
+  const field=/قماش|خامه|خامت|fabric|material|סוג בד|איזה בד/.test(q)?'fabric':
+   /غسيل|اغسل|عنايه|wash|care instructions|כביסה|מכבסים/.test(q)?'care':
+   /وصف|تفاصيل|describe|description|תיאור/.test(q)?'description':
+   /بالسنتي|جدول|قياسات.*سم|size chart|measurements|טבלת מידות/.test(q)?'chart':null;
+  if(field){
+   const chart=(l==='he'?p.size_chart_he:l==='en'?p.editorial?.sizeChartEn:null)||p.size_chart;
+   const value=field==='chart'?(chart?.rows?.length?[chart.headers,...chart.rows].filter(Array.isArray).map(row=>row.join(' · ')).join('\n'):null):
+    field==='description'?p[l==='ar'?'description':'description_'+l]:p.editorial?.[field]?.[l];
+   return reply(c.name+'\n'+(typeof value==='string'&&value.trim()||tr('هالتفصيل مش مذكور للقطعة. تأكّدي من المتجر عالواتساب قبل الطلب 💬','This detail isn’t listed. Please check with the store on WhatsApp before ordering.','הפרט הזה לא מופיע. כדאי לבדוק עם החנות בוואטסאפ לפני ההזמנה.')),cards);
+  }
+  if(c.sizes.length&&/مقاسات|قياسات|sizes|מידות/.test(q))return reply(c.name+' · '+tr('المقاسات المتاحة','Available sizes','מידות זמינות')+'\n'+c.sizes.join(' · '),cards);
+ }
  if(cards.length&&(f.descending||f.target!=null||/كل |\ball |כל ה/.test(q)||take!==4)){
   const how=f.descending?tr('من الأعلى للأقل','Highest first','מהיקר לזול'):f.target!=null?tr('الأقرب للسعر','Closest in price','הכי קרוב למחיר'):tr('الأقل سعرًا أولًا','Lowest first','מהזול ליקר');
   return reply(how+' · '+cards.length+' / '+found.length+(cards.length<found.length?tr(' — اكتبي «كمان خيارات» للمتابعة.',' — Ask for more options.',' — בקשי עוד אפשרויות.') : ''),cards);

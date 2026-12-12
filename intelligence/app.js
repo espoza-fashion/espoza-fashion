@@ -16,18 +16,19 @@ async function run(q,state={},test=false){
  const config=active()||m.approved;
  if(!test&&config.enabled===false)throw Error('disabled');
  const history=historyReply(q,state);
- if(history&&!(config.facts||[]).some(([question])=>norm(question)===norm(q)))return history;
+ if(history&&!(config.facts||[]).some(([question])=>norm(question)===norm(q)))return SiteSearch.find(history,q);
+ const empty={products:[],product_sizes:[],product_colors:[],product_images:[],product_variant_inventory:[],delivery_areas:[],coupons:[],store_settings:[]};
+ const draft=answer(q,m,empty,state,config);
+ if(['tracking','guide','ordering'].includes(draft.intent))return SiteSearch.find(draft,q);
  let catalog;
  try{catalog=await refresh()}catch(error){
   // Never reuse stale pricing, inventory, or delivery estimates.
-  const empty={products:[],product_sizes:[],product_colors:[],product_images:[],product_variant_inventory:[],delivery_areas:[],coupons:[],store_settings:[]};
-  const draft=answer(q,m,empty,state,config);
   if(!draft.state.policyId)throw error;
   const warning={ar:'ما قدرت أتأكد من آخر تحديث. هاد ملخّص السياسة المحفوظة.',en:'I couldn’t check for updates. This is the saved policy.',he:'לא ניתן לבדוק עדכונים. זהו נוסח המדיניות השמור.'};
   draft.text=warning[draft.lang]+'\n'+draft.text;
-  return {...draft,offline:true};
+  return SiteSearch.find({...draft,offline:true},q);
  }
- return answer(q,m,catalog,state,config);
+ return SiteSearch.find(answer(q,m,catalog,state,config),q,catalog,m.policies);
 }
 function present(a){
  const labels={
@@ -51,8 +52,26 @@ function present(a){
  const title=a.intent==='catalog'&&!a.cards.length?['','مستشارتكِ للأناقة','Style advice','ייעוץ סטייל'][i]:label[i];
  return label[0]+'  '+title+'\n\n'+a.text;
 }
+function destination(a){
+ const base='https://espoza-fashion.pages.dev/';
+ const policy={policy:'all',delivery:'delivery',exchange:'exchange',return:'returns',payment:'payment',privacy:'privacy',cancel:'cancellation'}[a.intent];
+ const target=a.intent==='tracking'?'track/?lang='+a.lang:
+  policy?'?policy='+policy+'&lang='+a.lang:a.intent==='guide'||a.source==='store'?'?lang='+a.lang+(a.route||''):null;
+ if(!target)return;
+ const names=a.intent==='tracking'?['تتبّع طلبي','Track my order','מעקב הזמנה']:policy?['اقرئي السياسة','Read policy','למדיניות']:
+  a.route==='#account'?['حسابي','My account','החשבון שלי']:['افتحي المتجر','Open store','לחנות'];
+ const link=node('a',names[['ar','en','he'].indexOf(a.lang)]+' ↗','destination');
+ link.href=base+target;link.target='_blank';link.rel='noopener noreferrer';
+ return link;
+}
 function render(parent,a){
- const response=node('div',present(a),'bubble answer');response.dir=a.lang==='en'?'ltr':'rtl';parent.append(response);
+ const response=node('div',present(a).split('\nhttps://espoza-fashion.pages.dev/track/')[0],'bubble answer');response.dir=a.lang==='en'?'ltr':'rtl';parent.append(response);
+ if(a.evidence){
+  const section=node('details','', 'evidence');
+  section.append(node('summary',{ar:'من صفحة المتجر',en:'From the store page',he:'מתוך אתר החנות'}[a.lang]),node('div',a.evidence));
+  response.append(section);
+ }
+ const link=destination(a);if(link)response.append(link);
  const grid=node('div','','grid');
  const labels={ar:['المقاسات','الألوان','استكشفي القطعة'],en:['Sizes','Colours','View item'],he:['מידות','צבעים','לפריט']}[a.lang];
  for(const c of a.cards){
@@ -83,6 +102,8 @@ async function reveal(parent,a){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
   parent.append(fragment);follow(bubble);return;
  }
+ const section=bubble.querySelector('details');section?.remove();
+ const action=bubble.querySelector('.destination');action?.remove();
  const words=bubble.textContent.match(/\S+\s*/gu)||[];
  bubble.replaceChildren();
  bubble.classList.add('reply');bubble.setAttribute('aria-busy','true');
@@ -94,6 +115,8 @@ async function reveal(parent,a){
   if(i===0||i%(batch*5)===0)follow(bubble);
   await delay(65);
  }
+ if(section)bubble.append(section);
+ if(action)bubble.append(action);
  bubble.removeAttribute('aria-busy');follow(bubble);
  const cards=[...grid.children];grid.replaceChildren();
  if(cards.length){
@@ -117,7 +140,7 @@ if($('ask')){
  let state={};
  function reset(){
   state={};box.replaceChildren(node('div','أهلًا بكِ في Espoza. اختاري سؤالًا أو اكتبيه بالعربية أو الإنجليزية أو العبرية.','bubble'));
-  for(const q of ['شو سياسات المحل؟','ولو ما زبط المقاس؟','متى انعملت الصفحة؟','فستان حتى ٣٠٠','What is your exchange policy?','כמה עולה משלוח?']){
+  for(const q of ['كيف بتتبّع طلبي؟','كيف بفوت عحسابي؟','شو سياسات المحل؟','ولو ما زبط المقاس؟','متى انعملت الصفحة؟','فستان حتى ٣٠٠','What is your exchange policy?','כמה עולה משלוח?']){
    const b=node('button',q,'option');b.onclick=()=>{input.value=q;form.requestSubmit()};box.append(b);
   }
  }
@@ -136,7 +159,7 @@ if($('ask')){
    dots.remove();
    if(result.status==='rejected')throw result.reason;
    const a=result.value;state=a.state;await reveal(box,a);
-   $('status').textContent=a.offline?'سياسة محفوظة':a.state.topic?'Espoza Fashion':('آخر قراءة للكتالوج · '+new Date(last).toLocaleTimeString());
+   $('status').textContent=a.offline?'تعذّر تحديث بعض المعلومات':a.source?'المصدر · '+(a.source==='tracking'?'صفحة التتبّع':'موقع إسبوزا'):a.intent==='guide'?'دليل المتجر':a.state.topic?'Espoza Fashion':('آخر قراءة للكتالوج · '+new Date(last).toLocaleTimeString());
    if(local){const b=node('button','مراجعة السؤال','option');b.onclick=()=>review(q);box.append(b)}
   }catch(err){
    $('status').textContent=err.message==='disabled'?'المساعد متوقف':'تعذّرت قراءة البيانات · Data unavailable · המידע לא זמין';input.value=q;

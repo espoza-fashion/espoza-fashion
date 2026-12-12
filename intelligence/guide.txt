@@ -1,0 +1,80 @@
+login|#account
+🔐 افتحي «حسابي». اختاري Google أو اكتبي إيميلك وكلمة المرور واضغطي دخول. الدخول برسالة عالتلفون مش مفعّل حاليًا. خلي كلمة السر إلك بس.|كيف بفوت عحسابي|وين تسجيل الدخول|بقدر ادخل بجوجل|بصير ادخل برقم تلفوني|مش عارفة اسجل دخول
+🔐 Open My account. Continue with Google or sign in with your email and password. SMS login isn’t enabled. Keep your password private.|how do I log in|where do I sign in|can I use Google|can I log in by phone|can't log into my account
+🔐 פתחי את החשבון שלי. אפשר להתחבר עם Google או עם אימייל וסיסמה. כניסה במסרון אינה פעילה. שמרי את הסיסמה לעצמך.|איך נכנסים לחשבון|אפשר להתחבר בגוגל|כניסה בטלפון|איפה מתחברים|לא מצליחה להתחבר
+signup|#account
+✨ من «حسابي» اختاري إنشاء حساب، واكتبي إيميلك وكلمة مرور من ٨ خانات عالأقل. إذا طلب منك تأكيد، افتحي الرابط بالإيميل وارجعي سجّلي دخول.|كيف بعمل حساب|بدي افتح حساب جديد|كيف اسجل بالموقع|انشاء حساب
+✨ Open My account and switch to sign up. Enter your email and a password of at least 8 characters. If prompted, confirm via email and sign back in.|how to register|make a new account|sign me up|create account
+✨ בחשבון שלי בחרי בהרשמה. הזיני אימייל וסיסמה של לפחות 8 תווים. אם נדרש אישור, פתחי את הקישור במייל והתחברי שוב.|איך נרשמים|פתיחת חשבון חדש|איך ליצור חשבון|הרשמה לאתר
+reset|#account
+🔑 من «حسابي» اكتبي إيميلك واضغطي «نسيت كلمة المرور». افتحي الرابط اللي بوصلك، وحطّي كلمة جديدة من ٨ خانات عالأقل، وبعدين ادخلي من جديد. ما تبعتي الرابط أو كلمة السر هون.|نسيت الباسورد|نسيت كلمة السر|كيف اغير كلمة المرور|مش متذكرة كلمة السر
+🔑 Enter your email in My account and choose Forgot password. Open the emailed link, set a new password of at least 8 characters and sign back in. Never share the link or password here.|forgot password|how do I reset my password|lost my password|change my password
+🔑 הזיני אימייל בחשבון שלי ובחרי בשחזור סיסמה. פתחי את הקישור במייל, קבעי סיסמה חדשה של לפחות 8 תווים והתחברי מחדש. אל תשלחי כאן קישור או סיסמה.|שכחתי סיסמה|איך מאפסים סיסמה|שחזור סיסמה|שינוי סיסמה
+verify|#account
+📩 شيّكي على الإيميل والبريد المزعج. إذا ما لقيتي رسالة تفعيل الحساب، تأكدي من العنوان واختاري إعادة إرسال التأكيد من «حسابي».|ما وصل ايميل التفعيل|كيف باكد حسابي|اعادة ارسال التاكيد
+📩 Check your inbox and spam folder. If the confirmation email is missing, check your address and use Resend confirmation in My account.|no confirmation email for signup|verify my account|resend email confirmation
+📩 בדקי את הדואר הנכנס ואת הספאם. אם הודעת האימות לא הגיעה, בדקי את הכתובת ובקשי שליחה חוזרת בחשבון שלי.|לא הגיע מייל אימות|איך מאמתים חשבון|שליחת אישור מחדש
+guest|
+🛍️ بتقدري تطلبي كضيفة. ضيفي القطعة للسلة وكمّلي بيانات التوصيل. احفظي الإيصال عشان ترجعي لرمز التتبّع.|لازم حساب عشان اطلب|بقدر اشتري بدون تسجيل|طلب كضيفة
+🛍️ You can check out as a guest. Add your item to the bag, fill in delivery details and keep the receipt for tracking.|do I need an account to buy|guest checkout|order without signing in
+🛍️ אפשר להזמין כאורחת. הוסיפי לסל, מלאי פרטי משלוח ושמרי את הקבלה למעקב.|חייבים חשבון להזמנה|הזמנה בלי הרשמה|קנייה כאורחת
+profile|#account
+👤 بعد ما تدخلي، افتحي «حسابي». عدّلي الاسم أو رقم الواتساب أو المنطقة والعنوان واحفظي. لطلب سبق وأكّدتيه، احكي مع المتجر قبل الشحن.|كيف اعدل بيانات حسابي|اغير رقمي بالحساب|وين احفظ عنواني
+👤 Sign in, open My account, edit your name, WhatsApp number or delivery area and address, then save. For a confirmed order, contact the store before dispatch.|edit my profile|save my address|update my account phone
+👤 התחברי לחשבון שלי, עדכני שם, מספר וואטסאפ או אזור וכתובת ושמרי. להזמנה שכבר אושרה פני לחנות לפני המשלוח.|עדכון פרופיל|שמירת כתובת|שינוי טלפון בחשבון
+orders|#account
+🧾 ادخلي بنفس الحساب اللي طلبتي منه. من «حسابي» شوفي طلباتك السابقة وافتحي الإيصال. إذا طلبتي كضيفة، استخدمي رمز الإيصال ورقم التلفون اللي طلبتي فيه بصفحة التتبّع.|وين طلباتي القديمة|كيف اشوف مشترياتي|وين ايصالاتي
+🧾 Sign in with the account used at checkout. Open your order history in My account to view receipts. For guest orders, use the receipt code and checkout phone on the tracking page.|where is my order history|my previous orders|find my receipts
+🧾 התחברי לחשבון ששימש בהזמנה. בהיסטוריית ההזמנות בחשבון שלי אפשר לפתוח קבלות. להזמנת אורחת השתמשי בקוד מהקבלה ובטלפון של ההזמנה בעמוד המעקב.|איפה ההזמנות הקודמות שלי|היסטוריית הזמנות|הקבלות שלי
+logout|#account
+👋 افتحي «حسابي» واختاري تسجيل الخروج، خصوصًا لو الجهاز مش إلك.|كيف اطلع من حسابي|تسجيل خروج|كيف اسجل خروج
+👋 Open My account and choose Sign out, especially on a shared device.|log out|how to sign out|logout
+👋 פתחי את החשבון שלי ובחרי בהתנתקות, במיוחד במכשיר משותף.|יציאה מהחשבון|איך מתנתקים|התנתקות
+cart|
+🛍️ اضغطي عأيقونة الحقيبة. بتقدري تزيدي أو تنقّصي العدد حسب المتوفر، أو تشيلي قطعة. راجعي المقاس واللون والمجموع قبل ما تكمّلي.|وين السلة|كيف بشيل قطعة من السلة|اغير الكمية بالحقيبة|كيف بفتح سلة المشتريات
+🛍️ Tap the bag icon. Adjust quantities within available stock or remove an item. Check sizes, colours and the subtotal before checkout.|open my bag|where is my cart|remove from bag|change the quantity
+🛍️ לחצי על סמל התיק. אפשר לשנות כמות לפי המלאי או להסיר פריט. בדקי מידות, צבעים וסכום לפני המעבר לקופה.|איפה הסל|איך מוחקים מהסל|שינוי כמות|תיק הקניות
+add|&collection=all-products
+🛍️ افتحي القطعة، اختاري اللون والمقاس المتاحين وحدّدي العدد. اضغطي إضافة للسلة. إذا ما زبطت، شيّكي الخيارات والكمية المتوفرة.|كيف بضيف للسلة|مش راضي يضيف عالسلة|اضافة للحقيبة
+🛍️ Open the item, select an available colour and size, choose a quantity and tap Add to bag. If blocked, check the options and available quantity.|how to add to cart|can't add to bag|add an item to my basket
+🛍️ פתחי פריט, בחרי צבע ומידה זמינים וכמות ולחצי על הוספה לסל. אם זה לא עובד, בדקי את הבחירה והמלאי.|איך מוסיפים לסל|לא מצליחה להוסיף לתיק|הוספה לסל
+coupon|
+🏷️ افتحي الحقيبة، اكتبي كود الخصم بخانة الكوبون واضغطي تطبيق. تأكدي إنّ الخصم ظهر بالمجموع قبل التأكيد. إذا ما اشتغل، راجعي الصلاحية وشروط القطع والحد الأدنى.|وين احط الكوبون|كود الخصم ما اشتغل|كيف بطبق كود الخصم
+🏷️ Enter the promo code in your bag and tap Apply. Check the total before confirming. If it fails, check expiry, eligible items and minimum spend.|where do I enter my coupon|promo code not working|apply a discount code
+🏷️ הזיני קוד קופון בתיק ולחצי על החלה. בדקי שהסכום התעדכן. אם לא, בדקי תוקף, פריטים מתאימים וסכום מינימום.|איפה שמים קופון|קוד הנחה לא עובד|איך מפעילים קופון
+checkout|
+📋 بعد السلة، اكتبي اسمك ورقمك مع مفتاح البلد بصفحة الطلب، واختاري المنطقة واكتبي العنوان. الإيميل اختياري. راجعي المجموع مع التوصيل، وبعد التأكيد احفظي الإيصال ورمز التتبّع.|شو البيانات المطلوبة للطلب|لازم ايميل للطلب|شو اعبي بصفحة الطلب
+📋 At checkout enter your name, phone with country code, delivery area and address. Email is optional. Check the total including shipping, confirm and save your receipt and tracking code.|required checkout fields|is email required to order|what details for checkout
+📋 בקופה הזיני שם, טלפון עם קידומת מדינה, אזור וכתובת. אימייל לבחירתך. בדקי את הסכום כולל משלוח, אשרי ושמרי קבלה וקוד מעקב.|פרטים נדרשים בקופה|חייבים מייל להזמנה|מה ממלאים בהזמנה
+wishlist|
+🤍 اضغطي عالقلب جنب القطعة عشان تحفظيها. بتلاقيها بالمفضّلة، ومن هناك بتقدري تشاركي القائمة إذا ظهر زر المشاركة.|وين المفضلة|كيف احفظ فستان|شو يعني القلب|كيف اشارك المفضلة
+🤍 Tap the heart to save an item. Open your wishlist to find it again and use the share button if available.|save for later|where are my favorites|share my wishlist|heart icon
+🤍 לחצי על הלב כדי לשמור פריט. פתחי את המועדפים כדי למצוא אותו שוב ולשתף את הרשימה אם כפתור השיתוף מופיע.|איפה המועדפים|איך שומרים פריט|שיתוף רשימת משאלות
+share|&collection=all-products
+💌 افتحي القطعة واضغطي مشاركة المنتج. اختاري التطبيق اللي بدك تبعتي منه، أو انسخي رابط القطعة.|كيف ابعت رابط الفستان|كيف اشارك قطعة|مشاركة المنتج
+💌 Open the item and tap Share product. Choose an app or copy the item link.|share a product|send the dress link|copy product link
+💌 פתחי את הפריט ולחצי על שיתוף מוצר. בחרי אפליקציה או העתיקי את הקישור.|איך משתפים שמלה|שליחת קישור לפריט|שיתוף מוצר
+search|&collection=all-products
+🔎 افتحي «جميع المنتجات». اكتبي اسم القطعة بالبحث أو حدّدي اللون والمقاس وأقل وأعلى سعر بالفلاتر. إذا ما طلع إشي، امسحي فلتر واحد وجرّبي كمان مرة.|كيف ابحث عن قطعة|وين الفلاتر|كيف ارتب حسب السعر|وين كل المنتجات
+🔎 Open All products. Search by name or filter by size, colour and price range. Sort by price or newest first. No matches? Try removing one filter.|how do I search|where are the filters|sort by price|all products page
+🔎 פתחי את כל המוצרים. חפשי לפי שם או סנני לפי מידה, צבע וטווח מחירים. אפשר למיין לפי מחיר או לפי החדש ביותר. אין תוצאות? נסי להסיר מסנן.|איפה החיפוש|איך מסננים|מיון לפי מחיר|כל המוצרים באתר
+size|&collection=all-products
+📏 من القائمة اختاري «ما هو مقاسي؟» لتقدير مبدئي حسب الوزن. القصّات بتختلف، فراجعي جدول القطعة إذا موجود. احكيلي اسمها وبشوفلك المقاسات المدرجة.|كيف بعرف مقاسي|شو مقاسي حسب وزني|وين دليل المقاسات|كيف اختار السايز
+📏 Try the size guide in the menu for a rough weight-based estimate. Cuts vary, so check the item’s chart if available. Tell me the name to see listed sizes.|how do I know my size|size by weight|find my size|where is the size guide
+📏 מדריך המידות בתפריט נותן הערכה לפי משקל. הגזרות שונות, לכן בדקי גם את טבלת הפריט אם קיימת. מה שם הפריט כדי שאבדוק מידות?|איך אדע מה המידה שלי|מידה לפי משקל|איפה מדריך המידות
+restock|&collection=all-products
+🔔 إذا ظهر خيار التنبيه عصفحة القطعة، حدّدي المقاس واللون المطلوبين وسجّلي رقمك وموافقتك هناك. ما عندي موعد مؤكّد لرجوعها.|كيف اعرف بس يرجع المقاس|نبهوني لما تتوفر|تنبيه توفر
+🔔 If a stock alert is offered, select the desired options on the item page and enter your phone and consent there. I can’t confirm a restock date.|notify me when back|stock alert|when will it be restocked
+🔔 אם מופיעה אפשרות להתראה בדף הפריט, בחרי את האפשרויות הרצויות והזיני שם טלפון והסכמה. אין לי תאריך מאומת לחזרה למלאי.|התראת מלאי|תעדכנו כשיחזור|מתי חוזר למלאי
+review|#publicWishesSection
+⭐ بعد ما يكتمل طلبك، ادخلي بنفس الحساب وافتحي قسم التقييمات. اختاري طلب مكتمل ما قيّمتيه قبل، وحطّي النجوم وتعليق من حرفين لـ١٢٠٠ حرف.|كيف اكتب تقييم|وين احط رايي بالطلب|بدي اقيم تجربتي
+⭐ Sign in with the account used for a completed order. In reviews, choose an order you haven’t reviewed yet, select stars and write 2–1,200 characters.|leave a review|rate my purchase|write feedback
+⭐ התחברי לחשבון שבו בוצעה ההזמנה. באזור הביקורות בחרי הזמנה שהושלמה וטרם דירגת, סמני כוכבים וכתבי 2–1,200 תווים.|איך מדרגים|כתיבת ביקורת|איפה משאירים חוות דעת
+language|
+🌐 افتحي القائمة الجانبية واختاري اللغة اللي بتناسبك. الموقع متاح بالعربي والإنجليزي والعبري.|كيف اغير اللغة|وين احول الموقع للعربي|شو اللغات المتاحة
+🌐 Open the side menu and choose Arabic, English or Hebrew.|change site language|switch to English|what languages are available
+🌐 פתחי את תפריט הצד ובחרי עברית, ערבית או אנגלית.|איך משנים שפה|מעבר לעברית|איזה שפות יש
+install|
+📲 من القائمة الجانبية، اختاري تثبيت التطبيق إذا ظهر الخيار واتّبعي التعليمات. إذا مش ظاهر، بتقدري تكمّلي التسوّق من المتصفّح.|كيف انزل التطبيق|تثبيت الموقع|في تطبيق للمحل
+📲 Select Install app in the side menu if offered and follow the prompts. You can also shop in the browser.|install app|download the app|add to home screen
+📲 אם מוצעת התקנת אפליקציה בתפריט הצד, בחרי בה ועקבי אחר ההנחיות. אפשר גם לקנות בדפדפן.|איך מתקינים אפליקציה|הורדת האפליקציה|הוספה למסך הבית

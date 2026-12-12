@@ -18,3 +18,5 @@
 .grid .total{font-weight:600;color:#66432b;background:#faf2e7;padding:5px;border-radius:8px}
 .grid article a{margin-top:auto;background:#63233c;color:white;text-decoration:none;text-align:center;padding:8px;border-radius:10px}
 .option{margin:3px}
+.answer .destination{display:block;width:fit-content;margin-top:12px;border:1px solid #d6b3bd;border-radius:20px;padding:6px 16px;color:#702446;text-decoration:none;background:#fff8fa}
+.evidence{font-size:.94em;margin-top:10px;padding:5px 12px;background:#faf4f0;border-radius:12px}.evidence summary{color:#762947;cursor:pointer}
