@@ -136,3 +136,8 @@ export async function onRequestGet({ request, params, env }) {
     return unavailableResponse();
   }
 }
+
+export async function onRequestHead(context) {
+  const response = await onRequestGet(context);
+  return new Response(null, response);
+}

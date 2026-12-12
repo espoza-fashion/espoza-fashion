@@ -366,3 +366,23 @@ test('storefront retains the five category cards before the live catalog arrives
  });
  assert.deepEqual(Array.from(c.visibleShopCategories().keys()),slugs);
 });
+
+test("two simultaneous checkout clicks save only one order and receipt",async()=>{
+ const c=checkoutContext({data:"qa-order"});
+ await Promise.all([c.sendOrder(),c.sendOrder()]);
+ assert.equal(c.calls.length,1);
+ assert.equal(c.receipts.length,1);
+ assert.equal(c.cart.length,0);
+ assert.equal(c.orderSubmissionPending,false);
+});
+for(const change of [{price:90},{size:"42"}]){
+ test("checkout preserves cart when catalog no longer matches "+Object.keys(change)[0],async()=>{
+  const c=checkoutContext({data:"unexpected"});
+  Object.assign(c.cart[0],change);
+  await c.sendOrder();
+  assert.equal(c.calls.length,0);
+  assert.equal(c.receipts.length,0);
+  assert.equal(c.cart.length,1);
+  assert.equal(c.$("sendOrderBtn").disabled,false);
+ });
+}

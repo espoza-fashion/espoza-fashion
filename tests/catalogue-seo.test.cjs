@@ -145,3 +145,17 @@ test("static pages and dynamic product HTML share browser protections without lo
     assert.ok(response.headers.get(name).includes(value));
   }
 });
+
+test("product HEAD matches GET metadata and omits the body", async t => {
+  const { onRequestGet, onRequestHead } = await import("../functions/product/[id].js");
+  t.mock.method(globalThis, "fetch", async url => Response.json(url.pathname.endsWith("/products")
+    ? [{id:product, name:"Dress", price:100, stock:1}] : []));
+  const input = {env, params:{id:product}, request:new Request(store + "/product/" + product)};
+  const get = await onRequestGet(input);
+  const head = await onRequestHead({...input,request:new Request(input.request,{method:"HEAD"})});
+  assert.equal(get.status,200);
+  assert.equal(head.status,get.status);
+  assert.deepEqual([...head.headers],[...get.headers]);
+  assert.equal(head.body,null);
+  assert.equal((await onRequestHead({...input,params:{id:"missing"}})).status,404);
+});
