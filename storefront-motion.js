@@ -7,6 +7,20 @@
     he:["השהיית תנועה אוטומטית","הפעלת תנועה אוטומטית"],
   };
 
+  const trustPause=document.getElementById("trustPause");
+  function updateTrustLabel(){
+    const labels=copy[document.documentElement.lang]||copy.ar;
+    trustPause.setAttribute("aria-label",labels[trustPause.getAttribute("aria-pressed")==="true"?1:0]);
+  }
+  trustPause.addEventListener("click",()=>{
+    const paused=trustPause.getAttribute("aria-pressed")!=="true";
+    trustPause.setAttribute("aria-pressed",String(paused));
+    document.getElementById("trust").classList.toggle("trust-paused",paused);
+    updateTrustLabel();
+  });
+  window.addEventListener("espoza:languagechange",updateTrustLabel);
+  updateTrustLabel();
+
   function setupMotion(section, surface, button, interval, advance, swipe) {
     let playing = !media.matches;
     let visible = true;

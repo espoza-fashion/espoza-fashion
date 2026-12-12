@@ -3659,7 +3659,7 @@ body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNa
   <script src="./seasons.js?v=4"></script>
   <link rel="stylesheet" href="./storefront-luxe.css?v=2">
   <link rel="stylesheet" href="./elara.css?v=3">
-  <link rel="stylesheet" href="./luxury-motion.css?v=3">
+  <link rel="stylesheet" href="./luxury-motion.css?v=4">
 </head>
 
 <body class="espoza-editorial" id="storeTop">
@@ -4047,8 +4047,14 @@ function renderHomeProductSections(){
 <!-- TRUST / FEATURES -->
 
 <section class="features luxury-trust" id="trust" aria-labelledby="featuresTaglineText">
- <h2 id="featuresTagline"><span id="featuresTaglineText">تسوّقي بثقة مع Espoza Fashion</span></h2>
- <ul class="luxury-trust-grid" id="featuresTrack"></ul>
+ <div class="trust-heading"><h2 id="featuresTagline"><span id="featuresTaglineText">تسوّقي بثقة مع Espoza Fashion</span></h2>
+ <button type="button" id="trustPause" aria-controls="featuresTrack" aria-pressed="false" aria-label="إيقاف الحركة التلقائية">
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="3"/><path d="M6 4v16l14-8Z" fill="currentColor"/></svg>
+ </button></div>
+ <div class="trust-window">
+  <ul class="luxury-trust-grid" id="featuresTrack"></ul>
+  <ul class="luxury-trust-grid" id="featuresRepeat" aria-hidden="true" inert></ul>
+ </div>
 </section>
 
 <section class="wishlist-section" id="wishlistSection" hidden>
@@ -8366,9 +8372,14 @@ function renderFeatures(){
   ["parcel",x.feat2Title,x.feat2Text],
   ["support",x.feat8Title,x.feat8Text],
  ];
- $("featuresTrack").innerHTML=items.map(([icon,heading,body])=>
+ const cards=items.map(([icon,heading,body])=>
   `<li>${storeIcon(icon)}<h3>${esc(heading)}</h3><p>${esc(body)}</p></li>`
  ).join("");
+ if($("featuresTrack").dataset.cards!==cards){
+  $("featuresTrack").dataset.cards=cards;
+  $("featuresTrack").innerHTML=cards;
+  $("featuresRepeat").innerHTML=cards;
+ }
 }
 
 /* ==========================================
@@ -12213,7 +12224,7 @@ init();
 <script src="./espoza-app.js" defer></script>
 <script src="./customer-sidebar.js?v=16" defer></script>
 <script src="./storefront-reels.js?v=4" defer></script>
-<script src="./storefront-motion.js?v=11" defer></script>
+<script src="./storefront-motion.js?v=12" defer></script>
 <script src="./luxury-search.js?v=1" defer></script>
 
 <script id="espoza-turnstile-client">
