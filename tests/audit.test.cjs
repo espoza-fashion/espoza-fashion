@@ -77,13 +77,47 @@ test('signup validates email before contacting auth',async()=>{
 test('signup accepts valid email addresses from different providers without domain allowlists',async()=>{
  const accepted=[];
  const emails=['buyer@example.org','buyer@hotmail.com','customer@icloud.com','client@yahoo.co.uk','team@fashion-company.com'];
- const c=context(shop,['submitCustomerAuth'],{customerAuthMode:'signup',customerRedirectUrl:()=> 'https://espoza-fashion.github.io/espoza-fashion/',getCustomerSupabase:()=>({auth:{signUp:async({email})=>{accepted.push(email);return {data:{session:null}};}}})});
+ const c=context(shop,['submitCustomerAuth'],{customerAuthMode:'signup',customerRedirectUrl:()=> 'https://espoza-fashion.github.io/espoza-fashion/',getCustomerSupabase:()=>({auth:{signUp:async({email,options})=>{assert.equal(options.data.customer_name,'اسم الزبون');accepted.push(email);return {data:{session:null}};}}})});
+ c.$('customerSignupName').value='  اسم الزبون  ';
  for(const email of emails){c.$('customerEmail').value=email;c.$('customerPassword').value='test-password';await c.submitCustomerAuth();assert.match(c.$('customerAuthMsg').textContent,/تم إنشاء الحساب/);}
  assert.deepEqual(accepted,emails);
 });
 test('signup rejects malformed local-part ending in a dot before contacting auth',async()=>{
  const c=context(shop,['submitCustomerAuth'],{customerAuthMode:'signup',getCustomerSupabase:()=>{throw Error('should not call');}});
  c.$('customerEmail').value='person.@cloud.com';c.$('customerPassword').value='test-password';await c.submitCustomerAuth();assert.match(c.$('customerAuthMsg').textContent,/تحقّقي/);
+});
+test('email signup requires a name while password login only needs email and password',async()=>{
+ let credentials;
+ const c=context(shop,['submitCustomerAuth'],{customerAuthMode:'signup',refreshCustomerAccount:async()=>{},getCustomerSupabase:()=>({auth:{signInWithPassword:async data=>{credentials={...data};return {};}}})});
+ let focused=false;
+ c.$('customerSignupName').value='   ';
+ c.$('customerSignupName').focus=()=>{focused=true;};
+ c.$('customerEmail').value='buyer@example.org';
+ c.$('customerPassword').value='test-password';
+ await c.submitCustomerAuth();
+ assert.equal(c.$('customerAuthMsg').textContent,storefrontText.ar.profileNameRequired);
+ assert.equal(focused,true);
+ c.customerAuthMode='login';
+ await c.submitCustomerAuth();
+ assert.deepEqual(credentials,{email:'buyer@example.org',password:'test-password'});
+ assert.equal(c.$('customerAuthMsg').textContent,storefrontText.ar.authLoginSuccess);
+});
+test('the signup name is used when creating a profile after email confirmation',async()=>{
+ for(const [metadata,existing,expected] of [
+  [{customer_name:'اسم الزبون'},null,'اسم الزبون'],
+  [undefined,null,'buyer'],
+  [{customer_name:'اسم الزبون'},{name:'الاسم المعدّل'},'الاسم المعدّل']
+ ]){
+  const user={id:'buyer-id',email:'buyer@example.org',user_metadata:metadata};
+  const c=context(shop,['ensureCustomerProfile'],{getCustomerSupabase:()=>({
+   auth:{getSession:async()=>({data:{session:{user}}})},
+   from:()=>({
+    select:()=>({eq:()=>({maybeSingle:async()=>({data:existing})})}),
+    insert:data=>{assert.equal(existing,null);return {select:()=>({single:async()=>({data})})};}
+   })
+  })});
+  assert.equal((await c.ensureCustomerProfile()).name,expected);
+ }
 });
 test('admin authentication is restricted to the configured Gmail and database admin membership',()=>{
  const configured=admin.match(/const ADMIN_EMAIL="([^"@\s]+@gmail\.com)"/);
