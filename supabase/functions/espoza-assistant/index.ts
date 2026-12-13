@@ -112,24 +112,36 @@ function publishedFaqAnswer(message: string, entries: unknown, language: string)
   }
   return null;
 }
+function elaraWeight(message: string) {
+  const q = message.toLowerCase().replace(/[٠-٩۰-۹]/g, d => String(d.charCodeAt(0) % 16));
+  const explicit = q.match(/(?:^|[^\d.,٫])(\d+(?:[.,٫]\d+)?)\s*(?:كغم?|كجم|كيلو|kgs?\b|kilograms?\b|ק["״]?ג|קילו)/);
+  const implied = q.match(/(?:وزني|وزنى|الوزن|i weigh|my weight(?: is)?|שוקלת|המשקל שלי)\s*[:=]?\s*(\d+(?:[.,٫]\d+)?)(?![\d.,٫]\d)/);
+  if (!explicit && !implied) return null;
+  if (/lbs?\b|pounds?\b|باوند|פאונד|\d\s*[-–/]\s*\d|\d\s+(?:to|or|الى|إلى|او|أو|עד|או)\s+\d/.test(q)) return NaN;
+  return Number((explicit || implied)[1].replace(/[٫,]/, "."));
+}
+
 function weightGuideAnswer(message: string, guide: any, language: string) {
-  const normalized = message.replace(/[٠-٩۰-۹]/g, (digit) => String(digit.charCodeAt(0) % 16));
-  const weightMatch = normalized.match(/(\d{2,3}(?:[.,٫]\d+)?)\s*(?:كغ|كجم|كيلو|kg\b|ק["״]?ג|קילו)/i);
-  if (!weightMatch) return null;
-  const weight = Number(weightMatch[1].replace(/[٫,]/, "."));
+  const weight = elaraWeight(message);
+  if (weight === null) return null;
+  if (!Number.isFinite(weight)) return language === "he" ? "כתבי משקל אחד בקילוגרמים." : language === "en" ? "Please enter one weight in kilograms." : "اكتبي وزنًا واحدًا بالكيلوغرام.";
   const rows = Array.isArray(guide?.rows) ? guide.rows : [];
-  const row = weight >= Number(guide?.minimum) ? rows.find((item: any) => weight <= Number(item?.upper)) : null;
-  const size = typeof row?.size === "string" ? cleanText(row.size, 20) : "";
+  const valid = Number.isFinite(guide?.minimum) && !rows.some((row: any, i: number) =>
+    typeof row?.size !== "string" || !row.size.trim() || !Number.isFinite(row.upper) || row.upper <= (i ? rows[i-1].upper : guide.minimum));
+  const index = valid && weight >= guide.minimum ? rows.findIndex((item: any) => weight <= item.upper) : -1;
+  const row = rows[index], next = rows[index+1];
+  const between = row && weight === row.upper && next && next.size !== row.size;
+  const size = row ? cleanText(row.size, 20) + (between ? " / " + cleanText(next.size, 20) : "") : "";
   if (language === "he") {
     if (!size) return "אין המלצת מידה מאומתת למשקל הזה. מהו הפריט שבחרת ומהן מידות החזה, המותניים, הירכיים והגובה שלך?";
-    return "לפי מדריך המשקל, המידה המשוערת היא " + size + ". משקל לבדו אינו מבטיח התאמה. כדאי להשוות גם את מידות החזה, המותניים, הירכיים והגובה לטבלת המוצר.";
+    return (between ? "המשקל בגבול בין שתי מידות " : "לפי מדריך המשקל, המידה המשוערת היא ") + size + ". משקל לבדו אינו מבטיח התאמה. כדאי להשוות גם את מידות החזה, המותניים, הירכיים והגובה לטבלת המוצר.";
   }
   if (language === "en") {
     if (!size) return "The size guide does not cover that weight. Which item are you considering, and what are your bust, waist, hip and height measurements?";
-    return "The weight guide suggests size " + size + ". Weight alone cannot determine fit. Compare your bust, waist, hip and height measurements with the item's size chart.";
+    return (between ? "You are between sizes " : "The weight guide suggests size ") + size + ". Weight alone cannot determine fit. Compare your bust, waist, hip and height measurements with the item's size chart.";
   }
   if (!size) return "الجدول ما بيغطي هذا الوزن. أي قطعة اخترتِ، وكم قياسات الصدر والخصر والأرداف والطول عندك؟";
-  return "المقاس الإرشادي حسب الوزن هو " + size + ". الوزن وحده ما بيكفي للتأكد من المقاس. قارني قياسات الصدر والخصر والأرداف والطول بجدول القطعة.";
+  return (between ? "هذا الوزن على الحد بين مقاسين " : "المقاس الإرشادي حسب الوزن هو ") + size + ". الوزن وحده ما بيكفي للتأكد من المقاس. قارني قياسات الصدر والخصر والأرداف والطول بجدول القطعة.";
 }
 
 function reviewSummaryAnswer(reviews: any[], language: string, publishedCount: number) {
@@ -150,6 +162,29 @@ function reviewSummaryAnswer(reviews: any[], language: string, publishedCount: n
   if (language === "en") return "We currently have " + count + " published customer reviews" + (average === null ? "" : ", with an average rating of " + average.toFixed(1) + " out of 5") + ". You can read them all in the Customer Reviews section on our website.";
   return "لدينا حاليًا " + count + " تقييم منشور من عميلاتنا" + (average === null ? "" : "، ومتوسط التقييم " + average.toFixed(1) + " من 5") + ". بتقدري تشوفي كل الآراء في قسم «آراء عميلاتنا» على الموقع.";
 }
+const generalReplies: Record<string,string> = {
+  ar: "يسعدني مساعدتكِ بالمنتجات والأسعار والمقاسات والتوصيل والاستبدال. اكتبي اسم الموديل أو اسألي عن أحد هذه المواضيع. إذا لم تتوفر معلومة مؤكدة، سأوجّهك للتواصل مع المتجر بدل التخمين.",
+  en: "I can help with products, prices, sizes, colors, delivery and exchanges. If a store detail is not confirmed, I will not guess.",
+  he: "אשמח לעזור לך למצוא פריטים, לבדוק מחירים, מידות, צבעים, משלוחים והחלפות. אם פרט מסוים אינו מופיע במידע המאומת של החנות, לא אנחש ואפנה אותך לצוות.",
+};
+
+// This RPC accepts enum-like values only. Never pass message or history.
+async function countElara(url: string, kind: string, locale: string): Promise<boolean | null> {
+  try {
+    const key = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}").default || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    if (!key) return null;
+    const headers: Record<string,string> = { apikey: key, "Content-Type": "application/json" };
+    if (!key.startsWith("sb_secret_")) headers.Authorization = "Bearer " + key;
+    const response = await fetch(url + "/rest/v1/rpc/elara_count", {
+      method: "POST", headers, body: JSON.stringify({p_kind: kind, p_locale: locale}),
+      signal: AbortSignal.timeout(2200), redirect: "error",
+    });
+    if (!response.ok) return null;
+    const allowed = await response.json();
+    return typeof allowed === "boolean" ? allowed : null;
+  } catch { return null; }
+}
+
 function fallbackAnswerHebrew(message: string, products: any[], sizes: any[], colors: any[], settings: any[], delivery: any[], offers: any[], reviews: any[], publishedReviewsCount: number) {
   const reviewQuestion = /ביקורות|חוות דעת|דירוג|המלצות|לקוחות מרוצות/.test(message.toLocaleLowerCase());
   if (reviewQuestion) return reviewSummaryAnswer(reviews, "he", publishedReviewsCount);
@@ -191,7 +226,7 @@ function fallbackAnswerHebrew(message: string, products: any[], sizes: any[], co
   if (/צבע|צבעים|שחור|לבן|מוקה|כחול|ורוד|בז/.test(q)) return "כתבי לי את שם הדגם שמעניין אותך ואבדוק אילו צבעים זמינים עבורו.";
   if (/מידה|מידות|חזה|מותניים|ירכיים|אורך/.test(q)) return "בחרי את הפריט שמעניין אותך ולחצי על «מדריך מידות» אם הוא זמין. אם אין טבלה, כתבי לנו בוואטסאפ ונשמח לעזור.";
   if (/מחיר|כמה עולה|כמה זה|עלות/.test(q)) return "כתבי את שם הדגם כפי שמופיע באתר ואבדוק את המחיר בקטלוג העדכני.";
-  return "אשמח לעזור לך למצוא פריטים, לבדוק מחירים, מידות, צבעים, משלוחים והחלפות. אם פרט מסוים אינו מופיע במידע המאומת של החנות, לא אנחש ואפנה אותך לצוות.";
+  return generalReplies.he;
 }
 function fallbackAnswerEnglish(message: string, products: any[], sizes: any[], colors: any[], settings: any[], delivery: any[], offers: any[], reviews: any[], publishedReviewsCount: number) {
   const reviewQuestion = /review|reviews|rating|ratings|testimonial|customer feedback/.test(message.toLocaleLowerCase());
@@ -224,7 +259,7 @@ function fallbackAnswerEnglish(message: string, products: any[], sizes: any[], c
   if (matches.length) return matches.slice(0, 4).map((p) => { const available = sizes.filter((s) => String(s.product_id) === String(p.id)).map((s) => s.size).filter(Boolean); return (p.name_en || p.name) + ": " + Number(p.price || 0) + " ILS" + (available.length ? " · Available sizes: " + [...new Set(available)].join(", ") : "") + "."; }).join("\\n");
   if (/size|sizes|measurement|bust|waist|hips/.test(q)) return "Open the item you like and choose “Size guide” if a chart is available. If not, contact us on WhatsApp and we will help.";
   if (/price|how much|cost/.test(q)) return "Type the product name as it appears on the website and I will check the current catalog price.";
-  return "I can help with products, prices, sizes, colors, delivery and exchanges. If a store detail is not confirmed, I will not guess.";
+  return generalReplies.en;
 }
 function fallbackAnswer(message: string, products: any[], sizes: any[], settings: any[], delivery: any[], offers: any[], reviews: any[], publishedReviewsCount: number) {
   const reviewQuestion = /تقييم|تقييمات|آراء|رأي الزبائن|تجارب عميلات|شو رأي/.test(message.toLocaleLowerCase());
@@ -287,7 +322,7 @@ function fallbackAnswer(message: string, products: any[], sizes: any[], settings
   if (isPrice) {
     return "اكتبي اسم الموديل كما يظهر في الموقع، وسأحاول العثور على سعره من الكتالوج الحالي.";
   }
-  return "يسعدني مساعدتكِ بالمنتجات والأسعار والمقاسات والتوصيل والاستبدال. اكتبي اسم الموديل أو اسألي عن أحد هذه المواضيع. إذا لم تتوفر معلومة مؤكدة، سأوجّهك للتواصل مع المتجر بدل التخمين.";
+  return generalReplies.ar;
 }
 
 Deno.serve(async (req: Request) => {
@@ -413,9 +448,9 @@ Deno.serve(async (req: Request) => {
     }
   }
 
-  function storeAnswer(fallbackReason: string) {
+  async function storeAnswer(fallbackReason: string) {
     const answer = fallbackLanguage === "he" ? fallbackAnswerHebrew(message, products, sizes, colors, settings, delivery, offers, reviews, publishedReviewsCount) : fallbackLanguage === "en" ? fallbackAnswerEnglish(message, products, sizes, colors, settings, delivery, offers, reviews, publishedReviewsCount) : fallbackAnswer(message, products, sizes, settings, delivery, offers, reviews, publishedReviewsCount);
-      const q = message.toLocaleLowerCase();
+    const q = message.toLocaleLowerCase();
     let fallbackMatches = products.filter((p) => [p.name, p.name_en, p.name_he].filter(Boolean).some((name) => String(name).length > 2 && (q.includes(String(name).toLocaleLowerCase()) || answer.toLocaleLowerCase().includes(String(name).toLocaleLowerCase()))));
     if (!fallbackMatches.length && (/فساتين|فستان|dress/.test(q) || fallbackLanguage === "he" && /שמלות|שמלה/.test(q))) fallbackMatches = products.filter((p) => p.category === "dresses");
     if (!fallbackMatches.length && (/أطقم|طقم|sets|set/.test(q) || fallbackLanguage === "he" && /חליפות|חליפה|סטים/.test(q))) fallbackMatches = products.filter((p) => ["sets","winter_sets"].includes(p.category));
@@ -426,6 +461,12 @@ Deno.serve(async (req: Request) => {
       colors: colors.filter((c) => String(c.product_id) === String(p.id)).map((c) => ({ name: c.name, name_en: c.name_en, name_he: c.name_he, hex: c.hex })),
       images: images.filter((img) => String(img.product_id) === String(p.id)).map((img) => ({ url: img.image_url, alt: img.alt_text || p.name })),
     }));
+    if (answer === generalReplies[fallbackLanguage] && !fallbackProducts.length) {
+      const topic = /مقاس|قياس|size|fit|מידה|מידות/.test(q) ? "sizing"
+        : /توصيل|شحن|deliver|ship|משלוח/.test(q) ? "delivery"
+        : /قطعة|موديل|منتج|لون|product|item|colou?r|פריט|דגם|צבע/.test(q) ? "catalog" : "other";
+      await countElara(supabaseUrl!, topic, fallbackLanguage);
+    }
     return reply({ answer, mode: "faq", products: fallbackProducts, reason: fallbackReason }, 200, origin);
   }
 
@@ -680,6 +721,8 @@ Deno.serve(async (req: Request) => {
   const ready = providers.filter(name => retryAfter[name] <= Date.now());
   if (!ready.length && providers.length) return storeAnswer("provider_rate_or_quota");
   for (const name of ready) {
+    const allowed = await countElara(supabaseUrl, "model", "all");
+    if (!allowed) return storeAnswer(allowed === false ? "store_daily_limit" : "usage_unavailable");
     const result = await (name === "gemini" ? gemini() : groq());
     if (result) {
       preferred = name;

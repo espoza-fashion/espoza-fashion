@@ -897,6 +897,31 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
              <span id="sizeWeightStatus" role="status"></span></div>
           </form>
         </div>
+        <div class="panel">
+          <h3>استخدام إيلارا اليوم</h3>
+          <p>محاولات الاتصال بالنموذج والردود العامة دون تطابق، بتوقيت القدس. لا نحفظ نص السؤال في الإحصائيات.</p>
+          <div id="elaraUsage" role="status"></div>
+          <form id="elaraLimitForm">
+            <label class="field"><span>سقف محاولات النموذج يوميًا</span>
+              <input class="text-input" type="number" min="0" step="1" max="2147483647" id="elaraLimit"></label>
+            <p>اتركيه فارغًا بلا سقف إضافي. الصفر يوقف النموذج ويُبقي إجابات المتجر.</p>
+            <button id="elaraLimitSave" class="btn" disabled>حفظ السقف</button>
+            <span role="status" id="elaraLimitStatus"></span>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>أسئلة إيلارا الشائعة</h3>
+          <p>حتى ١٥ سؤالًا لكل لغة. اكتبي معلومات عامة فقط، فالأجوبة المنشورة تظهر للزائرات.</p>
+          <form id="elaraFaqForm">
+            <label class="field"><span>لغة السؤال</span>
+              <select class="text-input" id="elaraLocale"><option value="ar">العربية</option><option value="en">English</option><option value="he">עברית</option></select>
+            </label>
+            <div id="elaraRows"></div>
+            <button type="button" id="elaraAdd" class="btn">إضافة سؤال</button>
+            <button id="elaraFaqSave" class="btn primary" disabled>نشر الأسئلة</button>
+            <span role="status" id="elaraFaqStatus"></span>
+          </form>
+        </div>
       </section>
 
     </div>
@@ -1336,6 +1361,20 @@ Object.assign(ADMIN_I18N,{
 const adminOriginalText=new WeakMap();
 const adminOriginalAttributes=new WeakMap();
 const adminLastText=new WeakMap();
+Object.assign(ADMIN_I18N,{
+ "استخدام إيلارا اليوم":["Elara usage today","השימוש באלארה היום"],
+ "محاولات الاتصال بالنموذج والردود العامة دون تطابق، بتوقيت القدس. لا نحفظ نص السؤال في الإحصائيات.":["Model attempts and generic replies without a match, Jerusalem time. Statistics exclude question text.","ניסיונות פנייה למודל ותשובות כלליות ללא התאמה, לפי שעון ירושלים. תוכן השאלה אינו נשמר בנתונים."],
+ "سقف محاولات النموذج يوميًا":["Daily model attempt limit","מגבלת ניסיונות יומית למודל"],
+ "اتركيه فارغًا بلا سقف إضافي. الصفر يوقف النموذج ويُبقي إجابات المتجر.":["Leave blank for no extra limit. Zero disables the model and keeps store answers available.","השאירי ריק ללא מגבלה נוספת. אפס משבית את המודל ומשאיר את תשובות החנות זמינות."],
+ "حفظ السقف":["Save limit","שמירת המגבלה"],
+ "أسئلة إيلارا الشائعة":["Elara FAQ","שאלות נפוצות באלארה"],
+ "حتى ١٥ سؤالًا لكل لغة. اكتبي معلومات عامة فقط، فالأجوبة المنشورة تظهر للزائرات.":["Up to 15 questions per language. Use public information only. Published answers are visible to visitors.","עד 15 שאלות בכל שפה. השתמשי במידע ציבורי בלבד. התשובות שפורסמו גלויות למבקרות."],
+ "لغة السؤال":["Question language","שפת השאלה"],"إضافة سؤال":["Add question","הוספת שאלה"],"نشر الأسئلة":["Publish FAQ","פרסום שאלות"],
+ "السؤال":["Question","שאלה"],"الجواب":["Answer","תשובה"],"تم حفظ السقف.":["Limit saved.","המגבלה נשמרה."],
+ "تم نشر الأسئلة.":["FAQ published.","השאלות פורסמו."],"أكملي السؤال والجواب دون تكرار.":["Complete each answer and use unique questions.","השלימי כל תשובה והימנעי משאלות כפולות."],
+ "محاولات النموذج":["Model attempts","ניסיונות למודל"],"ردود عامة":["Generic replies","תשובות כלליות"],
+ "موضوع آخر":["Other","אחר"],"تعذر تحميل الإحصائيات.":["Statistics unavailable.","הנתונים אינם זמינים."]
+});
 let adminLanguage=localStorage.getItem("espoza_admin_language")||"ar";
 Object.assign(ADMIN_I18N,{
  "مصدر المحادثة":["Conversation platform","מקור השיחה"],
@@ -1741,6 +1780,7 @@ function goPage(page){
   setAdminMenu(false);
   if(drawerWasOpen)$("pageTitle").focus({preventScroll:true});
   if(page==="carts")refreshCarts();
+  if(page==="sizeGuide")loadElaraUsage();
   if(orderPage){
     orderStatusFilter=page==="newOrders"?"new":"all";
     customerOrderFilter="";
@@ -4049,6 +4089,7 @@ $("storePoliciesForm").addEventListener("submit",async event=>{
 function renderSettingsForm(){
   renderPresentationSettings();
   renderWeightGuideSettings();
+  renderElaraSettings();
   renderStorePoliciesForm();
   const d = storeSettings || {};
   $("s_store_name").value = d.store_name || "";
@@ -4191,6 +4232,110 @@ $("storePresentationForm").addEventListener("submit",async event=>{
   }catch(error){status.textContent=friendlyError(error);}
   finally{button.disabled=false;}
 });
+
+async function loadElaraUsage(){
+ const box=$("elaraUsage");
+ box.replaceChildren();
+ const session=adminAuthSession;
+ if(!session)return;
+ try{
+  const day=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Jerusalem"}).format(new Date());
+  const {data,error}=await sb.from("elara_daily_usage").select("kind,locale,hits").eq("day",day);
+  if(session!==adminAuthSession)return;
+  if(error)throw error;
+  const names={model:"محاولات النموذج",catalog:"المنتجات",sizing:"المقاسات",delivery:"التوصيل",other:"موضوع آخر"};
+  const line=(name,value)=>{
+   const row=document.createElement("p"),label=document.createElement("strong");
+   label.textContent=name;
+   row.append(label," · "+value);
+   box.append(row);
+  };
+  box.replaceChildren();
+  line(names.model,data.find(x=>x.kind==="model")?.hits||0);
+  const missed=data.filter(x=>x.kind!=="model");
+  line("ردود عامة",missed.reduce((sum,row)=>sum+Number(row.hits),0));
+  for(const row of missed)line(names[row.kind],row.locale.toUpperCase()+" · "+row.hits);
+ }catch{if(session===adminAuthSession)box.textContent="تعذر تحميل الإحصائيات.";}
+}
+const elaraLocales=["ar","en","he"];
+function showElaraLocale(){
+ const locale=$("elaraLocale").value;
+ let count=0;
+ for(const row of $("elaraRows").children){
+  row.hidden=row.dataset.locale!==locale;
+  if(!row.hidden)count++;
+ }
+ $("elaraAdd").disabled=count>=15;
+}
+function addElaraRow(locale,entry={}){
+ const row=document.createElement("div");
+ row.dataset.locale=locale;
+ row.innerHTML='<label class="field"><span>السؤال</span><input class="text-input" dir="auto" maxlength="150"></label>'+
+  '<label class="field"><span>الجواب</span><textarea class="text-input" dir="auto" rows="3" maxlength="850"></textarea></label>'+
+  '<button type="button" class="btn sm">حذف</button><hr>';
+ row.querySelector("input").value=entry.question||"";
+ row.querySelector("textarea").value=entry.answer||"";
+ row.querySelector("button").onclick=()=>{row.remove();showElaraLocale();};
+ $("elaraRows").append(row);
+}
+function renderElaraSettings(){
+ $("elaraLimit").value=storeSettings?.elara_daily_limit??"";
+ $("elaraRows").replaceChildren();
+ $("elaraLocale").value=adminLanguage;
+ for(const row of storeSettings?.elara_faq||[]){
+  for(const locale of elaraLocales)if(row?.[locale])addElaraRow(locale,row[locale]);
+ }
+ showElaraLocale();
+ $("elaraFaqSave").disabled=$("elaraLimitSave").disabled=!storeSettings;
+ if(currentPage==="sizeGuide")loadElaraUsage();
+}
+$("elaraLocale").onchange=showElaraLocale;
+$("elaraAdd").onclick=()=>{
+ addElaraRow($("elaraLocale").value);
+ showElaraLocale();
+ $("elaraRows").lastElementChild.querySelector("input").focus();
+};
+async function saveElaraSetting(key,value,id,success){
+ const button=$(id+"Save"),status=$(id+"Status");
+ if(button.disabled||!storeSettings)return;
+ button.disabled=true;
+ status.textContent="";
+ try{
+  await requireAdminSession();
+  const {error}=await sb.from("store_settings").upsert({key,value},{onConflict:"key"});
+  if(error)throw error;
+  storeSettings[key]=value;
+  status.textContent=success;
+ }catch(error){status.textContent=friendlyError(error);}
+ finally{button.disabled=false;}
+}
+$("elaraLimitForm").onsubmit=event=>{
+ event.preventDefault();
+ const input=$("elaraLimit");
+ return saveElaraSetting("elara_daily_limit",input.value===""?"":input.valueAsNumber,"elaraLimit","تم حفظ السقف.");
+};
+$("elaraFaqForm").onsubmit=event=>{
+ event.preventDefault();
+ const entries=[];
+ for(const locale of elaraLocales){
+  const seen=new Set();
+  for(const row of $("elaraRows").querySelectorAll('[data-locale="'+locale+'"]')){
+   const question=row.querySelector("input").value.trim(),answer=row.querySelector("textarea").value.trim();
+   const key=question.normalize("NFKC").toLowerCase().replace(/[\p{P}\p{M}]/gu,"").replace(/\s+/g," ").trim();
+   if(!key||!answer||seen.has(key)||seen.size>=15){
+    $("elaraLocale").value=locale;
+    showElaraLocale();
+    $("elaraFaqStatus").textContent="أكملي السؤال والجواب دون تكرار.";
+    row.querySelector(!answer?"textarea":"input").focus();
+    return;
+   }
+   const entry=entries[seen.size]??={};
+   entry[locale]={question,answer};
+   seen.add(key);
+  }
+ }
+ return saveElaraSetting("elara_faq",entries,"elaraFaq","تم نشر الأسئلة.");
+};
 
 function renderWeightGuideSettings(){
   const guide=storeSettings?.weight_size_guide;

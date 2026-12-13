@@ -1128,6 +1128,7 @@ border-color:var(--wine)
 }
 
 body:has(#productModal.open) header{z-index:90}
+body:has(#espozaAssistantPanel:not(.hidden)) #analyticsNotice,
 body:has(#productModal.open) :is(#analyticsNotice,#floatingCartBtn){visibility:hidden}
 #lookBack{background:none;color:var(--wine);border:0;cursor:pointer;font:inherit;font-size:14px;padding:10px 0;margin-inline-start:42px;max-width:calc(100% - 84px)}
 #relatedProductSection{margin:18px 0;padding-top:14px;border-top:1px solid var(--line)}
@@ -4806,6 +4807,7 @@ id="codNote">
    <button type="button" id="weightGuideClose" class="secondary" onclick="$('weightGuideDialog').close()"></button></div>
  </form>
  <p id="weightGuideResult" role="status"></p>
+ <div id="weightSizeActions" class="receipt-actions"></div>
 </dialog>
 <dialog class="receipt-card order-service-dialog store-language-dialog" id="storeLanguageDialog" aria-labelledby="storeLanguageTitle">
  <div class="order-service-content">
@@ -7553,6 +7555,10 @@ if(!settingsResult.error){
  storePolicyOverrides=settings.store_policies||null;
  publicStoreDetails=settings;
  renderStorePresentation();
+}else if(weightSizeGuide===undefined){
+ db.from("store_settings").select("value").eq("key","weight_size_guide").maybeSingle().then(({data,error})=>{
+  if(!error&&weightSizeGuide===undefined&&data?.value)weightSizeGuide=data.value;
+ },()=>{});
 }
 applyThemeFromAdmin(settings);
 await deliveryTask;
@@ -10867,12 +10873,53 @@ function weightGuideText(){
 }
 
 function suggestedWeightSize(guide,weight){
- if(!Array.isArray(guide?.rows)||!Number.isFinite(weight)||weight<guide.minimum)return null;
- const index=guide.rows.findIndex(row=>weight<=row.upper);
+ if(!Array.isArray(guide?.rows)||!Number.isFinite(guide.minimum)||!Number.isFinite(weight)||weight<guide.minimum)return null;
+ const rows=guide.rows;
+ if(rows.some((row,i)=>typeof row?.size!=="string"||!row.size.trim()||!Number.isFinite(row.upper)||row.upper<=(i?rows[i-1].upper:guide.minimum)))return null;
+ const index=rows.findIndex(row=>weight<=row.upper);
  if(index<0)return null;
- const row=guide.rows[index];
- const next=guide.rows[index+1];
- return next&&weight===row.upper?{boundary:true}:{size:row.size};
+ const {size,upper}=rows[index],next=rows[index+1];
+ return next&&weight===upper&&size!==next.size?{boundary:true,sizes:[size,next.size]}:{size};
+}
+
+function weightResultText(suggestion){
+ const labels=weightGuideText();
+ if(!weightSizeGuide)return {ar:"جدول الوزن غير متاح حاليًا. حاولي مجددًا.",en:"Weight chart unavailable. Please try again.",he:"טבלת המשקל אינה זמינה כעת. נסי שוב."}[lang];
+ if(!suggestion)return labels.unknown;
+ if(suggestion.boundary)return suggestion.sizes.join(" / ")+" · "+labels.boundary;
+ return labels.result+" "+suggestion.size;
+}
+
+function clearWeightResult(){
+ $("weightGuideResult").textContent="";
+ $("weightSizeActions").replaceChildren();
+}
+function renderWeightChoices(suggestion){
+ const actions=$("weightSizeActions");
+ actions.replaceChildren();
+ if(!suggestion||!currentProduct||!$("productModal").classList.contains("open")||!currentProduct.sizes?.length)return;
+ const id=currentProduct.id,color=currentColor;
+ const choose={ar:"اختاري",en:"Choose",he:"בחרי"}[lang];
+ const another={ar:"متوفر بلون آخر",en:"Available in another colour",he:"זמין בצבע אחר"}[lang];
+ for(const size of suggestion.sizes||[suggestion.size]){
+  const {remaining,label}=purchaseState(currentProduct,size,color);
+  const missing={ar:"غير مطروح لهذه القطعة",en:"Not offered for this item",he:"לא קיים בפריט זה"}[lang];
+  const other=!remaining&&currentProduct.colors.some(c=>c!==color&&purchaseState(currentProduct,size,c).remaining>0);
+  const button=document.createElement("button");
+  button.type="button";
+  button.disabled=!remaining;
+  button.textContent=(remaining?choose+" ":"")+size+" · "+(!currentProduct.sizes.includes(size)?missing:other?another:label);
+  if(!remaining)button.className="secondary";
+  button.onclick=()=>{
+   if(currentProduct?.id!==id||currentColor!==color||!purchaseState(currentProduct,size,color).remaining){
+    renderWeightChoices(suggestion);
+    return;
+   }
+   selectSize(size);
+   $("weightGuideDialog").close();
+  };
+  actions.append(button);
+ }
 }
 
 function openWeightGuide(){
@@ -10887,7 +10934,7 @@ function openWeightGuide(){
  $("weightGuideCalculate").textContent=labels.calculate;
  $("weightGuideCaveat").textContent=labels.caveat;
  $("weightGuideClose").textContent=trackingText().close;
- $("weightGuideResult").textContent="";
+ clearWeightResult();
  $("weightGuideDialog").showModal();
 }
 
@@ -10896,7 +10943,8 @@ function showWeightSuggestion(event){
  const labels=weightGuideText();
  const suggestion=suggestedWeightSize(weightSizeGuide,$("weightKg").valueAsNumber);
  const result=$("weightGuideResult");
- result.textContent=!suggestion?labels.unknown:suggestion.boundary?labels.boundary:labels.result+" "+suggestion.size;
+ result.textContent=weightResultText(suggestion);
+ renderWeightChoices(suggestion);
  const measurements=[["weightHeight","height"],["weightBust","bust"],["weightWaist","waist"],["weightHips","hips"]]
   .flatMap(([id,key])=>$(id).value?[labels[key].split(" (")[0]+": "+$(id).value]:[]);
  if(measurements.length){
@@ -12224,6 +12272,10 @@ function setupEvents(){
  });
  $("undoCartRemoval").addEventListener("click",undoCartRemoval);
  $("weightGuideForm").addEventListener("submit",showWeightSuggestion);
+ $("weightGuideForm").addEventListener("input",clearWeightResult);
+ $("weightGuideDialog").addEventListener("close",()=>{
+  if(!$("weightGuideDialog").open){$("weightGuideForm").reset();clearWeightResult();}
+ });
  $("privacySettingsBtn").addEventListener("click",()=>{
   closeModal("customerMenuModal");
   $("analyticsNotice").hidden=false;
@@ -12797,6 +12849,6 @@ init();
 
   <script src="./clothing-runway.js?v=4" defer></script>
 
-  <script src="./elara.js?v=5" defer></script>
+  <script src="./elara.js?v=6" defer></script>
 </body>
 </html>

@@ -38,8 +38,21 @@ const ELARA_COPY = {
   }
 };
 function elaraText(){ return Object.assign({}, t(), ELARA_COPY[lang] || ELARA_COPY.ar); }
-const elaraFaqEntries = [];
 
+
+let elaraFaqEntries=[],elaraFaqLoading=false;
+async function loadElaraFaq(){
+ if(elaraFaqLoading||elaraFaqEntries.length)return;
+ elaraFaqLoading=true;
+ try{
+  const {data,error}=await getCustomerSupabase().from("store_settings").select("value").eq("key","elara_faq").maybeSingle();
+  if(!error&&Array.isArray(data?.value)){
+   elaraFaqEntries=data.value.slice(0,15);
+   renderElaraFaqQuestions();
+  }
+ }catch{/* Optional content. The assistant still works without it. */}
+ finally{elaraFaqLoading=false;}
+}
 const espozaAssistantHistory=[];
 function applyAssistantLanguage(){
  const x=elaraText();
@@ -102,13 +115,30 @@ function appendElaraTrackingLink(bubble){
  link.textContent=lang==="he"?"מעקב הזמנה":lang==="en"?"Track your order":"تتبّعي طلبك";
  bubble.append(document.createElement("br"),link);
 }
-function showLocalElaraReply(message,{answer,tracking,sizing}){
+function showLocalElaraReply(message,{answer,tracking,sizing,cards}){
  addEspozaAssistantBubble("user",tracking?message.replace(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/gi,"…"):message);
  const bubble=addEspozaAssistantBubble("assistant",answer);
  if(tracking){appendElaraTrackingLink(bubble);return;}
- if(sizing)return;
+ if(sizing){
+  const guide=document.createElement("button");
+  guide.type="button";
+  guide.textContent=weightGuideText().title;
+  guide.onclick=openWeightGuide;
+  bubble.append(document.createElement("br"),guide);
+  bubble.parentElement.scrollTop=bubble.parentElement.scrollHeight;
+  return;
+ }
+ if(cards?.length)renderElyraRecommendedProducts(cards);
  espozaAssistantHistory.push({role:"user",content:message},{role:"assistant",content:answer});
  if(espozaAssistantHistory.length>12)espozaAssistantHistory.splice(0,espozaAssistantHistory.length-12);
+}
+function elaraWeight(message){
+  const q = message.toLowerCase().replace(/[٠-٩۰-۹]/g, d => String(d.charCodeAt(0) % 16));
+  const explicit = q.match(/(?:^|[^\d.,٫])(\d+(?:[.,٫]\d+)?)\s*(?:كغم?|كجم|كيلو|kgs?\b|kilograms?\b|ק["״]?ג|קילו)/);
+  const implied = q.match(/(?:وزني|وزنى|الوزن|i weigh|my weight(?: is)?|שוקלת|המשקל שלי)\s*[:=]?\s*(\d+(?:[.,٫]\d+)?)(?![\d.,٫]\d)/);
+  if (!explicit && !implied) return null;
+  if (/lbs?\b|pounds?\b|باوند|פאונד|\d\s*[-–/]\s*\d|\d\s+(?:to|or|الى|إلى|او|أو|עד|או)\s+\d/.test(q)) return NaN;
+  return Number((explicit || implied)[1].replace(/[٫,]/, "."));
 }
 function verifiedElaraReply(message){
  const copy=(ar,en,he)=>lang==="he"?he:lang==="en"?en:ar;
@@ -125,15 +155,33 @@ function verifiedElaraReply(message){
  if(/^(?:איך קוראים לך|מה שמך|מי את)$/.test(question))return {answer:ELARA_COPY.he.assistantWelcome};
  const faq=elaraFaqEntries.slice(0,15).map(row=>row?.[lang]).find(item=>question&&typeof item?.question==="string"&&normalize(item.question)===question&&typeof item?.answer==="string"&&item.answer.trim());
  if(faq)return {answer:faq.answer.trim().slice(0,850)};
- const westernDigits=message.replace(/[٠-٩۰-۹]/g,digit=>String(digit.charCodeAt(0)%16));
- const weightText=westernDigits.match(/(?:^|[^\d])(\d{2,3}(?:[.,٫]\d+)?)\s*(?:كغ|كجم|كيلو|kg\b|ק["״]?ג|קילו)/i);
- if(!weightText||!Array.isArray(weightSizeGuide?.rows))return null;
- const weight=Number(weightText[1].replace(/[٫,]/g,"."));
- const row=weight>=Number(weightSizeGuide.minimum)?weightSizeGuide.rows.find(item=>weight<=Number(item?.upper)):null;
- const size=typeof row?.size==="string"?row.size.trim().slice(0,20):"";
- if(!size)return {sizing:true,answer:copy("الجدول لا يشمل هذا الوزن. قارني قياسات الصدر والخصر والأرداف والطول بجدول القطعة أو تواصلي معنا للمساعدة.","The size guide does not cover that weight. Compare your bust, waist, hip and height measurements with the item's size chart, or contact us for help.","מדריך המידות אינו מכסה את המשקל הזה. השווי את מידות החזה, המותניים, הירכיים והגובה לטבלת המוצר או פני אלינו לעזרה.")};
- const labels=weightGuideText();
- return {sizing:true,answer:labels.result+" "+size+". "+labels.caveat};
+ const weight=elaraWeight(message);
+ if(weight!==null){
+  if(!Number.isFinite(weight))return {sizing:true,answer:copy("اكتبي وزنًا واحدًا بالكيلوغرام.","Please enter one weight in kilograms.","כתבי משקל אחד בקילוגרמים.")};
+  const suggestion=suggestedWeightSize(weightSizeGuide,weight);
+  return {sizing:true,answer:weightResultText(suggestion)+(suggestion?.size?". "+weightGuideText().caveat:"")};
+ }
+ if(/^(?:شو مقاسي|ما (?:هو )?مقاسي|what(?:s| is) my size|מה המידה שלי)$/.test(question)){
+  return {sizing:true,answer:copy("افتحي الدليل أو اكتبي وزنك بالكيلوغرام للحصول على اقتراح تقريبي.","Open the guide or enter your weight in kg for an estimate.","פתחי את המדריך או כתבי את משקלך בקילוגרמים להערכה.")};
+ }
+ if(!liveCatalogueLoaded)return null;
+ const {needle,size}=parseShopSearch(message.replace(/[؟?!]+$/,"").replace(/\s+(?:مقاس|size|מידה)\s*/i," "));
+ if(!size)return null;
+ const category=/^(?:(?:ال)?(?:فساتين|فستان)|dresses|dress|שמלה|שמלות)$/.test(needle)?"dresses":
+  /^(?:(?:ال)?(?:طقم|اطقم)|sets?|חליפה|חליפות|סטים)$/.test(needle)?"sets":"";
+ const matches=products.filter(item=>category?matchesShopCategory(item,category):
+  [item.name,item.name_en,item.name_he].some(name=>name&&(" "+normalizeName(name)+" ").includes(" "+needle+" ")));
+ if(!matches.length)return null;
+ const cards=[];
+ for(const item of matches){
+  if(!item.active||!item.available||!item.sizes.includes(size))continue;
+  const colors=item.colorsData.filter(c=>purchaseState(item,size,c.name).remaining>0);
+  if(item.colors.length?!colors.length:!purchaseState(item,size,"").remaining)continue;
+  cards.push({...item,id:item.dbId||item.id,old_price:item.oldPrice,colors,sizes:[size],selection:{size,color:colors[0]?.name||""}});
+  if(cards.length===4)break;
+ }
+ return {cards,answer:cards.length?copy("متوفر بمقاس ","Available in size ","זמין במידה ")+size:
+  copy("ما في قطعة مطابقة متاحة للإضافة بمقاس ","No matching item can be added in size ","אין פריט מתאים שניתן להוסיף במידה ")+size};
 }
 function submitElaraMessage(event){
  event.preventDefault();
@@ -152,6 +200,7 @@ function toggleEspozaAssistant(force){
  const open=typeof force==="boolean"?force:panel.classList.contains("hidden");
  panel.classList.toggle("hidden",!open);
  launcher.setAttribute("aria-expanded",String(open));
+ if(open)loadElaraFaq();
  if(open)setTimeout(()=>document.getElementById("espozaAssistantInput")?.focus(),40);
 }
 function sendEspozaQuickQuestion(message){
@@ -241,8 +290,13 @@ function renderElyraRecommendedProducts(products){
    view.onclick=()=>{
     const item=storeItem(product.id);
     if(!item){view.textContent=lang==="he"?"לא זמין":lang==="en"?"Unavailable":"غير متاحة حاليًا";return;}
+    const selection=product.selection;
+    if(selection&&(!item.sizes.includes(selection.size)||(selection.color&&!item.colors.includes(selection.color))||!purchaseState(item,selection.size,selection.color).remaining)){
+     view.textContent=t().soldOut;
+     return;
+    }
     toggleEspozaAssistant(false);
-    openProduct(item.id);
+    openProduct(item.id,selection);
    };
    info.appendChild(view);
   }

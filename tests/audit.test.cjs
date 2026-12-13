@@ -669,3 +669,33 @@ test('undo restores the quantity if the same item was added again',()=>{
  assert.equal(c.cart[0].qty,2);
  assert.equal(c.removedCartItem,null);
 });
+test('size suggestions show adjacent sizes only at a shared boundary',()=>{
+ const c=context(shop,['suggestedWeightSize']);
+ const guide={minimum:50,rows:[{size:'38',upper:56},{size:'40',upper:62}]};
+ assert.deepEqual(Array.from(c.suggestedWeightSize(guide,56).sizes),['38','40']);
+ assert.equal(c.suggestedWeightSize(guide,62).size,'40');
+ assert.equal(c.suggestedWeightSize({...guide,rows:guide.rows.slice().reverse()},55),null);
+});
+test('Elara uses local weight data and does not mistake size, price or height for weight',()=>{
+ const c=context(shop,['suggestedWeightSize','weightResultText','weightGuideText'],{lang:'en',weightSizeGuide:{minimum:50,rows:[{size:'38',upper:56},{size:'40',upper:62}]},elaraFaqEntries:[]});
+ for(const name of ['elaraWeight','verifiedElaraReply'])vm.runInContext(fn(elara,name),c);
+ for(const q of ['Sorelle 50','under 56','170 cm','סורל 50'])assert.equal(c.elaraWeight(q),null);
+ for(const q of ['وزني ٥٦','56 kg','אני שוקלת 56'])assert.match(c.verifiedElaraReply(q).answer,/38.*40/);
+ c.weightSizeGuide=null;
+ assert.equal(c.verifiedElaraReply('وزني ٥٦').sizing,true);
+});
+test('Elara cards use only purchasable size and colour combinations, excluding units already in the bag',()=>{
+ const item={id:'one',active:true,available:true,name_en:'Sorelle Set',sizes:['50','52'],stock:3,
+  colors:['blue','red'],colorsData:[{name:'blue'},{name:'red'}],sizeStockBySize:{50:1,52:2},
+  variants:[{size:'50',color:'red',stock:1},{size:'52',color:'blue',stock:2}]};
+ const c=context(shop,['purchaseState','getProductSizeStock','parseShopSearch'],{products:[item],cart:[],normalizeName:value=>value.toLowerCase(),liveCatalogueLoaded:true,elaraFaqEntries:[]});
+ for(const name of ['elaraWeight','verifiedElaraReply'])vm.runInContext(fn(elara,name),c);
+ const [card]=c.verifiedElaraReply('Sorelle 50').cards;
+ assert.equal(card.selection.color,'red');
+ assert.equal(card.selection.size,'50');
+ assert.equal(card.colors.length,1);
+ assert.equal(c.verifiedElaraReply('Sorelle 54').cards.length,0);
+ assert.equal(c.verifiedElaraReply('under 50'),null);
+ c.cart.push({productId:'one',size:'50',color:'red',qty:1});
+ assert.equal(c.verifiedElaraReply('Sorelle 50').cards.length,0);
+});

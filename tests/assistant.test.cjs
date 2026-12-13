@@ -1,12 +1,13 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const {stripTypeScriptTypes}=require('node:module');
 const code=stripTypeScriptTypes(fs.readFileSync('supabase/functions/espoza-assistant/index.ts','utf8').replace(/^import .*;\n/m,''));
-function handler(key,provider,storeData={},groq){
+function handler(key,provider,storeData={},groq,count=()=>Response.json(true)){
  let serve;
  const c={Request,Response,FormData,AbortSignal,console:{error(){}},
-  Deno:{env:{get:name=>({SUPABASE_URL:'https://example.supabase.co',SUPABASE_ANON_KEY:'public',GROQ_API_KEY:groq?"mock":undefined,GEMINI_API_KEY:key,TURNSTILE_SECRET_KEY:'test-turnstile-secret'})[name]},serve:fn=>serve=fn},
+  Deno:{env:{get:name=>({SUPABASE_URL:'https://example.supabase.co',SUPABASE_ANON_KEY:'public',SUPABASE_SERVICE_ROLE_KEY:'mock-service',GROQ_API_KEY:groq?"mock":undefined,GEMINI_API_KEY:key,TURNSTILE_SECRET_KEY:'test-turnstile-secret'})[name]},serve:fn=>serve=fn},
   fetch:async(url,options)=>{
    const host=new URL(url).hostname;
+   if(new URL(url).pathname==='/rest/v1/rpc/elara_count')return count(JSON.parse(options.body));
    if(host==='challenges.cloudflare.com')return Response.json({success:true,hostname:'espoza-fashion.github.io',action:'elyra'});
    if(host==='api.groq.com')return groq(options);
    if(host==='generativelanguage.googleapis.com')return provider(options);
@@ -75,7 +76,7 @@ test('published Elara answers and sizing ranges use settings in the requested la
  assert.equal(faq.reason,'published_elara_faq');
  assert.equal(faq.answer,'Ask us about gift wrapping.');
  const boundary=await (await run(request('وزني ٥٦ كغم',[],'ar'))).json();
- assert.match(boundary.answer,/38.*الطول/);
+ assert.match(boundary.answer,/38.*40.*الطول/);
  const next=await (await run(request('אני שוקלת 56.1 ק״ג',[],'he'))).json();
  assert.match(next.answer,/40.*גובה/);
  const uncertain=await (await run(request('I weigh 30 kg',[],'en'))).json();
@@ -184,3 +185,41 @@ for(const q of ['فستان أقل من ٢٠٠','dress under 200','שמלה עד
   assert.equal(catalog.localSelection(q.replace(/200|٢٠٠/,'150')).length,0);
  });
 }
+
+test('a denied model attempt stops both providers and records only a generic category',async()=>{
+ const counts=[];
+ let calls=0;
+ const run=handler('key',()=>calls++,{},()=>calls++,payload=>{
+  counts.push(payload);
+  return Response.json(payload.p_kind!=='model');
+ });
+ const data=await (await run(request('Can I have a custom item in the boutique?',[],'en'))).json();
+ assert.equal(calls,0);
+ assert.equal(data.reason,'store_daily_limit');
+ assert.deepEqual(counts,[{p_kind:'model',p_locale:'all'},{p_kind:'catalog',p_locale:'en'}]);
+});
+test('the fallback provider must reserve its own attempt',async()=>{
+ let calls=0,attempts=0;
+ const run=handler('key',()=>{calls++;return quota()}, {},()=>calls++,payload=>Response.json(payload.p_kind!=='model'||++attempts===1));
+ const data=await (await run(request())).json();
+ assert.equal(data.reason,'store_daily_limit');
+ assert.equal(attempts,2);
+ assert.equal(calls,1);
+});
+test('a failed counter keeps store answers available without a model request',async()=>{
+ let calls=0;
+ const run=handler('key',()=>calls++,{},undefined,()=>Response.json({}, {status:503}));
+ const data=await (await run(request())).json();
+ assert.equal(calls,0);
+ assert.equal(data.reason,'usage_unavailable');
+ assert.ok(data.answer);
+});
+test('all supported weight formats bypass the counter, including boundaries and pounds',async()=>{
+ let counted=false;
+ const run=handler('key',()=>assert.fail(),{store_settings:[{key:'weight_size_guide',value:{minimum:50,rows:[{size:'38',upper:56},{size:'40',upper:62}]}}]},undefined,()=>{counted=true});
+ for(const [q,lang,match] of [['وزني ٥٦','ar',/38.*40/],['אני שוקלת 56','he',/38.*40/],['I weigh 56.3','en',/size 40/],['I weigh 56 lbs','en',/kilograms/],['55-60 kg','en',/kilograms/]]){
+  const data=await (await run(request(q,[],lang))).json();
+  assert.match(data.answer,match);
+ }
+ assert.equal(counted,false);
+});
