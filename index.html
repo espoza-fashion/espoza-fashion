@@ -6862,6 +6862,7 @@ const CUSTOMER_SUPABASE_URL=window.EspozaStoreConfig.url;
 const CUSTOMER_SUPABASE_KEY=window.EspozaStoreConfig.key;
 let customerSupabase=null;
 let customerProfile=null;
+let accountEpoch=0,accountRefresh=0;
 let customerAuthListenerReady=false;
 let customerHasPreviousOrders=null;
 let activeAutomaticOffers=[];
@@ -6934,13 +6935,14 @@ let customerCartWriteQueue=Promise.resolve();
 async function syncCustomerCart(){
 if(!customerProfile?.user_id)return;
 const userId=customerProfile.user_id;
+const epoch=accountEpoch;
 const items=JSON.parse(JSON.stringify(Array.isArray(cart)?cart:[]));
 const db=getCustomerSupabase();
 // Serialize snapshots so a slower old write cannot resurrect a checked-out cart.
 customerCartWriteQueue=customerCartWriteQueue.catch(()=>{}).then(async()=>{
  const session=await db.auth.getSession();
  if(session.error)throw session.error;
- if(session.data.session?.user?.id!==userId)return;
+ if(epoch!==accountEpoch||session.data.session?.user?.id!==userId)return;
  const result=await db.from("customer_carts").upsert({user_id:userId,items,updated_at:new Date().toISOString()},{onConflict:"user_id"});
  if(result.error)throw result.error;
 });
@@ -6982,15 +6984,58 @@ function mergeCartSnapshots(...snapshots){
  return snapshot;
 }
 
+function clearAccountView(){
+ customerProfile=null;
+ customerHasPreviousOrders=null;
+ customerOtpPhone="";
+ checkoutProfileOwner=null;
+ removedCartItem=null;
+ appliedManualCoupon=null;
+ latestReceiptWhatsAppUrl="";
+ clearTimeout(window.__espozaCartSyncTimer);
+ $("customerAccountLoggedIn").classList.add("hidden");
+ $("customerAccountLoggedOut").classList.remove("hidden");
+ $("customerPhoneVerifyForm").hidden=true;
+ for(const id of ["customerEmail","customerPassword","customerOtpCode","customerOtpPhone","customerProfileName","customerProfilePhone","customerProfileAddress","customerPreferredSize","customerProfileArea","customerName","customerPhone","orderEmail","customerAddress","customerNotes","deliverySelect","cartCouponCode","customerReviewText"]){
+  $(id).value="";
+ }
+ $("orderCountryCode").selectedIndex=0;
+ $("orderConfirmation").returnValue="";
+ for(const id of ["orderConfirmation","orderReceiptModal","trackOrderDialog","stockWaitlistDialog"]){
+  if($(id).open)$(id).close();
+ }
+ resetTrackingResult();
+ $("trackOrderForm").reset();
+ $("stockWaitlistForm").reset();
+ for(const id of ["customerAccountEmail","customerOrders","customerOrderStatus","customerAuthMsg","customerOtpStatus","orderReceiptContent","receiptTrackingCode","receiptCopyStatus","orderConfirmSummary","orderConfirmItems","orderConfirmTotals","orderCartSummary","cartCouponMessage"]){
+  $(id).replaceChildren();
+ }
+ for(const id of ["copyTrackingBtn","openReceiptTrackingBtn","downloadReceiptBtn"])$(id).onclick=null;
+ if($("orderModal").classList.contains("open")){
+  $("orderModal").classList.remove("open");
+  document.body.style.overflow="";
+ }
+}
+
 function selectCartOwner(owner){
  if(cartOwner===owner)return;
+ accountEpoch++;
+ clearAccountView();
+ cartRestoration=null;
  const guest=cartOwner?readCartSnapshot(cartStorageKey(null)):cart;
  cartOwner=owner;
+ // Clear the previous list immediately, before loading the new profile.
+ wishlistUserId=owner;
+ loadedWishlistUser=null;
+ wishlistIds=owner?[]:[...guestWishlistIds];
+ recentProducts=readRecentProducts();
  cartRestoredFor=null;
  cartRevision++;
  cart=owner?mergeCartSnapshots(readCartSnapshot(cartStorageKey(owner)),guest):readCartSnapshot(cartStorageKey(null));
  updateCartBadge();
  renderCartModal();
+ updateWishlistUI();
+ renderProducts();
 }
 
 function restoreCustomerCart(){
@@ -6999,13 +7044,14 @@ function restoreCustomerCart(){
  selectCartOwner(userId);
  if(cartRestoredFor===userId)return Promise.resolve();
  if(cartRestoration?.owner===userId)return cartRestoration.promise;
+ const epoch=accountEpoch;
  const attempt={owner:userId,promise:null};
  const revision=cartRevision;
  const guest=JSON.stringify(readCartSnapshot(cartStorageKey(null)));
  attempt.promise=(async()=>{
   const response=await getCustomerSupabase().from("customer_carts").select("items").eq("user_id",userId).maybeSingle();
   if(response.error)throw response.error;
-  if(cartOwner!==userId||customerProfile?.user_id!==userId)return;
+  if(epoch!==accountEpoch||cartOwner!==userId||customerProfile?.user_id!==userId)return;
   if(cartRevision===revision){
    const remote=Array.isArray(response.data?.items)?response.data.items:[];
    cart=mergeCartSnapshots(remote,cart);
@@ -7013,6 +7059,7 @@ function restoreCustomerCart(){
   try{localStorage.setItem(cartStorageKey(userId),JSON.stringify(cart));}catch(_){}
   updateCartBadge();
   await syncCustomerCart();
+  if(epoch!==accountEpoch)return;
   if(cartOwner===userId)cartRestoredFor=userId;
   if(cartOwner===userId&&JSON.stringify(readCartSnapshot(cartStorageKey(null)))===guest){
    try{localStorage.removeItem(cartStorageKey(null));}catch(_){}
@@ -7023,8 +7070,10 @@ function restoreCustomerCart(){
 }
 
 async function refreshCustomerAccount(){
+const refresh=++accountRefresh;
 const db=getCustomerSupabase();
 const sessionResult=await db.auth.getSession();
+if(refresh!==accountRefresh)return;
 if(sessionResult.error)throw sessionResult.error;
 const session=sessionResult.data.session;
 if(customerAuthMode==="recovery")return;
@@ -7043,8 +7092,10 @@ if(!session){
  if($("orderReceiptModal")?.open&&$("orderReceiptModal").dataset.historyReceipt==="true")closeOrderReceipt();
  return;
 }
-customerProfile=await ensureCustomerProfile();
-if(customerAuthMode==="recovery")return;
+selectCartOwner(session.user.id);
+const profile=await ensureCustomerProfile();
+if(refresh!==accountRefresh||customerAuthMode==="recovery"||profile?.user_id!==session.user.id)return;
+customerProfile=profile;
 if(loggedOut)loggedOut.classList.add("hidden");
 if(loggedIn)loggedIn.classList.remove("hidden");
 $("customerAccountEmail").textContent=session.user.email||session.user.phone||"";
@@ -7055,7 +7106,9 @@ $("customerPreferredSize").value=customerProfile?.preferred_size||"";
 renderProfileDeliveryArea(customerProfile?.default_delivery_area_id);
 syncAccountFavorites(session.user.id).catch(error=>console.warn("Favorites could not sync:",error));
 await restoreCustomerCart();
+if(refresh!==accountRefresh)return;
 await loadCustomerOrders();
+if(refresh!==accountRefresh)return;
 if(cart.length)renderCartModal();
 if($("orderModal")?.classList.contains("open"))updateOrderTotal();
 }
@@ -7081,6 +7134,13 @@ try{
  }
  if(!customerAuthListenerReady){
   db.auth.onAuthStateChange((event,session)=>{
+   if(event==="SIGNED_OUT"||event==="SIGNED_IN"||event==="PASSWORD_RECOVERY"){
+    const owner=event==="SIGNED_IN"?session?.user?.id||null:null;
+    if(owner!==cartOwner){
+     accountRefresh++;
+     selectCartOwner(owner);
+    }
+   }
    if(event==="PASSWORD_RECOVERY"){
     customerAuthMode="recovery";
     window.setTimeout(()=>{
@@ -7336,6 +7396,7 @@ async function resetCustomerPassword(){
 
 async function saveCustomerProfile(){
 if(!customerProfile)return;
+const epoch=accountEpoch;
 const name=$("customerProfileName").value.trim();
 const phone=$("customerProfilePhone").value.trim();
 const address=$("customerProfileAddress").value.trim();
@@ -7349,6 +7410,7 @@ if(Object.hasOwn(customerProfile,"default_delivery_area_id")&&deliveryList().len
  profile.default_delivery_area_id=$("customerProfileArea").value||null;
 }
 const result=await db.from("customers").update(profile).eq("id",customerProfile.id).select("*").single();
+if(epoch!==accountEpoch||!customerProfile)return;
 if(result.error){toast(t().profileSaveError);return;}
 customerProfile=result.data;
 toast(t().profileSaved);
@@ -7364,11 +7426,12 @@ function customerOrderLabels(){
 
 async function loadCustomerOrders(){
  const box=$("customerOrders");if(!box||!customerProfile)return;
+ const epoch=accountEpoch;
  const customerId=customerProfile.id;
  box.innerHTML='<p class="muted">'+esc(t().loadingOrders)+'</p>';
  const db=getCustomerSupabase();
  const result=await db.from("orders").select("id,created_at,status,items,subtotal,delivery_fee,total,notes").eq("customer_id",customerId).order("created_at",{ascending:false}).limit(20);
- if(customerProfile?.id!==customerId)return;
+ if(epoch!==accountEpoch||customerProfile?.id!==customerId)return;
  if(result.error)throw result.error;
  const orders=result.data||[];customerHasPreviousOrders=orders.some(order=>order.status!=="cancelled");
  if($("cartModal")?.classList.contains("open"))renderCartModal();
@@ -7391,6 +7454,7 @@ async function loadCustomerOrders(){
 }
 
 async function openCustomerOrderReceipt(button){
+ const epoch=accountEpoch;
  const customerId=customerProfile?.id;
  const id=button.dataset.customerReceipt;
  if(!customerId||!window.EspozaTracking.validCode(id)||button.disabled)return;
@@ -7399,18 +7463,21 @@ async function openCustomerOrderReceipt(button){
  button.disabled=true;
  try{
   const response=await getCustomerSupabase().rpc("espoza_customer_order_receipt",{p_order_id:id});
-  if(customerProfile?.id!==customerId||$("customerAccountPage").hidden)return;
+  if(epoch!==accountEpoch||customerProfile?.id!==customerId||$("customerAccountPage").hidden)return;
   if(response.error||!response.data?.order)throw response.error||new Error("Receipt is unavailable");
   const receipt=response.data;
   showOrderReceipt(receipt.id,receipt.order,"",receipt.tracking_code,receipt.created_at,{fromHistory:true});
  }catch(_){
-  if(customerProfile?.id===customerId)status.textContent=customerOrderLabels().receiptError;
+  if(epoch===accountEpoch&&customerProfile?.id===customerId)status.textContent=customerOrderLabels().receiptError;
  }finally{button.disabled=false;}
 }
 async function customerLogout(){
 const db=getCustomerSupabase();
+const owner=cartOwner;
 const result=await db.auth.signOut();
 if(result.error){toast(t().logoutError);return;}
+if(cartOwner&&cartOwner!==owner)return;
+selectCartOwner(null);
 customerProfile=null;
 await refreshCustomerAccount();
 toast(t().logoutSuccess);
@@ -8758,16 +8825,22 @@ function openLinkedProduct(){
  openProduct(product.id);
 }
 
-let recentProducts=[];
-try{
- const list=JSON.parse(localStorage.getItem("espoza_recent_products")||"[]");
- if(Array.isArray(list))recentProducts=list.slice(0,6);
-}catch(_){}
+function recentStorageKey(){
+ return "espoza_recent_v2_"+(cartOwner||"guest");
+}
+function readRecentProducts(){
+ try{
+  const list=JSON.parse(localStorage.getItem(recentStorageKey())||"[]");
+  if(Array.isArray(list))return list.slice(0,6);
+ }catch(_){}
+ return [];
+}
+let recentProducts=readRecentProducts();
 
 function rememberProduct(product){
  if(!product.dbId)return;
  recentProducts=[product.dbId,...recentProducts.filter(id=>id!==product.dbId)].slice(0,6);
- try{localStorage.setItem("espoza_recent_products",JSON.stringify(recentProducts));}catch(_){}
+ try{localStorage.setItem(recentStorageKey(),JSON.stringify(recentProducts));}catch(_){}
  renderRecentProducts();
 }
 
@@ -10135,6 +10208,7 @@ return best;
 }
 
 async function applyCartCoupon(){
+ const epoch=accountEpoch;
  const input=$("cartCouponCode"),message=$("cartCouponMessage");
  const code=String(input?.value||"").trim().toUpperCase();
  if(!code){appliedManualCoupon=null;if(message)message.textContent=t().couponCodeRequired;renderCartModal();return;}
@@ -10144,6 +10218,7 @@ async function applyCartCoupon(){
    body:JSON.stringify({code,turnstileToken:await getEspozaTurnstileToken("coupon")})
   });
   const data=await response.json();
+  if(epoch!==accountEpoch)return;
   if(!response.ok)throw new Error(data.error||t().couponError);
   const coupon=data.coupon;
   if(!coupon){appliedManualCoupon=null;if(message)message.textContent=t().couponInvalid;renderCartModal();return;}
@@ -10155,6 +10230,7 @@ async function applyCartCoupon(){
   if(message)message.textContent=best?.id!==coupon.id&&best?.discount>candidate.discount?t().couponBest:t().couponVerified;
   renderCartModal();
  }catch(error){
+  if(epoch!==accountEpoch)return;
   appliedManualCoupon=null;if(message)message.textContent=t().couponError;
   console.warn("Coupon validation failed:",error);renderCartModal();
  }
@@ -10481,7 +10557,7 @@ function undoCartRemoval(){
   toast(t().soldOut);
   return;
  }
- if(existing)existing.qty=requested;
+ if(existing)existing.qty=Number(existing.qty||1)+quantity;
  else cart.push(item);
  removedCartItem=null;
  saveCart();
@@ -11119,6 +11195,7 @@ let orderSubmissionPending=false;
 async function sendOrder(){
 if(orderSubmissionPending||!cart.length)return;
 orderSubmissionPending=true;
+const epoch=accountEpoch;
 showCheckoutFlowIssue();
 $("checkoutSaving").textContent=checkoutFlowText().saving;
 $("checkoutSaving").hidden=false;
@@ -11238,7 +11315,8 @@ let savedReceipt;
 try{
 const customerDb=getCustomerSupabase();
 const profileForOrder=await ensureCustomerProfile();
-if(profileForOrder)customerProfile=profileForOrder;
+if(epoch!==accountEpoch)return;
+if((profileForOrder?.user_id||null)!==cartOwner)throw new Error("Session changed");
 const ids=[...new Set(cart.map(item=>item.dbId).filter(Boolean))];
 const legacyNames=[...new Set(cart.filter(item=>!item.dbId).map(item=>String(item.name||"").trim()).filter(Boolean))];
 const findProducts=(column,values)=>customerDb.from("products")
@@ -11248,6 +11326,7 @@ const [byId,byName]=await Promise.all([
  ids.length?findProducts("id",ids):{data:[]},
  legacyNames.length?findProducts("name",legacyNames):{data:[]}
 ]);
+if(epoch!==accountEpoch)return;
 if(byId.error||byName.error)throw byId.error||byName.error;
 const productsById=new Map((byId.data||[]).map(row=>[row.id,row]));
 const productsByName=new Map((byName.data||[]).map(row=>[String(row.name||"").trim(),row]));
@@ -11273,11 +11352,13 @@ return {product_id:productId,category:dbProduct.category||"",name:dbProduct.name
 });
 const orderPayload={customer_id:profileForOrder?.id||null,customer_name:name,phone,country_code:phoneDetails.countryCode,email:email||null,region:delivery.region,address:address,items:orderItems,coupon_id:discount>0&&offer?.id?offer.id:null,subtotal:Number(itemsTotal||0),discount:Number(discount||0),delivery_fee:Number(delivery.price||0),total:Number(grandTotal||0),status:"new",notes:[notes,discount>0?"عرض تلقائي: "+offer.label+" (خصم ₪"+money(discount)+")":""].filter(Boolean).join("\n")||null,payment_status:"cod",source:"website"};
 const checkoutRequest=await getCheckoutRequest(orderPayload,{...checkoutAttribution,language:lang});
+if(epoch!==accountEpoch)return;
 Object.assign(orderPayload,checkoutRequest.metadata);
 const saved=await customerDb.rpc("espoza_checkout_order",{
  p_request_id:checkoutRequest.requestId,
  p_order:orderPayload
 });
+if(epoch!==accountEpoch)return;
 if(saved.error)throw saved.error;
 const persistedOrderId=typeof saved.data==="string"?saved.data:(saved.data?.id||saved.data?.order_id);
 if(!persistedOrderId){
@@ -11294,14 +11375,15 @@ if(profileForOrder){
    const savedProfile=await customerDb.from("customers").update({default_delivery_area_id:delivery.key})
     .eq("id",profileForOrder.id).eq("user_id",profileForOrder.user_id).select("*").single();
    if(savedProfile.error)throw savedProfile.error;
-   if(customerProfile?.id===profileForOrder.id){
+   if(epoch===accountEpoch&&customerProfile?.id===profileForOrder.id){
     customerProfile=savedProfile.data;
     renderProfileDeliveryArea(customerProfile.default_delivery_area_id);
    }
-  }catch(_){toast(t().profileSaveError);}
+  }catch(_){if(epoch===accountEpoch)toast(t().profileSaveError);}
  }
 }
 }catch(error){
+if(epoch!==accountEpoch)return;
 console.warn("Order database save failed:",error);
 const labels=checkoutFlowText();
 const message=String(error?.message||"");
@@ -11314,6 +11396,7 @@ return;
 
 
 
+if(epoch!==accountEpoch)return;
 window.EspozaMetaPixel?.purchase(savedReceipt.id,Number(savedReceipt.payload.total),savedReceipt.payload.items);
 cart=[];
 removedCartItem=null;

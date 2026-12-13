@@ -4445,6 +4445,7 @@ $("adminMfaForm").addEventListener("submit",async event=>{
   try{
     const {error}=await sb.auth.mfa.challengeAndVerify({factorId:$("adminMfaFactor").value,code});
     if(error)throw error;
+    clearAdminCredentials();
     markAdminTabMfaVerified(adminMfaPending);
     if(!await verifyAdminSession())throw new Error("تعذّر التحقق من الجلسة.");
     const recovering=form.dataset.recovery==="true";
@@ -4476,6 +4477,7 @@ $("adminMfaEnrollForm").addEventListener("submit",async event=>{
     const {error}=await sb.auth.mfa.challengeAndVerify({factorId:adminLoginEnrollmentFactor,code});
     if(error)throw error;
     adminLoginEnrollmentFactor=null;
+    clearAdminCredentials();
     markAdminTabMfaVerified(adminMfaPending);
     const recovering=$("adminMfaEnrollPanel").dataset.recovery==="true";
     delete $("adminMfaEnrollPanel").dataset.recovery;
@@ -4590,7 +4592,7 @@ $("adminLoginForm").addEventListener("submit",async e=>{
     if(adminError) throw adminError; if(!adminRow){await sb.auth.signOut();throw new Error("not_admin");}
     adminAuthSession=data.session; loginAttempts=0; hideAuthGate(); await loadAll();
   }catch(error){ loginAttempts++; $("adminLoginError").textContent="بيانات الدخول غير صحيحة أو الحساب غير مصرح له."; if(loginAttempts>=5){loginAttempts=0;setLoginLocked(30);}else{btn.disabled=false;} }
-  finally{if(Date.now()>=loginLockedUntil)btn.disabled=false;}
+  finally{$("adminPassword").value="";if(Date.now()>=loginLockedUntil)btn.disabled=false;}
 });
 $("logoutBtn").addEventListener("click",async()=>{
  clearAdminTabMfaVerified();
@@ -4608,6 +4610,11 @@ function showAdminRecovery(message=""){
  $("adminForgotPasswordBtn").hidden=true;
  $("adminRecoveryPanel").hidden=false;
  $("adminRecoveryError").textContent=message;
+}
+function clearAdminCredentials(){
+ for(const id of ["adminPassword","adminMfaCode","adminMfaEnrollCode","adminNewPassword","adminConfirmPassword","adminMfaSetupCode"])$(id).value="";
+ for(const id of ["adminLoginMfaSecret","adminMfaSecret"])$(id).textContent="";
+ for(const id of ["adminLoginMfaQr","adminMfaQr"])$(id).removeAttribute("src");
 }
 function showAdminLogin(){
  adminMfaPending=null;
@@ -4663,7 +4670,7 @@ async function initAdminAuth(){
 }
 sb.auth.onAuthStateChange(async(event,session)=>{
  if(event==="PASSWORD_RECOVERY"){showAdminRecovery("");return;}
- if(!session){clearAdminTabMfaVerified();adminAuthSession=null;knownOrderIds=null;stopOrderNotifications();clearAdminActivity();clearCommerceReport();if(!$("adminRecoveryPanel").hidden)return;showAdminLogin();showAuthGate("");}
+ if(!session){clearAdminCredentials();clearAdminTabMfaVerified();adminAuthSession=null;knownOrderIds=null;stopOrderNotifications();clearAdminActivity();clearCommerceReport();if(!$("adminRecoveryPanel").hidden)return;showAdminLogin();showAuthGate("");}
 });
 async function openRequestedAdminOrder(){
   const route=new URLSearchParams(location.hash.slice(1));

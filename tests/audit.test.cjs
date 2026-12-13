@@ -215,7 +215,7 @@ function checkoutContext(response,storedRequests=new Map()){
  const c=context(shop,['getCheckoutRequest','forgetCheckoutRequest','normalizedCheckoutPhone','checkoutPhone','checkoutFlowText','showCheckoutFlowIssue','sendOrder'],{
   checkoutRequestKeys:new Map(),crypto:require('node:crypto').webcrypto,TextEncoder,sessionStorage,
   checkoutAttribution:{first_touch:"direct",last_touch:"direct"},
-  orderSubmissionPending:false,cart:[{name:'Dress',qty:1,price:100,size:'40'}],cartModelKey:()=> 'p',
+  accountEpoch:0,cartOwner:null,orderSubmissionPending:false,cart:[{name:'Dress',qty:1,price:100,size:'40'}],cartModelKey:()=> 'p',
   store:{whatsapp:'0000000000',name:'Espoza'},commerceText:()=>({cod:'الدفع عند الاستلام',chooseArea:'اختاري منطقة التوصيل'}),selectedDelivery:()=>({key:'qa-area',name:'Test delivery area',name_ar:'منطقة تجريبية',region:'Test',price:20}),
   cartSubtotal:()=>100,getAutomaticOffer:()=>null,money:x=>String(x),productDisplayName:x=>x.name,lang:'ar',
   ensureCustomerProfile:async()=>null,getCustomerSupabase:()=>db,refreshSupabaseProducts:async()=>{},
@@ -310,11 +310,11 @@ test('abandoned cart classification excludes empty, recent and invalid dates',()
 });
 test('cart writes are serialized and checkout empty snapshot wins',async()=>{
  const writes=[];let release;
- const c=context(shop,['syncCustomerCart'],{customerCartWriteQueue:Promise.resolve(),customerProfile:{user_id:'owner'},cart:[{name:'dress'}],getCustomerSupabase:()=>({auth:{getSession:async()=>({data:{session:{user:{id:'owner'}}}})},from:()=>({upsert:async payload=>{writes.push(payload);if(writes.length===1)await new Promise(r=>release=r);return {};}})})});
+ const c=context(shop,['syncCustomerCart'],{accountEpoch:0,customerCartWriteQueue:Promise.resolve(),customerProfile:{user_id:'owner'},cart:[{name:'dress'}],getCustomerSupabase:()=>({auth:{getSession:async()=>({data:{session:{user:{id:'owner'}}}})},from:()=>({upsert:async payload=>{writes.push(payload);if(writes.length===1)await new Promise(r=>release=r);return {};}})})});
  const first=c.syncCustomerCart();await new Promise(r=>setImmediate(r));c.cart=[];const second=c.syncCustomerCart();await new Promise(r=>setImmediate(r));assert.equal(writes.length,1);release();await Promise.all([first,second]);assert.equal(writes.length,2);assert.equal(writes[1].items.length,0);
 });
 test('queued cart write cannot cross account sign-out',async()=>{
- const c=context(shop,['syncCustomerCart'],{customerCartWriteQueue:Promise.resolve(),customerProfile:{user_id:'old'},cart:[{}],getCustomerSupabase:()=>({auth:{getSession:async()=>({data:{session:{user:{id:'new'}}}})},from:()=>{throw Error('wrong account write');}})});
+ const c=context(shop,['syncCustomerCart'],{accountEpoch:0,customerCartWriteQueue:Promise.resolve(),customerProfile:{user_id:'old'},cart:[{}],getCustomerSupabase:()=>({auth:{getSession:async()=>({data:{session:{user:{id:'new'}}}})},from:()=>{throw Error('wrong account write');}})});
  await c.syncCustomerCart();
 });
 test('cart rendering escapes stored customer and item markup',()=>{
@@ -615,4 +615,57 @@ test('admin language selection is available before sign-in as well as in the das
   const options=admin.split('id="'+id+'"')[1].split('</select>')[0];
   for(const language of ['ar','en','he'])assert.ok(options.includes('value="'+language+'"'));
  }
+});
+
+test('a previous checkout response cannot clear a new account bag or display its receipt',async()=>{
+ let finish;
+ const c=checkoutContext(new Promise(resolve=>finish=resolve));
+ const pending=c.sendOrder();
+ while(!c.calls.length)await new Promise(resolve=>setImmediate(resolve));
+ c.accountEpoch++;
+ c.cart=[{name:'Other bag'}];
+ finish({data:{id:'previous-order'}});
+ await pending;
+ assert.equal(c.cart[0].name,'Other bag');
+ assert.equal(c.receipts.length,0);
+ assert.equal(c.orderSubmissionPending,false);
+});
+test('switching accounts while loading checkout details cancels submission',async()=>{
+ const c=checkoutContext({data:{id:'unused'}});
+ c.ensureCustomerProfile=async()=>{c.accountEpoch++;return null;};
+ await c.sendOrder();
+ assert.equal(c.calls.length,0);
+ assert.equal(c.receipts.length,0);
+});
+test('stale profile save cannot restore the prior account',async()=>{
+ let finish;
+ const query={update(){return this},eq(){return this},select(){return this},single(){return new Promise(resolve=>finish=resolve)}};
+ const c=context(shop,['saveCustomerProfile'],{accountEpoch:1,customerProfile:{id:'a'},getCustomerSupabase:()=>({from:()=>query})});
+ c.$('customerProfileName').value='Test';
+ const saving=c.saveCustomerProfile();
+ c.accountEpoch++;
+ c.customerProfile={id:'b'};
+ finish({data:{id:'a'}});
+ await saving;
+ assert.equal(c.customerProfile.id,'b');
+});
+test('recent history uses separate keys for signed-in accounts and guests',()=>{
+ const storage=new Map();
+ const c=context(shop,['recentStorageKey','readRecentProducts','rememberProduct'],{
+  cartOwner:null,recentProducts:[],renderRecentProducts(){},localStorage:{getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)}
+ });
+ for(const owner of [null,'user-a','user-b']){
+  c.cartOwner=owner;c.recentProducts=c.readRecentProducts();
+  assert.equal(c.recentProducts.length,0);
+  c.rememberProduct({dbId:owner||'guest-item'});
+ }
+ c.cartOwner='user-a';
+ assert.equal(c.readRecentProducts().join(','),'user-a');
+});
+test('undo restores the quantity if the same item was added again',()=>{
+ const row={productId:1,size:40,color:'red',qty:1};
+ const c=context(shop,['undoCartRemoval'],{cart:[{...row}],removedCartItem:row,products:[],cartModelKey:()=>1,cartModelQuantity:()=>1,saveCart(){},updateCartBadge(){},renderCartModal(){}});
+ c.undoCartRemoval();
+ assert.equal(c.cart[0].qty,2);
+ assert.equal(c.removedCartItem,null);
 });
