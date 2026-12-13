@@ -3,6 +3,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import webpush from "npm:web-push@3.6.7";
 
 const origin = "https://espoza-fashion.github.io";
+const allowedOrigins = new Set([origin, "https://espoza-fashion.pages.dev"]);
 const store = origin + "/espoza-fashion/";
 const serviceUrl = Deno.env.get("SUPABASE_URL");
 const serviceKey = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}").default ||
@@ -12,9 +13,9 @@ type Subscription = { endpoint: string; p256dh: string; client_auth: string };
 type Recipient = Subscription & { id: string; locale: string };
 type Credentials = { publicKey: string; privateKey: string; dispatchToken: string };
 
-function reply(body: unknown, status = 200) {
+function responseFor(body: unknown, status = 200, corsOrigin = origin) {
   const headers = {
-    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Origin": corsOrigin,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "apikey, content-type",
     "Cache-Control": "no-store",
@@ -74,7 +75,7 @@ function parseSubscription(value: any): Subscription | null {
   }
 }
 
-async function checkTurnstile(token: unknown) {
+async function checkTurnstile(token: unknown, hostname: string) {
   const secret = Deno.env.get("TURNSTILE_SECRET_KEY");
   if (!secret || typeof token !== "string" || token.length < 10 || token.length > 2048) return false;
   const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
@@ -84,7 +85,7 @@ async function checkTurnstile(token: unknown) {
   });
   if (!response.ok) return false;
   const result = await response.json();
-  return result.success === true && result.hostname === "espoza-fashion.github.io" &&
+  return result.success === true && result.hostname === hostname &&
     result.action === "update_subscription";
 }
 
@@ -147,10 +148,13 @@ async function dispatch(keys: Credentials) {
     const results = await Promise.all(batch.map(row => notify(row, release, keys).catch(() => "retry" as const)));
     for (const result of results) counts[result]++;
   }
-  return reply({ release, ...counts });
+  return responseFor({ release, ...counts });
 }
 
 Deno.serve(async request => {
+  const source = request.headers.get("Origin") || "";
+  const allowed = allowedOrigins.has(source);
+  const reply = (body: unknown, status = 200) => responseFor(body, status, allowed ? source : origin);
   try {
     const signature = request.headers.get("X-Espoza-Dispatch-Signature");
     if (signature !== null) {
@@ -168,7 +172,7 @@ Deno.serve(async request => {
       return await dispatch(keys);
     }
 
-    if (request.headers.get("Origin") !== origin) return reply({ error: "Forbidden" }, 403);
+    if (!allowed) return reply({ error: "Forbidden" }, 403);
     if (request.method === "OPTIONS") return reply(null, 204);
     if (request.method === "GET") return reply({ publicKey: (await credentials()).publicKey });
     if (request.method !== "POST") return reply({ error: "Method not allowed" }, 405);
@@ -189,7 +193,7 @@ Deno.serve(async request => {
       return reply({ ok: true });
     }
     if (body.action !== "subscribe") return reply({ error: "Invalid subscription action" }, 400);
-    if (!await checkTurnstile(body.turnstileToken)) return reply({ error: "Verification failed" }, 403);
+    if (!await checkTurnstile(body.turnstileToken, new URL(source).hostname)) return reply({ error: "Verification failed" }, 403);
 
     const locale = ["ar", "en", "he"].includes(body.locale) ? body.locale : "ar";
     await database("espoza_update_subscriptions?on_conflict=endpoint", "POST", {

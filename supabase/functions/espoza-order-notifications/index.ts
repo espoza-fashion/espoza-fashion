@@ -63,7 +63,7 @@ async function deliver(job: Job, config: {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         chat_id: config.chat,
-        text: "Espoza Fashion · طلب جديد\n" + job.id + "\n" + new URL("admin/", config.storefront).href,
+        text: "Espoza Fashion · طلب جديد\n" + job.id + "\n" + new URL("admin/#order=" + encodeURIComponent(job.id), config.storefront).href,
         link_preview_options: { is_disabled: true },
       }),
       signal: AbortSignal.timeout(5000),
@@ -72,9 +72,8 @@ async function deliver(job: Job, config: {
   if (!job.email || !job.tracking_code) return new Response(null, { status: 400 });
   const language = job.language === "he" || job.language === "en" ? job.language : "ar";
   const copy = text[language];
-  const tracking = new URL(config.storefront);
+  const tracking = new URL("track/", config.storefront);
   tracking.searchParams.set("lang", language);
-  tracking.hash = "track-order";
   return await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -107,7 +106,7 @@ Deno.serve(async (request: Request) => {
     chat: setting("ESPOZA_TELEGRAM_CHAT_ID"),
     mailKey: setting("ESPOZA_RESEND_API_KEY"),
     sender: setting("ESPOZA_ORDER_EMAIL_FROM"),
-    storefront: setting("ESPOZA_STOREFRONT_URL") || "https://espoza-fashion.github.io/espoza-fashion/",
+    storefront: setting("ESPOZA_STOREFRONT_URL") || "https://espoza-fashion.pages.dev/",
   };
   const channels: Channel[] = [];
   if (config.bot && /^\d+:[\w-]+$/.test(config.bot) && config.chat && /^-?\d+$/.test(config.chat)) channels.push("telegram");
@@ -121,8 +120,13 @@ Deno.serve(async (request: Request) => {
       let retry = true;
       try {
         const response = await deliver(job, config);
-        sent = response.ok;
-        retry = !sent && (response.status === 429 || response.status >= 500);
+        const receipt = await response.json().catch(() => null);
+        sent = response.ok && (job.channel === "telegram"
+          ? receipt?.ok === true
+          : typeof receipt?.id === "string" && receipt.id.trim().length > 0);
+        const status = job.channel === "telegram" && response.ok ? receipt?.error_code : response.status;
+        retry = !sent && (status === 408 || status === 429 || status >= 500 ||
+          (response.ok && job.channel === "email"));
       } catch { /* A timeout may succeed remotely. Resend's key protects email retries. */ }
       await rpc(url, secret, "espoza_finish_order_notification", {
         p_id: job.id, p_channel: job.channel, p_lease: job.lease, p_sent: sent, p_retry: retry,

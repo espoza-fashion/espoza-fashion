@@ -1,6 +1,6 @@
 // GitHub Pages renders a new release script on each publication.
 // Cloudflare Pages serves the Jekyll template as-is, so use this shell release when it cannot run.
-const SHELL_RELEASE = "202612135";
+const SHELL_RELEASE = "202612136";
 try {
   importScripts("./app-release.js");
 } catch (error) {
@@ -27,7 +27,7 @@ self.addEventListener("install", event => {
   const shellFiles = [
     "./", "./espoza-app.js", "./storefront.css?v=20", "./customer-sidebar.js?v=18", "./customer-sidebar.css?v=9",
     "./storefront-reels.css?v=3", "./storefront-reels.js?v=5", "./storefront-motion.js?v=12", "./store-config.js?v=3", "./meta-pixel.js?v=1", "./tracking-shared.js?v=5", "./receipt-pdf.js?v=1", "./slider-destination.js?v=1", "./catalog-previews.js?v=2",
-    "./manifest.webmanifest", "./vendor/supabase-2.119.2.js", "./clothing-runway.css?v=3", "./clothing-runway.js?v=4", "./christmas-theme.css?v=1", "./seasons.js?v=4", "./seasons.css?v=1", "./storefront-luxe.css?v=2", "./luxury-motion.css?v=4", "./luxury-search.js?v=2", "./images/catalog-previews/d5b1682e-b1af-43bd-a07c-4b10ec765d54.webp", "./images/catalog-previews/52b190e5-e6e2-43c4-bc0b-29bd4fff703d.webp", "./images/season-christmas-opening.webp", "./images/season-fitr-opening.webp", "./images/eid-adha-banner.webp", "./elara.css?v=3", "./elara.js?v=6", "./icons/espoza-luxe-emblem.svg", "./icons/espoza-app-192.png"
+    "./manifest.webmanifest", "./vendor/supabase-2.119.2.js", "./clothing-runway.css?v=3", "./clothing-runway.js?v=4", "./christmas-theme.css?v=1", "./seasons.js?v=4", "./seasons.css?v=1", "./storefront-luxe.css?v=2", "./luxury-motion.css?v=4", "./luxury-search.js?v=2", "./images/catalog-previews/d5b1682e-b1af-43bd-a07c-4b10ec765d54.webp", "./images/catalog-previews/52b190e5-e6e2-43c4-bc0b-29bd4fff703d.webp", "./images/season-christmas-opening.webp", "./images/season-fitr-opening.webp", "./images/eid-adha-banner.webp", "./elara.css?v=3", "./elara.js?v=6", "./icons/espoza-luxe-emblem.svg", "./icons/espoza-app-192.png", "./icons/espoza-app-512.png"
   ];
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(
     shellFiles.map(file => new Request(new URL(file, scope), { cache: "reload" }))
@@ -53,6 +53,13 @@ self.addEventListener("activate", event => {
   })());
 });
 
+function offlineNotice(){
+  return new Response('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#641f34"><title>Espoza Fashion</title><body style="font-family:Arial,sans-serif;background:#faf7f2;color:#641f34;text-align:center;padding:15vh 24px"><main style="max-width:420px;margin:auto;background:#fff;border:1px solid #eadfe1;border-radius:24px;padding:34px 24px;box-shadow:0 18px 50px #43132118"><div style="color:#b9985a;font-size:28px">✦</div><h2 id="offlineTitle">تعذّر الاتصال بالمتجر</h2><p id="offlineText">تحققي من اتصال الإنترنت ثم أعيدي المحاولة.</p><button id="offlineButton" onclick="location.reload()" style="padding:12px 24px;border:0;border-radius:24px;background:#641f34;color:white">إعادة المحاولة</button></main><script>try{const l=new URLSearchParams(location.search).get("lang")||localStorage.getItem("espoza_lang");const lang=["ar","en","he"].includes(l)?l:"ar";const d={ar:{dir:"rtl",title:"تعذّر الاتصال بالمتجر",text:"تحققي من اتصال الإنترنت ثم أعيدي المحاولة.",button:"إعادة المحاولة"},en:{dir:"ltr",title:"Store connection unavailable",text:"Check your internet connection and try again.",button:"Try again"},he:{dir:"rtl",title:"אין חיבור לחנות",text:"בדקי את חיבור האינטרנט ונסי שוב.",button:"נסי שוב"}}[lang];document.documentElement.lang=lang;document.documentElement.dir=d.dir;document.getElementById("offlineTitle").textContent=d.title;document.getElementById("offlineText").textContent=d.text;document.getElementById("offlineButton").textContent=d.button;}catch(e){}</script></body></html>', {
+          headers: { "Content-Type": "text/html; charset=utf-8" },
+          status: 503
+        });
+}
+
 /* Network-first for the storefront shell and same-origin assets:
    installed apps get current code/content whenever online, with offline fallback. */
 self.addEventListener("fetch", event => {
@@ -69,8 +76,13 @@ self.addEventListener("fetch", event => {
   const isStorefront = url.pathname === scope.pathname || url.pathname === indexPath;
   // Route-specific HTML must stay out of the shared offline home cache.
   const routedNavigation = isNavigation && ["product", "collection", "policy", "story", "reel"].some(key => url.searchParams.has(key));
-  if (url.pathname.startsWith(adminPath) || routedNavigation || (isNavigation && !isStorefront)) {
+  if (url.pathname.startsWith(adminPath)) {
     event.respondWith(fetch(request, { cache: "no-store" }));
+    return;
+  }
+
+  if (routedNavigation || (isNavigation && !isStorefront)) {
+    event.respondWith(fetch(request, { cache: "no-store" }).catch(offlineNotice));
     return;
   }
 
@@ -101,10 +113,7 @@ self.addEventListener("fetch", event => {
       }
 
       if (isNavigation) {
-        return new Response('<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#641f34"><title>Espoza Fashion</title><body style="font-family:Arial,sans-serif;background:#faf7f2;color:#641f34;text-align:center;padding:15vh 24px"><main style="max-width:420px;margin:auto;background:#fff;border:1px solid #eadfe1;border-radius:24px;padding:34px 24px;box-shadow:0 18px 50px #43132118"><div style="color:#b9985a;font-size:28px">✦</div><h2 id="offlineTitle">تعذّر الاتصال بالمتجر</h2><p id="offlineText">تحققي من اتصال الإنترنت ثم أعيدي المحاولة.</p><button id="offlineButton" onclick="location.reload()" style="padding:12px 24px;border:0;border-radius:24px;background:#641f34;color:white">إعادة المحاولة</button></main><script>try{const l=localStorage.getItem("espoza_lang");const lang=["ar","en","he"].includes(l)?l:"ar";const d={ar:{dir:"rtl",title:"تعذّر الاتصال بالمتجر",text:"تحققي من اتصال الإنترنت ثم أعيدي المحاولة.",button:"إعادة المحاولة"},en:{dir:"ltr",title:"Store connection unavailable",text:"Check your internet connection and try again.",button:"Try again"},he:{dir:"rtl",title:"אין חיבור לחנות",text:"בדקי את חיבור האינטרנט ונסי שוב.",button:"נסי שוב"}}[lang];document.documentElement.lang=lang;document.documentElement.dir=d.dir;document.getElementById("offlineTitle").textContent=d.title;document.getElementById("offlineText").textContent=d.text;document.getElementById("offlineButton").textContent=d.button;}catch(e){}</script></body></html>', {
-          headers: { "Content-Type": "text/html; charset=utf-8" },
-          status: 503
-        });
+        return offlineNotice();
       }
       return Response.error();
     }

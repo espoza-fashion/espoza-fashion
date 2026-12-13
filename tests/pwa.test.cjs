@@ -89,6 +89,12 @@ test("the app loads the latest page online and keeps a public shell for offline 
 
   network = false;
   assert.equal(await (await navigate(root)).text(), "Latest store");
+  for(const path of ["?product=example","track/?lang=he","?policy=delivery"]){
+    const response=await navigate(root+path);
+    assert.equal(response.status,503);
+    assert.match(await response.text(),/offlineButton/);
+    assert.ok(!storedResponses.has(root+path));
+  }
   await assert.rejects(navigate(root + "admin/"), /Offline/);
 });
 

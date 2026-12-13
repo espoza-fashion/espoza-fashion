@@ -65,3 +65,26 @@ test("email uses an idempotency key and Telegram omits the customer's private in
   assert.equal(completed[1].body.p_sent, false);
   assert.equal(completed[1].body.p_retry, true);
 });
+test("provider acknowledgement, retries and localized tracking URLs",async()=>{
+ const finished=[];
+ const run=handler({...database,ESPOZA_TELEGRAM_BOT_TOKEN:"123:test",ESPOZA_TELEGRAM_CHAT_ID:"123",ESPOZA_RESEND_API_KEY:"fixture",ESPOZA_ORDER_EMAIL_FROM:"shop@example.test"},async(url,options)=>{
+  const body=JSON.parse(options.body);
+  if(url.endsWith("claim_order_notifications"))return Response.json([
+   {channel:"telegram",id:"demo",lease:"fixture"},
+   ...["ar","he","en"].map(language=>({channel:"email",language,email:"demo@example.test",tracking_code:"private-code",id:language,lease:"fixture"}))
+  ]);
+  if(url.endsWith("finish_order_notification")){finished.push(body);return new Response(null,{status:204});}
+  if(url.includes("telegram.org")){
+   assert.match(body.text,/pages.dev\/admin\/#order=demo/);
+   return Response.json({ok:false,error_code:429});
+  }
+  const link=new URL(body.text.split("\n").at(-1));
+  assert.equal(link.pathname,"/track/");
+  assert.ok(!link.href.includes("private-code"));
+  const lang=link.searchParams.get("lang");
+  assert.equal(options.headers["Idempotency-Key"],"espoza-order/"+lang);
+  return lang==="he"?Response.json({}):lang==="en"?Response.json({},{status:400}):Response.json({id:"accepted"});
+ });
+ assert.equal((await run(dispatch())).status,200);
+ assert.deepEqual(finished.map(x=>[x.p_sent,x.p_retry]),[[false,true],[true,false],[false,true],[false,false]]);
+});

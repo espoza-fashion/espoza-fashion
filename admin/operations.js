@@ -215,6 +215,24 @@ async function checkServiceUrl(url,method){
     return {status:response.status,headers:response.headers};
   }catch{return null;}
 }
+if(typeof document!=="undefined")document.addEventListener("change",event=>{
+  if(event.target.id==="adminLanguageSelect"&&currentPage==="integrations")loadIntegrations();
+});
+
+function notificationRows(summary,locale){
+  const [unavailable,paused,missing,ready,pending,accepted,failed]=({
+    ar:["تعذّر الفحص","الجدولة متوقفة","ربط الإرسال مفقود","الجدولة والربط موجودان","معلّقة","قبلها المزوّد","فشلت"],
+    he:["הבדיקה נכשלה","התזמון כבוי","חסר חיבור לשליחה","תזמון וחיבור קיימים","בהמתנה","התקבלו אצל הספק","נכשלו"],
+    en:["Check unavailable","Schedule paused","Dispatch link missing","Schedule and link present","Pending","Accepted by provider","Failed"]
+  })[locale];
+  return [["telegram","Telegram"],["email","Resend"]].map(([key,title])=>{
+    const row=summary?.channels?.[key];
+    if(!row)return [title,unavailable,"—"];
+    const status=!summary.scheduled?paused:!summary.linked?missing:ready;
+    return [title,status,[pending+" "+row.pending,accepted+" "+row.accepted,failed+" "+row.failed].join(" · ")];
+  });
+}
+
 async function loadIntegrations(){
   if(!adminAuthSession)return;
   const actor=adminAuthSession.user.id;
@@ -224,11 +242,12 @@ async function loadIntegrations(){
   $("integrationChecked").textContent="جارٍ فحص الخدمات…";
   try{
     const production="https://espoza-fashion.pages.dev";
-    const [db,cloud,elara,push]=await Promise.all([
+    const [db,cloud,elara,push,summary]=await Promise.all([
       sb.rpc("espoza_integration_status"),
       checkServiceUrl(production+"/robots.txt","HEAD"),
       checkServiceUrl(SUPABASE_URL+"/functions/v1/espoza-assistant","GET"),
-      checkServiceUrl(SUPABASE_URL+"/functions/v1/espoza-admin-push","GET")
+      checkServiceUrl(SUPABASE_URL+"/functions/v1/espoza-admin-push","GET"),
+      sb.rpc("espoza_notification_summary").then(result=>result,()=>({data:null}))
     ]);
     if(actor!==adminAuthSession?.user?.id)return;
     const data=db.data||{};
@@ -240,6 +259,7 @@ async function loadIntegrations(){
       ["Cloudflare Pages",status(cloud,[200,204]),"فحص robots.txt"],
       ["Elara AI",status(elara,[200,405]),"فحص واجهة الدالة؛ حالة مزوّد الذكاء تعتمد على آخر طلب فعلي"],
       ["Push Notifications",status(push,[200,405]),`${data.push_subscriptions??"—"} اشتراك · ${date(data.push_registered_at)}${dispatch?` · آخر إرسال HTTP ${dispatch.status??"—"}، مقبول: ${dispatch.sent??"—"}`:""}`],
+      ...notificationRows(summary.data,adminLanguage),
       ["تخزين صور المنتجات",data.product_storage?"الحاوية متاحة":"تعذّر التحقق من الحاوية",date(data.images_at)]
     ];
     $("integrationCards").innerHTML=rows.map(([name,value,detail])=>

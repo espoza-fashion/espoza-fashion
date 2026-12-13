@@ -16,7 +16,7 @@ const device = {
   keys: { p256dh: "B" + "a".repeat(86), auth: "a".repeat(22) }
 };
 
-function fixture({ verified = true, pushStatus = 201 } = {}) {
+function fixture({ verified = true, hostname = "espoza-fashion.github.io", pushStatus = 201 } = {}) {
   let handle;
   const calls = [];
   const payloads = [];
@@ -41,7 +41,7 @@ function fixture({ verified = true, pushStatus = 201 } = {}) {
       const url = new URL(input);
       calls.push({ url, options });
       if (url.hostname === "challenges.cloudflare.com") {
-        return Response.json({ success: verified, hostname: "espoza-fashion.github.io", action: "update_subscription" });
+        return Response.json({ success: verified, hostname, action: "update_subscription" });
       }
       if (url.pathname.endsWith("app-release.js")) return new Response('self.espozaRelease = "' + release + '";');
       if (url.pathname.endsWith("espoza_update_credentials")) return Response.json(credentials);
@@ -100,4 +100,15 @@ test("signed release dispatch records deliveries and discards expired subscripti
   const removed = await (await expired.handle(dispatch(now, signingKey))).json();
   assert.equal(removed.expired, 1);
   assert.ok(expired.calls.some(call => call.options.method === "DELETE"));
+});
+test("Cloudflare preflight and subscription require matching verification hostname",async()=>{
+ const hostname="espoza-fashion.pages.dev",headers={Origin:"https://"+hostname};
+ const f=fixture({hostname});
+ const pre=await f.handle(request("OPTIONS",null,headers));
+ assert.equal(pre.status,204);
+ assert.equal(pre.headers.get("Access-Control-Allow-Origin"),headers.Origin);
+ const body={action:"subscribe",subscription:device,locale:"ar",turnstileToken:"sample-test-token"};
+ assert.equal((await f.handle(request("POST",body,headers))).status,200);
+ assert.equal((await fixture().handle(request("POST",body,headers))).status,403);
+ assert.equal((await f.handle(request("GET",null,{Origin:"https://other.example"}))).status,403);
 });
