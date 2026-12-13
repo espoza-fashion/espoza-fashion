@@ -542,3 +542,100 @@ if(typeof document!=="undefined")document.addEventListener("DOMContentLoaded",()
  new MutationObserver(open).observe(page,{attributes:true,attributeFilter:["class"]});
  new MutationObserver(()=>{if(loaded)render(read());}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 });
+
+// product_sizes already includes the sum across colors. Never add variant units twice.
+function sizeInventoryRows(items,query="",size=""){
+ const term=query.trim().toLowerCase();
+ return items.filter(p=>!p.archived_at&&[p.name,p.name_en,p.name_he,p.sku].some(v=>String(v||"").toLowerCase().includes(term)))
+ .map(p=>{
+  const counts=new Map((p.product_sizes||[]).map(row=>[String(row.size),row.stock==null?null:Number(row.stock)]));
+  const units=[...counts.values()];
+  const total=units.length&&units.every(Number.isFinite)?units.reduce((a,b)=>a+b,0):p.stock??null;
+  return {product:p,counts,total};
+ }).filter(row=>!size||row.counts.has(size));
+}
+if(typeof document!=="undefined")document.addEventListener("DOMContentLoaded",()=>{
+ const page=$("page-products");
+ if(!page)return;
+ const box=document.createElement("details");
+ box.id="sizeInventory";
+ box.className="panel";
+ box.translate=false;
+ box.innerHTML=`<summary class="panel-title" style="cursor:pointer;color:var(--wine)"></summary>
+ <div style="display:flex;flex-wrap:wrap;gap:8px;margin:14px 0">
+ <input type="search" class="text-input" style="flex:2 1 170px;min-width:0">
+ <select class="text-input" style="flex:1 1 115px"></select><button type="button" class="btn"></button></div>
+ <p role="status" class="hint"></p><div class="table-wrap" tabindex="0" style="max-height:52vh"></div>`;
+ page.prepend(box);
+ const find=s=>box.querySelector(s),search=find("input"),select=find("select"),refresh=find("button"),status=find("p"),wrap=find(".table-wrap");
+ const tr=(ar,en,he)=>adminLanguage==="en"?en:adminLanguage==="he"?he:ar;
+ let items=null,columns=[],revision=0;
+ function labels(){
+  find("summary").textContent=tr("المخزون حسب المنتج والمقاس","Stock by product and size","מלאי לפי מוצר ומידה");
+  search.placeholder=tr("اسم المنتج أو رمزه","Product name or SKU","שם מוצר או מק״ט");
+  search.setAttribute("aria-label",search.placeholder);
+  select.setAttribute("aria-label",tr("المقاس","Size","מידה"));
+  refresh.textContent=tr("تحديث المخزون","Refresh stock","רענון מלאי");
+  const previous=select.value;
+  select.replaceChildren(new Option(tr("كل المقاسات","All sizes","כל המידות"),""),...columns.map(s=>new Option(s,s)));
+  if(columns.includes(previous))select.value=previous;
+  draw();
+ }
+ function draw(){
+  if(!items)return;
+  const rows=sizeInventoryRows(items,search.value,select.value);
+  const sizes=select.value?[select.value]:columns;
+  const table=document.createElement("table");
+  table.style.cssText="width:100%;border-collapse:separate;border-spacing:0";
+  table.setAttribute("aria-label",find("summary").textContent);
+  function cell(row,value,header=false){
+   const first=!row.cells.length;
+   const el=document.createElement(header||first?"th":"td");
+   el.textContent=value??"?";
+   if(header||first)el.scope=header?"col":"row";
+   el.style.cssText="text-align:center;padding:9px;white-space:nowrap;background:white";
+   if(first||header)el.style.position="sticky";
+   if(first){el.style.insetInlineStart="0";el.style.zIndex=header?3:1;el.style.textAlign="start";el.style.whiteSpace="normal";el.style.minWidth="95px";}
+   if(header){el.style.top="0";el.style.background="var(--cream)";if(!first)el.style.zIndex=2;}
+   if(value===0)el.style.color="#af2639";
+   row.append(el);
+  }
+  const head=table.createTHead().insertRow(),body=table.createTBody();
+  cell(head,tr("المنتج","Product","מוצר"),true);
+  cell(head,tr("المجموع","Total","סה״כ"),true);
+  for(const size of sizes)cell(head,size,true);
+  for(const {product:p,counts,total} of rows){
+   const row=body.insertRow();
+   cell(row,p["name_"+adminLanguage]||p.name);
+   cell(row,total);
+   row.lastChild.style.fontWeight="bold";
+   for(const size of sizes)cell(row,counts.has(size)?counts.get(size):"—");
+  }
+  status.textContent=rows.length?tr("المجموع لكل المقاسات · ٠ نفد · — غير مدرج · ؟ غير محدد","Total across sizes · 0 sold out · — not listed · ? unknown","סה״כ לכל המידות · 0 אזל · — לא קיים · ? לא ידוע"):tr("لا توجد نتائج","No results","אין תוצאות");
+  wrap.replaceChildren(table);
+ }
+ async function reload(){
+  const id=++revision;
+  items=null;wrap.replaceChildren();refresh.disabled=true;
+  status.textContent=tr("جارٍ تحميل الكميات…","Loading stock…","טוען מלאי…");
+  try{
+   await requireAdminSession();
+   const {data,error}=await sb.from("products").select("name,name_en,name_he,sku,stock,archived_at,product_sizes(size,stock)").is("archived_at",null).order("name");
+   if(id!==revision)return;
+   if(error)throw error;
+   items=data||[];
+   columns=[...new Set(items.flatMap(p=>(p.product_sizes||[]).map(r=>String(r.size))))].sort((a,b)=>a.localeCompare(b,"en",{numeric:true}));
+   labels();
+  }catch(error){if(id===revision)status.textContent=friendlyError(error);}
+  finally{if(id===revision)refresh.disabled=false;}
+ }
+ function reset(){
+  ++revision;items=null;columns=[];search.value="";wrap.replaceChildren();status.textContent="";refresh.disabled=false;labels();
+ }
+ search.oninput=select.onchange=draw;
+ refresh.onclick=reload;
+ box.ontoggle=()=>box.open?reload():reset();
+ new MutationObserver(()=>{if(page.classList.contains("hidden"))box.open=false;}).observe(page,{attributes:true,attributeFilter:["class"]});
+ new MutationObserver(labels).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+ labels();
+});

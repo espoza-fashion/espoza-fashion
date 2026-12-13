@@ -19,3 +19,13 @@ test('low stock watch ignores initial stock, repeated counts and restocking',()=
  }
  assert.ok(c.stockChanges(prev,[['p','50','b',1]]).changed);
 });
+test('size report distinguishes five units, zero, unknown and unlisted, without adding colors twice',()=>{
+ const item={name:'طقم',name_en:'Set',sku:'A1',stock:5,product_sizes:[{size:50,stock:5},{size:52,stock:0}]};
+ const rows=c.sizeInventoryRows([item,{...item,archived_at:'2026-12-01'}],'SET','50');
+ assert.equal(rows.length,1);
+ assert.equal(rows[0].counts.get('50'),5);
+ assert.equal(rows[0].counts.get('52'),0);
+ assert.equal(rows[0].total,5);
+ assert.equal(c.sizeInventoryRows([item],'','54').length,0);
+ assert.equal(c.sizeInventoryRows([{...item,stock:null,product_sizes:[]}],'a1')[0].total,null);
+});
