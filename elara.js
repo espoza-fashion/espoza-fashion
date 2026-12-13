@@ -115,9 +115,12 @@ function appendElaraTrackingLink(bubble){
  link.textContent=lang==="he"?"מעקב הזמנה":lang==="en"?"Track your order":"تتبّعي طلبك";
  bubble.append(document.createElement("br"),link);
 }
-function showLocalElaraReply(message,{answer,tracking,sizing,cards}){
- addEspozaAssistantBubble("user",tracking?message.replace(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/gi,"…"):message);
- const bubble=addEspozaAssistantBubble("assistant",answer);
+function showLocalElaraReply(message,{answer,tracking,sizing,cards},bubble){
+ if(bubble)bubble.textContent=answer;
+ else{
+  addEspozaAssistantBubble("user",tracking?message.replace(/[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/gi,"…"):message);
+  bubble=addEspozaAssistantBubble("assistant",answer);
+ }
  if(tracking){appendElaraTrackingLink(bubble);return;}
  if(sizing){
   const guide=document.createElement("button");
@@ -189,7 +192,8 @@ function submitElaraMessage(event){
  const message=input.value.trim();
  if(!message||document.getElementById("espozaAssistantSend").disabled)return;
  const response=verifiedElaraReply(message);
- if(!response){sendEspozaAssistant(event);return;}
+ if(!response?.tracking&&navigator.onLine){sendEspozaAssistant(event,response);return;}
+ if(!response){addEspozaAssistantBubble("assistant",elaraText().assistantOffline);return;}
  input.value="";
  showLocalElaraReply(message,response);
  input.focus();
@@ -311,7 +315,7 @@ function setElyraTyping(bubble){
  const timer=window.setInterval(()=>{if(!bubble.isConnected){window.clearInterval(timer);return;}dots=(dots+1)%4;bubble.textContent=elaraText().assistantTyping+".".repeat(dots);},450);
  return ()=>window.clearInterval(timer);
 }
-async function sendEspozaAssistant(event){
+async function sendEspozaAssistant(event,localReply){
  event.preventDefault();
  const input=document.getElementById("espozaAssistantInput");
  const button=document.getElementById("espozaAssistantSend");
@@ -325,7 +329,7 @@ async function sendEspozaAssistant(event){
  const pending=addEspozaAssistantBubble("assistant","");
  const stopTyping=setElyraTyping(pending);
  const controller=new AbortController();
- const timeout=setTimeout(()=>controller.abort(),30000);
+ const timeout=setTimeout(()=>controller.abort(),45000);
  try{
   const requestAssistant=async(retry=false)=>{
    const token=await getEspozaTurnstileToken("elyra");
@@ -344,6 +348,7 @@ async function sendEspozaAssistant(event){
   };
   const data=await requestAssistant();
   stopTyping();
+  if(data.mode==="faq"&&localReply&&data.reason!=="store_only"){showLocalElaraReply(message,localReply,pending);return;}
   const storeOnly=lang==="en"?"Store information only":lang==="he"?"מידע החנות בלבד":"معلومات المتجر فقط";
   pending.textContent=data.mode==="faq"?storeOnly+" · "+data.answer:data.answer;
   if(data.action==="track_order")appendElaraTrackingLink(pending);
@@ -352,7 +357,8 @@ async function sendEspozaAssistant(event){
   if(espozaAssistantHistory.length>12)espozaAssistantHistory.splice(0,espozaAssistantHistory.length-12);
  }catch(error){
   stopTyping();
-  if(typeof products==="undefined"||!products.length){
+  if(localReply)showLocalElaraReply(message,localReply,pending);
+  else if(typeof products==="undefined"||!products.length){
    pending.textContent=error.name==="AbortError"?elaraText().assistantTimeout:elaraText().assistantError;
    input.value=message;
   }else if(!showCatalogFallback(message,pending))input.value=message;

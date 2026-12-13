@@ -1,14 +1,15 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const {stripTypeScriptTypes}=require('node:module');
 const code=stripTypeScriptTypes(fs.readFileSync('supabase/functions/espoza-assistant/index.ts','utf8').replace(/^import .*;\n/m,''));
-function handler(key,provider,storeData={},groq,count=()=>Response.json(true)){
+function handler(key,provider,storeData={},groq,count=()=>Response.json(true),grok){
  let serve;
  const c={Request,Response,FormData,AbortSignal,console:{error(){}},
-  Deno:{env:{get:name=>({SUPABASE_URL:'https://example.supabase.co',SUPABASE_ANON_KEY:'public',SUPABASE_SERVICE_ROLE_KEY:'mock-service',GROQ_API_KEY:groq?"mock":undefined,GEMINI_API_KEY:key,TURNSTILE_SECRET_KEY:'test-turnstile-secret'})[name]},serve:fn=>serve=fn},
+  Deno:{env:{get:name=>({SUPABASE_URL:'https://example.supabase.co',SUPABASE_ANON_KEY:'public',SUPABASE_SERVICE_ROLE_KEY:'mock-service',GROQ_API_KEY:groq?"mock":undefined,GEMINI_API_KEY:key,XAI_API_KEY:grok?"mock-xai":undefined,TURNSTILE_SECRET_KEY:'test-turnstile-secret'})[name]},serve:fn=>serve=fn},
   fetch:async(url,options)=>{
    const host=new URL(url).hostname;
    if(new URL(url).pathname==='/rest/v1/rpc/elara_count')return count(JSON.parse(options.body));
    if(host==='challenges.cloudflare.com')return Response.json({success:true,hostname:'espoza-fashion.github.io',action:'elyra'});
+   if(host==='api.x.ai')return grok(options);
    if(host==='api.groq.com')return groq(options);
    if(host==='generativelanguage.googleapis.com')return provider(options);
    return Response.json(storeData[new URL(url).pathname.split('/').at(-1)]||[]);
@@ -40,15 +41,15 @@ test('unrelated requests receive only the boutique redirect',async()=>{
  assert.equal(body.contents.at(-2).parts[0].text,'Answer in English');
  assert.match(body.system_instruction.parts[0].text,/ONLY questions about Espoza/);
 });
-test('known store questions use verified data before contacting the model',async()=>{
+test('known store questions try the model first and use store data when it fails',async()=>{
  let called=false;
  const response=await handler('test-provider-key',async()=>{
   called=true;
   return Response.json({error:{status:'RESOURCE_EXHAUSTED'}},{status:429});
  })(request('What are the shipping fees?'));
  const data=await response.json();
- assert.equal(called,false);
- assert.equal(data.reason,'verified_store_information');
+ assert.equal(called,true);
+ assert.equal(data.reason,'provider_rate_or_quota');
  assert.equal(data.mode,'faq');
 });
 test('provider quota failure is diagnosed',async()=>{
@@ -71,7 +72,7 @@ test('published Elara answers and sizing ranges use settings in the requested la
   {key:'elara_faq',value:[{en:{question:'Can you gift wrap?',answer:'Ask us about gift wrapping.'}}]},
   {key:'weight_size_guide',value:{minimum:50,rows:[{upper:56,size:'38'},{upper:62,size:'40'}]}}
  ];
- const run=handler('test-provider-key',()=>assert.fail('Published answers should not call a provider'),{store_settings:settings});
+ const run=handler('test-provider-key',()=>Response.json({}, {status:503}),{store_settings:settings});
  const faq=await (await run(request('Can you gift wrap !?',[],'en'))).json();
  assert.equal(faq.reason,'published_elara_faq');
  assert.equal(faq.answer,'Ask us about gift wrapping.');
@@ -83,7 +84,7 @@ test('published Elara answers and sizing ranges use settings in the requested la
  assert.match(uncertain.answer,/Which item/);
 });
 test('tracking redirects to the dedicated page and fabric answers stay within published product data',async()=>{
- const run=handler('test-provider-key',()=>assert.fail('Verified answers should not call a provider'),{
+ const run=handler('test-provider-key',()=>Response.json({}, {status:503}),{
   products:[{name_en:'Rosa dress',editorial:{fabric:{en:'Linen blend'}}}]
  });
  const code='12345678-1234-4321-8123-123456789abc';
@@ -214,12 +215,36 @@ test('a failed counter keeps store answers available without a model request',as
  assert.equal(data.reason,'usage_unavailable');
  assert.ok(data.answer);
 });
-test('all supported weight formats bypass the counter, including boundaries and pounds',async()=>{
+test('the weight guide covers boundaries and pounds when the model budget is exhausted',async()=>{
  let counted=false;
- const run=handler('key',()=>assert.fail(),{store_settings:[{key:'weight_size_guide',value:{minimum:50,rows:[{size:'38',upper:56},{size:'40',upper:62}]}}]},undefined,()=>{counted=true});
+ const run=handler('key',()=>assert.fail(),{store_settings:[{key:'weight_size_guide',value:{minimum:50,rows:[{size:'38',upper:56},{size:'40',upper:62}]}}]},undefined,()=>{counted=true;return Response.json(false);});
  for(const [q,lang,match] of [['وزني ٥٦','ar',/38.*40/],['אני שוקלת 56','he',/38.*40/],['I weigh 56.3','en',/size 40/],['I weigh 56 lbs','en',/kilograms/],['55-60 kg','en',/kilograms/]]){
   const data=await (await run(request(q,[],lang))).json();
   assert.match(data.answer,match);
  }
- assert.equal(counted,false);
+ assert.equal(counted,true);
+});
+
+test('Gemini failure uses xAI Grok before published store answers when xAI is configured',async()=>{
+ const question='Can you gift wrap?';
+ const fallback='Ask us about gift wrapping.';
+ const settings=[{key:'elara_faq',value:[{en:{question,answer:fallback}}]}];
+ for(const xaiStatus of [200,503]){
+  const calls=[];
+  const run=handler('gemini-key',()=>{calls.push('gemini');return quota();},{store_settings:settings},
+   ()=>assert.fail('Groq is not the configured backup when xAI is available'),undefined,options=>{
+    calls.push('grok');
+    assert.equal(options.headers.Authorization,'Bearer mock-xai');
+    const body=JSON.parse(options.body);
+    assert.equal(body.messages.at(-1).content,question);
+    assert.match(body.messages[1].content,/Ask us about gift wrapping/);
+    return xaiStatus===200
+     ? Response.json({choices:[{message:{content:JSON.stringify({in_scope:true,answer:'Please ask us about gift wrapping.',recommended_product_ids:[]})}}]})
+     : Response.json({}, {status:xaiStatus});
+   });
+  const data=await (await run(request(question,[],'en'))).json();
+  assert.deepEqual(calls,['gemini','grok']);
+  if(xaiStatus===200)assert.equal(data.provider,'grok');
+  else assert.equal(data.answer,fallback);
+ }
 });
