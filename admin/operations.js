@@ -442,3 +442,103 @@ async function toggleStockWatch(){
     $("stockWatch").textContent="إيقاف تنبيه الجهاز";
   }catch{failed();}finally{$("stockWatch").disabled=false;}
 }
+
+// Planning only. Keep sample orders separate from the private settings row.
+const loyaltyFields=[
+ ["spend",.01,"قيمة المشتريات لكل نقطة (₪)","Spend per point (₪)","סכום קנייה לנקודה (₪)"],
+ ["threshold",1,"عدد النقاط لكل مكافأة","Points per reward","נקודות להטבה"],
+ ["reward",.01,"قيمة المكافأة (₪)","Reward value (₪)","שווי ההטבה (₪)"],
+ ["referral",1,"نقاط للمُحيلة بعد أول طلب مكتمل لصديقتها","Referrer points after a friend’s first completed order","נקודות למפנה אחרי ההזמנה הראשונה שהושלמה"],
+ ["gift",.01,"الحد الأعلى لبطاقة الهدية (₪)","Gift card limit (₪)","סכום מרבי לכרטיס מתנה (₪)"]
+];
+function loyaltyPlan(raw){
+ const plan={};
+ for(const [key,step] of loyaltyFields){
+  const value=raw[key];
+  if(value==null||value==="")continue;
+  if(!/^\d+(\.\d{1,2})?$/.test(String(value))||+value>1000000||+value<step||
+     (step===1&&!Number.isInteger(+value)))return null;
+  plan[key]=+value;
+ }
+ if(!plan.spend||!!plan.threshold!==!!plan.reward)return null;
+ return plan;
+}
+function loyaltyExample(plan,total,discount){
+ const cents=n=>Math.round(n*100);
+ if(!plan||!Number.isFinite(total)||!Number.isFinite(discount)||total<0||total>1000000||discount<0||discount>total)return null;
+ const points=Math.floor((cents(total)-cents(discount))/cents(plan.spend));
+ const rewards=plan.threshold?Math.floor(points/plan.threshold):0;
+ return {points,value:rewards*cents(plan.reward||0)/100};
+}
+if(typeof document!=="undefined")document.addEventListener("DOMContentLoaded",()=>{
+ const page=$("page-coupons");
+ if(!page)return;
+ const form=document.createElement("form");
+ form.id="loyaltyPanel";
+ form.className="panel";
+ form.translate=false;
+ form.style.cssText="margin-top:18px;padding:18px";
+ page.append(form);
+ const tr=(ar,en,he)=>adminLanguage==="en"?en:adminLanguage==="he"?he:ar;
+ const samples=[
+  ["total",.01,"قيمة المنتجات قبل الخصم (₪)","Products before discount (₪)","מוצרים לפני הנחה (₪)"],
+  ["discount",.01,"الخصم (₪)","Discount (₪)","הנחה (₪)"]
+ ];
+ const fields=rows=>rows.map(([key,step,...label])=>`<label class="field">${tr(...label)}
+  <input class="text-input" name="${key}" type="number" min="${rows===samples?0:step}" max="1000000" step="${step}" ${key==="spend"?"required":""}></label>`).join("");
+ const read=()=>Object.fromEntries(new FormData(form));
+ function preview(){
+  const raw=read(),plan=loyaltyPlan(raw);
+  const result=loyaltyExample(plan,+raw.total,+raw.discount);
+  const out=form.querySelector("output");
+  form.querySelector('[role="status"]').textContent="";
+  if(!plan)out.textContent=tr("حدّد قيمة النقطة. عند اختيار مكافأة أدخل عدد النقاط وقيمتها معًا.","Enter spend per point. For rewards, enter both points and value.","יש להזין סכום לנקודה. להטבה יש להזין גם נקודות וגם שווי.");
+  else if(!result)out.textContent=tr("تحقّق من قيمة المنتجات والخصم.","Check subtotal and discount.","יש לבדוק את סכום המוצרים וההנחה.");
+  else out.textContent=tr("النقاط","Points","נקודות")+" "+result.points+
+    (plan.threshold?" · "+tr("قيمة المكافآت","Rewards","שווי הטבות")+" ₪"+result.value.toFixed(2):"")+
+    (plan.referral?" · "+tr("نقاط المُحيلة","Referral points","נקודות למפנה")+" "+plan.referral:"");
+ }
+ let loaded=false,revision=0;
+ function render(values){
+  form.innerHTML=`<h3 class="panel-title">${tr("برنامج الولاء · مسودة خاصة","Loyalty · Private draft","מועדון לקוחות · טיוטה פרטית")}</h3>
+   <p>${tr("المكافآت متوقفة. الحفظ لا يمنح نقاطًا ولا يصدر بطاقات هدايا.","Rewards are off. Saving issues no points or gift cards.","ההטבות כבויות. שמירה אינה מעניקה נקודות או כרטיסי מתנה.")}</p>
+   <div class="settings-grid">${fields(loyaltyFields)}</div>
+   <h4>${tr("تجربة طلب مكتمل","Simulate a completed order","הדמיית הזמנה שהושלמה")}</h4>
+   <p class="hint">${tr("نحسب النقاط الكاملة بعد الخصم دون التوصيل. أرقام التجربة لا تُحفظ.","Whole points after discounts, excluding delivery. Sample amounts are never saved.","נקודות שלמות לאחר הנחה וללא משלוח. סכומי הדוגמה אינם נשמרים.")}</p>
+   <div class="settings-grid">${fields(samples)}</div>
+   <output style="display:block;margin:16px 0;font-weight:bold"></output>
+   <button class="btn primary" type="submit">${tr("حفظ المسودة","Save draft","שמירת טיוטה")}</button> <span role="status"></span>`;
+  for(const [key] of [...loyaltyFields,...samples])form.elements.namedItem(key).value=values[key]??"";
+  preview();
+ }
+ form.oninput=preview;
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  const value=loyaltyPlan(read()),button=form.querySelector("button"),status=form.querySelector('[role="status"]');
+  if(!loaded||!value||button.disabled)return;
+  button.disabled=true;
+  const snapshot=JSON.stringify(value);
+  try{
+   await requireAdminSession();
+   const {error}=await sb.from("store_settings").upsert({key:"loyalty_draft",value},{onConflict:"key"});
+   if(error)throw error;
+   if(snapshot===JSON.stringify(loyaltyPlan(read())))status.textContent=tr("حُفظت دون تفعيل","Saved without activation","נשמר ללא הפעלה");
+  }catch(error){status.textContent=friendlyError(error);}
+  finally{button.disabled=false;}
+ };
+ async function open(){
+  const id=++revision;
+  if(page.classList.contains("hidden")){loaded=false;form.replaceChildren();return;}
+  form.textContent="…";
+  try{
+   await requireAdminSession();
+   const {data,error}=await sb.from("store_settings").select("value").eq("key","loyalty_draft").maybeSingle();
+   if(id!==revision)return;
+   if(error)throw error;
+   render({...data?.value,total:200,discount:0});
+   loaded=true;
+  }catch(error){if(id===revision)form.textContent=friendlyError(error);}
+ }
+ new MutationObserver(open).observe(page,{attributes:true,attributeFilter:["class"]});
+ new MutationObserver(()=>{if(loaded)render(read());}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+});

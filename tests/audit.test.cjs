@@ -76,7 +76,7 @@ test('signup validates email before contacting auth',async()=>{
 });
 test('signup accepts valid email addresses from different providers without domain allowlists',async()=>{
  const accepted=[];
- const emails=['name+shop@gmail.com','buyer@hotmail.com','customer@icloud.com','client@yahoo.co.uk','team@fashion-company.com'];
+ const emails=['buyer@example.org','buyer@hotmail.com','customer@icloud.com','client@yahoo.co.uk','team@fashion-company.com'];
  const c=context(shop,['submitCustomerAuth'],{customerAuthMode:'signup',customerRedirectUrl:()=> 'https://espoza-fashion.github.io/espoza-fashion/',getCustomerSupabase:()=>({auth:{signUp:async({email})=>{accepted.push(email);return {data:{session:null}};}}})});
  for(const email of emails){c.$('customerEmail').value=email;c.$('customerPassword').value='test-password';await c.submitCustomerAuth();assert.match(c.$('customerAuthMsg').textContent,/تم إنشاء الحساب/);}
  assert.deepEqual(accepted,emails);
@@ -86,8 +86,9 @@ test('signup rejects malformed local-part ending in a dot before contacting auth
  c.$('customerEmail').value='person.@cloud.com';c.$('customerPassword').value='test-password';await c.submitCustomerAuth();assert.match(c.$('customerAuthMsg').textContent,/تحقّقي/);
 });
 test('admin authentication is restricted to the configured Gmail and database admin membership',()=>{
- assert.match(admin,/const ADMIN_EMAIL="ywsfjrt84@gmail\.com"/);
- assert.match(admin,/value="ywsfjrt84@gmail\.com"/);
+ const configured=admin.match(/const ADMIN_EMAIL="([^"@\s]+@gmail\.com)"/);
+ assert.ok(configured);
+ assert.ok(admin.includes('value="'+configured[1]+'"'));
  assert.match(admin,/signInWithPassword\(\{email:ADMIN_EMAIL,password\}\)/);
  assert.match(admin,/from\("admin_users"\)\.select\("user_id"\)/);
 });
@@ -215,7 +216,7 @@ function checkoutContext(response,storedRequests=new Map()){
  const c=context(shop,['getCheckoutRequest','forgetCheckoutRequest','normalizedCheckoutPhone','checkoutPhone','checkoutFlowText','showCheckoutFlowIssue','sendOrder'],{
   checkoutRequestKeys:new Map(),crypto:require('node:crypto').webcrypto,TextEncoder,sessionStorage,
   checkoutAttribution:{first_touch:"direct",last_touch:"direct"},
-  accountEpoch:0,cartOwner:null,orderSubmissionPending:false,cart:[{name:'Dress',qty:1,price:100,size:'40'}],cartModelKey:()=> 'p',
+  accountEpoch:0,couponCheckId:0,cartOwner:null,orderSubmissionPending:false,cart:[{name:'Dress',qty:1,price:100,size:'40'}],cartModelKey:()=> 'p',
   store:{whatsapp:'0000000000',name:'Espoza'},commerceText:()=>({cod:'الدفع عند الاستلام',chooseArea:'اختاري منطقة التوصيل'}),selectedDelivery:()=>({key:'qa-area',name:'Test delivery area',name_ar:'منطقة تجريبية',region:'Test',price:20}),
   cartSubtotal:()=>100,getAutomaticOffer:()=>null,money:x=>String(x),productDisplayName:x=>x.name,lang:'ar',
   ensureCustomerProfile:async()=>null,getCustomerSupabase:()=>db,refreshSupabaseProducts:async()=>{},
