@@ -2,7 +2,7 @@
 
 const financialLabels=[
   ["sales","إجمالي المبيعات","المبلغ المستحق بعد الخصومات وقبل الاسترداد"],
-  ["net","صافي الربح حسب المبيعات","المبيعات ناقص الاستردادات المسجّلة"],
+  ["net","صافي المبيعات","المبيعات ناقص الاستردادات المسجّلة"],
   ["refunds","قيمة المرتجعات","المبالغ المستردة فعليًا"],
   ["average_order","متوسط قيمة الطلب","الطلبات المكتملة قبل الاسترداد"],
   ["completed_orders","طلبات مكتملة"],
@@ -298,3 +298,127 @@ function clearOperationsPrivateData(){
 setInterval(()=>{
   if(typeof currentPage!=="undefined"&&currentPage==="integrations"&&!document.hidden)loadIntegrations();
 },60000);
+
+const costFields=["goods","shipping","other"];
+function costTotals(data){
+  if(!Array.isArray(data.costRows)||!data.days?.length||data.net==null)return null;
+  const costs=new Map(data.costRows.map(row=>[row.day,row]));
+  let cents=0,missing=0;
+  for(const {report_day} of data.days){
+    const row=costs.get(report_day);
+    if(!row){missing++;continue;}
+    for(const key of costFields){
+      if(row[key]==null||!Number.isFinite(Number(row[key]))||row[key]<0)return null;
+      cents+=Math.round(row[key]*100);
+    }
+  }
+  return {missing,total:cents/100,profit:missing?null:(Math.round(data.net*100)-cents)/100};
+}
+function renderCostSummary(data){
+  const result=costTotals(data);
+  $("costForm").hidden=!result;
+  $("costForm").style.display=result?"":"none";
+  $("costSummary").textContent=result?[
+    operationsText("التكاليف المسجلة")+" "+formatOperationsValue("net",result.total),
+    operationsText("أيام غير مسجلة")+" "+result.missing,
+    operationsText("الربح بعد التكاليف")+" "+formatOperationsValue("net",result.profit)
+  ].join(" · "):operationsText("تعذّر تحميل التكاليف");
+}
+function renderCosts(data,day){
+  renderCostSummary(data);
+  $("costDay").replaceChildren();
+  $("costStatus").textContent="";
+  if(!data.costRows)return;
+  const saved=new Set(data.costRows.map(row=>row.day));
+  for(const {report_day:d} of data.days||[]){
+    $("costDay").add(new Option(d+(saved.has(d)?" ✓":""),d));
+  }
+  if(day)$("costDay").value=day;
+  showDayCost();
+}
+function showDayCost(){
+  const row=commerceReportData?.costRows?.find(r=>r.day===$("costDay").value);
+  for(const key of costFields)$("cost_"+key).value=row?.[key]??"";
+  $("costStatus").textContent="";
+}
+async function saveDayCost(event){
+  event.preventDefault();
+  const report=commerceReportData,day=$("costDay").value,button=$("saveCost");
+  if(!report?.costRows||!day||button.disabled||!$("costForm").checkValidity())return;
+  const values=Object.fromEntries(costFields.map(k=>[k,$("cost_"+k).valueAsNumber]));
+  const old=report.costRows.find(r=>r.day===day);
+  const controls=Array.from($("costForm").elements);
+  controls.forEach(el=>el.disabled=true);
+  try{
+    await requireAdminSession();
+    if(report!==commerceReportData)return;
+    const table=sb.from("admin_daily_costs");
+    const query=old?table.update(values).match(old):table.insert({day,...values});
+    const {data,error}=await query.select("day,goods,shipping,other").single();
+    if(report!==commerceReportData)return;
+    if(error||!data)throw error;
+    if(old)Object.assign(old,data);else report.costRows.push(data);
+    renderCosts(report,day);
+    $("costStatus").textContent="تم حفظ التكاليف";
+  }catch{
+    if(report===commerceReportData)$("costStatus").textContent="تعذّر تحميل التقرير. جرّبي مرة أخرى.";
+  }finally{controls.forEach(el=>el.disabled=false);}
+}
+
+let stockWatchTimer=null,stockWatchRun=0;
+function stopStockWatch(){
+  ++stockWatchRun;
+  clearInterval(stockWatchTimer);
+  stockWatchTimer=null;
+  $("stockWatch").textContent="تفعيل تنبيه الجهاز";
+  $("watchStatus").textContent="";
+}
+function stockChanges(previous,rows){
+  const current=new Map();
+  let changed=false;
+  for(const [id,size,color,qty] of rows){
+    const key=JSON.stringify([id,size,color]);
+    current.set(key,qty);
+    if(previous&&(!previous.has(key)||previous.get(key)>qty))changed=true;
+  }
+  return {current,changed};
+}
+async function toggleStockWatch(){
+  if(stockWatchTimer!==null){stopStockWatch();return;}
+  const run=++stockWatchRun,actor=adminAuthSession?.user?.id;
+  if(!actor)return;
+  const valid=()=>run===stockWatchRun&&actor===adminAuthSession?.user?.id;
+  const failed=()=>{
+    if(!valid())return;
+    stopStockWatch();
+    $("watchStatus").textContent="تعذّر تشغيل التنبيه. تحققي من الاتصال والأذونات.";
+  };
+  $("stockWatch").disabled=true;
+  try{
+    if(await Notification.requestPermission()!=="granted")return failed();
+    const registration=await getAdminPushRegistration();
+    let previous=null,busy=false;
+    async function poll(){
+      if(!valid()||busy)return;
+      busy=true;
+      try{
+        const {data,error}=await sb.rpc("espoza_stock_watch");
+        if(!valid())return;
+        if(error||!Array.isArray(data))return failed();
+        const {current,changed}=stockChanges(previous,data);
+        previous=current;
+        if(changed){
+          await registration.showNotification(operationsText("انخفاض المخزون"),{
+            body:operationsText("راجعي تنبيهات المخزون في لوحة الإدارة."),tag:"espoza-low-stock",data:{page:"dashboard"}
+          });
+          if(valid()&&currentPage==="dashboard")loadAdminStockAndUsage();
+        }
+      }catch{failed();}finally{busy=false;}
+    }
+    await poll();
+    if(!valid())return;
+    stockWatchTimer=setInterval(poll,120000);
+    $("watchStatus").textContent="";
+    $("stockWatch").textContent="إيقاف تنبيه الجهاز";
+  }catch{failed();}finally{$("stockWatch").disabled=false;}
+}

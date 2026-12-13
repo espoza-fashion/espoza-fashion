@@ -18,7 +18,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2" integrity="sha384-7i/4BYWz4Mn+lJfg2HWfEPfZQ7tmFKF3CTSKlXBpxWjNlLjcg+T6smpHG4gLmU1u" crossorigin="anonymous"></script>
 <script src="../slider-destination.js?v=1"></script>
 <script src="../seasons.js?v=1"></script>
-<script src="./operations.js?v=2"></script>
+<script src="./operations.js?v=3"></script>
 
 <style>
 :root{
@@ -259,6 +259,12 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 #adminFulfillmentForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
 #adminFulfillmentForm[hidden]{display:none}
 #moreAdminActivity[hidden]{display:none}
+#costForm{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;align-items:end}
+#costForm .field{min-width:0;margin:0}
+#costForm .text-input{width:100%;min-width:0}
+#costPanel{scroll-margin-top:130px}
+#costSummary{line-height:1.9}
+@media(max-width:520px){#costForm{grid-template-columns:1fr 1fr}#costForm button{grid-column:1/-1}}
 #commerceReportFigures[hidden]{display:none}
 #storePoliciesFields [hidden]{display:none}
 #storePoliciesFields textarea{resize:vertical;width:100%}
@@ -443,6 +449,9 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
             <form id="lowStockSettings"><label>حد التنبيه <input id="lowStockThreshold" type="number" min="0" max="999" step="1" required inputmode="numeric"></label>
              <button class="btn sm" id="saveLowStockThreshold" type="submit">حفظ حد التنبيه</button></form>
           </div>
+          <button class="btn sm" type="button" id="stockWatch">تفعيل تنبيه الجهاز</button>
+          <span id="watchStatus" role="status"></span>
+          <p class="hint">يتطلب بقاء لوحة الإدارة مفتوحة. يفحص المخزون كل دقيقتين حسب سماح المتصفح.</p>
           <p id="lowStockStatus" class="panel-head" role="status"></p>
           <div class="table-wrap"><table><thead><tr><th>المنتج</th><th>المقاس</th><th>اللون</th><th>المتبقي</th></tr></thead><tbody id="lowStockRows"></tbody></table></div>
         </div>
@@ -503,8 +512,21 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
         </div>
         <div id="commerceReportFigures" hidden>
           <div class="stats operations-stats" id="commerceReportCards"></div>
+          <div class="panel" id="costPanel">
+            <h3>تكاليف الفترة والربح</h3>
+            <p class="hint">الربح يساوي صافي المبيعات بعد خصم التكاليف المسجلة. سجّلي صفرًا للأيام دون تكاليف.</p>
+            <p id="costSummary" role="status"></p>
+            <form id="costForm" class="panel-head">
+              <label class="field"><span>اليوم</span><select id="costDay" class="text-input"></select></label>
+              <label class="field"><span>تكلفة البضاعة المباعة ₪</span><input id="cost_goods" class="text-input" type="number" required min="0" max="9999999999.99" step="0.01"></label>
+              <label class="field"><span>تكلفة التوصيل ₪</span><input id="cost_shipping" class="text-input" type="number" required min="0" max="9999999999.99" step="0.01"></label>
+              <label class="field"><span>مصاريف أخرى ₪</span><input id="cost_other" class="text-input" type="number" required min="0" max="9999999999.99" step="0.01"></label>
+              <button class="btn primary" id="saveCost">حفظ تكاليف اليوم</button>
+            </form>
+            <p id="costStatus" role="status"></p>
+          </div>
           <div class="panel">
-            <div class="panel-head"><h3>المبيعات والربح عبر الوقت</h3><label>المؤشر <select class="text-input" id="operationsMetric"><option value="sales">المبيعات</option><option value="net">الربح حسب المبيعات</option><option value="refunds">المرتجعات</option></select></label></div>
+            <div class="panel-head"><h3>المبيعات والاستردادات عبر الوقت</h3><label>المؤشر <select class="text-input" id="operationsMetric"><option value="sales">المبيعات</option><option value="net">المبيعات بعد الاسترداد</option><option value="refunds">المرتجعات</option></select></label></div>
             <p class="operations-chart-legend"><span>الفترة المختارة</span><span>الفترة السابقة</span></p>
             <div class="operations-chart" id="operationsChart" aria-label="مقارنة المؤشرات اليومية"></div>
             <p class="operations-chart-detail" id="operationsChartDetail" role="status"></p>
@@ -1312,7 +1334,7 @@ Object.assign(ADMIN_I18N,{
  "لوحة الأداء المالي":["Financial dashboard","לוח ביצועים פיננסיים"],
  "التقارير والمقارنة":["Reports and comparison","דוחות והשוואה"],
  "إجمالي المبيعات":["Total sales","סך המכירות"],
- "صافي الربح حسب المبيعات":["Net sales profit","רווח נקי לפי מכירות"],
+ "صافي المبيعات":["Net sales","מכירות נטו"],
  "قيمة المرتجعات":["Refund value","סכום ההחזרים"],
  "متوسط قيمة الطلب":["Average order value","ערך הזמנה ממוצע"],
  "طلبات مكتملة":["Completed orders","הזמנות שהושלמו"],
@@ -1325,7 +1347,7 @@ Object.assign(ADMIN_I18N,{
  "الطلبات المكتملة قبل الاسترداد":["Completed orders before refunds","הזמנות שהושלמו לפני החזרים"],
  "الفترة السابقة":["Previous period","התקופה הקודמת"],
  "الفترة المختارة":["Selected period","התקופה שנבחרה"],
- "المبيعات والربح عبر الوقت":["Sales and profit over time","מכירות ורווח לאורך זמן"],
+ "المبيعات والاستردادات عبر الوقت":["Sales and refunds over time","מכירות והחזרים לאורך זמן"],
  "المبيعات حسب المصدر والحملة":["Sales by source and campaign","מכירות לפי מקור וקמפיין"],
  "إدارة العميلات · CRM":["Customer management · CRM","ניהול לקוחות · CRM"],
  "الحسابات والطلبات والملاحظات الداخلية":["Accounts, orders and internal notes","חשבונות, הזמנות והערות פנימיות"],
@@ -1375,6 +1397,24 @@ Object.assign(ADMIN_I18N,{
  "محاولات النموذج":["Model attempts","ניסיונות למודל"],"ردود عامة":["Generic replies","תשובות כלליות"],
  "موضوع آخر":["Other","אחר"],"تعذر تحميل الإحصائيات.":["Statistics unavailable.","הנתונים אינם זמינים."]
 });
+Object.assign(ADMIN_I18N,{"تكاليف الفترة والربح": ["Period costs and profit", "עלויות ורווח לתקופה"],
+"الربح يساوي صافي المبيعات بعد خصم التكاليف المسجلة. سجّلي صفرًا للأيام دون تكاليف.": ["Profit equals net sales less recorded costs. Enter zero on days without costs.", "הרווח הוא המכירות נטו בניכוי ההוצאות שנרשמו. הזיני אפס בימים ללא הוצאות."],
+"اليوم": ["Day", "יום"],
+"تكلفة البضاعة المباعة ₪": ["Cost of goods sold ₪", "עלות המכר ₪"],
+"تكلفة التوصيل ₪": ["Delivery expense ₪", "עלות משלוח ₪"],
+"مصاريف أخرى ₪": ["Other expenses ₪", "הוצאות אחרות ₪"],
+"حفظ تكاليف اليوم": ["Save daily costs", "שמירת עלויות היום"],
+"التكاليف المسجلة": ["Recorded costs", "הוצאות שנרשמו"],
+"الربح بعد التكاليف": ["Profit after costs", "רווח לאחר הוצאות"],
+"أيام غير مسجلة": ["Missing days", "ימים חסרים"],
+"تعذّر تحميل التكاليف": ["Costs unavailable", "לא ניתן לטעון הוצאות"],
+"تم حفظ التكاليف": ["Costs saved", "ההוצאות נשמרו"],
+"تفعيل تنبيه الجهاز": ["Enable device alerts", "הפעלת התראות במכשיר"],
+"إيقاف تنبيه الجهاز": ["Stop device alerts", "הפסקת התראות במכשיר"],
+"يتطلب بقاء لوحة الإدارة مفتوحة. يفحص المخزون كل دقيقتين حسب سماح المتصفح.": ["Keep this dashboard open. Stock is checked every two minutes when the browser allows.", "יש להשאיר את הלוח פתוח. המלאי נבדק כל שתי דקות בכפוף לדפדפן."],
+"انخفاض المخزون": ["Low stock", "מלאי נמוך"],
+"راجعي تنبيهات المخزون في لوحة الإدارة.": ["Review stock alerts on your dashboard.", "בדקי את התראות המלאי בלוח הניהול."],
+"تعذّر تشغيل التنبيه. تحققي من الاتصال والأذونات.": ["Alert unavailable. Check your connection and permissions.", "ההתראה אינה זמינה. בדקי חיבור והרשאות."]});
 let adminLanguage=localStorage.getItem("espoza_admin_language")||"ar";
 Object.assign(ADMIN_I18N,{
  "مصدر المحادثة":["Conversation platform","מקור השיחה"],
@@ -1437,7 +1477,7 @@ Object.assign(ADMIN_I18N,{
  "المبيعات حسب تاريخ التسليم، والمرتجعات حسب تاريخ تسجيل الاسترداد، بتوقيت فلسطين. فترة المقارنة هي الفترة السابقة بنفس عدد الأيام.":["Sales use the delivery date and returns use the recorded refund date, in Palestine time. The comparison covers the same number of preceding days.", "המכירות מחושבות לפי תאריך המסירה וההחזרות לפי מועד רישום ההחזר הכספי, לפי שעון פלסטין. ההשוואה היא לתקופה הקודמת באותו אורך."],
  "المؤشر":["Metric", "מדד"],
  "المبيعات":["Sales", "מכירות"],
- "الربح حسب المبيعات":["Net sales after refunds", "מכירות נטו לאחר החזרים"],
+ "المبيعات بعد الاسترداد":["Net sales after refunds", "מכירות נטו לאחר החזרים"],
  "المرتجعات":["Returns", "החזרות"],
  "مقارنة المؤشرات اليومية":["Compare daily metrics", "השוואת מדדים יומיים"],
  "الحملة":["Campaign", "קמפיין"],
@@ -1909,6 +1949,9 @@ $("showAdminActivity").addEventListener("click",()=>goPage("activity"));
 
 let commerceReportRequest=0;
 let commerceReportData=null;
+$("costDay").onchange=showDayCost;
+$("costForm").onsubmit=saveDayCost;
+$("stockWatch").onclick=toggleStockWatch;
 function initializeCommercePeriod(){
   if($("commerceFrom").value&&$("commerceTo").value)return;
   const date=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Hebron",year:"numeric",month:"2-digit",day:"2-digit"});
@@ -1950,7 +1993,13 @@ async function loadCommerceReport(){
     const {data,error}=await sb.rpc("espoza_operations_report",{p_from,p_to});
     if(request!==commerceReportRequest)return;
     if(error||!data)throw error;
+    const costs=await sb.from("admin_daily_costs").select("day,goods,shipping,other").gte("day",p_from).lte("day",p_to)
+      .then(result=>result,()=>({error:true}));
+    if(request!==commerceReportRequest)return;
+    data.costRows=costs.error?null:costs.data;
+    data.period=[p_from,p_to];
     commerceReportData=data;
+    renderCosts(data);
     renderCommerceReport(data);
     status.textContent="";
   }catch{
@@ -1963,8 +2012,11 @@ async function loadCommerceReport(){
   }
 }
 $("commerceReportForm").addEventListener("submit",event=>{event.preventDefault();loadCommerceReport();});
-$("adminLanguageSelect").addEventListener("change",()=>{if(commerceReportData)renderCommerceReport(commerceReportData);if(adminSeasonSettings)renderSeasonState();});
+$("adminLanguageSelect").addEventListener("change",()=>{if(commerceReportData){renderCommerceReport(commerceReportData);renderCostSummary(commerceReportData);}if(adminSeasonSettings)renderSeasonState();});
 function clearCommerceReport(){
+  stopStockWatch();
+  $("costForm").reset();
+  for(const id of ["costSummary","costDay","costStatus"])$(id).replaceChildren();
   ++commerceReportRequest;
   commerceReportData=null;
   $("commerceReportFigures").hidden=true;
