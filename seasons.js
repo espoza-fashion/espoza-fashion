@@ -49,7 +49,7 @@
     opening.toggleAttribute("data-opening-ornaments",template.ornaments);
     opening.toggleAttribute("data-opening-background",!!template.background);
     document.getElementById("splashTag").textContent=template.messages[locale]||openingCopy[locale].base;
-    document.getElementById("splashBrand").textContent=locale==="ar"?"إسبوزا":"Espoza";
+    document.getElementById("splashBrand").textContent="Espoza";
     document.getElementById("splashSince").textContent={ar:"منذ 2019",en:"Since 2019",he:"מאז 2019"}[locale];
     document.getElementById("espozaSplashSkip").textContent=openingCopy[locale].skip;
   }

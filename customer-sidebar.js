@@ -125,7 +125,8 @@
     newBadge.className="esp-side-new";
     newBadge.textContent=text("جديد","NEW","חדש");
     latest.append(newBadge);
-    panel.querySelector(".esp-side-categories").replaceChildren(
+    const categories=panel.querySelector(".esp-side-categories");
+    categories.replaceChildren(
       actionButton(text("الرئيسية","Home","בית"),"home",()=>window.goStoreHome(),{current:page!=="collection"}),
       category(text("جميع المنتجات","All products","כל המוצרים"),"grid","all-products"),
       latest,
@@ -134,6 +135,14 @@
       actionButton(text("حقيبة التسوّق","Shopping bag","סל הקניות"),"bag",()=>window.openCartModal()),
       actionButton(text("ما هو مقاسي؟","What is my size?","מה המידה שלי?"),"measure",()=>window.openWeightGuide()),
     );
+
+    if(!$("homeRestocked").hidden){
+      latest.after(actionButton(restockedCopy().title,"measure",()=>{
+        window.goStoreHome({scroll:false});
+        $("storeRestockedTitle").focus({preventScroll:true});
+        window.smoothToSection("homeRestocked");
+      }));
+    }
 
     const services=panel.querySelector(".esp-side-services");
     services.replaceChildren(

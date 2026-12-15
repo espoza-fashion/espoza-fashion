@@ -18,17 +18,18 @@ body.espoza-editorial { background: var(--editorial-paper) !important; color: va
 .espoza-editorial .top-note { display: none !important; }
 
 .espoza-editorial header { background: var(--editorial-paper) !important; border-bottom: 1px solid var(--editorial-rule); box-shadow: none !important; backdrop-filter: none !important; }
-.espoza-editorial header .nav { min-height: 82px !important; max-width: 1440px !important; padding: 12px clamp(16px, 4vw, 64px) !important; display: grid !important; grid-template-columns: 1fr auto 1fr !important; gap: 14px !important; }
+.espoza-editorial header .nav { min-height: 60px !important; max-width: 1440px !important; padding: 12px clamp(16px, 4vw, 64px) !important; display: grid !important; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr) !important; gap: 4px !important; }
 .espoza-editorial .store-head-links { grid-column: 1; grid-row: 1; display: flex; align-items: center; gap: clamp(12px, 2vw, 32px); font-size: 13px; font-weight: 700; color: var(--wine); }
 .espoza-editorial .store-head-links a { min-height: 44px; display: inline-flex; align-items: center; white-space: nowrap; }
 .espoza-editorial .store-head-links a:hover { text-decoration: underline; text-underline-offset: 5px; }
 .espoza-editorial header .brand { grid-column: 2; grid-row: 1; position: static !important; transform: none !important; align-self: center; justify-self: center; padding: 0 !important; }
-.espoza-editorial header .brand-main { color: var(--wine) !important; font: 600 clamp(24px, 3.25vw, 47px)/.9 "Playfair Display", Georgia, serif !important; letter-spacing: .1em !important; }
+.espoza-editorial header .brand-main { color: var(--wine) !important; font: 600 clamp(17px, 4.3vw, 30px)/1.1 "Playfair Display", Georgia, serif !important; letter-spacing: 0 !important; white-space: nowrap; }
 .espoza-editorial header .brand-sub { margin-top: 8px; color: #805a28 !important; letter-spacing: .32em !important; font-size: 9px !important; }
-.espoza-editorial header .nav-side:not(.end) { grid-column: 3; grid-row: 1; align-self: center; justify-self: start; z-index: 1; }
-.espoza-editorial header .nav-side.end { grid-column: 3; grid-row: 1; justify-self: end; align-self: center; padding-inline-start: 96px; gap: 5px !important; }
-.espoza-editorial header .icon-btn { min-height: 44px; min-width: 44px; padding: 8px !important; background: none !important; color: var(--wine) !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+.espoza-editorial header .nav-side:not(.end) { grid-column: 1; grid-row: 1; align-self: center; justify-self: start; }
+.espoza-editorial header .nav-side.end { grid-column: 3; grid-row: 1; justify-self: end; align-self: center; gap: 5px !important; }
+.espoza-editorial header .icon-btn { display: grid; place-items: center; min-height: 44px; min-width: 44px; padding: 8px !important; background: none !important; color: var(--wine) !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
 .espoza-editorial header .icon-btn:hover { transform: none !important; background: var(--editorial-sand) !important; }
+.espoza-editorial header #wishlistBtn[hidden] { display: none !important; }
 .espoza-editorial header .wish-btn-label, .espoza-editorial header .cart-btn-label, .espoza-editorial header #whatsappHeader { display: none !important; }
 .espoza-editorial #storeAnnouncement { background: var(--wine); color: #fffdf8; }
 
@@ -205,13 +206,12 @@ html:lang(en) .espoza-editorial .store-hero-gallery .hero-copy { direction: ltr 
 .espoza-editorial .modal .field, .espoza-editorial dialog .field { border-radius: 0 !important; border: 1px solid #bea99f !important; background: #fffdf8 !important; color: var(--editorial-ink); }
 .espoza-editorial .modal .total-box, .espoza-editorial .modal .order-cart-summary, .espoza-editorial .receipt-meta { background: var(--editorial-sand) !important; border-radius: 0 !important; }
 .espoza-editorial .modal .send-btn, .espoza-editorial .modal .order-btn, .espoza-editorial .receipt-actions button { min-height: 46px; border-radius: 0 !important; }
+.espoza-editorial .modal .product-purchase-actions .order-btn { border-radius: 999px !important; }
 .espoza-editorial .modal .close-btn { left: auto !important; inset-inline-end: 10px; min-height: 44px; min-width: 44px; color: var(--wine); background: var(--editorial-sand); }
 .espoza-editorial .mobile-store-nav { box-shadow: none !important; border-color: var(--editorial-rule); }
 
 @media (max-width: 1100px) {
   .espoza-editorial .store-head-links { display: none; }
-  .espoza-editorial header .nav-side:not(.end) { grid-column: 1; padding-inline-start: 0; }
-  .espoza-editorial header .nav-side.end { padding-inline-start: 0; }
 }
 
 @media (max-width: 640px) {
@@ -258,11 +258,11 @@ html[dir="ltr"] .espoza-editorial .store-hero-gallery .hero-overlay { direction:
 .espoza-editorial .store-menu-mark {
   display: block;
   width: 19px;
-  height: 12px;
-  border-block: 1.5px solid currentColor;
+  height: 14px;
+  border-block: 2px solid currentColor;
   position: relative;
 }
-.espoza-editorial .store-menu-mark::after { content: ""; position: absolute; inset: 4px 3px auto 0; border-top: 1.5px solid currentColor; }
+.espoza-editorial .store-menu-mark::after { content: ""; position: absolute; inset: 50% 0 auto; transform: translateY(-50%); border-top: 2px solid currentColor; }
 .espoza-editorial #menuBtn { display: grid !important; place-items: center; }
 .espoza-editorial #storeNavTrack { color: #704a29; }
 .espoza-editorial .store-hero-meta { display: none; }
@@ -626,11 +626,3 @@ body[data-policy-view] { padding-bottom: 0; }
 #customerPhoneOtp { margin-block: 12px; }
 #customerPhoneOtp summary { cursor: pointer; }
 #customerPhoneOtp form { margin-top: 8px; }
-
-/* Storefront header actions */
-.espoza-editorial header .nav {
-  grid-template-columns: minmax(0,1fr) minmax(0,1fr) !important;
-  min-height: 60px !important;
-}
-.espoza-editorial header .nav-side:not(.end) { grid-column: 1; justify-self: start; }
-.espoza-editorial header .nav-side.end { grid-column: 2; justify-self: end; padding-inline-start: 0; }

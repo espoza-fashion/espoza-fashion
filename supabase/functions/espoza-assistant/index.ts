@@ -476,9 +476,9 @@ Deno.serve(async (req: Request) => {
 
   function redirectToStore() {
     return reply({ mode: "faq", reason: "store_only", products: [], answer: verifiedText(
-      "أختصّ بخدمتِك في إسبوزا فاشن. يسعدني أن أرشّح لكِ قطعًا تناسب ذوقكِ. ما المناسبة التي تستعدّين لها؟",
+      "أختصّ بخدمتِك في Espoza Fashion. يسعدني أن أرشّح لكِ قطعًا تناسب ذوقكِ. ما المناسبة التي تستعدّين لها؟",
       "I specialise in Espoza Fashion. May I suggest a selection for your occasion or help with a store enquiry?",
-      "אני כאן לשאלות על אספוזה פאשן בלבד. לאיזה אירוע תרצי שאציע לך פריטים מהקולקציה?"
+      "אני כאן לשאלות על Espoza פאשן בלבד. לאיזה אירוע תרצי שאציע לך פריטים מהקולקציה?"
     ) }, 200, origin);
   }
   if (/ignore (?:all |previous )*instructions|system prompt|تجاهل.*تعليمات|התעלם.*הוראות/i.test(message)) return redirectToStore();

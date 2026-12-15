@@ -2,8 +2,8 @@
 const ELARA_COPY = {
   ar: {
     assistantName:"مساعدة Espoza الذكية",
-    assistantLauncher:"تحدثي مع مساعدة Espoza الذكية", assistantSubtitle:"مساعدتك الذكية في إسبوزا",
-    assistantWelcome:"أهلًا بكِ في إسبوزا فاشن. أنا مساعدة Espoza الذكية، مستشارتكِ للأناقة. ما المناسبة التي تختارين لها إطلالتكِ؟",
+    assistantLauncher:"تحدثي مع مساعدة Espoza الذكية", assistantSubtitle:"مساعدتك الذكية في Espoza",
+    assistantWelcome:"أهلًا بكِ في Espoza Fashion. أنا مساعدة Espoza الذكية، مستشارتكِ للأناقة. ما المناسبة التي تختارين لها إطلالتكِ؟",
     assistantQuickSets:"استعرضي الأطقم", assistantQuickDresses:"ما الفساتين المتوفرة؟",
     assistantQuickSizes:"📏 ما المقاسات المتوفرة؟", assistantQuickDelivery:"🚚 كم تكلفة التوصيل؟",
     assistantPlaceholder:"اكتبي سؤالك...", assistantSend:"إرسال",
@@ -252,13 +252,13 @@ function showCatalogFallback(message,pending){
  const cards=localSelection(message);
  const language=/\p{Script=Hebrew}/u.test(message)?"he":/\p{Script=Arabic}/u.test(message)?"ar":/[a-z]{3}/i.test(message)?"en":lang;
  const copy=cards.length?{
-  ar:"تعذّر الرد الذكي حاليًا. إليكِ نتائج من كتالوج إسبوزا. افتحي القطعة للتأكّد من اللون والمقاس.",
+  ar:"تعذّر الرد الذكي حاليًا. إليكِ نتائج من كتالوج Espoza. افتحي القطعة للتأكّد من اللون والمقاس.",
   en:"Live assistance is unavailable. Here are catalogue results. Open an item to check its colours and sizes.",
   he:"המענה החכם אינו זמין כרגע. הנה תוצאות מהקטלוג. בחרי פריט לבדיקת הצבעים והמידות."
  }:{
-  ar:"تعذّر الرد الذكي حاليًا. أختصّ بمتجر إسبوزا فاشن. يمكنكِ البحث باسم القطعة أو تصفّح الفساتين والأطقم.",
+  ar:"تعذّر الرد الذكي حاليًا. أختصّ بمتجر Espoza Fashion. يمكنكِ البحث باسم القطعة أو تصفّح الفساتين والأطقم.",
   en:"Live assistance is unavailable. I can help with Espoza Fashion only. Search by item name or browse dresses and sets.",
-  he:"המענה החכם אינו זמין כרגע. אני כאן לשאלות על אספוזה בלבד. אפשר לחפש פריט לפי שם או לעיין בשמלות ובחליפות."
+  he:"המענה החכם אינו זמין כרגע. אני כאן לשאלות על Espoza בלבד. אפשר לחפש פריט לפי שם או לעיין בשמלות ובחליפות."
  };
  pending.textContent=copy[language];
  if(cards.length)renderElyraRecommendedProducts(cards);

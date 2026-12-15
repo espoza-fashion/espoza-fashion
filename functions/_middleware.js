@@ -43,9 +43,9 @@ async function routeRequest(context) {
 
   const story = !policy && !collection && url.searchParams.get("story") === "1";
   const storyCopy = {
-    ar: {title:"قصة إسبوزا | Espoza Fashion", description:"تعرّفي على قصة إسبوزا منذ 2019 وطرق التواصل مع المتجر."},
+    ar: {title:"قصة Espoza | Espoza Fashion", description:"تعرّفي على قصة Espoza منذ 2019 وطرق التواصل مع المتجر."},
     en: {title:"The Espoza Story | Espoza Fashion", description:"Read the Espoza story since 2019 and find the store’s contact details."},
-    he: {title:"הסיפור של אספוזה | Espoza Fashion", description:"הכירי את סיפורה של אספוזה מאז 2019 ואת דרכי הקשר עם החנות."},
+    he: {title:"הסיפור של Espoza | Espoza Fashion", description:"הכירי את סיפורה של Espoza מאז 2019 ואת דרכי הקשר עם החנות."},
   };
   let copy = story ? storyCopy[language] : homeCopy[language];
   if (collection) {

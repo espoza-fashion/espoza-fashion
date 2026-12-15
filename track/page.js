@@ -33,7 +33,7 @@
   }[language];
   document.documentElement.lang = language;
   document.documentElement.dir = language === "en" ? "ltr" : "rtl";
-  const brand = language === "ar" ? "إسبوزا" : "Espoza";
+  const brand = "Espoza";
   document.title = copy.title + " · " + brand;
   const brandLink = document.querySelector(".track-brand");
   brandLink.textContent = brand;

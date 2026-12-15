@@ -2590,7 +2590,7 @@ function waitlistWhatsAppLink(row){
   const name=(row.language==="en"?row.name_en:row.language==="he"?row.name_he:row.name)||row.name;
   const choice=[name,row.size,row.color].filter(Boolean).join(" · ");
   const message=row.language==="en"?`Hello from Espoza Fashion. The option you asked about is available: ${choice}.`
-    :row.language==="he"?`שלום מאספוזה פאשן. האפשרות שביקשת זמינה כעת: ${choice}.`
+    :row.language==="he"?`שלום מצוות Espoza Fashion. האפשרות שביקשת זמינה כעת: ${choice}.`
     :`مرحبًا من Espoza Fashion. الخيار الذي طلبتِ إشعارًا بشأنه متوفر الآن: ${choice}.`;
   return "https://wa.me/"+phone+"?text="+encodeURIComponent(message);
 }
@@ -3530,7 +3530,7 @@ async function openReelCommentModeration(id){
       const {data,error}=await sb.rpc("espoza_admin_reel_comments",{p_reel_id:id});
       if(error)throw error;
       if(!panel.isConnected)return;
-      list.innerHTML=(data||[]).map(row=>`<li><strong dir="auto">${esc(row.display_name||"عضوة إسبوزا")}</strong>
+      list.innerHTML=(data||[]).map(row=>`<li><strong dir="auto">${esc(row.display_name||"عضوة Espoza")}</strong>
         <span> · ${esc(fmtDate(row.created_at))}</span><p dir="auto">${esc(row.message)}</p>
         <button class="btn sm" type="button" data-comment-id="${esc(row.id)}" data-hide="${!row.hidden_at}">${row.hidden_at?"إظهار":"إخفاء"}</button></li>`).join("");
       status.textContent=data?.length?"":"لا توجد تعليقات لهذا الريل.";

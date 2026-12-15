@@ -10,9 +10,9 @@
   const commentsToggle = $("reelCommentsToggle");
   const stage = $("reelStage");
   const copy = {
-    ar:{reels:"الريلز",close:"إغلاق",like:"إعجاب",unlike:"إلغاء الإعجاب",comments:"التعليقات",placeholder:"اكتبي تعليقًا…",post:"نشر",signIn:"سجّلي الدخول للتفاعل",empty:"كوني أول من يعلّق.",member:"عضوة إسبوزا",remove:"حذف تعليقي",error:"تعذّر إكمال العملية. حاولي مرة ثانية.",loading:"جارٍ تحميل التفاعلات…",identity:"اسمك الأول يظهر بجانب تعليقك."},
+    ar:{reels:"الريلز",close:"إغلاق",like:"إعجاب",unlike:"إلغاء الإعجاب",comments:"التعليقات",placeholder:"اكتبي تعليقًا…",post:"نشر",signIn:"سجّلي الدخول للتفاعل",empty:"كوني أول من يعلّق.",member:"عضوة Espoza",remove:"حذف تعليقي",error:"تعذّر إكمال العملية. حاولي مرة ثانية.",loading:"جارٍ تحميل التفاعلات…",identity:"اسمك الأول يظهر بجانب تعليقك."},
     en:{reels:"Reels",close:"Close",like:"Like",unlike:"Unlike",comments:"Comments",placeholder:"Write a comment…",post:"Post",signIn:"Sign in to interact",empty:"Be the first to comment.",member:"Espoza member",remove:"Delete my comment",error:"Something went wrong. Try again.",loading:"Loading interactions…",identity:"Your first name appears next to your comment."},
-    he:{reels:"רילס",close:"סגירה",like:"לייק",unlike:"הסרת לייק",comments:"תגובות",placeholder:"כתבי תגובה…",post:"פרסום",signIn:"התחברי כדי להשתתף",empty:"היי הראשונה להגיב.",member:"חברה באספוזה",remove:"מחיקת התגובה שלי",error:"לא ניתן להשלים את הפעולה. נסי שוב.",loading:"טוענים תגובות ולייקים…",identity:"השם הפרטי שלך יופיע ליד התגובה."},
+    he:{reels:"רילס",close:"סגירה",like:"לייק",unlike:"הסרת לייק",comments:"תגובות",placeholder:"כתבי תגובה…",post:"פרסום",signIn:"התחברי כדי להשתתף",empty:"היי הראשונה להגיב.",member:"חברה בEspoza",remove:"מחיקת התגובה שלי",error:"לא ניתן להשלים את הפעולה. נסי שוב.",loading:"טוענים תגובות ולייקים…",identity:"השם הפרטי שלך יופיע ליד התגובה."},
   };
   const playerCopy={
     ar:{play:"تشغيل",pause:"إيقاف مؤقت",sound:"تشغيل الصوت",mute:"كتم الصوت",videoError:"تعذّر تشغيل الفيديو."},

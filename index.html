@@ -2474,8 +2474,8 @@ body.espoza-editorial{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 .mobile-whatsapp:not([hidden]){display:grid;place-items:center;position:fixed;bottom:24px;right:max(16px,env(safe-area-inset-right));z-index:929;width:44px;height:44px;border-radius:50%;background:#12834b;color:#fff;box-shadow:0 3px 12px #0002}
 .product-whatsapp:not([hidden]){display:inline-flex;align-items:center;gap:6px;background:#12834b;color:#fff}
 body.esp-side-lock .mobile-whatsapp,body:has(.modal.open,dialog[open]) .mobile-whatsapp{visibility:hidden}
-.product-purchase-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
-.product-purchase-actions .order-btn{flex:1;margin:0;min-width:132px}
+.product-purchase-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.product-purchase-actions .order-btn{margin:0;min-width:0;padding-inline:6px}
 @media(max-width:1024px){
  body.espoza-editorial{padding-bottom:calc(138px + env(safe-area-inset-bottom))}
  .mobile-store-nav{position:fixed;inset:auto 0 0;z-index:920;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;background:#fffdfa;border-top:1px solid var(--line);padding:3px env(safe-area-inset-right) calc(4px + env(safe-area-inset-bottom)) env(safe-area-inset-left);box-shadow:0 -4px 16px #43132112}
@@ -3678,7 +3678,7 @@ body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNa
 @media(max-width:760px){.home-demo-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.home-demo-image{height:205px}.home-new-tiles{grid-template-columns:1fr 1fr}.home-new-tile:first-child{grid-column:1/-1;height:220px}.home-new-tile{height:165px}.home-editorial{padding:25px 13px 8px}.home-editorial-head{align-items:start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.home-motion-panel:before,.home-motion-panel:after,.home-motion-title{animation:none!important}}
 </style>
-<link rel="stylesheet" href="./storefront.css?v=20">
+<link rel="stylesheet" href="./storefront.css?v=21">
 <script src="./store-config.js?v=3"></script>
 <script src="/meta-pixel.js?v=1"></script>
 <script defer src="./receipt-pdf.js?v=1"></script>
@@ -3688,7 +3688,7 @@ body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNa
   <link rel="stylesheet" href="./clothing-runway.css?v=3">
   <link rel="stylesheet" href="./christmas-theme.css?v=1">
   <link rel="stylesheet" href="./seasons.css?v=1">
-  <script src="./seasons.js?v=4"></script>
+  <script src="./seasons.js?v=5"></script>
   <link rel="stylesheet" href="./storefront-luxe.css?v=2">
   <link rel="stylesheet" href="./elara.css?v=3">
   <link rel="stylesheet" href="./luxury-motion.css?v=4">
@@ -3717,7 +3717,7 @@ body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNa
  <symbol id="store-icon-support" viewBox="0 0 24 24"><path d="M3 13v-2a9 9 0 0 1 18 0v2m0 4v1a3 3 0 0 1-3 3h-5"/><rect x="3" y="11" width="4" height="7" rx="2"/><rect x="17" y="11" width="4" height="7" rx="2"/></symbol>
 </svg>
 <a class="store-skip" id="storeSkip" href="#shopCatalogue">انتقلي إلى التشكيلة</a>
-<div id="espozaSplash" class="hide" data-opening="base" aria-label="Espoza"><div class="splash-door left" aria-hidden="true"></div><div class="splash-door right" aria-hidden="true"></div><div class="splash-inner"><div class="splash-monogram" aria-hidden="true"><svg viewBox="0 0 220 220" role="presentation" focusable="false"><text x="110" y="174" text-anchor="middle" font-family="'Bodoni 72', Didot, 'Times New Roman', Georgia, serif" font-size="190" font-style="italic" font-weight="400" fill="#d7bd83">E</text></svg></div><div class="splash-logo" id="splashBrand">إسبوزا</div><div class="splash-tag" id="splashTag">خيارك للتألق</div><div class="splash-since" id="splashSince">منذ 2019</div></div><button id="espozaSplashSkip" type="button" onclick="window.EspozaSeasons?.closeOpening()">تخطّي الافتتاحية</button></div>
+<div id="espozaSplash" class="hide" data-opening="base" aria-label="Espoza"><div class="splash-door left" aria-hidden="true"></div><div class="splash-door right" aria-hidden="true"></div><div class="splash-inner"><div class="splash-monogram" aria-hidden="true"><svg viewBox="0 0 220 220" role="presentation" focusable="false"><text x="110" y="174" text-anchor="middle" font-family="'Bodoni 72', Didot, 'Times New Roman', Georgia, serif" font-size="190" font-style="italic" font-weight="400" fill="#d7bd83">E</text></svg></div><div class="splash-logo" id="splashBrand">Espoza</div><div class="splash-tag" id="splashTag">خيارك للتألق</div><div class="splash-since" id="splashSince">منذ 2019</div></div><button id="espozaSplashSkip" type="button" onclick="window.EspozaSeasons?.closeOpening()">تخطّي الافتتاحية</button></div>
 <script>
 (() => {
  const opening=document.getElementById("espozaSplash");
@@ -3732,7 +3732,7 @@ body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNa
 </script>
 
 <div class="top-note" id="topNote">
-أهلاً بكِ في إسبوزا
+أهلاً بكِ في Espoza
 </div>
 
 
@@ -3754,18 +3754,7 @@ body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNa
 
 </div>
 
-<a
-class="brand"
-hidden
-href="./"
-aria-label="إسبوزا">
-
-<div
-class="brand-main"id="brandMain">
-إسبوزا
-</div>
-
-</a>
+<a class="brand" href="./" dir="ltr"><span class="brand-main" id="brandMain">Espoza fashion</span></a>
 
 <div class="nav-side end">
 
@@ -3891,12 +3880,8 @@ placeholder="">
 
 
 
-<section class="home-editorial" id="homeRestocked" hidden aria-labelledby="storeRestockedTitle">
- <div class="home-editorial-head"><h2 id="storeRestockedTitle">رجعت المقاسات</h2></div>
- <div class="home-demo-grid" id="homeRestockedGrid"></div>
-</section>
 <section class="home-editorial luxury-offers" id="homeOffers" aria-labelledby="storeOffersTitle" aria-busy="true">
- <div class="home-editorial-head"><div><h2 id="storeOffersTitle">عروض إسبوزا</h2></div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3h8l10 10-8 8L3 11V3Z"/><circle cx="7.5" cy="7.5" r="1"/></svg></div>
+ <div class="home-editorial-head"><div><h2 id="storeOffersTitle">عروض Espoza</h2></div><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3h8l10 10-8 8L3 11V3Z"/><circle cx="7.5" cy="7.5" r="1"/></svg></div>
  <div class="home-demo-grid" id="homeOffersGrid">
   <div class="home-offer-skeleton" aria-hidden="true"></div>
   <div class="home-offer-skeleton" aria-hidden="true"></div>
@@ -3914,6 +3899,10 @@ placeholder="">
   <div class="home-new-tiles" id="homeNewArrivalsGrid"></div>
  </div>
 </section>
+<section class="home-editorial" id="homeRestocked" hidden aria-labelledby="storeRestockedTitle">
+ <div class="home-editorial-head"><h2 id="storeRestockedTitle" tabindex="-1">توفرت المقاسات من جديد</h2></div>
+ <div class="home-demo-grid" id="homeRestockedGrid"></div>
+</section>
 <section id="storeFeatureVideo" class="home-editorial" hidden></section>
 
 <script id="espoza-home-real-products">
@@ -3930,10 +3919,10 @@ function returnedSizesForCard(product){
 
 function restockedCopy(){
  return {
-  ar:{title:"رجعت المقاسات",size:"المقاسات المتاحة",type:"عاد توفر مقاسات"},
-  en:{title:"Back in stock",size:"Available sizes",type:"Restocked sizes"},
-  he:{title:"חזר למלאי",size:"מידות זמינות",type:"מידות שחזרו למלאי"}
- }[lang]||{title:"رجعت المقاسات",size:"المقاسات المتاحة",type:"عاد توفر مقاسات"};
+  ar:{title:"توفرت المقاسات من جديد",size:"المقاسات المتاحة",type:"عاد توفر مقاسات"},
+  en:{title:"Sizes Back in Stock",size:"Available sizes",type:"Restocked sizes"},
+  he:{title:"מידות חזרו למלאי",size:"מידות זמינות",type:"מידות שחזרו למלאי"}
+ }[lang]||{title:"توفرت المقاسات من جديد",size:"المقاسات المتاحة",type:"عاد توفر مقاسات"};
 }
 
 function productSizeChips(product){
@@ -4100,19 +4089,19 @@ function renderHomeProductSections(){
 <div class="customer-reviews-card">
 <div class="customer-reviews-head">
 <h2 id="customerReviewsTitle">آراء عميلاتنا</h2>
-<p id="customerReviewsIntro">تجارب حقيقية من عميلات إسبوزا</p>
+<p id="customerReviewsIntro">تجارب حقيقية من عميلات Espoza</p>
 </div>
 <div class="customer-reviews-summary" id="customerReviewsSummary" hidden>
 <span id="customerReviewsCount"></span>
 </div>
 <form class="customer-review-form" id="customerReviewForm" onsubmit="submitCustomerReview(event)" novalidate>
-<div class="customer-review-form-heading"><h3 id="customerReviewFormTitle">أخبرينا برأيك في إسبوزا</h3><p id="customerReviewPending">سجّلي الدخول لإرسال تقييم واحد للمراجعة لكل طلب مكتمل.</p></div>
+<div class="customer-review-form-heading"><h3 id="customerReviewFormTitle">أخبرينا برأيك في Espoza</h3><p id="customerReviewPending">سجّلي الدخول لإرسال تقييم واحد للمراجعة لكل طلب مكتمل.</p></div>
 <label id="customerReviewRatingLabel">تقييمك</label>
 <div class="customer-review-rating" id="customerReviewStars" role="group" aria-label="اختاري عدد النجوم">
 <button type="button" data-rating="1" aria-label="1 نجوم" aria-pressed="false" onclick="setCustomerReviewRating(1)">★</button><button type="button" data-rating="2" aria-label="2 نجوم" aria-pressed="false" onclick="setCustomerReviewRating(2)">★</button><button type="button" data-rating="3" aria-label="3 نجوم" aria-pressed="false" onclick="setCustomerReviewRating(3)">★</button><button type="button" data-rating="4" aria-label="4 نجوم" aria-pressed="false" onclick="setCustomerReviewRating(4)">★</button><button type="button" data-rating="5" aria-label="5 نجوم" aria-pressed="true" onclick="setCustomerReviewRating(5)">★</button>
 </div>
 
-<textarea id="customerReviewText" name="review_text" rows="3" maxlength="1200" required placeholder="أخبرينا برأيك في إسبوزا"></textarea>
+<textarea id="customerReviewText" name="review_text" rows="3" maxlength="1200" required placeholder="أخبرينا برأيك في Espoza"></textarea>
 <button class="customer-review-submit" id="customerReviewSubmit" type="submit">إرسال التقييم</button>
 </form>
 <div class="customer-reviews-grid" id="customerReviewsGrid">
@@ -4145,11 +4134,11 @@ id="feedbackShowcaseTrack">
 <section class="story-section" id="story" aria-labelledby="storyTitle">
 <div class="story-inner">
 <div class="eyebrow2" id="storyEyebrow">حكايتنا • منذ 2019</div>
-<h1 id="storyTitle">قصة بداية إسبوزا</h1>
+<h1 id="storyTitle">قصة بداية Espoza</h1>
 <a id="storyBack" href="?lang=ar">العودة إلى المتجر</a>
-<p id="storyText">بدأت قصة إسبوزا عام 2019، من شغف حقيقي بالأناقة ورغبة في تقديم قطع مميزة تجمع بين الجودة والتصميم الراقي. ومع الوقت كبرت التشكيلة، وكبرت معها ثقة زبائننا، لنستمر في تقديم الفساتين والأطقم والقطع الأنيقة بعناية واهتمام بكل تفصيل.</p>
+<p id="storyText">بدأت قصة Espoza عام 2019، من شغف حقيقي بالأناقة ورغبة في تقديم قطع مميزة تجمع بين الجودة والتصميم الراقي. ومع الوقت كبرت التشكيلة، وكبرت معها ثقة زبائننا، لنستمر في تقديم الفساتين والأطقم والقطع الأنيقة بعناية واهتمام بكل تفصيل.</p>
 <dl id="storyContactDetails" hidden></dl>
-<div class="story-tag" id="storyTag" hidden>مئات الرسائل يومياً • ثقة تتجدد مع كل طلب • إسبوزا</div>
+<div class="story-tag" id="storyTag" hidden>مئات الرسائل يومياً • ثقة تتجدد مع كل طلب • Espoza</div>
 </div>
 </section>
 
@@ -4196,7 +4185,7 @@ id="feedbackShowcaseTrack">
 ESPOZA
 </div>
 
-<a id="footerAboutLink" href="?story=1&amp;lang=ar">قصة إسبوزا</a>
+<a id="footerAboutLink" href="?story=1&amp;lang=ar">قصة Espoza</a>
 <a id="footerReviewsLink" href="?lang=ar#publicWishesSection">آراء عميلاتنا</a>
 
 </div>
@@ -4388,7 +4377,7 @@ onclick="changeQty(1)">
 
 
 <div class="product-purchase-actions">
- <button class="order-btn" id="openOrderBtn" type="button" onclick="addCurrentToCart()">أضيفي للحقيبة</button>
+ <button class="order-btn" id="openOrderBtn" type="button" onclick="addCurrentToCart()">أضيفي إلى السلة</button>
  <button id="buyNowBtn" class="order-btn" type="button" onclick="buyCurrentProduct()">اشتري الآن</button>
 </div>
 <div id="productEditorialDetails"></div>
@@ -4474,7 +4463,7 @@ onclick="changeQty(1)">
 <div class="modal" id="customerMenuModal">
   <div class="modal-box" style="width:min(390px,100%);padding:24px">
     <button class="close-btn" type="button" onclick="closeModal('customerMenuModal')" aria-label="إغلاق">×</button>
-    <div class="menu-brand-lockup"><span class="menu-brand-mark">E</span><div><strong id="menuBrandName">إسبوزا</strong></div></div><h2 id="customerMenuTitle" style="margin:8px 0 18px">القائمة</h2>
+    <div class="menu-brand-lockup"><span class="menu-brand-mark">E</span><div><strong id="menuBrandName">Espoza</strong></div></div><h2 id="customerMenuTitle" style="margin:8px 0 18px">القائمة</h2>
     <button class="order-btn" type="button" style="width:100%;margin:8px 0" onclick="openCustomerAccount()" id="customerMenuAccount">حسابي · دخول أو إنشاء حساب</button>
     <button class="chip clickable" type="button" style="width:100%;margin:6px 0" onclick="closeModal('customerMenuModal');scrollToWishlist()" id="customerMenuFavorites">المفضلة</button>
     <button class="chip clickable" type="button" style="width:100%;margin:6px 0" onclick="closeModal('customerMenuModal');openCartModal()" id="customerMenuCart">حقيبة التسوّق</button>
@@ -4488,7 +4477,7 @@ onclick="changeQty(1)">
 <main id="customerAccountPage" aria-labelledby="customerAccountTitle" hidden>
   <a class="account-home" id="customerAccountBack" href="./">العودة إلى المتجر</a>
   <div class="account-card">
-    <h1 id="customerAccountTitle" tabindex="-1" style="margin:8px 0 6px">حسابي في إسبوزا</h1>
+    <h1 id="customerAccountTitle" tabindex="-1" style="margin:8px 0 6px">حسابي في Espoza</h1>
     <p id="customerAccountIntro" class="muted" style="margin:0 0 18px">سجّلي الدخول أو أنشئي حسابًا لمتابعة طلباتك.</p>
     <div id="customerAccountLoggedOut">
       <div id="customerSignupNameField" class="field hidden"><label id="customerSignupNameLabel" for="customerSignupName">الاسم الكامل</label><input id="customerSignupName" type="text" autocomplete="name" maxlength="150" required></div>
@@ -4855,7 +4844,7 @@ id="codNote">
 <dialog class="receipt-card order-service-dialog" id="orderReceiptModal" aria-labelledby="receiptTitle">
  <div class="order-service-content">
   <div class="order-receipt-bar">
-   <span class="receipt-wordmark" id="receiptBrandName">إسبوزا</span>
+   <span class="receipt-wordmark" id="receiptBrandName">Espoza</span>
    <div class="receipt-bar-actions">
     <button class="receipt-print-control" type="button" id="printReceiptBtn" onclick="printOrderReceipt()"></button>
     <button class="order-service-close receipt-close" id="closeReceiptBtn" type="button" onclick="closeOrderReceipt()" autofocus>×</button>
@@ -5210,7 +5199,7 @@ dir:"rtl",
 langBtn:"EN",
 
 top:
-"أهلاً بكِ في إسبوزا",
+"أهلاً بكِ في Espoza",
 
 wa:
 "واتساب",
@@ -5287,7 +5276,7 @@ noProducts:
 "لا توجد منتجات ضمن هذا القسم.",
 
 desc:
-"تصميم أنيق من إسبوزا.",
+"تصميم أنيق من Espoza.",
 
 orderHeading:
 "إتمام الطلب",
@@ -5437,13 +5426,13 @@ feat8Text:
 "فريقنا معك قبل الطلب وبعده، نرد على كل استفساراتك",
 
 featuresTagline:
-"تسوقي بثقة مع إسبوزا",
+"تسوقي بثقة مع Espoza",
 
 qty:
 "الكمية",
 
 addToCart:
-"أضيفي للحقيبة",
+"أضيفي إلى السلة",
 
 addedToCart:
 "تمت إضافة القطعة إلى حقيبة التسوّق",
@@ -5461,7 +5450,7 @@ cod:
 "الدفع عند الاستلام",
 
 footerSince:
-"إسبوزا — منذ 2019",
+"Espoza — منذ 2019",
 
 footerCredit:
 "Designed & Created by Yousef Ajra",
@@ -5479,22 +5468,22 @@ feedbackSwipeHint:
 "اسحبي لمشاهدة المزيد",
 
 footerStoryTitle:
-"من أين بدأت قصة إسبوزا؟",
+"من أين بدأت قصة Espoza؟",
 
 storyEyebrow:
 "حكايتنا • منذ 2019",
 
 storyTitle:
-"قصة بداية إسبوزا",
+"قصة بداية Espoza",
 
 storyText:
-"بدأت قصة إسبوزا عام 2019، من شغف حقيقي بالأناقة ورغبة في تقديم قطع مميزة تجمع بين الجودة والتصميم الراقي. ومع الوقت كبرت التشكيلة، وكبرت معها ثقة زبائننا، لنستمر في تقديم الفساتين والأطقم والقطع الأنيقة بعناية واهتمام بكل تفصيل.",
+"بدأت قصة Espoza عام 2019، من شغف حقيقي بالأناقة ورغبة في تقديم قطع مميزة تجمع بين الجودة والتصميم الراقي. ومع الوقت كبرت التشكيلة، وكبرت معها ثقة زبائننا، لنستمر في تقديم الفساتين والأطقم والقطع الأنيقة بعناية واهتمام بكل تفصيل.",
 
 storyTag:
 "مئات الرسائل يومياً • ثقة تتجدد مع كل طلب",
 
 footerStoryText:
-"بدأت قصة إسبوزا عام 2019، من شغف حقيقي بالأناقة ورغبة في تقديم قطع مميزة تجمع بين الجودة والتصميم الراقي. واليوم نواصل تقديم الملابس والأطقم والفساتين الأنيقة والرسمية وفساتين السهرة بعناية واهتمام بالتفاصيل.",
+"بدأت قصة Espoza عام 2019، من شغف حقيقي بالأناقة ورغبة في تقديم قطع مميزة تجمع بين الجودة والتصميم الراقي. واليوم نواصل تقديم الملابس والأطقم والفساتين الأنيقة والرسمية وفساتين السهرة بعناية واهتمام بالتفاصيل.",
 
 footerContactTitle:
 "تواصلي معنا",
@@ -5991,7 +5980,7 @@ sizeChartTitle:"מדריך מידות",sizeChartBust:"היקף חזה",sizeChart
 Object.assign(TEXT.ar,{
 favorites:"المفضلة",wishList:"قائمة الأمنيات",reviews:"آراء الزبائن",cartOrder:"حقيبة التسوّق والطلب",splashTag:"خيارك للتألق",quickLinks:"روابط سريعة",
 wishlistTitle:"المفضلة",wishlistSubtitle:"القطع التي حفظتها",wishlistEmpty:"المفضلة فارغة حالياً. اضغطي ♡ على أي قطعة لإضافتها.",
-wishTitle:"✨ أمنيتك القادمة مع إسبوزا؟",wishIntro:"أخبرينا بالقطعة التي تتمنين توفرها لدينا، فقد تكون فكرتك هي القطعة القادمة التي نضيفها 🤍",wishPlaceholder:"اكتبي أمنيتك هنا...",wishSubmit:"إرسال الأمنية",wishPublic:"عام 🌍 — يمكن لجميع زوار المتجر الاطلاع عليها",wishPrivate:"خاص 🔒 — لا يمكن الاطلاع عليها إلا من قِبل مالك المتجر",
+wishTitle:"✨ أمنيتك القادمة مع Espoza؟",wishIntro:"أخبرينا بالقطعة التي تتمنين توفرها لدينا، فقد تكون فكرتك هي القطعة القادمة التي نضيفها 🤍",wishPlaceholder:"اكتبي أمنيتك هنا...",wishSubmit:"إرسال الأمنية",wishPublic:"عام 🌍 — يمكن لجميع زوار المتجر الاطلاع عليها",wishPrivate:"خاص 🔒 — لا يمكن الاطلاع عليها إلا من قِبل مالك المتجر",
 wishEmpty:"لسه ما في أمنيات. كوني أول من يشارك أمنيتك ✨",wishUnavailable:"قائمة الأمنيات غير متاحة مؤقتًا.",wishPlease:"اكتبي أمنيتك أولاً 🤍",wishPrivateSent:"تم إرسال أمنيتك بشكل خاص للمتجر ✨",wishPublicSent:"تمت إضافة أمنيتك للجميع ✨",wishError:"ما قدرنا نضيف الأمنية حاليًا، حاولي مرة ثانية.",
 footerContactNote:"للطلب والاستفسار، تواصلي معنا مباشرة أو اختاري منصتك المفضلة.",sizeGuide:"دليل المقاسات",sizeGuideNote:"القياسات بالسنتيمتر ما لم يُذكر غير ذلك.",
 priceLabel:"السعر",colorsLabel:"الألوان",sizesLabel:"المقاسات",close:"إغلاق",cartLimit:"الحد الأقصى 4 قطع من نفس الموديل، مع احتساب جميع الألوان والمقاسات."
@@ -6009,7 +5998,7 @@ priceLabel:"Price",colorsLabel:"Colors",sizesLabel:"Sizes",close:"Close",cartLim
 
 Object.assign(TEXT.ar,{
 menuTitle:"القائمة",menuAccount:"حسابي · دخول أو إنشاء حساب",menuFavorites:"المفضلة",menuCart:"حقيبة التسوّق",menuNote:"سجّلي الدخول ببريدك الإلكتروني لمتابعة طلباتك وحفظ بياناتك للمرات القادمة.",
-accountTitle:"حسابي في إسبوزا",accountIntro:"سجّلي الدخول أو أنشئي حسابًا لمتابعة طلباتك.",
+accountTitle:"حسابي في Espoza",accountIntro:"سجّلي الدخول أو أنشئي حسابًا لمتابعة طلباتك.",
 emailLabel:"البريد الإلكتروني",passwordLabel:"كلمة السر",passwordHint:"8 أحرف على الأقل",login:"تسجيل الدخول",signup:"إنشاء حساب جديد",forgotPassword:"نسيت كلمة السر؟",resendConfirmation:"إعادة إرسال رسالة تأكيد البريد",
 profileName:"الاسم",profilePhone:"رقم الهاتف / واتساب",profileAddress:"العنوان المفضّل",saveProfile:"حفظ بياناتي",previousOrders:"طلباتي السابقة",loadingOrders:"جارٍ تحميل الطلبات…",logout:"تسجيل الخروج",noOrders:"لا توجد طلبات مرتبطة بحسابك حتى الآن. يمكنك إتمام طلبك والدفع عند الاستلام كالمعتاد.",
 orderPrefix:"طلب",orderTotal:"الإجمالي",orderStatuses:{new:"قيد المراجعة",confirmed:"تم التأكيد",processing:"تم التجهيز",shipped:"تم الشحن",completed:"مكتمل",cancelled:"ملغي"},
@@ -6042,7 +6031,7 @@ addressPlaceholder:"עיר / יישוב / שכונה / רחוב"
 
 Object.assign(TEXT.ar,{
 menuTitle:"القائمة",menuAccount:"حسابي · دخول أو إنشاء حساب",menuFavorites:"المفضلة",menuCart:"حقيبة التسوّق",menuNote:"سجّلي الدخول ببريدك الإلكتروني لمتابعة طلباتك وحفظ بياناتك للمرات القادمة.",
-accountTitle:"حسابي في إسبوزا",accountIntro:"سجّلي الدخول أو أنشئي حسابًا لمتابعة طلباتك.",
+accountTitle:"حسابي في Espoza",accountIntro:"سجّلي الدخول أو أنشئي حسابًا لمتابعة طلباتك.",
 emailLabel:"البريد الإلكتروني",passwordLabel:"كلمة السر",passwordHint:"8 أحرف على الأقل",login:"تسجيل الدخول",signup:"إنشاء حساب جديد",forgotPassword:"نسيت كلمة السر؟",resendConfirmation:"إعادة إرسال رسالة تأكيد البريد",
 profileName:"الاسم",profilePhone:"رقم الهاتف / واتساب",profileAddress:"العنوان المفضّل",saveProfile:"حفظ بياناتي",previousOrders:"طلباتي السابقة",loadingOrders:"جارٍ تحميل الطلبات…",logout:"تسجيل الخروج",noOrders:"لا توجد طلبات مرتبطة بحسابك حتى الآن. يمكنك إتمام طلبك والدفع عند الاستلام كالمعتاد.",
 orderPrefix:"طلب",orderTotal:"الإجمالي",orderStatuses:{new:"قيد المراجعة",confirmed:"تم التأكيد",processing:"قيد التجهيز",shipped:"تم الشحن",completed:"مكتمل",cancelled:"ملغي"},
@@ -6931,7 +6920,7 @@ if(found.error)throw found.error;
 if(found.data)return found.data;
 const email=user.email||null;
 const signupName=user.user_metadata?.customer_name;
-const name=(typeof signupName==="string"&&signupName.trim().slice(0,150))||email?.split("@")[0]||"زبونة إسبوزا";
+const name=(typeof signupName==="string"&&signupName.trim().slice(0,150))||email?.split("@")[0]||"زبونة Espoza";
 const created=await db.from("customers").insert({user_id:user.id,email,name}).select("*").single();
 if(created.error){
  const retry=await db.from("customers").select("*").eq("user_id",user.id).maybeSingle();
@@ -7832,11 +7821,7 @@ catch(error){console.warn("Supabase admin data failed; keeping built-in site def
 
 function applyStore(){
 
-const name=lang==="ar"?"إسبوزا":"Espoza";
-
-
-$("brandMain").textContent=name;
-$("brandMain").closest("a").setAttribute("aria-label",name);
+const name="Espoza";
 $("menuBrandName").textContent=name;
 $("receiptBrandName").textContent=name;
 
@@ -8164,9 +8149,9 @@ function renderCommerceInfo(){
   return [dt,dd];
  }));
  const [storyLabel,backLabel,termsLabel]={
-  ar:["قصة إسبوزا","العودة إلى المتجر","شروط وسياسات المتجر"],
+  ar:["قصة Espoza","العودة إلى المتجر","شروط وسياسات المتجر"],
   en:["The Espoza story","Back to the store","Store terms and policies"],
-  he:["הסיפור של אספוזה","חזרה לחנות","תנאי החנות והמדיניות"]
+  he:["הסיפור של Espoza","חזרה לחנות","תנאי החנות והמדיניות"]
  }[lang];
  const link=$("footerAboutLink");
  link.textContent=storyLabel;
@@ -9232,7 +9217,7 @@ function ratingLabel(value){
 }
 function renderCustomerReviewFormLanguage(){
   const copy={
-    ar:{title:"أخبرينا برأيك في إسبوزا",reviewPlaceholder:"أخبرينا برأيك في إسبوزا",rating:"اختاري النجوم",submit:"إرسال التقييم",pending:"سجّلي الدخول لإرسال تقييم واحد للمراجعة لكل طلب مكتمل.",eligibility:"سجّلي الدخول بحساب فيه طلب مكتمل لم تقيّميه بعد.",success:"وصل تقييمك وسيظهر بعد المراجعة.",error:"تعذر إرسال التقييم حاليًا حاولي مرة ثانية",required:"اكتبي رأيك واختاري عدد النجوم",count:"تقييم من عميلاتنا",empty:"لا توجد تقييمات منشورة بعد",more:"عرض جميع التقييمات",less:"عرض أقل"},
+    ar:{title:"أخبرينا برأيك في Espoza",reviewPlaceholder:"أخبرينا برأيك في Espoza",rating:"اختاري النجوم",submit:"إرسال التقييم",pending:"سجّلي الدخول لإرسال تقييم واحد للمراجعة لكل طلب مكتمل.",eligibility:"سجّلي الدخول بحساب فيه طلب مكتمل لم تقيّميه بعد.",success:"وصل تقييمك وسيظهر بعد المراجعة.",error:"تعذر إرسال التقييم حاليًا حاولي مرة ثانية",required:"اكتبي رأيك واختاري عدد النجوم",count:"تقييم من عميلاتنا",empty:"لا توجد تقييمات منشورة بعد",more:"عرض جميع التقييمات",less:"عرض أقل"},
     en:{title:"Tell us what you think of Espoza",reviewPlaceholder:"Tell us what you think of Espoza",rating:"Choose your stars",submit:"Submit review",pending:"Sign in to submit one review per completed order. Reviews are checked before publication.",eligibility:"Sign in with an account that has a completed order you haven’t reviewed yet.",success:"Your review was received and is awaiting approval.",error:"Could not submit your review. Please try again",required:"Write your review and choose a star rating",count:"customer reviews",empty:"No published reviews yet",more:"View all reviews",less:"Show less"},
     he:{title:"ספרי לנו מה דעתך על Espoza",reviewPlaceholder:"ספרי לנו מה דעתך על Espoza",rating:"בחרי כוכבים",submit:"שליחת חוות הדעת",pending:"אפשר לשלוח חוות דעת אחת על כל הזמנה שהושלמה. חוות הדעת תיבדק לפני הפרסום.",eligibility:"התחברי לחשבון עם הזמנה שהושלמה וטרם דירגת.",success:"חוות הדעת נשלחה וממתינה לאישור.",error:"לא ניתן לשלוח כרגע. נסי שוב",required:"כתבי חוות דעת ובחרי דירוג בכוכבים",count:"חוות דעת של לקוחות",empty:"עדיין אין חוות דעת שפורסמו",more:"הצגת כל חוות הדעת",less:"הצג פחות"}
   }[lang]||null;
@@ -9271,7 +9256,7 @@ async function submitCustomerReview(event){
     if(session.error)throw session.error;
     if(!session.data.session){toast(eligibility);return;}
     const result=await db.from("customer_reviews").insert({
-      reviewer_name:"عميلة إسبوزا",review_text,rating:customerReviewRating,language:lang,
+      reviewer_name:"عميلة Espoza",review_text,rating:customerReviewRating,language:lang,
       active:false,sort_order:0
     });
     if(result.error?.code==="P0001"&&result.error.message==="customer_review_requires_order"){
@@ -9313,7 +9298,7 @@ function renderCustomerReviews(){
     grid.innerHTML=shown.map(row=>{
       const date=row.created_at?new Date(row.created_at).toLocaleDateString(lang==="en"?"en-US":lang==="he"?"he-IL":"ar-PS"):"";
       const rating=Number(row.rating)>=1&&Number(row.rating)<=5?Number(row.rating):null;
-      return '<article class="customer-review-card"><div class="customer-review-top"><strong class="customer-review-name">'+esc(row.reviewer_name==="عميلة إسبوزا"?({ar:"عميلة إسبوزا",en:"Espoza customer",he:"לקוחת Espoza"})[lang]:row.reviewer_name||"")+'</strong>'+(rating===null?'':'<span class="customer-review-stars" role="img" aria-label="'+esc(ratingLabel(rating))+'">'+("★".repeat(rating))+'<span class="empty-star">★</span>'.repeat(5-rating)+'</span>')+'</div><p class="customer-review-text" dir="auto">'+esc(row.review_text||"")+'</p><time class="customer-review-date">'+esc(date)+'</time></article>';
+      return '<article class="customer-review-card"><div class="customer-review-top"><strong class="customer-review-name">'+esc(/^عميلة (?:Espoza|[إأا]سبوزا)$/.test(row.reviewer_name)?({ar:"عميلة Espoza",en:"Espoza customer",he:"לקוחת Espoza"})[lang]:row.reviewer_name||"")+'</strong>'+(rating===null?'':'<span class="customer-review-stars" role="img" aria-label="'+esc(ratingLabel(rating))+'">'+("★".repeat(rating))+'<span class="empty-star">★</span>'.repeat(5-rating)+'</span>')+'</div><p class="customer-review-text" dir="auto">'+esc(row.review_text||"")+'</p><time class="customer-review-date">'+esc(date)+'</time></article>';
     }).join("");
   }
   const more=$("customerReviewsMore");
@@ -9322,7 +9307,7 @@ function renderCustomerReviews(){
     more.textContent=customerReviewsExpanded?(copy?.less||"عرض أقل"):(copy?.more||"عرض جميع التقييمات");
   }
   if($("customerReviewsTitle"))$("customerReviewsTitle").textContent=lang==="en"?"Customer Reviews":lang==="he"?"ביקורות הלקוחות":"آراء عميلاتنا";
-  if($("customerReviewsIntro"))$("customerReviewsIntro").textContent=lang==="en"?"Real experiences from Espoza customers":lang==="he"?"חוויות אמיתיות של לקוחות Espoza":"تجارب حقيقية من عميلات إسبوزا";
+  if($("customerReviewsIntro"))$("customerReviewsIntro").textContent=lang==="en"?"Real experiences from Espoza customers":lang==="he"?"חוויות אמיתיות של לקוחות Espoza":"تجارب حقيقية من عميلات Espoza";
   setCustomerReviewRating(customerReviewRating);
 }
 function toggleCustomerReviews(){
@@ -9531,7 +9516,7 @@ function waitingOptions(product){
 }
 
 function waitlistCopy(){
- const ar={title:"أخبروني عند التوفر",option:"اللون والمقاس",phone:"رقم واتساب مع مفتاح الدولة",consent:"أوافق على تواصل إسبوزا معي بخصوص توفر هذا الخيار فقط.",submit:"سجّلي اهتمامي",saved:"سُجّل اهتمامك بهذا الخيار.",fail:"تعذّر التسجيل. تحققي من التوفر ورقم الهاتف.",product:"المنتج"};
+ const ar={title:"أخبروني عند التوفر",option:"اللون والمقاس",phone:"رقم واتساب مع مفتاح الدولة",consent:"أوافق على تواصل Espoza معي بخصوص توفر هذا الخيار فقط.",submit:"سجّلي اهتمامي",saved:"سُجّل اهتمامك بهذا الخيار.",fail:"تعذّر التسجيل. تحققي من التوفر ورقم الهاتف.",product:"المنتج"};
  const en={title:"Notify me when available",option:"Color and size",phone:"WhatsApp number with country code",consent:"I agree to be contacted about this option's availability only.",submit:"Join the waitlist",saved:"You are on the waitlist for this option.",fail:"Could not join. Check availability and your phone number.",product:"Product"};
  const he={title:"עדכנו אותי כשהפריט זמין",option:"צבע ומידה",phone:"מספר WhatsApp כולל קידומת",consent:"אני מסכימה לקבל הודעה על הזמינות של אפשרות זו בלבד.",submit:"הצטרפות לרשימת ההמתנה",saved:"הצטרפת לרשימת ההמתנה.",fail:"לא ניתן להצטרף. בדקי זמינות ואת מספר הטלפון.",product:"המוצר"};
  return lang==="en"?en:lang==="he"?he:ar;
@@ -9719,7 +9704,7 @@ function renderStorePresentation(){
   }));
  }
  const reels=$("storeReels");
- const heading={ar:"إسبوزا عن قرب",en:"Espoza up close",he:"אספוזה מקרוב"}[lang];
+ const heading={ar:"Espoza عن قرب",en:"Espoza up close",he:"Espoza מקרוב"}[lang];
  const nav=$("storeNavReels");
  const wasHidden=reels.hidden;
  reels.hidden=settings.reelsEnabled===false||publishedReels.length===0;
@@ -9889,11 +9874,9 @@ currentProduct.oldPrice
 `;
 
 
-$("detailDescription")
-.textContent=
-(lang==="he" ? (currentProduct.description_he || t().desc) : lang==="en" ? (currentProduct.description_en || t().desc) : (currentProduct.description || t().desc))
-||
-t().desc;
+const description=currentProduct[lang==="ar"?"description":"description_"+lang]||t().desc;
+$("detailDescription").textContent=description.replace(/(?:[إأا]سبوزا|אספוזה)(?: فاشن)?/g,
+ brand=>brand.endsWith(" فاشن")?"Espoza Fashion":"Espoza");
 
 
 $("colorSection")
@@ -10756,7 +10739,7 @@ function formatOrderDate(value){
 
 function orderDocumentText(){
  return {
-  ar:{title:"تم استلام طلبك بنجاح",thanks:"سيتم التواصل معك لتأكيد التفاصيل. شكرًا لاختيارك إسبوزا.",note:"احتفظي بالإيصال ورمز التتبّع للرجوع إليهما.",number:"رقم الطلب",date:"تاريخ الطلب",customer:"اسم الزبونة",phone:"الهاتف",address:"عنوان التوصيل",products:"القطع",qty:"الكمية",unit:"سعر القطعة",price:"المبلغ",size:"المقاس",color:"اللون",subtotal:"مجموع المنتجات",discount:"الخصم",delivery:"التوصيل",total:"الإجمالي",copy:"نسخ الرمز",print:"طباعة",whatsapp:"مشاركة التفاصيل عبر واتساب"},
+  ar:{title:"تم استلام طلبك بنجاح",thanks:"سيتم التواصل معك لتأكيد التفاصيل. شكرًا لاختيارك Espoza.",note:"احتفظي بالإيصال ورمز التتبّع للرجوع إليهما.",number:"رقم الطلب",date:"تاريخ الطلب",customer:"اسم الزبونة",phone:"الهاتف",address:"عنوان التوصيل",products:"القطع",qty:"الكمية",unit:"سعر القطعة",price:"المبلغ",size:"المقاس",color:"اللون",subtotal:"مجموع المنتجات",discount:"الخصم",delivery:"التوصيل",total:"الإجمالي",copy:"نسخ الرمز",print:"طباعة",whatsapp:"مشاركة التفاصيل عبر واتساب"},
   en:{title:"Order received",thanks:"We’ll contact you to confirm the details. Thank you for choosing Espoza.",note:"Keep this receipt and tracking code for your records.",number:"Order number",date:"Order date",customer:"Customer",phone:"Phone",address:"Delivery address",products:"Items",qty:"Qty",unit:"Unit price",price:"Amount",size:"Size",color:"Color",subtotal:"Subtotal",discount:"Discount",delivery:"Delivery",total:"Total",copy:"Copy code",print:"Print",whatsapp:"Share details on WhatsApp"},
   he:{title:"ההזמנה התקבלה",thanks:"ניצור איתך קשר לאישור הפרטים. תודה שבחרת ב־Espoza.",note:"שמרי את האישור ואת קוד המעקב לעיון בהמשך.",number:"מספר הזמנה",date:"תאריך הזמנה",customer:"שם הלקוחה",phone:"טלפון",address:"כתובת למשלוח",products:"פריטים",qty:"כמות",unit:"מחיר ליחידה",price:"סכום",size:"מידה",color:"צבע",subtotal:"סכום ביניים",discount:"הנחה",delivery:"משלוח",total:"סה״כ",copy:"העתקת קוד",print:"הדפסה",whatsapp:"שיתוף פרטים בוואטסאפ"}
  }[lang];
@@ -10878,9 +10861,9 @@ let weightSizeGuide;
 
 function weightGuideText(){
  const copy={
-  ar:{title:"ما هو مقاسي؟",kg:"الوزن (كغم)",height:"الطول (سم، اختياري)",measurements:"قياسات إضافية بالسنتيمتر (اختياري)",bust:"الصدر",waist:"الخصر",hips:"الأرداف",result:"المقاس الإرشادي حسب الوزن",calculate:"اعرضي مقاسي",caveat:"نستخدم جدول إسبوزا للوزن. الطول والقياسات الإضافية تُعرض للمقارنة مع دليل القطعة عند توفره.",unknown:"لا يوجد مقاس إرشادي لهذا الوزن في جدول المتجر.",boundary:"هذا الوزن على الحد بين مقاسين. قارني القياسات بدليل القطعة."},
+  ar:{title:"ما هو مقاسي؟",kg:"الوزن (كغم)",height:"الطول (سم، اختياري)",measurements:"قياسات إضافية بالسنتيمتر (اختياري)",bust:"الصدر",waist:"الخصر",hips:"الأرداف",result:"المقاس الإرشادي حسب الوزن",calculate:"اعرضي مقاسي",caveat:"نستخدم جدول Espoza للوزن. الطول والقياسات الإضافية تُعرض للمقارنة مع دليل القطعة عند توفره.",unknown:"لا يوجد مقاس إرشادي لهذا الوزن في جدول المتجر.",boundary:"هذا الوزن على الحد بين مقاسين. قارني القياسات بدليل القطعة."},
   en:{title:"What is my size?",kg:"Weight (kg)",height:"Height (cm, optional)",measurements:"Additional measurements in cm (optional)",bust:"Bust",waist:"Waist",hips:"Hips",result:"Suggested size by weight",calculate:"Find my size",caveat:"We use Espoza’s weight chart. Height and other measurements are shown for comparison with the item’s chart when available.",unknown:"The store chart has no suggestion for this weight.",boundary:"This weight is between two sizes. Compare with the item’s size chart."},
-  he:{title:"מה המידה שלי?",kg:"משקל (ק״ג)",height:"גובה (ס״מ, לא חובה)",measurements:"מידות נוספות בס״מ (לא חובה)",bust:"חזה",waist:"מותניים",hips:"ירכיים",result:"מידה משוערת לפי משקל",calculate:"מצאי את המידה שלי",caveat:"ההמלצה מבוססת על טבלת המשקל של אספוזה. הגובה והמידות הנוספות מוצגים להשוואה לטבלת הפריט, כשזו זמינה.",unknown:"אין המלצה למשקל זה בטבלת החנות.",boundary:"המשקל בגבול בין שתי מידות. השווי לטבלת המידות של הפריט."}
+  he:{title:"מה המידה שלי?",kg:"משקל (ק״ג)",height:"גובה (ס״מ, לא חובה)",measurements:"מידות נוספות בס״מ (לא חובה)",bust:"חזה",waist:"מותניים",hips:"ירכיים",result:"מידה משוערת לפי משקל",calculate:"מצאי את המידה שלי",caveat:"ההמלצה מבוססת על טבלת המשקל של Espoza. הגובה והמידות הנוספות מוצגים להשוואה לטבלת הפריט, כשזו זמינה.",unknown:"אין המלצה למשקל זה בטבלת החנות.",boundary:"המשקל בגבול בין שתי מידות. השווי לטבלת המידות של הפריט."}
  };
  return copy[lang]||copy.ar;
 }
@@ -11364,10 +11347,10 @@ const linesHe=cart.map(item=>`${productDisplayName(item)}\n   מידה: ${item.s
 /* رسالة واتساب */
 
 const orderDetails=lang==="ar"
-  ? `مرحبًا ${(lang==="ar"?"إسبوزا":"Espoza")} ❤️\n\nأرغب بطلب:\n\n${linesAr}\n\n👤 الاسم: ${name}\n📱 الهاتف: ${phone}\n📍 منطقة التوصيل: ${delivery.name}\n🏠 العنوان: ${address}${notes?`\n📝 ملاحظات: ${notes}`:""}\n\n💰 مجموع المنتجات: ₪${money(itemsTotal)}${offerAr}\n🚚 التوصيل: ₪${money(delivery.price)}\n💵 الإجمالي النهائي: ₪${money(grandTotal)}`
+  ? `مرحبًا Espoza ❤️\n\nأرغب بطلب:\n\n${linesAr}\n\n👤 الاسم: ${name}\n📱 الهاتف: ${phone}\n📍 منطقة التوصيل: ${delivery.name}\n🏠 العنوان: ${address}${notes?`\n📝 ملاحظات: ${notes}`:""}\n\n💰 مجموع المنتجات: ₪${money(itemsTotal)}${offerAr}\n🚚 التوصيل: ₪${money(delivery.price)}\n💵 الإجمالي النهائي: ₪${money(grandTotal)}`
   : lang==="he"
-    ? `שלום ${(lang==="ar"?"إسبوزا":"Espoza")} ❤️\n\nברצוני להזמין:\n\n${linesHe}\n\n👤 שם: ${name}\n📱 טלפון: ${phone}\n📍 אזור משלוח: ${delivery.name}\n🏠 כתובת: ${address}${notes?`\n📝 הערות: ${notes}`:""}\n\n💰 סכום הפריטים: ₪${money(itemsTotal)}${offerHe}\n🚚 משלוח: ₪${money(delivery.price)}\n💵 סך הכול לתשלום: ₪${money(grandTotal)}`
-    : `Hello ${(lang==="ar"?"إسبوزا":"Espoza")} ❤️\n\nI would like to order:\n\n${linesEn}\n\n👤 Name: ${name}\n📱 Phone: ${phone}\n📍 Delivery area: ${delivery.name}\n🏠 Address: ${address}${notes?`\n📝 Notes: ${notes}`:""}\n\n💰 Items total: ₪${money(itemsTotal)}${offerEn}\n🚚 Delivery: ₪${money(delivery.price)}\n💵 Grand total: ₪${money(grandTotal)}`;
+    ? `שלום Espoza ❤️\n\nברצוני להזמין:\n\n${linesHe}\n\n👤 שם: ${name}\n📱 טלפון: ${phone}\n📍 אזור משלוח: ${delivery.name}\n🏠 כתובת: ${address}${notes?`\n📝 הערות: ${notes}`:""}\n\n💰 סכום הפריטים: ₪${money(itemsTotal)}${offerHe}\n🚚 משלוח: ₪${money(delivery.price)}\n💵 סך הכול לתשלום: ₪${money(grandTotal)}`
+    : `Hello Espoza ❤️\n\nI would like to order:\n\n${linesEn}\n\n👤 Name: ${name}\n📱 Phone: ${phone}\n📍 Delivery area: ${delivery.name}\n🏠 Address: ${address}${notes?`\n📝 Notes: ${notes}`:""}\n\n💰 Items total: ₪${money(itemsTotal)}${offerEn}\n🚚 Delivery: ₪${money(delivery.price)}\n💵 Grand total: ₪${money(grandTotal)}`;
 const message=`${orderDetails}\n💳 ${commerceText().cod}`;
 
 
@@ -11884,9 +11867,9 @@ function setupPublicWishes(){
 
 function renderEditorialLanguage(){
  const copy={
-  ar:["انتقلي إلى التشكيلة","التنقل الرئيسي","التشكيلة","وصل حديثًا","تتبّع الطلب","أزياء نسائية","تسوّقي التشكيلة","عروض إسبوزا","الأكثر طلبًا"],
+  ar:["انتقلي إلى التشكيلة","التنقل الرئيسي","التشكيلة","وصل حديثًا","تتبّع الطلب","أزياء نسائية","تسوّقي التشكيلة","عروض Espoza","الأكثر طلبًا"],
   en:["Skip to the collection","Main navigation","Collection","New arrivals","Track order","Womenswear","Shop the collection","Espoza offers","Best sellers"],
-  he:["מעבר לקולקציה","ניווט ראשי","הקולקציה","חדש בחנות","מעקב הזמנה","אופנת נשים","לחנות הקולקציה","מבצעי אספוזה","הנמכרים ביותר"]
+  he:["מעבר לקולקציה","ניווט ראשי","הקולקציה","חדש בחנות","מעקב הזמנה","אופנת נשים","לחנות הקולקציה","מבצעי Espoza","הנמכרים ביותר"]
  }[lang];
  const ids=["storeSkip","storeNavShop","storeNavNew","storeNavTrack","storeHeroKicker","storeHeroShop","storeOffersTitle","storeBestTitle"];
  const [skip,navigation,shop,newItems,story,kicker,cta,offers,best]=copy;
@@ -12117,7 +12100,7 @@ if($("wishPrivateLabel"))$("wishPrivateLabel").textContent=t().wishPrivate;
 if($("floatingCartLabel"))$("floatingCartLabel").textContent=t().cart;
 $("customerAccountBack").textContent=lang==="en"?"Back to the shop":lang==="he"?"חזרה לחנות":"العودة إلى المتجر";
 if($("footerContactNote"))$("footerContactNote").textContent=t().footerContactNote;
-$("customerAccountTitle").textContent=lang==="ar"?"حسابي في إسبوزا":x.accountTitle;
+$("customerAccountTitle").textContent=lang==="ar"?"حسابي في Espoza":x.accountTitle;
 if($("wishlistBtn"))$("wishlistBtn").setAttribute("aria-label",t().favorites);
 if($("wishForm"))$("wishForm").setAttribute("aria-label",t().wishTitle);
 if($("customerNotes"))$("customerNotes").setAttribute("dir",t().dir);
@@ -12807,8 +12790,8 @@ init();
 })();
 </script>
 <script src="./espoza-app.js" defer></script>
-<script src="./customer-sidebar.js?v=18" defer></script>
-<script src="./storefront-reels.js?v=5" defer></script>
+<script src="./customer-sidebar.js?v=19" defer></script>
+<script src="./storefront-reels.js?v=6" defer></script>
 <script src="./storefront-motion.js?v=12" defer></script>
 <script src="./luxury-search.js?v=2" defer></script>
 
@@ -12864,6 +12847,6 @@ init();
 
   <script src="./clothing-runway.js?v=4" defer></script>
 
-  <script src="./elara.js?v=7" defer></script>
+  <script src="./elara.js?v=8" defer></script>
 </body>
 </html>
