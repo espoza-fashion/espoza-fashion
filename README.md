@@ -26,6 +26,11 @@
 - قاعدة البيانات والمصادقة وتخزين الصور: Supabase.
 - الوظائف الخلفية: Supabase Edge Functions.
 - الاستضافة: [Cloudflare Pages](https://espoza-fashion.pages.dev)، مع Pages Functions للمنتجات وخريطة الموقع.
+- لإرفاق معرّف الإصدار بأخطاء Sentry، اضبطي أمر البناء في Cloudflare Pages على الأمر التالي، مع إبقاء مجلد الإخراج كما هو:
+
+  ```sh
+  test -n "$CF_PAGES_COMMIT_SHA" && sed -i "s/const release = \"__SENTRY_RELEASE__\";/const release = \"espoza-fashion@${CF_PAGES_COMMIT_SHA}\";/" sentry.js
+  ```
 
 ## هيكل المستودع
 
