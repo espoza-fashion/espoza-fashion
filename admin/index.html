@@ -296,6 +296,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 #productVideoPreview[hidden]{display:none}
 #productVideoForm label{display:block;margin:8px 0}
 </style>
+<style>.product-editor-section{min-inline-size:0;margin:0 0 16px;padding:14px;border:1px solid var(--line);border-radius:12px}.product-editor-section legend{padding-inline:6px;font-weight:800;color:var(--wine)}</style>
 <style id="customer-reviews-admin-style">.review-admin-summary{margin:0 0 14px;padding:10px 13px;background:var(--cream);border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:700;color:var(--wine)}.review-admin-card .pcard-body{display:flex;flex-direction:column;gap:8px}.review-admin-stars{color:var(--gold);letter-spacing:2px}.review-admin-card p{font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.review-active{color:var(--green);font-weight:700}.review-hidden{color:var(--muted);font-weight:700}#adminLanguageSelect{min-width:112px;background:#fff}</style>
 <link rel="stylesheet" href="./admin-design.css?v=4">
 <link rel="stylesheet" href="./operations.css?v=1">
@@ -1584,11 +1585,11 @@ Object.assign(ADMIN_I18N,{
  "اكتب مقاسًا واضغط إضافة":["Enter a size and select Add", "הזיני מידה ולחצי על הוספה"],
  "إضافة":["Add", "הוספה"],
  "لا توجد مقاسات بعد":["No sizes yet", "טרם נוספו מידות"],
- "الألوان — الاسم بالعربية والإنجليزية":["Color names in Arabic and English", "שמות הצבעים בערבית ובאנגלית"],
+ "الألوان باللغات الثلاث":["Color names in Arabic and English", "שמות הצבעים בערבית ובאנגלית"],
  "اسم اللون بالعربية":["Color name in Arabic", "שם הצבע בערבית"],
  "إضافة اللون":["Add color", "הוספת צבע"],
  "لا توجد ألوان بعد":["No colors yet", "טרם נוספו צבעים"],
- "مثال: خمري / Burgundy. سيظهر الاسم حسب لغة الموقع.":["Example — Burgundy. The name follows the storefront language.", "לדוגמה, בורדו. השם יוצג בשפת החנות."],
+ "مثال: خمري / Burgundy / בורדו. لتحديث ترجمة لون محفوظ، أدخل اسمه العربي نفسه مع الترجمات الجديدة.":["Example — Burgundy. The name follows the storefront language.", "לדוגמה, בורדו. השם יוצג בשפת החנות."],
  "صور المنتج (روابط)":["Product image links", "קישורים לתמונות המוצר"],
  "الصق رابط صورة":["Paste an image URL", "הדביקי קישור לתמונה"],
  "يمكنك لصق رابط صورة مباشرة، أو رفع صورة من جهازك (يتطلب صلاحية رفع في مخزن Supabase).":["Paste an image URL or upload from your device. Uploads require permission in Supabase Storage.", "הדביקי קישור לתמונה או העלי קובץ מהמכשיר. נדרשת הרשאת העלאה לאחסון של Supabase."],
@@ -2812,7 +2813,7 @@ function openProductModal(id){
   const p = id ? products.find(x=>String(x.id)===String(id)) : null;
   const imgs = id ? productImages.filter(i=>String(i.product_id)===String(id)).map(i=>i.image_url) : [];
   const sizes = id ? productSizes.filter(s=>String(s.product_id)===String(id)).map(s=>s.size) : [];
-  const colors = id ? productColors.filter(c=>String(c.product_id)===String(id)).map(c=>({name:c.name||"",name_en:c.name_en||""})) : [];
+  const colors = id ? productColors.filter(c=>String(c.product_id)===String(id)).map(c=>({name:c.name||"",name_en:c.name_en||"",name_he:c.name_he||""})) : [];
   const currentVideo=p?.video||null;
   const currentVideoUrl=currentVideo?.object_path?sb.storage.from(PRODUCT_VIDEO_BUCKET).getPublicUrl(currentVideo.object_path).data?.publicUrl||"": "";
   const legacyCategory=categoryRows.find(c=>c.slug===(p?.category||"dresses"));
@@ -2828,6 +2829,7 @@ function openProductModal(id){
         <button class="modal-close" onclick="closeModal()">×</button>
       </div>
       <div class="modal-body">
+        <fieldset class="product-editor-section"><legend>بيانات المنتج</legend>
         <div class="field"><label>اسم المنتج بالعربية</label><input class="text-input" id="pf_name" value="${esc(p?.name||"")}"></div>
         <div class="field"><label>اسم المنتج بالإنجليزية</label><input class="text-input" id="pf_name_en" value="${esc(p?.name_en||"")}" dir="ltr" placeholder="Product name in English"></div>
         <div class="field"><label>اسم المنتج بالعبرية</label><input class="text-input" id="pf_name_he" value="${esc(p?.name_he||"")}" dir="rtl"></div>
@@ -2839,14 +2841,19 @@ function openProductModal(id){
             ${(categoryRows||[]).filter(c=>c.active&&c.slug!=="offers").map(c=>`<label class="toggle-row" style="margin:0;padding:10px;border:1px solid var(--line);border-radius:10px"><span class="t-label">${esc(c.name_ar||c.slug)}</span><input type="checkbox" class="pf-category-choice" value="${esc(c.id)}" ${selectedCategoryIds.includes(c.id)?"checked":""}></label>`).join("")||`<span class="hint">أضف الأقسام أولًا من إدارة الأقسام.</span>`}
           </div>
         </div>
+        <div class="field"><label>الوصف بالعربية</label><textarea class="text-input" id="pf_description" rows="3">${esc(p?.description||"")}</textarea></div>
+        <div class="field"><label>الوصف بالإنجليزية</label><textarea class="text-input" id="pf_description_en" rows="3" dir="ltr" placeholder="Product description in English">${esc(p?.description_en||"")}</textarea></div>
+        <div class="field"><label>الوصف بالعبرية</label><textarea class="text-input" id="pf_description_he" rows="3" dir="rtl">${esc(p?.description_he||"")}</textarea></div>
+        </fieldset>
+        <fieldset class="product-editor-section"><legend>السعر والعروض</legend>
         <div class="field-row">
           <div class="field"><label>السعر (₪)</label><input class="text-input" type="number" id="pf_price" value="${p?.price??""}"></div>
           <div class="field"><label>السعر قبل الخصم (اختياري)</label><input class="text-input" type="number" id="pf_old_price" value="${p?.old_price??""}"></div>
         </div>
-        <div class="field"><label>الوصف بالعربية</label><textarea class="text-input" id="pf_description" rows="3">${esc(p?.description||"")}</textarea></div>
-        <div class="field"><label>الوصف بالإنجليزية</label><textarea class="text-input" id="pf_description_en" rows="3" dir="ltr" placeholder="Product description in English">${esc(p?.description_en||"")}</textarea></div>
-        <div class="field"><label>الوصف بالعبرية</label><textarea class="text-input" id="pf_description_he" rows="3" dir="rtl">${esc(p?.description_he||"")}</textarea></div>
-        ${productEditorialEditor(p)}
+        <div class="toggle-row"><div class="t-label">إضافة المنتج إلى تصنيف العروض</div><label class="switch"><input type="checkbox" id="pf_offer" ${p?.is_offer?"checked":""}><span class="slider-tgl"></span></label></div>
+          <p class="hint">لعرض سعر مشطوب، أدخل سعرًا قبل الخصم أعلى من السعر الحالي.</p>
+        </fieldset>
+        <fieldset class="product-editor-section"><legend>المقاسات والألوان</legend>
 
         <div class="field">
           <label>المقاسات</label>
@@ -2858,16 +2865,19 @@ function openProductModal(id){
         </div>
 
         <div class="field">
-          <label>الألوان — الاسم بالعربية والإنجليزية</label>
+          <label>الألوان باللغات الثلاث</label>
           <div class="field-row">
-            <input class="text-input" id="pf_color_input" placeholder="اسم اللون بالعربية">
-            <input class="text-input" id="pf_color_en_input" dir="ltr" placeholder="Color name in English">
+            <label>العربية<input class="text-input" id="pf_color_input" dir="rtl"></label>
+            <label>English<input class="text-input" id="pf_color_en_input" dir="ltr"></label>
+            <label>עברית<input class="text-input" id="pf_color_he_input" dir="rtl"></label>
           </div>
           <button class="btn sm" type="button" onclick="modalAddChip('colors')">إضافة اللون</button>
           <div class="chip-input-list" id="pf_colors_list"></div>
-          <div class="hint">مثال: خمري / Burgundy. سيظهر الاسم حسب لغة الموقع.</div>
+          <div class="hint">مثال: خمري / Burgundy / בורדו. لتحديث ترجمة لون محفوظ، أدخل اسمه العربي نفسه مع الترجمات الجديدة.</div>
         </div>
 
+        </fieldset>
+        <fieldset class="product-editor-section"><legend>الصور والفيديو</legend>
         <div class="field">
           <label>صور المنتج (روابط)</label>
           <div style="display:flex;gap:8px">
@@ -2901,9 +2911,12 @@ function openProductModal(id){
           <p id="pf_video_status" role="status"></p>
         </div>
 
+        </fieldset>
+        ${productEditorialEditor(p)}
+        <fieldset class="product-editor-section"><legend>التوفر والنشر</legend>
         <div class="toggle-row"><div class="t-label">متوفر للطلب</div><label class="switch"><input type="checkbox" id="pf_available" ${p?.is_available!==false?"checked":""}><span class="slider-tgl"></span></label></div>
-        <div class="toggle-row"><div class="t-label">إظهار في قسم العروضات</div><label class="switch"><input type="checkbox" id="pf_offer" ${p?.is_offer?"checked":""}><span class="slider-tgl"></span></label></div>
         <div class="toggle-row"><div class="t-label">مفعّل وظاهر في المتجر</div><label class="switch"><input type="checkbox" id="pf_active" ${p?.is_active!==false?"checked":""}><span class="slider-tgl"></span></label></div>
+        </fieldset>
       </div>
       <div class="modal-foot">
         <button class="btn" onclick="closeModal()">إلغاء</button>
@@ -2954,16 +2967,21 @@ function closeModal(){
 function renderModalChips(){
   const st = window._pfState;
   $("pf_sizes_list").innerHTML = st.sizes.map((s,i)=>`<span class="chip">${esc(s)}<button onclick="modalRemoveChip('sizes',${i})">×</button></span>`).join("") || `<span class="hint">لا توجد مقاسات بعد</span>`;
-  $("pf_colors_list").innerHTML = st.colors.map((c,i)=>`<span class="chip">${esc(c.name)} ${c.name_en?`<small dir="ltr">/${esc(c.name_en)}</small>`:""}<button onclick="modalRemoveChip('colors',${i})">×</button></span>`).join("") || `<span class="hint">لا توجد ألوان بعد</span>`;
+  $("pf_colors_list").innerHTML = st.colors.map((c,i)=>`<span class="chip">${esc(c.name)} ${c.name_en?`<small dir="ltr">/${esc(c.name_en)}</small>`:""}${c.name_he?`<small dir="rtl">/${esc(c.name_he)}</small>`:""}<button onclick="modalRemoveChip('colors',${i})">×</button></span>`).join("") || `<span class="hint">لا توجد ألوان بعد</span>`;
 }
 function modalAddChip(kind){
   if(kind==="colors"){
     const name=($("pf_color_input").value||"").trim();
     const name_en=($("pf_color_en_input").value||"").trim();
     if(!name){toast("اسم اللون بالعربية مطلوب","err");return;}
-    if(window._pfState.colors.some(c=>c.name.toLowerCase()===name.toLowerCase())){toast("هذا اللون مضاف مسبقًا","err");return;}
-    window._pfState.colors.push({name,name_en});
-    $("pf_color_input").value="";$("pf_color_en_input").value="";
+    const name_he=$("pf_color_he_input").value.trim();
+    const colors=window._pfState.colors;
+    const existing=colors.find(color=>color.name.toLowerCase()===name.toLowerCase());
+    if(existing){
+      if(name_en)existing.name_en=name_en;
+      if(name_he)existing.name_he=name_he;
+    }else colors.push({name,name_en,name_he});
+    $("pf_color_input").value="";$("pf_color_en_input").value="";$("pf_color_he_input").value="";
     renderModalChips();return;
   }
   const val = ($("pf_size_input").value||"").trim();
@@ -3119,7 +3137,7 @@ async function syncProductChildren(table,productId,key,values,previous){
 
 async function syncProductColors(productId,values,previous){
   // Normalize and validate the complete desired color list before touching stored rows.
-  const wanted=values.map(v=>({name:String(v.name||"").trim(),name_en:String(v.name_en||"").trim()})).filter(v=>v.name);
+  const wanted=values.map(v=>({name:String(v.name||"").trim(),name_en:String(v.name_en||"").trim(),name_he:String(v.name_he||"").trim()})).filter(v=>v.name);
   const seen=new Set();
   for(const color of wanted){
     const key=color.name.toLocaleLowerCase();
@@ -3132,9 +3150,9 @@ async function syncProductColors(productId,values,previous){
     const old=previous.find(row=>String(row.name||"").trim().toLocaleLowerCase()===value.name.toLocaleLowerCase()&&!retained.has(row.id));
     if(old){
       retained.add(old.id);
-      if(String(old.name||"").trim()!==value.name||String(old.name_en||"")!==value.name_en||Number(old.sort_order)!==sort_order){
+      if(String(old.name||"").trim()!==value.name||String(old.name_en||"")!==value.name_en||String(old.name_he||"")!==value.name_he||Number(old.sort_order)!==sort_order){
         const result=await sb.from("product_colors")
-          .update({name:value.name,name_en:value.name_en||null,sort_order})
+          .update({name:value.name,name_en:value.name_en||null,name_he:value.name_he||null,sort_order})
           .eq("id",old.id).eq("product_id",productId)
           .select("id").maybeSingle();
         if(result.error)throw new Error("تعذر تحديث اللون «"+value.name+"»: "+result.error.message);
@@ -3142,7 +3160,7 @@ async function syncProductColors(productId,values,previous){
       }
     }else{
       const result=await sb.from("product_colors")
-        .insert({product_id:productId,name:value.name,name_en:value.name_en||null,sort_order})
+        .insert({product_id:productId,name:value.name,name_en:value.name_en||null,name_he:value.name_he||null,sort_order})
         .select("id,product_id,name").single();
       if(result.error)throw new Error("تعذر إضافة اللون «"+value.name+"»: "+result.error.message);
       if(!result.data?.id)throw new Error("لم يتم تأكيد حفظ اللون «"+value.name+"» في قاعدة البيانات.");
@@ -3159,12 +3177,12 @@ async function syncProductColors(productId,values,previous){
   }
 
   // Read-after-write verification prevents the admin UI from reporting a false success.
-  const check=await sb.from("product_colors").select("name,name_en,sort_order")
+  const check=await sb.from("product_colors").select("name,name_en,name_he,sort_order")
     .eq("product_id",productId).order("sort_order",{ascending:true});
   if(check.error)throw new Error("تم إرسال الألوان لكن تعذر التحقق من حفظها: "+check.error.message);
-  const saved=(check.data||[]).map(row=>String(row.name||"").trim().toLocaleLowerCase()).sort();
-  const expected=wanted.map(row=>row.name.toLocaleLowerCase()).sort();
-  if(saved.length!==expected.length||saved.some((name,index)=>name!==expected[index])){
+  const saved=check.data||[];
+  if(saved.length!==wanted.length||wanted.some((color,index)=>
+    ["name","name_en","name_he"].some(field=>(saved[index][field]||"")!==color[field]))){
     throw new Error("فشل التحقق من الألوان بعد الحفظ. أعد المحاولة، ولم يتم تأكيد اكتمال حفظ قائمة الألوان.");
   }
 }
