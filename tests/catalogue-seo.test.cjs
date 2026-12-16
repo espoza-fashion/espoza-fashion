@@ -38,7 +38,27 @@ test("sitemap returns a retryable response when the catalogue is unavailable", a
 
 test("robots advertises the production sitemap", async () => {
   const { onRequestGet } = await import("../functions/robots.txt.js");
-  assert.equal(await onRequestGet().text(), "User-agent: *\nDisallow: /admin/\nSitemap: " + store + "/sitemap.xml\n");
+  const rules = await onRequestGet().text();
+  assert.equal(rules.split("\n\n")[0], "User-agent: *\nDisallow: /admin/");
+  assert.match(rules, /User-agent: GPTBot\n[^]*User-agent: Google-Extended\n[^]*Disallow: \/\n\n/);
+  assert.ok(rules.includes("Sitemap: " + store + "/sitemap.xml\n"));
+});
+
+test("repository-only directories do not serve their static files", async () => {
+  const { onRequest } = await import("../functions/_middleware.js");
+  const routes = require("../_routes.json");
+  for (const directory of ["backups", "docs", "supabase", "tests"]) {
+    assert.ok(routes.include.includes("/" + directory));
+    assert.ok(routes.include.includes("/" + directory + "/*"));
+    for (const suffix of ["", "/example.txt"]) {
+      const response = await onRequest({
+        request: new Request(store + "/" + directory + suffix),
+        next: () => assert.fail("Repository files must not reach the assets handler"),
+      });
+      assert.equal(response.status, 404);
+      assert.equal(response.headers.get("Cache-Control"), "no-store");
+    }
+  }
 });
 
 test("legacy links redirect without losing language or attribution", async () => {

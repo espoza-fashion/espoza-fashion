@@ -4,6 +4,7 @@ import {
 } from "./catalogue.js";
 
 const policyTopics = new Set(["all", "delivery", "payment", "exchange", "returns", "cancellation", "privacy", "other"]);
+const sourceDirectories = new Set(["backups", "docs", "supabase", "tests"]);
 
 export async function onRequest(context) {
   const response = await routeRequest(context);
@@ -24,6 +25,9 @@ export async function onRequest(context) {
 async function routeRequest(context) {
   const { request, env } = context;
   const url = new URL(request.url);
+  if (sourceDirectories.has(url.pathname.split("/")[1])) {
+    return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
+  }
   if (!["GET", "HEAD"].includes(request.method) || !["/", "/index.html"].includes(url.pathname)) {
     return context.next();
   }
