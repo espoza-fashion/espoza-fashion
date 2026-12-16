@@ -1,4 +1,6 @@
 /*
+  Strict-Transport-Security: max-age=31536000
+  Content-Security-Policy-Report-Only: script-src 'self' https://accounts.google.com https://browser.sentry-cdn.com https://cdn.jsdelivr.net https://challenges.cloudflare.com https://connect.facebook.net
   X-Content-Type-Options: nosniff
   X-Frame-Options: SAMEORIGIN
   Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'

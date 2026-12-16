@@ -139,6 +139,8 @@ test("static pages and dynamic product HTML share browser protections without lo
   assert.ok(response.headers.get("Content-Security-Policy").includes("form-action 'self'"));
   for (const [name, value] of Object.entries({
     "X-Frame-Options": "SAMEORIGIN", "X-Content-Type-Options": "nosniff",
+    "Strict-Transport-Security": "max-age=31536000",
+    "Content-Security-Policy-Report-Only": "script-src 'self' https://accounts.google.com https://browser.sentry-cdn.com https://cdn.jsdelivr.net https://challenges.cloudflare.com https://connect.facebook.net",
     "Content-Security-Policy": "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
   })) {
     assert.ok(rules.includes(name + ": " + value));

@@ -1,13 +1,14 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const {stripTypeScriptTypes}=require('node:module');
 const code=stripTypeScriptTypes(fs.readFileSync('supabase/functions/espoza-assistant/index.ts','utf8').replace(/^import .*;\n/m,''));
-function handler(key,provider,storeData={},groq,count=()=>Response.json(true),grok){
+function handler(key,provider,storeData={},groq,count=()=>Response.json(true),grok,admit=()=>Response.json(true)){
  let serve;
- const c={Request,Response,FormData,AbortSignal,console:{error(){}},
+ const c={Request,Response,FormData,AbortSignal,TextDecoder,console:{error(){}},
   Deno:{env:{get:name=>({SUPABASE_URL:'https://example.supabase.co',SUPABASE_ANON_KEY:'public',SUPABASE_SERVICE_ROLE_KEY:'mock-service',GROQ_API_KEY:groq?"mock":undefined,GEMINI_API_KEY:key,XAI_API_KEY:grok?"mock-xai":undefined,TURNSTILE_SECRET_KEY:'test-turnstile-secret'})[name]},serve:fn=>serve=fn},
   fetch:async(url,options)=>{
    const host=new URL(url).hostname;
    if(new URL(url).pathname==='/rest/v1/rpc/elara_count')return count(JSON.parse(options.body));
+   if(new URL(url).pathname==='/rest/v1/rpc/elara_request_allowed')return admit(JSON.parse(options.body));
    if(host==='challenges.cloudflare.com')return Response.json({success:true,hostname:'espoza-fashion.github.io',action:'elyra'});
    if(host==='api.x.ai')return grok(options);
    if(host==='api.groq.com')return groq(options);
@@ -57,6 +58,25 @@ test('provider quota failure is diagnosed',async()=>{
  assert.equal((await response.json()).reason,'provider_rate_or_quota');
 });
 test('unapproved origins are refused',async()=>{const r=await handler(undefined)(new Request('https://example.test',{method:'POST',headers:{origin:'https://untrusted.test'},body:'{}'}));assert.equal(r.status,403);});
+test('assistant bounds actual request body bytes before admission',async()=>{
+ const run=handler(undefined,undefined,{},undefined,undefined,undefined,()=>{
+  assert.fail('oversized bodies must not reach the limiter');
+ });
+ const oversized=request('é'.repeat(17000));
+ assert.equal(oversized.headers.has('content-length'),false);
+ assert.equal((await run(oversized)).status,413);
+ assert.equal((await run(new Request('https://example.test',{
+  method:'POST',headers:{'content-length':'32769'},body:'{}'
+ }))).status,413);
+});
+test('assistant honors shared admission denial and handles unavailable limits',async()=>{
+ for(const [answer,status] of [[Response.json(false),429],[new Response(null,{status:503}),503]]){
+  const run=handler(undefined,undefined,{},undefined,undefined,undefined,()=>answer);
+  const response=await run(request('How do I track my order?'));
+  assert.equal(response.status,status);
+  if(status===429) assert.equal(response.headers.get('Retry-After'),'60');
+ }
+});
 test('payment policy answers use the current storefront translation',()=>{
  const runtime={Deno:{serve(){}}};
  vm.runInNewContext(code,runtime);

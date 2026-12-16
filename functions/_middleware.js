@@ -7,9 +7,11 @@ const policyTopics = new Set(["all", "delivery", "payment", "exchange", "returns
 
 export async function onRequest(context) {
   const response = await routeRequest(context);
-  if (!response.headers.get("Content-Type")?.includes("text/html")) return response;
-
   const secured = new Response(response.body, response);
+  secured.headers.set("Strict-Transport-Security", "max-age=31536000");
+  if (!secured.headers.get("Content-Type")?.includes("text/html")) return secured;
+
+  secured.headers.set("Content-Security-Policy-Report-Only", "script-src 'self' https://accounts.google.com https://browser.sentry-cdn.com https://cdn.jsdelivr.net https://challenges.cloudflare.com https://connect.facebook.net");
   secured.headers.set("X-Content-Type-Options", "nosniff");
   secured.headers.set("X-Frame-Options", "SAMEORIGIN");
   const policy = "frame-ancestors 'self'; object-src 'none'; base-uri 'self'";

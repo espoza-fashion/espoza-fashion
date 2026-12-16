@@ -19,7 +19,7 @@ function pauseProvider(provider: Provider, response: Response) {
   retryAfter[provider] = Date.now() + Math.max(1, Math.min(seconds, 3600)) * 1000;
 }
 
-const rateMap = new Map<string, { count: number; resetAt: number }>();
+const maxRequestBytes = 32 * 1024;
 
 function cors(origin: string) {
   const isPagesOrigin = origin === "https://espoza-fashion.pages.dev" || /^https:\/\/[a-z0-9-]+\.espoza-fashion\.pages\.dev$/i.test(origin);
@@ -168,21 +168,25 @@ const generalReplies: Record<string,string> = {
   he: "אשמח לעזור לך למצוא פריטים, לבדוק מחירים, מידות, צבעים, משלוחים והחלפות. אם פרט מסוים אינו מופיע במידע המאומת של החנות, לא אנחש ואפנה אותך לצוות.",
 };
 
-// This RPC accepts enum-like values only. Never pass message or history.
-async function countElara(url: string, kind: string, locale: string): Promise<boolean | null> {
+// Rate and usage RPCs never receive conversation data.
+async function elaraLimitRpc(url: string, rpc: string, args: Record<string, string>): Promise<boolean | null> {
   try {
     const key = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") || "{}").default || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     if (!key) return null;
     const headers: Record<string,string> = { apikey: key, "Content-Type": "application/json" };
     if (!key.startsWith("sb_secret_")) headers.Authorization = "Bearer " + key;
-    const response = await fetch(url + "/rest/v1/rpc/elara_count", {
-      method: "POST", headers, body: JSON.stringify({p_kind: kind, p_locale: locale}),
+    const response = await fetch(url + "/rest/v1/rpc/" + rpc, {
+      method: "POST", headers, body: JSON.stringify(args),
       signal: AbortSignal.timeout(2200), redirect: "error",
     });
     if (!response.ok) return null;
     const allowed = await response.json();
     return typeof allowed === "boolean" ? allowed : null;
   } catch { return null; }
+}
+
+function countElara(url: string, kind: string, locale: string): Promise<boolean | null> {
+  return elaraLimitRpc(url, "elara_count", { p_kind: kind, p_locale: locale });
 }
 
 function fallbackAnswerHebrew(message: string, products: any[], sizes: any[], colors: any[], settings: any[], delivery: any[], offers: any[], reviews: any[], publishedReviewsCount: number) {
@@ -331,18 +335,48 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405, origin);
   if (origin && !ALLOWED_ORIGINS.has(origin)) return reply({ error: "Origin not allowed" }, 403, origin);
 
-  const ip = (req.headers.get("x-forwarded-for") || "unknown").split(",")[0].trim();
-  const now = Date.now();
-  const rate = rateMap.get(ip);
-  if (rate && rate.resetAt > now && rate.count >= 12) return reply({ error: "وصلنا للحد المؤقت للرسائل. حاولي بعد دقيقة." }, 429, origin);
-  if (!rate || rate.resetAt <= now) rateMap.set(ip, { count: 1, resetAt: now + 60_000 });
-  else rate.count += 1;
+  const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim().slice(0, 64) || "unknown";
+  if (Number(req.headers.get("content-length")) > maxRequestBytes) {
+    return reply({ error: "Request body too large" }, 413, origin);
+  }
+  const reader = req.body?.getReader();
+  if (!reader) return reply({ error: "Invalid JSON" }, 400, origin);
 
+  const buffer = new Uint8Array(maxRequestBytes);
+  let length = 0;
   let body: any;
-  try { body = await req.json(); } catch { return reply({ error: "Invalid JSON" }, 400, origin); }
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value.byteLength > maxRequestBytes - length) {
+        void reader.cancel().catch(() => {});
+        return reply({ error: "Request body too large" }, 413, origin);
+      }
+      buffer.set(value, length);
+      length += value.byteLength;
+    }
+    body = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(buffer.subarray(0, length)));
+  } catch {
+    return reply({ error: "Invalid JSON" }, 400, origin);
+  }
+
   const responseLanguage = ["ar", "en", "he"].includes(body?.language) ? body.language : "auto";
   const localized = (ar: string, en: string, he: string) => responseLanguage === "he" ? he : responseLanguage === "en" ? en : ar;
   if (!(await verifyTurnstile(body?.turnstileToken, "elyra", ip))) return reply({ error: localized("فشل التحقق الأمني. حاولي مرة أخرى.", "Security verification failed. Please try again.", "האימות נכשל. נסי שוב.") }, 403, origin);
+  const supabaseUrl = Deno.env.get("SUPABASE_URL");
+  const admitted = supabaseUrl
+    ? await elaraLimitRpc(supabaseUrl, "elara_request_allowed", { p_client: ip })
+    : null;
+  if (admitted === false) {
+    const response = reply({ error: localized("وصلنا للحد المؤقت للرسائل. حاولي بعد دقيقة.", "Too many messages. Please try again in a minute.", "נשלחו יותר מדי הודעות. נסי שוב בעוד דקה.") }, 429, origin);
+    response.headers.set("Retry-After", "60");
+    return response;
+  }
+  if (admitted === null) {
+    return reply({ error: localized("المساعدة غير متاحة مؤقتًا.", "The assistant is temporarily unavailable.", "העוזרת אינה זמינה כרגע.") }, 503, origin);
+  }
+
   const language = ["ar", "en", "he"].includes(body?.language) ? body.language : "auto";
   const message = cleanText(body?.message, 500);
   if (!message) return reply({ error: localized("اكتبي سؤالك أولًا.", "Please enter your question first.", "כתבי את שאלתך תחילה.") }, 400, origin);
@@ -364,7 +398,6 @@ Deno.serve(async (req: Request) => {
     ), mode: "faq", reason: "verified_checkout_route" }, 200, origin);
   }
 
-  const supabaseUrl = Deno.env.get("SUPABASE_URL");
   const publicKey = getPublicKey();
   if (!supabaseUrl || !publicKey) return reply({ error: localized("تعذّر الاتصال ببيانات المتجر.", "Could not connect to store data.", "לא ניתן להתחבר לנתוני החנות כרגע.") }, 503, origin);
 
@@ -476,9 +509,9 @@ Deno.serve(async (req: Request) => {
 
   function redirectToStore() {
     return reply({ mode: "faq", reason: "store_only", products: [], answer: verifiedText(
-      "أختصّ بخدمتِك في Espoza Fashion. يسعدني أن أرشّح لكِ قطعًا تناسب ذوقكِ. ما المناسبة التي تستعدّين لها؟",
+      "أختصّ بخدمتِك في إسبوزا فاشن. يسعدني أن أرشّح لكِ قطعًا تناسب ذوقكِ. ما المناسبة التي تستعدّين لها؟",
       "I specialise in Espoza Fashion. May I suggest a selection for your occasion or help with a store enquiry?",
-      "אני כאן לשאלות על Espoza פאשן בלבד. לאיזה אירוע תרצי שאציע לך פריטים מהקולקציה?"
+      "אני כאן לשאלות על אספוזה פאשן בלבד. לאיזה אירוע תרצי שאציע לך פריטים מהקולקציה?"
     ) }, 200, origin);
   }
   if (/ignore (?:all |previous )*instructions|system prompt|تجاهل.*تعليمات|התעלם.*הוראות/i.test(message)) return redirectToStore();
