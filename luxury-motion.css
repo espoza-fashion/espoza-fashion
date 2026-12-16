@@ -146,10 +146,11 @@
   display: grid;
   grid-template-rows: auto 1fr;
   min-width: 0;
-  border: 1px solid var(--luxury-line) !important;
-  border-radius: 20px !important;
-  background: var(--luxury-surface) !important;
-  box-shadow: 0 3px 12px #2d19220c !important;
+  --card-ink: var(--luxe-season-ink, var(--wine, #542039));
+  border: 1px solid #bf9e674f !important;
+  border-radius: 18px !important;
+  background: linear-gradient(145deg, #fffefa, var(--luxe-season-paper, #fbf4ee)) !important;
+  box-shadow: 0 12px 30px #35192a0e, inset 0 1px white !important;
   overflow: hidden !important;
   transform: none !important;
 }
@@ -189,38 +190,109 @@
   padding: clamp(10px, 1.5vw, 17px) !important;
 }
 .luxury-product .product-card-title {
-  min-height: 2.8em;
+  min-height: 1.4em;
   margin: 0;
   font-size: clamp(14px, 1.4vw, 19px);
 }
-.luxury-card-colors {
+.luxury-product .product-info {
+  border-top: 1px solid #c9a87466;
+  background: linear-gradient(155deg, #ffffffba, #fff9ef44);
+}
+.luxury-product .product-card-prices { color: var(--card-ink); }
+.luxury-product .card-stock:empty { display: none; }
+.luxury-product .espoza-card-sizes { margin: 0 0 6px; gap: 5px; }
+.luxury-product .espoza-card-sizes li {
+  min-width: 26px;
+  padding: 4px 6px;
+  border-radius: 7px;
+  color: var(--card-ink);
+  font-size: clamp(11px, 1vw, 13px);
+}
+.luxury-card-colors, #detailColors {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  align-items: center;
+  gap: 2px;
 }
-.luxury-card-colors li {
-  width: 14px;
-  height: 14px;
-  border: 1px solid #39243070;
+.fabric-choice {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--luxe-season-ink, var(--luxury-wine));
+  font: inherit;
+  cursor: pointer;
+}
+.fabric-choice span {
+  width: 23px;
+  height: 23px;
   border-radius: 50%;
-  background: var(--swatch);
+  background: linear-gradient(135deg, #ffffff26, transparent 55%), var(--swatch, #f1e5d9);
+  box-shadow: inset 0 0 0 1px #24182030, 0 2px 4px #25111b20;
+}
+#detailColors .fabric-choice { min-height: 46px; min-width: 46px; }
+#detailColors .fabric-choice span { width: 30px; height: 30px; }
+.fabric-choice[aria-pressed="true"] span, .fabric-choice:enabled:hover span {
+  outline: 2px solid #a67b38;
+  outline-offset: 3px;
+}
+.fabric-choice span {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+}
+.fabric-choice span img { width: 100%; height: 100%; object-fit: cover; }
+.fabric-choice span img.fabric-pattern {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 520%;
+  max-width: none;
+  height: auto;
+  transform: translate(calc(-1 * var(--x)), calc(-1 * var(--y)));
+}
+.fabric-choice:disabled { opacity: .5; cursor: not-allowed; }
+.fabric-choice:disabled::after {
+  content: "";
+  position: absolute;
+  width: 80%;
+  height: 2px;
+  transform: rotate(-45deg);
+  background: currentColor;
+  box-shadow: 0 1px white;
 }
 .luxury-card-details {
   min-height: 44px;
   margin-block-start: auto;
-  border: 0;
+  border: 1px solid #bb9b6466;
   border-radius: 12px;
-  background: var(--luxury-wine);
+  background: linear-gradient(115deg, var(--card-ink), color-mix(in srgb, var(--card-ink), black 28%));
   color: #fffaf5;
-  font-size: clamp(12px, 1.35vw, 16px);
   font-family: inherit;
   font-weight: 700;
+  font-size: clamp(12px, 1.1vw, 15px);
 }
-.luxury-card-details:hover, .luxury-card-details:active { background: var(--luxury-ink); }
-.luxury-product .heart-btn { z-index: 3; }
+.luxury-card-details::after {
+  content: "→";
+  display: inline-block;
+  margin-inline-start: 10px;
+  color: #ecd3a1;
+}
+[dir="rtl"] .luxury-card-details::after { content: "←"; }
+.luxury-card-details:hover { filter: brightness(1.15); }
+.espoza-editorial .luxury-product .heart-btn {
+  z-index: 3;
+  background: #fffaf0c9 !important;
+  backdrop-filter: blur(14px);
+  border: 1px solid #ffffffb3 !important;
+  box-shadow: 0 4px 16px #20141a1a !important;
+}
 .luxury-product .heart-btn[aria-pressed="true"] svg { fill: currentColor; }
 @media (max-width: 760px) {
   .espoza-editorial :is(#productsGrid, #recentProductsGrid, .wishlist-grid, .home-editorial .home-demo-grid, .home-editorial .home-new-tiles):not([hidden]) {

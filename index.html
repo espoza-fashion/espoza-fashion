@@ -3691,7 +3691,7 @@ body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNa
   <script src="./seasons.js?v=5"></script>
   <link rel="stylesheet" href="./storefront-luxe.css?v=2">
   <link rel="stylesheet" href="./elara.css?v=3">
-  <link rel="stylesheet" href="./luxury-motion.css?v=4">
+  <link rel="stylesheet" href="./luxury-motion.css?v=5">
 </head>
 
 <body class="espoza-editorial" id="storeTop">
@@ -3906,10 +3906,10 @@ placeholder="">
 <section id="storeFeatureVideo" class="home-editorial" hidden></section>
 
 <script id="espoza-home-real-products">
-function productSizesForCard(product){
+function productSizesForCard(product,color=""){
  if(!product.available)return [];
  const ordered=product.sizes||[];
- return ordered.filter(size=>getProductSizeStock(product,size,"")>0);
+ return ordered.filter(size=>getProductSizeStock(product,size,color)>0);
 }
 
 function returnedSizesForCard(product){
@@ -3925,8 +3925,8 @@ function restockedCopy(){
  }[lang]||{title:"توفرت المقاسات من جديد",size:"المقاسات المتاحة",type:"عاد توفر مقاسات"};
 }
 
-function productSizeChips(product){
- const sizes=productSizesForCard(product);
+function productSizeChips(product,color=""){
+ const sizes=productSizesForCard(product,color);
  if(!sizes.length)return "";
  const returned=new Set(product.returnedSizes||[]);
  return `<ul class="espoza-card-sizes" aria-label="${esc(restockedCopy().size)}">${sizes.map(size=>
@@ -3938,24 +3938,127 @@ function productRestockBadge(product){
  return returnedSizesForCard(product).length?`<span class="espoza-restock-badge">${esc(restockedCopy().title)}</span>`:"";
 }
 
+const colorTranslations={
+ "أبيض":"White","ابيض":"White","white":"White","أسود":"Black","اسود":"Black","black":"Black",
+ "أحمر":"Red","احمر":"Red","red":"Red","أخضر":"Green","اخضر":"Green","green":"Green",
+ "أخضر زمردي":"Emerald Green","اخضر زمردي":"Emerald Green","أزرق":"Blue","ازرق":"Blue","blue":"Blue",
+ "أزرق ملكي":"Royal Blue","ازرق ملكي":"Royal Blue","أزرق بترولي":"Petrol Blue","ازرق بترولي":"Petrol Blue",
+ "أزرق غامق":"Dark Blue","ازرق غامق":"Dark Blue","أزرق نيلي":"Indigo Blue","ازرق نيلي":"Indigo Blue",
+ "كحلي":"Navy Blue","navy":"Navy Blue","بنفسجي":"Purple","purple":"Purple","بنفسجي داكن":"Dark Purple",
+ "بيج":"Beige","beige":"Beige","بني":"Brown","brown":"Brown","رمادي":"Gray","gray":"Gray",
+ "رمادي أزرق":"Blue Gray","رمادي ازرق":"Blue Gray","رمادي فحمي":"Charcoal Gray","زهري":"Pink","وردي":"Pink","pink":"Pink",
+ "زهري موف":"Dusty Mauve","عنابي":"Burgundy","خمري":"Wine Red","البوردوا":"Bordeaux","ذهبي":"Gold","gold":"Gold",
+ "زيتي":"Olive","زيتي غامق":"Dark Olive","موف":"Mauve","سكري":"Ivory","عاجي":"Ivory","كريمي":"Cream",
+ "كريمي فاتح":"Light Cream","سماوي":"Sky Blue","تركواز":"Turquoise","فيروزي":"Turquoise","نبيتي":"Burgundy",
+ "رصاصي":"Gray","فضي":"Silver","وردي فاتح":"Light Pink","زهري فاتح":"Light Pink","أخضر فاتح":"Light Green",
+ "أخضر غامق":"Dark Green","أزرق فاتح":"Light Blue","بني فاتح":"Light Brown","بني غامق":"Dark Brown",
+ "أصفر":"Yellow","اصفر":"Yellow","برتقالي":"Orange","ليلكي":"Lilac","لافندر":"Lavender"
+ };
+
+const fabricColors={
+ white:"#fff",black:"#19191b",red:"#ba2332",green:"#276548","emerald green":"#007658",
+ blue:"#315fa4","royal blue":"#2346bb","petrol blue":"#135467","dark blue":"#193462",
+ "indigo blue":"#383c86","navy blue":"#182441",purple:"#713f80","dark purple":"#48244f",
+ beige:"#d8c2a3",brown:"#744932",gray:"#909195","blue gray":"#788896","charcoal gray":"#42454a",
+ pink:"#e697aa","dusty mauve":"#bd899d",burgundy:"#791d35","wine red":"#64182b",bordeaux:"#571628",
+ gold:"#c49c50",olive:"#727341","dark olive":"#444827",mauve:"#aa81a5",ivory:"#fff8df",cream:"#f9eac7",
+ "light cream":"#fff7e8","sky blue":"#85c8e6",turquoise:"#3bbcb8",silver:"#c1c4cb","light pink":"#f7ced9",
+ "light green":"#98c99e","dark green":"#14432f","light blue":"#aed4ee","light brown":"#bb8a62",
+ "dark brown":"#492e22",yellow:"#ffd44f",orange:"#ee812e",lilac:"#cda9dc",lavender:"#c7b9e8",
+ "موكا":"#957361",mocha:"#957361","أسود مطفي":"#222","سكني":"#929295","بترولي":"#135467"
+};
+
+function fabricHex(product,color){
+ const row=product.colorsData?.find(item=>item.name===color);
+ const hex=row?.hex?.trim();
+ if(/^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(hex))return hex;
+ const key=color.trim().replace(/[ًٌٍَُِّْ]/g,"").replace(/\s+/g," ").toLowerCase();
+ const shade=Object.hasOwn(colorTranslations,key)?colorTranslations[key].toLowerCase():key;
+ return Object.hasOwn(fabricColors,shade)?fabricColors[shade]:"";
+}
+
+// Focal points on the original Sorelle photographs, independent of gallery order.
+const sorellePatterns=new Map([
+ ["7d47ded5-cee5-4ef4-be06-fbb2bc30773b.jpeg",[84,51]],
+ ["fbab2c23-4106-40d1-81bd-9aa12df7afa7.jpeg",[82,44]],
+ ["525b4b26-7bf0-4700-904c-5c470b75c82b.jpeg",[76,52]],
+ ["6b9d774e-2b4a-44a9-991e-14e33e4e6f2f.jpeg",[77,41]],
+ ["675fcb6c-e82f-4e9a-ac13-a873c1cb8f0d.jpeg",[83,34]],
+ ["3dd64404-48f4-413a-825d-03688d671b85.jpeg",[69,69]],
+ ["d1f2c97e-801d-4930-97d5-240f1c703bb8.jpeg",[70,43]],
+ ["c2b586c5-12dd-4364-8160-69ac4f6ef7aa.jpeg",[81,50]]
+]);
+
+function fabricButton(product,color,selected,detail=false){
+ const hex=fabricHex(product,color);
+ const label=esc(productColorDisplayName(color));
+ const available=product.available&&productColorAvailable(product,color);
+ const image=product.images.find(item=>item.color===color)?.url;
+ const focus=sorellePatterns.get(image?.split("?")[0].split("/").pop());
+ let sample="";
+ if(focus){
+  const [x,y]=focus;
+  sample=`<img class="fabric-pattern" loading="lazy" src="${esc(image)}" alt="" style="--x:${x}%;--y:${y}%">`;
+ }else if(!hex){
+  sample=image?`<img loading="lazy" src="${esc(catalogPreviewUrl(image))}" alt="">`:product.colors.indexOf(color)+1;
+ }
+ const action=detail?"selectColor(this.value)":"previewFabric(this)";
+ return `<button type="button" class="fabric-choice" value="${esc(color)}"
+  aria-label="${label}" aria-pressed="${selected}" ${available?"":"disabled"}
+  onclick="${action}"><span style="--swatch:${hex||"#f1e5d9"}">${sample}</span></button>`;
+}
+
+function previewFabric(button,scroll=true){
+ const card=button.closest(".luxury-product");
+ const product=products.find(item=>String(item.id)===card.dataset.productId);
+ if(!product)return;
+ const color=button.value;
+ card.dataset.color=color;
+ for(const choice of card.querySelectorAll(".fabric-choice")){
+  choice.setAttribute("aria-pressed",String(choice===button));
+ }
+ card.querySelector(".card-stock").innerHTML=productSizeChips(product,color);
+ if(!scroll)return;
+ const url=product.images.find(image=>image.color===color)?.url;
+ const gallery=card.querySelector(".luxury-card-photos");
+ const photo=Array.from(gallery.querySelectorAll("img")).find(img=>img.dataset.original===url);
+ if(photo)gallery.scrollLeft+=photo.parentElement.getBoundingClientRect().left-gallery.getBoundingClientRect().left;
+}
+
+function syncCardPhoto(gallery){
+ const card=gallery.closest(".luxury-product");
+ const choices=card.querySelectorAll(".fabric-choice");
+ if(!choices.length||!gallery.clientWidth)return;
+ const index=Math.round(Math.abs(gallery.scrollLeft)/gallery.clientWidth);
+ const url=gallery.children[index]?.querySelector("img")?.dataset.original;
+ const product=products.find(item=>String(item.id)===card.dataset.productId);
+ const color=product?.images.find(image=>image.url===url)?.color;
+ const choice=Array.from(choices).find(item=>item.value===color);
+ if(choice&&card.dataset.color!==color)previewFabric(choice,false);
+}
+
+function openCardProduct(button){
+ const card=button.closest(".luxury-product");
+ const color=card.dataset.color;
+ if(color)lookHistory.length=0;
+ openProduct(card.dataset.productId,color?{color,fromCard:true}:null);
+}
+
 function productCardDetails(product){
  const name=esc(productDisplayName(product));
  const price=esc(money(product.price));
  const oldPrice=product.oldPrice>product.price?`<del dir="ltr">₪${esc(money(product.oldPrice))}</del>`:"";
  const colorLabel={ar:"الألوان المتاحة",en:"Available colors",he:"צבעים זמינים"}[lang];
  const details={ar:"عرض التفاصيل",en:"View details",he:"הצגת פרטים"}[lang];
- const verifiedColors=new Set((product.variants||[]).filter(item=>Number(item.stock)>0).map(item=>item.color));
- const colors=(product.available?product.colorsData||[]:[]).filter(color=>
-  /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(color.hex)&&verifiedColors.has(color.name));
+ const colors=product.available&&product.colors.length>1
+  ?product.colors.filter(color=>productColorAvailable(product,color)):[];
  return `
   <h3 class="product-card-title" dir="auto">${name}</h3>
   <div class="product-card-prices"><strong dir="ltr">₪${price}</strong>${oldPrice}</div>
-  ${colors.length?`<ul class="luxury-card-colors" aria-label="${colorLabel}">${colors.map(color=>{
-   const label=esc((lang==="ar"?color.name:color["name_"+lang])||color.name);
-   return `<li style="--swatch:${color.hex}" aria-label="${label}" title="${label}"></li>`;
-  }).join("")}</ul>`:""}
-  ${productSizeChips(product)}
-  <button class="luxury-card-details" type="button" onclick="openProduct(${esc(JSON.stringify(product.id))})">${details}</button>`;
+  ${colors.length?`<div class="luxury-card-colors" role="group" aria-label="${colorLabel}">
+   ${colors.map(color=>fabricButton(product,color,false)).join("")}</div>`:""}
+  <div class="card-stock">${productSizeChips(product)}</div>
+  <button class="luxury-card-details" type="button" onclick="openCardProduct(this)">${details}</button>`;
 }
 
 function roundedProductCard(product,{tag="",newArrival=false}={}){
@@ -3969,8 +4072,8 @@ function roundedProductCard(product,{tag="",newArrival=false}={}){
   :tag||product.oldPrice>product.price?`<span class="offer-badge">${esc(tag||t().offer)}</span>`:"";
  return `<article class="product-card espoza-luxe-card luxury-product" data-product-id="${esc(product.id)}">
   <div class="product-img luxury-card-media">
-   <div class="luxury-card-photos">
-    ${images.map(url=>`<button type="button" aria-label="${name}" onclick="openProduct(${id})">
+   <div class="luxury-card-photos" onscrollend="syncCardPhoto(this)">
+    ${images.map(url=>`<button type="button" aria-label="${name}" onclick="openCardProduct(this)">
      <img src="${esc(catalogPreviewUrl(url))}" data-original="${esc(url)}" alt="" loading="lazy" decoding="async" fetchpriority="low" onerror="restoreCatalogOriginal(this)">
     </button>`).join("")}
    </div>
@@ -7593,22 +7696,6 @@ function productColorDisplayName(value){
  const raw=String(value||"").trim();if(!raw)return "";
  const key=raw.replace(/[ًٌٍَُِّْ]/g,"").replace(/\s+/g," ").trim().toLowerCase();
  const match=(Array.isArray(products)?products:[]).flatMap(p=>Array.isArray(p.colorsData)?p.colorsData:[]).find(c=>String(c.name||"").trim()===raw||String(c.name_en||"").trim().toLowerCase()===key||String(c.name_he||"").trim().toLowerCase()===key);
- const names={
- "أبيض":"White","ابيض":"White","white":"White","أسود":"Black","اسود":"Black","black":"Black",
- "أحمر":"Red","احمر":"Red","red":"Red","أخضر":"Green","اخضر":"Green","green":"Green",
- "أخضر زمردي":"Emerald Green","اخضر زمردي":"Emerald Green","أزرق":"Blue","ازرق":"Blue","blue":"Blue",
- "أزرق ملكي":"Royal Blue","ازرق ملكي":"Royal Blue","أزرق بترولي":"Petrol Blue","ازرق بترولي":"Petrol Blue",
- "أزرق غامق":"Dark Blue","ازرق غامق":"Dark Blue","أزرق نيلي":"Indigo Blue","ازرق نيلي":"Indigo Blue",
- "كحلي":"Navy Blue","navy":"Navy Blue","بنفسجي":"Purple","purple":"Purple","بنفسجي داكن":"Dark Purple",
- "بيج":"Beige","beige":"Beige","بني":"Brown","brown":"Brown","رمادي":"Gray","gray":"Gray",
- "رمادي أزرق":"Blue Gray","رمادي ازرق":"Blue Gray","رمادي فحمي":"Charcoal Gray","زهري":"Pink","وردي":"Pink","pink":"Pink",
- "زهري موف":"Dusty Mauve","عنابي":"Burgundy","خمري":"Wine Red","البوردوا":"Bordeaux","ذهبي":"Gold","gold":"Gold",
- "زيتي":"Olive","زيتي غامق":"Dark Olive","موف":"Mauve","سكري":"Ivory","عاجي":"Ivory","كريمي":"Cream",
- "كريمي فاتح":"Light Cream","سماوي":"Sky Blue","تركواز":"Turquoise","فيروزي":"Turquoise","نبيتي":"Burgundy",
- "رصاصي":"Gray","فضي":"Silver","وردي فاتح":"Light Pink","زهري فاتح":"Light Pink","أخضر فاتح":"Light Green",
- "أخضر غامق":"Dark Green","أزرق فاتح":"Light Blue","بني فاتح":"Light Brown","بني غامق":"Dark Brown",
- "أصفر":"Yellow","اصفر":"Yellow","برتقالي":"Orange","ليلكي":"Lilac","لافندر":"Lavender"
- };
  const namesHe={
  "أبيض":"לבן","ابيض":"לבן","white":"לבן","أسود":"שחור","اسود":"שחור","black":"שחור",
  "أحمر":"אדום","احمر":"אדום","red":"אדום","أخضر":"ירוק","اخضر":"ירוק","green":"ירוק",
@@ -7634,7 +7721,7 @@ function productColorDisplayName(value){
   if(raw==="عنابي")return "אדום יין (בורגונדי)";
   return match?.name_he||namesHe[key]||raw;
  }
- if(lang==="en")return match?.name_en||names[key]||(/^[\x00-\x7F]*$/.test(raw)?raw:"Color");
+ if(lang==="en")return match?.name_en||colorTranslations[key]||(/^[\x00-\x7F]*$/.test(raw)?raw:"Color");
  return raw;
 }
 function dynamicProductToView(p,index){
@@ -9471,7 +9558,8 @@ if(!productColorAvailable(currentProduct,currentColor)){
 const searchedSize=selection?.size||parseShopSearch($("searchInput").value).size||$("shopFilterSize").value;
 const filterColor=selection?filterColorKey(selection.color):$("shopFilterColor").value;
 const preferredSize=searchedSize||customerProfile?.preferred_size;
-const selectedColor=currentProduct.colors.find(color=>
+const selectedColor=selection?.fromCard&&currentProduct.colors.includes(selection.color)&&productColorAvailable(currentProduct,selection.color)
+ ?selection.color:currentProduct.colors.find(color=>
  (!filterColor||filterColorKey(color)===filterColor)&&
  (searchedSize?getProductSizeStock(currentProduct,searchedSize,color)>0:productColorAvailable(currentProduct,color)));
 if(selectedColor&&(searchedSize||filterColor)){
@@ -9888,25 +9976,7 @@ $("colorSection")
 
 $("detailColors")
 .innerHTML=
-currentProduct.colors
-.map(color=>{
-const available=productColorAvailable(currentProduct,color);
-const colorLabel=productColorDisplayName(color);
-return `
-<button
-class="chip clickable ${
-color===currentColor
-?
-"active"
-:
-""
-}"
-type="button"
-${available?"":"disabled"} onclick="selectColor(${esc(JSON.stringify(color))})">
-${esc(colorLabel)}
-</button>
-`;
-})
+currentProduct.colors.map(color=>fabricButton(currentProduct,color,color===currentColor,true))
 .join("");
 
 
@@ -10018,9 +10088,10 @@ function changeProductImage(delta){
 function selectColor(color){
 if(!productColorAvailable(currentProduct,color))return;
 
-currentColor=
-color;
-
+currentColor=color;
+if(getProductSizeStock(currentProduct,currentSize,color)<=0){
+ currentSize=currentProduct.sizes.find(size=>getProductSizeStock(currentProduct,size,color)>0)||"";
+}
 
 const idx=
 currentProduct
