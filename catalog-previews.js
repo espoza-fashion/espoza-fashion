@@ -97,7 +97,11 @@
       const folder=new URL("./",url).href;
       if(folder!==new URL("./",base).href&&folder!=="https://espoza-fashion.github.io/espoza-fashion/")return null;
       const stem=new URL("images/hero/"+name.slice(0,-4),base).href;
-      return {small:stem+"-960.webp",large:stem+".webp"};
+      return {
+        small:stem+"-960.webp",
+        large:stem+".webp",
+        original:new URL(name,base).href
+      };
     }catch{return null;}
   }
   window.EspozaCatalogPreviews=Object.freeze({resolve,hero});
