@@ -3684,7 +3684,7 @@ body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNa
 <script defer src="./receipt-pdf.js?v=1"></script>
 <script src="./tracking-shared.js?v=5"></script>
 <script src="./slider-destination.js?v=1"></script>
-<script src="./catalog-previews.js?v=2"></script>
+<script src="./catalog-previews.js?v=3"></script>
   <link rel="stylesheet" href="./clothing-runway.css?v=3">
   <link rel="stylesheet" href="./christmas-theme.css?v=1">
   <link rel="stylesheet" href="./seasons.css?v=1">
@@ -8491,6 +8491,7 @@ function updateSliderTransform(length,jump=false){
    image.fetchPriority=current?"high":"low";
    const preview=window.EspozaCatalogPreviews?.hero?.(image.dataset.slideUrl,document.baseURI);
    if(preview){
+    image.dataset.slideUrl=preview.original;
     image.sizes="(max-width: 600px) 100vw, 1000px";
     image.srcset=preview.small+" 960w, "+preview.large+" 1671w";
    }

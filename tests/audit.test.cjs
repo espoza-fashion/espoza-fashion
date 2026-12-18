@@ -433,7 +433,8 @@ test('hero previews share assets across hosts and leave custom slides alone',()=
   const png=file.replace('.webp','.png');
   const pair=hero(png,base);
   assert.deepEqual(pair,hero('https://espoza-fashion.github.io/espoza-fashion/'+png,base));
-  for(const url of Object.values(pair)){
+  assert.equal(pair.original,new URL(png,base).href);
+  for(const url of [pair.small,pair.large]){
    const path=new URL(url).pathname.slice(1);
    assert.ok(fs.statSync(path).size<fs.statSync(png).size);
    assert.equal(fs.readFileSync(path).toString('ascii',8,12),'WEBP');
