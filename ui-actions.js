@@ -25,6 +25,7 @@
     openProductImageViewer: () => openProductImageViewer(),
     openSizeGuide: () => openSizeGuide(),
     openStockWaitlist: () => openStockWaitlist(),
+    openSupportPage: () => openSupportPage(),
     openTrackingPage: () => openTrackingPage(),
     openWeightGuide: () => openWeightGuide(),
     playGalleryVideo: () => { setProductImage(currentProduct.images.length); playProductGalleryVideo(); },

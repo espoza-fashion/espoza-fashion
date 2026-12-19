@@ -12,7 +12,7 @@ const EspozaSupport=(()=>{
   if(!c)return;
   active=null;
   c.resetMedia?.();
-  clearInterval(c.timer);
+  clearInterval(c.timer);clearInterval(c.pulse);clearTimeout(c.hideTyping);
   if(c.channel)c.api.removeChannel(c.channel).catch(()=>{});
   c.subscription?.unsubscribe();
   c.observer?.disconnect();
@@ -142,6 +142,52 @@ const EspozaSupport=(()=>{
   c.resetMedia();
   return box;
  }
+ async function presence(c,typing=null){
+  if(!c.target||!c.thread?.last_id||!navigator.onLine||document.hidden||c!==active)return;
+  const target=c.target;
+  try{
+   const {data,error}=await c.api.rpc("espoza_support_presence",{
+    target,is_guest:!!c.guest,secret:c.secret||null,typing
+   });
+   if(error||!Number.isInteger(data)||c!==active||target!==c.target)return;
+   clearTimeout(c.hideTyping);
+   c.typing.hidden=data<=0;
+   if(data>0)c.hideTyping=setTimeout(()=>{c.typing.hidden=true},Math.min(data,6)*1000);
+  }catch{/* A missed indicator must not interrupt chat. */}
+ }
+ function watchInput(c){
+  c.typing=node("small",staff?txt("العميل يكتب الآن…","Customer is typing…","הלקוח מקליד…"):txt("الموظف يكتب الآن…","Staff is typing…","הנציג מקליד…"));
+  c.typing.className="desk-typing";
+  c.typing.hidden=true;
+  c.input.addEventListener("input",()=>{
+   if(!c.input.value){c.lastPulse=0;presence(c,false);return}
+   if(!c.lastPulse||Date.now()-c.lastPulse>2500){c.lastPulse=Date.now();presence(c,true)}
+  });
+  c.pulse=setInterval(()=>presence(c),3500);
+ }
+ function translation(row,el){
+  if(!window.Translator||row.message==="📎"||row.staff===staff)return;
+  const targetLanguage=document.documentElement.lang;
+  const sourceLanguage=/[\u0590-\u05ff]/.test(row.message)?"he":/[\u0600-\u06ff]/.test(row.message)?"ar":"en";
+  if(sourceLanguage===targetLanguage)return;
+  const translated=node("p");translated.dir="auto";translated.hidden=true;
+  const toggle=button(txt("ترجمة على الجهاز","Translate on device","תרגום במכשיר"),async()=>{
+   if(translated.textContent){translated.hidden=!translated.hidden;return}
+   toggle.disabled=true;
+   let translator;
+   try{
+    const config={sourceLanguage,targetLanguage};
+    if(await Translator.availability(config)==="unavailable")throw Error();
+    translator=await Translator.create(config);
+    translated.textContent=await translator.translate(row.message);
+    toggle.textContent=txt("إظهار الترجمة أو إخفاؤها","Toggle translation","הצגת תרגום או הסתרה");
+   }catch{
+    translated.textContent=txt("الترجمة المحلية غير متاحة لهذه اللغة.","Local translation unavailable for this language.","תרגום מקומי אינו זמין לשפה זו.");
+   }finally{translator?.destroy?.();translated.hidden=false;toggle.disabled=false}
+  });
+  toggle.className="desk-translate";
+  el.append(toggle,translated);
+ }
  function bubble(c,row){
   const el=node("article");
   el.className=row.staff===staff?"support-own":"";
@@ -158,6 +204,7 @@ const EspozaSupport=(()=>{
   }
   const receipt=row.staff===staff&&row.id<=(staff?c.thread.customer_seen:c.thread.team_seen);
   el.append(node("small",new Date(row.created_at).toLocaleString(document.documentElement.lang,{dateStyle:"short",timeStyle:"short"})+(receipt?" · "+txt("قُرئت","Read","נקראה"):"")));
+  translation(row,el);
   if(row.staff!==staff){
    el.dataset.incoming=String(row.id);
    c.observer.observe(el);
@@ -172,7 +219,10 @@ const EspozaSupport=(()=>{
   c.more.hidden=!c.canPage;
   if(!c.rows.length&&!staff){
    const empty=node("div");empty.className="support-welcome";
-   empty.append(node("strong",txt("كيف نقدر نساعدكِ؟","How can we help?","איך נוכל לעזור?")));
+   const greeting=node("div");greeting.className="desk-greeting";
+   greeting.append(node("b",txt("فريق إسبوزا","Espoza team","צוות אספוזה")),
+     node("p",txt("أهلاً فيكِ، كيف نقدر نساعدكِ اليوم؟","Welcome! How can we help you today?","ברוכה הבאה! איך נוכל לעזור לך היום?")));
+   empty.append(greeting);
    const topics=node("div");
    for(const [label,draft] of [
     [txt("اختيار المقاس","Sizing","בחירת מידה"),txt("مرحباً، أحتاج مساعدة في اختيار المقاس المناسب.","Hello, I need help choosing a size.","שלום, אשמח לעזרה בבחירת מידה.")],
@@ -182,6 +232,7 @@ const EspozaSupport=(()=>{
     if(!c.input.value.trim())c.input.value=draft;
     c.input.focus();
    }));
+   topics.className="desk-topics";
    empty.append(topics);c.feed.append(empty);
   }
   c.feed.scrollTop=scroll==="older"?top+c.feed.scrollHeight-before:bottom||scroll==="end"?c.feed.scrollHeight:top;
@@ -227,7 +278,7 @@ const EspozaSupport=(()=>{
     c.thread=thread||{last_id:0};paint(c);
    }
    c.form.hidden=false;
-   c.status.textContent="";
+   if(!c.input.value)c.status.textContent="";
   }catch(err){console.warn("Support request failed",err.name);fail(c)}
   finally{c.pending=false;if(c.again){c.again=false;refresh(c)}}
  }
@@ -284,8 +335,16 @@ const EspozaSupport=(()=>{
  function open(){
   if(active){refresh(active);return}
   const view=staff?byId("page-inbox"):byId("desk");
+  if(!staff&&!navigator.onLine){
+   const box=node("div");box.className="desk-loading";
+   box.append(node("p",txt("لا يوجد اتصال بالإنترنت.","You are offline.","אין חיבור לאינטרנט.")),button(txt("إعادة المحاولة","Retry","ניסיון חוזר"),()=>location.reload()));
+   view.replaceChildren(box);return;
+  }
+  const api=staff?sb:getCustomerSupabase();
+  if(!api)return;
+  view.replaceChildren();
   view.classList.add("support-view");view.setAttribute("translate","no");
-  const c=active={view,api:staff?sb:getCustomerSupabase(),rows:[],feed:node("div"),status:node("p"),form:node("form"),input:node("textarea"),people:node("select"),replies:node("select"),product:node("select")};
+  const c=active={view,api,rows:[],feed:node("div"),status:node("p"),form:node("form"),input:node("textarea"),people:node("select"),replies:node("select"),product:node("select")};
   const head=node("div");head.className="support-head";
   const title=txt("محادثة مع موظف","Talk to staff","שיחה עם נציג");
   view.setAttribute("aria-label",title);
@@ -296,6 +355,7 @@ const EspozaSupport=(()=>{
    view.append(c.people);
    c.people.onchange=()=>{
     if(c.input.value&&!confirm(txt("تجاهل المسودة؟","Discard draft?","למחוק טיוטה?"))){c.people.value=c.target||"";return}
+    c.typing.hidden=true;c.lastPulse=0;
     c.resetMedia();c.input.value="";c.product.value="";c.target=c.people.value;c.guest=c.guestIds?.has(c.target);c.rows=[];c.thread=null;c.canPage=false;
     c.feed.replaceChildren();c.form.hidden=true;c.more.hidden=true;refresh(c);
    };
@@ -316,6 +376,12 @@ const EspozaSupport=(()=>{
   c.input.placeholder=txt("اكتب رسالة","Write a message","כתיבת הודעה");
   c.input.setAttribute("aria-label",c.input.placeholder);
   const send=node("button",txt("إرسال","Send","שליחה"));send.type="submit";
+  send.setAttribute("aria-label",send.textContent);
+  c.input.onkeydown=event=>{
+   if(event.key==="Enter"&&!event.shiftKey&&!event.isComposing&&window.matchMedia("(pointer:fine)").matches){
+    event.preventDefault();if(!send.disabled)c.form.requestSubmit();
+   }
+  };
   if(staff){
    c.replies.setAttribute("aria-label",txt("الردود السريعة","Quick replies","תשובות מהירות"));
    c.product.setAttribute("aria-label",txt("بطاقة منتج","Product card","כרטיס מוצר"));
@@ -330,13 +396,18 @@ const EspozaSupport=(()=>{
    if(c.last!==signature){c.key=crypto.randomUUID();c.last=signature}
    send.disabled=c.input.disabled=c.people.disabled=c.product.disabled=true;
    try{
+    c.status.textContent=txt("جارٍ الإرسال…","Sending…","שולח…");
     await rpc(c,"send",{message,request_id:c.key,product});
+    presence(c,false);c.lastPulse=0;
     c.input.value="";c.product.value="";c.last=null;c.feed.scrollTop=c.feed.scrollHeight;
     await refresh(c);
-   }catch(err){console.warn("Support request failed",err.name);fail(c)}
+   }catch{
+    c.status.textContent=txt("لم يتم تأكيد الإرسال. رسالتك محفوظة هنا، اضغطي إرسال لإعادة المحاولة.","Send not confirmed. Your draft is here. Press Send to retry.","השליחה לא אושרה. הטיוטה נשמרה כאן. נסו לשלוח שוב.");
+   }
    finally{send.disabled=c.input.disabled=c.people.disabled=c.product.disabled=false;c.input.focus()}
   };
-  view.append(c.more,c.feed,c.form,c.status);
+  watchInput(c);
+  view.append(c.more,c.feed,c.typing,c.form,c.status);
   c.observer=new IntersectionObserver(entries=>{
    if(c!==active||document.hidden||!c.thread)return;
    const id=Math.max(0,...entries.filter(e=>e.isIntersecting&&e.target.isConnected).map(e=>Number(e.target.dataset.incoming)));
@@ -350,6 +421,7 @@ const EspozaSupport=(()=>{
  if(!staff&&byId("desk")){
   open();
   window.addEventListener("pageshow",()=>{if(!active)open()});
+  window.addEventListener("online",()=>{if(!active)open()});
  }
  return {open,close};
 })();

@@ -64,7 +64,7 @@ function applyAssistantLanguage(){
   const caption=lang==="en"?"Talk to staff":lang==="he"?"שיחה עם נציג":"محادثة مع موظف";
   link.setAttribute("aria-label",caption);
   link.querySelector("span").textContent=caption;
-  link.href="/support/?lang="+lang;
+  link.title=caption;
  }
  set("espozaAssistantName",x.assistantName);
  set("espozaAssistantSubtitle",x.assistantSubtitle);

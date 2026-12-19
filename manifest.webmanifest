@@ -24,5 +24,15 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
+  ],
+  "shortcuts": [
+    {
+      "name": "محادثة مع موظف",
+      "url": "./support/"
+    },
+    {
+      "name": "تتبّع الطلب",
+      "url": "./track/"
+    }
   ]
 }

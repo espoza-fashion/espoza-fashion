@@ -9,12 +9,15 @@ document.title=copy("محادثة مع موظف","Talk to our team","שיחה ע
 document.querySelector("#back span").textContent=copy("المتجر","Store","לחנות");
 document.querySelector("h1").textContent=copy("أهلاً بكِ في إسبوزا","Welcome to Espoza","ברוכה הבאה לאספוזה");
 document.getElementById("welcome").textContent=copy("من اختيار المقاس إلى متابعة طلبكِ، فريقنا هنا لمساعدتكِ.","From finding your size to following an order, our team is here to help.","מבחירת המידה ועד מעקב אחר ההזמנה, הצוות שלנו כאן בשבילך.");
-document.querySelectorAll("header a").forEach(a=>a.href="/?lang="+language.value);
+document.querySelectorAll("header a").forEach(a=>a.href="../?lang="+language.value);
 language.onchange=()=>{
  const draft=document.querySelector("#desk textarea");
  if(draft?.value&&!confirm(copy("تغيير اللغة سيغلق المسودة. متابعة؟","Discard the draft and change language?","למחוק את הטיוטה ולשנות שפה?"))){language.value=document.documentElement.lang;return}
  location.replace("?lang="+language.value);
 };
+const unavailable=()=>{const box=document.querySelector(".desk-loading p");if(box)box.textContent=copy("تعذّر الاتصال. تحققي من الإنترنت وأعيدي المحاولة.","Check your connection and try again.","בדקו את החיבור ונסו שוב.")};
+setTimeout(unavailable,7000);
+if(!window.supabase||!window.EspozaStoreConfig)unavailable();
 const storeApi=supabase.createClient(EspozaStoreConfig.url,EspozaStoreConfig.key);
 function getCustomerSupabase(){return storeApi}
 let challengeLoad;
@@ -22,8 +25,9 @@ async function startGuest(c){
  if(!challengeLoad)challengeLoad=new Promise((resolve,reject)=>{
   const s=document.createElement("script");
   s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-  s.onload=resolve;
-  s.onerror=()=>{challengeLoad=null;reject(Error())};
+  const timeout=setTimeout(()=>{s.remove();challengeLoad=null;reject(Error())},15000);
+  s.onload=()=>{clearTimeout(timeout);resolve()};
+  s.onerror=()=>{clearTimeout(timeout);challengeLoad=null;reject(Error())};
   document.head.append(s);
  });
  await challengeLoad;

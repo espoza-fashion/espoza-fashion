@@ -151,6 +151,7 @@
 
     const services=panel.querySelector(".esp-side-services");
     services.replaceChildren(
+      actionButton(text("محادثة مع موظف","Talk to staff","שיחה עם נציג"),"chat",()=>window.openSupportPage()),
       actionButton(text("تتبّع طلبي","Track my order","מעקב הזמנה"),"truck",()=>window.openTrackingPage()),
       actionButton(text("آراء عميلاتنا","Customer reviews","ביקורות לקוחות"),"chat",()=>{
         if(document.body.dataset.storeView==="collection")window.goStoreHome({scroll:false});
@@ -164,7 +165,7 @@
       }),
     );
     const whatsapp=$("whatsappHeader")?.getAttribute("href");
-    if(whatsapp&&whatsapp!=="#")services.children[0].after(
+    if(whatsapp&&whatsapp!=="#")services.children[1].after(
       linkButton(text("خدمة العميلات","Customer care","שירות לקוחות"),"support",whatsapp,true));
     if(!$("storeReels").hidden)services.append(actionButton(text("الريلز","Reels","רילס"),"sparkle",()=>{
       if(document.body.dataset.storeView==="collection")window.goStoreHome({scroll:false});

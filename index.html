@@ -2,8 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js https://accounts.google.com/gsi/ https://challenges.cloudflare.com https://connect.facebook.net 'sha256-f4Yj3HClX9wrpANubqVDt77iBF8uebKqIjbZOTaYy5Y=' 'sha256-3jBldKyCQeYxmNvtRgTHNImyMec5t81WaCB0r+j2lMc=' 'sha256-GlyTB+cK/YGiqFh5LUNf7U7dZ6G3pZmeBabDT0omqkM=' 'sha256-UHsrd6uiusCPVUo1iewcLk644en5YViNX0VivJ6Whsg=' 'sha256-llM82VxFCmeO9mB9UPtu/0KgarkhYhOloMdFiY+WGig=' 'sha256-mBASwKLixEAB/zZrSk1PdQ9sG9G7kws0JmKaeqDZbOQ=' 'sha256-aL/ofvaq8t6kYPvHAHEPqD01Et5i7QYZooh7zBFyKRw='; script-src-attr 'none'; worker-src 'self' blob:">
-<script src="./ui-actions.js"></script>
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js https://accounts.google.com/gsi/ https://challenges.cloudflare.com https://connect.facebook.net 'sha256-f4Yj3HClX9wrpANubqVDt77iBF8uebKqIjbZOTaYy5Y=' 'sha256-3jBldKyCQeYxmNvtRgTHNImyMec5t81WaCB0r+j2lMc=' 'sha256-GlyTB+cK/YGiqFh5LUNf7U7dZ6G3pZmeBabDT0omqkM=' 'sha256-WTR6rZg7Vq7miPDyYaE8S/SHu1DKPTZk4fggeCP3bkQ=' 'sha256-llM82VxFCmeO9mB9UPtu/0KgarkhYhOloMdFiY+WGig=' 'sha256-mBASwKLixEAB/zZrSk1PdQ9sG9G7kws0JmKaeqDZbOQ=' 'sha256-aL/ofvaq8t6kYPvHAHEPqD01Et5i7QYZooh7zBFyKRw='; script-src-attr 'none'; worker-src 'self' blob:">
+<script src="./ui-actions.js?v=2"></script>
 <script src="https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js"
  integrity="sha384-nqXb4pXuthitOSAZfBkS2RVetynRS+r23kCRQFPeBALqyjommh8YQuL9ELos6lvW"
  crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -4252,6 +4252,7 @@ id="feedbackShowcaseTrack">
 <button class="quick-link primary" type="button" data-click="scrollToWishlist"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 5.8a4.8 4.8 0 0 0-6.8 0l-2 2-2-2a4.8 4.8 0 1 0-6.8 6.8L12 21l8.8-8.4a4.8 4.8 0 0 0 0-6.8Z"/></svg> <span id="quickFavoritesLabel">قائمة الأمنيات</span> <span id="quickWishlistCount">0</span></button>
 <button class="quick-link" type="button" data-click="scrollToPublicWishes"><span id="quickFeedbackLabel">آراء عميلاتنا</span></button>
 <a class="quick-link" id="quickPoliciesLink" href="?policy=all"><span id="quickPoliciesLabel">سياسات المتجر</span></a>
+<button class="quick-link" type="button" id="quickSupportBtn" data-click="openSupportPage">محادثة مع موظف</button>
 <button class="quick-link" type="button" id="quickTrackOrderBtn" data-click="openTrackingPage">تتبع طلبي</button>
 <button class="quick-link" type="button" data-click="openCartModal"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#store-icon-bag"></use></svg> <span id="quickCartLabel">حقيبة التسوّق والطلب</span> <span id="quickCartCount">0</span></button>
 </div>
@@ -11104,6 +11105,7 @@ function setTrackingMessage(message=""){
  status.hidden=!message;
 }
 
+function openSupportPage(){window.location.assign("./support/?lang="+lang);}
 function openTrackingPage(){window.location.assign("./track/?lang="+lang);}
 
 function openOrderTracking(code=""){
@@ -11998,6 +12000,7 @@ function applyLanguage(){
  $("orderCountryCode").setAttribute("aria-label",lang==="en"?"Country code":lang==="he"?"קידומת מדינה":"مفتاح الدولة");
  $("customerMenuTracking").textContent=trackingText().title;
  $("quickTrackOrderBtn").textContent=trackingText().title;
+ $("quickSupportBtn").textContent=lang==="en"?"Talk to staff":lang==="he"?"שיחה עם נציג":"محادثة مع موظف";
  $("customerAccountTracking").textContent=trackingText().title;
 
 const x=
@@ -12790,7 +12793,7 @@ init();
 <div id="espozaTurnstile" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:300px;min-height:65px;z-index:99999;background:transparent;padding:4px;visibility:hidden"></div>
 
 <div id="espozaAssistantWidget" dir="rtl" lang="ar">
-  <a id="supportLaunch" href="/support/" aria-label="محادثة مع موظف"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13v-2a9 9 0 0 1 18 0v4q0 5-6 5"/><rect x="2" y="10" width="5" height="7" rx="2"/><rect x="17" y="10" width="5" height="7" rx="2"/><path d="M11 20h3"/></svg><span>محادثة مع موظف</span></a>
+  <button type="button" id="supportLaunch" data-click="openSupportPage" aria-label="محادثة مع موظف"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13v-2a9 9 0 0 1 18 0v4q0 5-6 5"/><rect x="2" y="10" width="5" height="7" rx="2"/><rect x="17" y="10" width="5" height="7" rx="2"/><path d="M11 20h3"/></svg><span>محادثة مع موظف</span></button>
   <section id="espozaAssistantPanel" class="hidden" role="dialog" aria-label="مساعدة Espoza الذكية" aria-modal="false">
     <div class="espoza-assistant-head">
       <div class="elyra-avatar" aria-hidden="true">E</div>
@@ -12879,7 +12882,7 @@ init();
 })();
 </script>
 <script src="./espoza-app.js" defer></script>
-<script src="./customer-sidebar.js?v=20" defer></script>
+<script src="./customer-sidebar.js?v=21" defer></script>
 <script src="./storefront-reels.js?v=6" defer></script>
 <script src="./storefront-motion.js?v=12" defer></script>
 <script src="./luxury-search.js?v=2" defer></script>
@@ -12936,7 +12939,7 @@ init();
 
   <script src="./clothing-runway.js?v=4" defer></script>
 
-  <script src="./elara.js?v=9" defer></script>
+  <script src="./elara.js?v=10" defer></script>
 
 </body>
 </html>
