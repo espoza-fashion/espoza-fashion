@@ -27,7 +27,7 @@ with sync_playwright() as pw:
      requireAdminSession=async()=>adminAuthSession;
      loadOrders=async()=>{};
      sb.from=()=>({select:()=>({order:()=>({range:async()=>({data:[]})})}),insert:row=>({select:()=>({single:async()=>({data:{...row,revision:1,updated_at:new Date().toISOString()}})})})});
-     sb.rpc=async()=>({data:{admins:['mock'],since:'2026-01-01',until:'2026-01-02',delivery:{delivered:1,shipped:2,hours:4},demand:[]}});
+     sb.rpc=async()=>({data:{funnel:{visits:0,views:0,carts:0,checkouts:0,orders:0},admins:['mock'],since:'2026-01-01',until:'2026-01-02',delivery:{delivered:1,shipped:2,hours:4},demand:[]}});
      document.getElementById('authGate').classList.add('hidden');
      document.querySelector('.shell').inert=false;
      goPage('studio');
@@ -37,7 +37,7 @@ with sync_playwright() as pw:
         p.evaluate('(lang)=>setAdminLanguage(lang)',lang)
         for w in [360,390,768,1440]:
             p.set_viewport_size({'width':w,'height':900})
-            for section in ['brief','inventory','task','supplier','purchase','content','campaign','template','reply','idea','cod','simulate']:
+            for section in ['brief','signals','inventory','task','supplier','purchase','content','campaign','template','reply','idea','cod','simulate']:
                 p.select_option('#studioSection',section)
                 p.wait_for_selector('#studioMain')
                 assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),(w,lang,section)
@@ -56,5 +56,5 @@ with sync_playwright() as pw:
     p.evaluate('Studio.clear()')
     assert not p.inner_text('#page-studio')
     assert not errors,errors
-    print('12 sections × 4 widths × 3 locales, simulation, draft edit and logout passed')
+    print('13 sections × 4 widths × 3 locales, simulation, draft edit and logout passed')
     browser.close()

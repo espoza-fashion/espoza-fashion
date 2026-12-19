@@ -1,7 +1,7 @@
 // All amounts crossing the work table boundary are integer agorot.
 const Studio = (()=>{
  const names={
-  brief:"الموجز اليومي",inventory:"المخزون والطلب",cod:"تحصيل التوصيل",task:"المهام",
+  brief:"الموجز اليومي",signals:"تحليلات المتجر",inventory:"المخزون والطلب",cod:"تحصيل التوصيل",task:"المهام",
   supplier:"المورّدون",purchase:"مسودات الشراء",content:"تقويم المحتوى",campaign:"الحملات",
   template:"قوالب الإشعارات",reply:"الردود السريعة",idea:"مختبر الأفكار",simulate:"محاكاة الربح"
  };
@@ -67,24 +67,50 @@ const Studio = (()=>{
  }
  function render(){
   page=0;dirty=false;
-  root().innerHTML='<div class="studio-bar"><label>القسم<select id="studioSection">'+Object.entries(names).map(([k,v])=>opt(k,v)).join("")+'</select></label><label>آخر أيام<select id="studioDays">'+[1,7,30,60,90,180].map(d=>opt(d,d)).join("")+'</select></label><button class="btn" id="studioReload">تحديث</button></div><p id="studioTime"></p><div id="studioMain"></div>';
+  root().innerHTML='<div class="studio-bar"><label>القسم<select id="studioSection">'+Object.entries(names).map(([k,v])=>opt(k,v)).join("")+'</select></label><label>آخر أيام<select id="studioDays">'+(section==="signals"?[1,7,30]:[1,7,30,60,90,180]).map(d=>opt(d,d)).join("")+'</select></label><button class="btn" id="studioReload">تحديث</button></div><p id="studioTime"></p><div id="studioMain"></div>';
   $("studioSection").value=section;$("studioDays").value=days;
   const confirmLeave=()=>!dirty||confirm(tr("تجاهل التعديلات غير المحفوظة؟"));
   $("studioSection").onchange=e=>{
    if(!confirmLeave()){e.target.value=section;return}
    section=e.target.value;
-   if(section==="inventory"&&days===1){days=30;refresh()}else render();
+   if(section==="signals"&&days>30){days=30;refresh()}else if(section==="inventory"&&days===1){days=30;refresh()}else render();
   };
-  $("studioDays").disabled=!["brief","inventory"].includes(section);
+  $("studioDays").disabled=!["brief","inventory","signals"].includes(section);
   $("studioDays").onchange=e=>{days=Number(e.target.value);refresh()};
   $("studioReload").onclick=()=>{if(confirmLeave())refresh()};
   $("studioTime").innerHTML="<span>آخر تحديث</span> • "+esc(date(metrics.until));
   const main=$("studioMain");
+  if(section==="signals")return signals(main);
   if(section==="simulate")return simulate(main);
   if(section==="brief"||section==="inventory")return insights(main);
   main.innerHTML='<div class="studio-columns"><div id="studioEditor"></div><div><div class="studio-bar"><input type="search" id="studioQuery" placeholder="بحث بالعنوان" aria-label="بحث بالعنوان"><select aria-label="الحالة" id="studioState">'+opt("","كل الحالات")+Object.entries(labels).map(([k,v])=>opt(k,v)).join("")+'</select></div><div id="studioList"></div></div></div>';
   $("studioQuery").oninput=$("studioState").onchange=()=>{page=0;list()};
   list();edit();
+ }
+ async function signals(main){
+  main.textContent="…";
+  try{
+   const {data,error}=await sb.rpc("espoza_shop_insights",{days});
+   if(error||!data)throw Error();
+   if(!main.isConnected)return;
+   const groups=data.groups||[],f=data.funnel;
+   const values=new Map(groups.map(g=>[g.event+":"+g.label,g.n]));
+   const count=(event,key)=>values.get(event+":"+key)||0;
+   const rate=(n,total)=>total?(100*n/total).toFixed(1)+"%":"—";
+   const sections={catalog:"الكتالوج",filters:"الفلاتر",categories:"الأقسام",gallery:"نافذة المنتج"};
+   const terms={dress:"فستان",set:"طقم",jacket:"جاكيت",pants:"بنطلون",shirt:"قميص",skirt:"تنورة",black:"أسود",white:"أبيض",red:"أحمر",blue:"أزرق",green:"أخضر",other:"أخرى"};
+   const term=k=>adminLanguage==="ar"?terms[k]:k;
+   const search=groups.filter(g=>g.event==="search");
+   main.innerHTML='<p>'+esc(date(data.since))+' – '+esc(date(data.until))+'</p><p>جلسات موافقة فقط. أول تفاعل لكل فئة في الجلسة. لا تُستخدم هذه الأرقام للمحاسبة.</p>'+
+    '<h3>مسار الشراء بالترتيب</h3>'+table(["المرحلة","الجلسات","من المرحلة السابقة"],[
+     ["الزيارة",f.visits,"—"],["عرض المنتج",f.views,rate(f.views,f.visits)],["السلة",f.carts,rate(f.carts,f.views)],
+     ["الدفع",f.checkouts,rate(f.checkouts,f.carts)],["تأكيد الطلب",f.orders,rate(f.orders,f.checkouts)]])+
+    '<h3>البحث المؤكد بمفتاح الإدخال</h3>'+table(["الفئة","جلسات البحث","بلا نتائج"],search.map(g=>[term(g.label),g.n,count("empty",g.label)]))+
+    '<h3>فرص تحسين البحث</h3><p>راجع الفئات التي لم تظهر لها نتائج في خمس جلسات على الأقل ونصف جلسات بحثها أو أكثر.</p>'+
+    table(["الفئة","بلا نتائج","النسبة","قوة العينة"],search.filter(g=>g.label!=="other"&&count("empty",g.label)>=5&&count("empty",g.label)*2>=g.n).map(g=>[term(g.label),count("empty",g.label),rate(count("empty",g.label),g.n),g.n>=30?"30+":"5–29"]))+
+    '<h3>تفاعل المنتجات</h3>'+table(["المنتج","مشاهدة","إضافة للسلة"],groups.filter(g=>g.event==="view").map(g=>[product(g.label),g.n,count("cart",g.label)]))+
+    '<h3>النقرات حسب المنطقة</h3>'+cards(groups.filter(g=>g.event==="zone").map(g=>[sections[g.label],g.n]));
+  }catch{main.textContent="تعذّر تحميل التحليلات. أعد المحاولة."}
  }
  function insights(main){
   const s=summary(orders,metrics.since,metrics.until),d=metrics.delivery;

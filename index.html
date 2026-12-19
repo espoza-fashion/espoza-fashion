@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js https://accounts.google.com/gsi/ https://challenges.cloudflare.com https://connect.facebook.net 'sha256-f4Yj3HClX9wrpANubqVDt77iBF8uebKqIjbZOTaYy5Y=' 'sha256-3jBldKyCQeYxmNvtRgTHNImyMec5t81WaCB0r+j2lMc=' 'sha256-GlyTB+cK/YGiqFh5LUNf7U7dZ6G3pZmeBabDT0omqkM=' 'sha256-DKjdc6pgQisYUchCXSYCkgIUUF/vR75DTcVmNZiqAIg=' 'sha256-llM82VxFCmeO9mB9UPtu/0KgarkhYhOloMdFiY+WGig=' 'sha256-mBASwKLixEAB/zZrSk1PdQ9sG9G7kws0JmKaeqDZbOQ=' 'sha256-aL/ofvaq8t6kYPvHAHEPqD01Et5i7QYZooh7zBFyKRw='; script-src-attr 'none'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js https://accounts.google.com/gsi/ https://challenges.cloudflare.com https://connect.facebook.net 'sha256-f4Yj3HClX9wrpANubqVDt77iBF8uebKqIjbZOTaYy5Y=' 'sha256-3jBldKyCQeYxmNvtRgTHNImyMec5t81WaCB0r+j2lMc=' 'sha256-GlyTB+cK/YGiqFh5LUNf7U7dZ6G3pZmeBabDT0omqkM=' 'sha256-UHsrd6uiusCPVUo1iewcLk644en5YViNX0VivJ6Whsg=' 'sha256-llM82VxFCmeO9mB9UPtu/0KgarkhYhOloMdFiY+WGig=' 'sha256-mBASwKLixEAB/zZrSk1PdQ9sG9G7kws0JmKaeqDZbOQ=' 'sha256-aL/ofvaq8t6kYPvHAHEPqD01Et5i7QYZooh7zBFyKRw='; script-src-attr 'none'; worker-src 'self' blob:">
 <script src="./ui-actions.js"></script>
 <script src="https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js"
  integrity="sha384-nqXb4pXuthitOSAZfBkS2RVetynRS+r23kCRQFPeBALqyjommh8YQuL9ELos6lvW"
@@ -4979,9 +4979,11 @@ id="codNote">
 
 
 
+<script src="./shop-insights.js?v=1"></script>
 <aside class="analytics-notice" id="analyticsNotice" hidden aria-labelledby="analyticsNoticeTitle">
  <strong id="analyticsNoticeTitle"></strong><p id="analyticsNoticeText"></p>
- <div class="receipt-actions"><button type="button" id="analyticsDecline" class="secondary"></button><button type="button" id="analyticsAllow"></button></div>
+ <label><input type="checkbox" id="shopMeasure"> <span id="shopMeasureText"></span></label>
+ <div class="receipt-actions"><button type="button" id="shopOnly" hidden></button><button type="button" id="analyticsDecline" class="secondary"></button><button type="button" id="analyticsAllow"></button></div>
 </aside>
 
 <div
@@ -9539,6 +9541,7 @@ return;
 
 
 recordStoreEvent("product");
+if(currentProduct.dbId)window.ShopInsights?.send("view",currentProduct.dbId);
 window.EspozaMetaPixel?.productEvent("ViewContent",currentProduct.dbId,Number(currentProduct.price));
 rememberProduct(currentProduct);
 currentImageIndex=0;
@@ -10445,6 +10448,7 @@ if(bagIcon?.animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
  bagIcon.animate([{scale:"1"},{scale:"1.18"},{scale:"1"}],{duration:350,easing:"ease-out"});
 }
 recordStoreEvent("cart");
+if(currentProduct.dbId)window.ShopInsights?.send("cart",currentProduct.dbId);
 window.EspozaMetaPixel?.productEvent("AddToCart",currentProduct.dbId,Number(currentProduct.price),qty);
 saveCart();
 
@@ -10719,6 +10723,7 @@ return;
 
 
 recordStoreEvent("checkout");
+window.ShopInsights?.send("checkout");
 closeModal(
 "cartModal",
 false
@@ -11171,6 +11176,10 @@ function analyticsText(){
 function renderAnalyticsPreference(){
  const [settings,title,message,allow,decline]=analyticsText();
  $("privacySettingsBtn").textContent=settings;
+ $("shopMeasureText").textContent=lang==="en"?"Optional 30-day store analytics for search categories, clicks and purchases by anonymous session.":lang==="he"?"מדידה אופציונלית ל־30 יום של קטגוריות חיפוש, לחיצות ורכישות לפי מזהה זמני.":"اختياري • قياس فئات البحث والنقرات والشراء بمعرّف جلسة مؤقت لمدة 30 يوماً.";
+ $("shopMeasure").checked=window.ShopInsights?.enabled();
+ $("shopOnly").textContent=lang==="en"?"Store only":lang==="he"?"חנות בלבד":"قياس المتجر فقط";
+ $("shopOnly").hidden=!$("shopMeasure").checked;
  $("analyticsNoticeTitle").textContent=title;
  $("analyticsNoticeText").textContent=message;
  $("analyticsAllow").textContent=allow;
@@ -11179,7 +11188,8 @@ function renderAnalyticsPreference(){
   ? window.EspozaMetaPixel.preference()!==null : analyticsPreference()!==null;
 }
 
-function setAnalyticsPreference(allow){
+function setAnalyticsPreference(allow,storeOnly=false){
+ window.ShopInsights?.choose((allow||storeOnly)&&$("shopMeasure").checked);
  try{
   localStorage.setItem("espoza_meta_pixel_consent",allow?"yes":"no");
   localStorage.setItem("espoza_analytics_consent",allow?"yes":"no");
@@ -11529,6 +11539,7 @@ clearTimeout(window.__espozaCartSyncTimer);
 updateCartBadge();
 $("checkoutSaving").hidden=true;
 closeModal("orderModal");
+window.ShopInsights?.send("order");
 showOrderReceipt(savedReceipt.id,savedReceipt.payload,whatsappUrl,savedReceipt.trackingCode,savedReceipt.createdAt);
 try{await syncCustomerCart();}catch(_){toast(t().cartSyncError);}
 try{await refreshSupabaseProducts();}catch(error){console.warn("Order saved; product refresh failed:",error);}
@@ -12350,8 +12361,12 @@ function setupEvents(){
  });
  $("privacySettingsBtn").addEventListener("click",()=>{
   closeModal("customerMenuModal");
+  $("shopMeasure").checked=!!window.ShopInsights?.enabled();
+  $("shopOnly").hidden=!$("shopMeasure").checked;
   $("analyticsNotice").hidden=false;
  });
+ $("shopMeasure").onchange=()=>{$("shopOnly").hidden=!$("shopMeasure").checked};
+ $("shopOnly").onclick=()=>setAnalyticsPreference(false,true);
  $("analyticsAllow").addEventListener("click",()=>setAnalyticsPreference(true));
  $("analyticsDecline").addEventListener("click",()=>setAnalyticsPreference(false));
 

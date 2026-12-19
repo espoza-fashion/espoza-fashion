@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js 'sha256-VCJ0wu7V6ogKH1XuN0PUcQ11Rtbzi4zAa/U272ECbtQ=' 'sha256-fi0oRiXqXJYOBpXKEDLTIkh6wbTw5ln03JSMjFb5z+g='; script-src-attr 'none'; worker-src 'self' blob:; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js 'sha256-iuoopLOlcozMRof3MLY2qciWdQHuXFlNNsod66jAL10=' 'sha256-fi0oRiXqXJYOBpXKEDLTIkh6wbTw5ln03JSMjFb5z+g='; script-src-attr 'none'; worker-src 'self' blob:; form-action 'self'; frame-src 'none'">
 <script src="./ui-actions.js"></script>
 <script src="https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js"
  integrity="sha384-nqXb4pXuthitOSAZfBkS2RVetynRS+r23kCRQFPeBALqyjommh8YQuL9ELos6lvW"
@@ -25,7 +25,7 @@
 <script src="../slider-destination.js?v=1"></script>
 <script src="../seasons.js?v=1"></script>
 <link rel="stylesheet" href="../support.css?v=1">
-<script src="./studio.js?v=1"></script>
+<script src="./studio.js?v=2"></script>
 <script src="./operations.js?v=3"></script>
 
 <style>
@@ -1003,6 +1003,17 @@ const PLACEHOLDER = "https://placehold.co/400x500?text=Espoza";
 
 /* ===================== Admin interface languages ===================== */
 const ADMIN_I18N={
+ "تحليلات المتجر":["Shop analytics","ניתוח החנות"],
+ "جلسات موافقة فقط. أول تفاعل لكل فئة في الجلسة. لا تُستخدم هذه الأرقام للمحاسبة.":["Opted-in sessions only. First interaction per category. Not for accounting.","רק ביקורים בהסכמה. פעולה ראשונה בכל קטגוריה. לא להנהלת חשבונות."],
+ "مسار الشراء بالترتيب":["Sequential funnel","משפך רכישה לפי סדר"],
+ "البحث المؤكد بمفتاح الإدخال":["Searches confirmed with Enter","חיפושים שאושרו עם Enter"],
+ "فرص تحسين البحث":["Search opportunities","הזדמנויות לשיפור החיפוש"],
+ "راجع الفئات التي لم تظهر لها نتائج في خمس جلسات على الأقل ونصف جلسات بحثها أو أكثر.":["Review categories with no results in at least five sessions and half of searches.","בדיקת קטגוריות ללא תוצאות בחמישה ביקורים לפחות ובמחצית מהחיפושים."],
+ "تفاعل المنتجات":["Product engagement","מעורבות במוצרים"],
+ "النقرات حسب المنطقة":["Clicks by area","לחיצות לפי אזור"],
+ "المرحلة":["Step","שלב"],"الجلسات":["Sessions","ביקורים"],"من المرحلة السابقة":["From prior step","מהשלב הקודם"],
+ "جلسات البحث":["Search sessions","ביקורי חיפוש"],"بلا نتائج":["No matches","ללא תוצאות"],
+ "قوة العينة":["Sample size","גודל מדגם"],"النسبة":["Rate","שיעור"],
  "المحادثات":["Conversations","שיחות"],"رسائل الدعم الخاصة":["Private support messages","הודעות תמיכה פרטיות"],
 "عرض الطلبات":["View orders","הצגת הזמנות"],
 "عرض طلبات كل الزبائن":["Show orders for all customers","הצגת הזמנות של כל הלקוחות"],
