@@ -77,6 +77,27 @@ with sync_playwright() as pw:
     p.click('#packUndo')
     assert not p.is_enabled('#packVerify')
     assert not errors,errors
+    p.evaluate("""()=>{
+      window.alertOps=[];
+      sb.rpc=async(name,{op})=>{
+        alertOps.push(op);
+        return {data:op==="list"?{scheduled:true,checked_at:new Date().toISOString(),counts:{attempts:1,accepted:1,failed:0,clicked:1}}:{pass:true,matched:3}}
+      };
+      goPage('alerts')
+    }""")
+    assert 'نشط' in p.inner_text('#alertService')
+    p.fill('#alertForm [name=title]','Stock')
+    p.fill('#alertForm [name=due]','2030-08-21T11:00')
+    p.click('#testRule')
+    assert p.is_enabled('#saveRule')
+    p.select_option('#alertForm [name=rule]','low')
+    assert not p.is_enabled('#saveRule')
+    p.click('#testRule')
+    p.click('#saveRule')
+    assert p.evaluate('alertOps')==['list','test','test','save','list']
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+    assert not errors,errors
+    print('Admin reminder and condition preview passed')
     print('QR, manual fallback and item count passed')
     print('13 sections × 4 widths × 3 locales, simulation, draft edit and logout passed')
     browser.close()

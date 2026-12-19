@@ -47,6 +47,19 @@ async function pushCredentials(): Promise<VapidKey | null> {
   return data;
 }
 
+async function trackedPush(subscription:Subscription, payload:object, vapid:VapidKey, ttl:number, kind:string){
+  const key_id=crypto.randomUUID();
+  const record=async(op:string)=>{
+    try{await db.rpc("espoza_alert_worker",{op,key_id,detail:kind});}
+    catch{ /* Metrics must never block delivery on failure. */ }
+  };
+  const attempt=record("attempt");
+  const result=await deliverPush(subscription,{...payload,receipt:key_id},vapid,ttl);
+  await attempt;
+  await record(result==="sent"?"accepted":"failed");
+  return result;
+}
+
 async function deliverPush(subscription: Subscription, payload: object, vapid: VapidKey, ttl: number) {
   let status = 0;
   let providerReason: string | undefined;
@@ -115,6 +128,7 @@ async function sameSecret(received: string, expected: string) {
 }
 
 const activityPages: Record<string, { label: string; page: string }> = {
+  workflow_jobs: { label: "الأتمتة", page: "alerts" },
   guest_messages: { label: "رسائل الزوّار", page: "inbox" },
   support_messages: { label: "محادثات الدعم", page: "inbox" },
   packing_checks: { label: "تجهيز الطرود", page: "packing" },
@@ -159,6 +173,12 @@ Deno.serve(async (request: Request) => {
   let body: Record<string, unknown>;
   try { body = await request.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
 
+  if(body.action==="click"){
+    if(!origin||typeof body.receipt!=="string"||!orderIdPattern.test(body.receipt))return json({error:"Invalid receipt"},400);
+    await db.rpc("espoza_alert_worker",{op:"clicked",key_id:body.receipt});
+    return json({ok:true});
+  }
+
   if (body.action === "subscribe" || body.action === "unsubscribe") {
     const user = await verifyAdmin(request);
     if (!user) return json({ error: "Admin authentication required" }, 401);
@@ -192,16 +212,20 @@ Deno.serve(async (request: Request) => {
     if (!vapid) {
       return json({ error: "Push signing key is not configured" }, 503);
     }
-    const payload = {
+    const payload:{title:string;body:string;image?:string} = {
       title: "Espoza Fashion · اختبار الإشعارات",
       body: "إشعارات لوحة الإدارة مفعّلة على هذا الجهاز.",
     };
     if (body.preview !== undefined) {
-      const preview = body.preview as { title?: unknown; body?: unknown } | null;
+      const preview = body.preview as { title?: unknown; body?: unknown; image?: unknown } | null;
       if (typeof body.endpoint !== "string" || !body.endpoint ||
           typeof preview?.title !== "string" || !preview.title.trim() || preview.title.length > 120 ||
           typeof preview.body !== "string" || !preview.body.trim() || preview.body.length > 240) {
         return json({ error: "Invalid device preview" }, 400);
+      }
+      if(preview.image){
+        if(typeof preview.image!=="string"||!/^images\/hero\/[0-9a-f-]{36}-960\.webp$/i.test(preview.image))return json({error:"Invalid image"},400);
+        payload.image=preview.image;
       }
       payload.title = "اختبار · " + preview.title.trim();
       payload.body = preview.body.trim();
@@ -213,7 +237,7 @@ Deno.serve(async (request: Request) => {
     if (!devices.length) return json({ error: "فعّل الإشعارات على هذا الجهاز أولاً." }, 404);
     const results = await Promise.all(devices.map(async (device: unknown) => {
       const subscription = parseSubscription(device);
-      return subscription ? deliverPush(subscription, payload, vapid, 300) : "failed";
+      return subscription ? trackedPush(subscription, payload, vapid, 300,"test") : "failed";
     }));
     const sent = results.filter(result => result === "sent").length;
     if (!sent && results.every(result => result === "expired")) {
@@ -223,7 +247,7 @@ Deno.serve(async (request: Request) => {
     return json({ ok: true, sent });
   }
 
-  if (body.type !== "new_order" && body.type !== "admin_activity") return json({ error: "Unsupported action" }, 400);
+  if (body.type !== "new_order" && body.type !== "admin_activity" && body.type !== "scheduled") return json({ error: "Unsupported action" }, 400);
   const received = request.headers.get("X-Espoza-Push-Token") || "";
   const { data: expected, error: tokenError } = await db.rpc("espoza_admin_push_get_dispatch_token");
   if (tokenError || typeof expected !== "string" || !await sameSecret(received, expected)) {
@@ -233,7 +257,16 @@ Deno.serve(async (request: Request) => {
   const orderId = typeof body.order_id === "string" && orderIdPattern.test(body.order_id)
     ? body.order_id : undefined;
   let payload: { title: string; body: string; orderId?: string; page?: string; eventId?: string; kind: string };
-  if (body.type === "new_order") {
+  let recipient:string|null=null;
+  if(body.type==="scheduled"){
+    if(typeof body.job!=="string"||!orderIdPattern.test(body.job))return json({error:"Invalid job"},400);
+    const {data:job,error}=await db.rpc("espoza_alert_worker",{op:"claim",key_id:body.job});
+    if(error)return json({error:"Job unavailable"},503);
+    if(!job)return json({ok:true,skipped:true});
+    recipient=job.recipient;
+    if(recipient!==null&&!orderIdPattern.test(recipient))return json({error:"Invalid recipient"},400);
+    payload={title:"Espoza Fashion · تذكير الإدارة",body:"افتح مركز الأتمتة لمراجعة التنبيه.",eventId:body.job,page:"alerts",kind:"reminder"};
+  }else if (body.type === "new_order") {
     if (!orderId) return json({ error: "Invalid order" }, 400);
     const { data: order, error: orderError } = await db.from("orders")
       .select("id").eq("id", orderId).maybeSingle();
@@ -265,15 +298,21 @@ Deno.serve(async (request: Request) => {
     return json({ error: "Push signing key is not configured" }, 503);
   }
 
-  const { data: subscriptions, error: subscriptionsError } = await db.rpc("espoza_admin_push_list_subscriptions");
+  const { data: subscriptions, error: subscriptionsError } = recipient
+    ?await db.rpc("espoza_admin_push_list_user_subscriptions",{p_user_id:recipient})
+    :await db.rpc("espoza_admin_push_list_subscriptions");
   if (subscriptionsError) return json({ error: "Could not load subscriptions" }, 500);
   const results = await Promise.all((subscriptions || []).map(async (device: unknown) => {
     const subscription = parseSubscription(device);
-    return subscription ? deliverPush(subscription, payload, vapid, 3600) : "failed";
+    return subscription ? trackedPush(subscription, payload, vapid, 3600,payload.kind) : "failed";
   }));
   const sent = results.filter(result => result === "sent").length;
   const removed = results.filter(result => result === "expired").length;
   const failed = results.length - sent - removed;
+  if(body.type==="scheduled"){
+    const detail=sent>0?(failed?"partial":"accepted"):(failed?"failed":"no_subscribers");
+    await db.rpc("espoza_alert_worker",{op:"finish",key_id:body.job,detail});
+  }
   const ok = failed === 0 || sent > 0;
   return json({ ok, sent, removed, failed }, ok ? 200 : 502);
 });

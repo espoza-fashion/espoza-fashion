@@ -24,3 +24,15 @@
 #packCamera{max-width:100%;max-height:320px}
 #packLabel{display:grid;gap:8px;justify-items:center;max-width:100%}
 #packLabel img{max-width:100%}
+#page-alerts{padding:clamp(12px,2vw,26px);background:#faf7f2;color:#29181e;line-height:1.75;border-radius:18px;overflow-wrap:anywhere}
+#page-alerts :is(h2,h3,p){margin-block:12px}
+#page-alerts .alert-form,#alertJobs article{padding:16px;display:grid;gap:10px;background:white;border:1px solid #ddcfbe;border-radius:15px;align-self:start}
+#page-alerts :is(label,input,select){display:block;font:inherit;min-width:0;width:100%;max-width:100%}
+#page-alerts [hidden]{display:none!important}
+#page-alerts :is(input,select){padding:8px;border:1px solid #9c817e;border-radius:8px;min-height:44px;background:#fff;color:#29181e}
+#alertSteps{list-style-position:inside;padding:14px;border-inline-start:3px solid #b9985a;background:#faf7f2}
+#alertJobs{max-height:680px;overflow:auto;margin-block:14px}
+#alertJobs article{margin-bottom:12px;gap:4px}
+#alertJobs article p{margin:0}
+#page-alerts .btn{min-height:44px}
+#page-alerts :focus-visible{outline:3px solid #641f34;outline-offset:2px}

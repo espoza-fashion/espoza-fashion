@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js 'sha256-+mO3kDedDQkEFTwSbx9JmKm4rnvoV3c9EyPjiDSbPwI=' 'sha256-fi0oRiXqXJYOBpXKEDLTIkh6wbTw5ln03JSMjFb5z+g='; script-src-attr 'none'; worker-src 'self' blob:; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js 'sha256-1TP7lFL8Npz3VF9zVQd/PstZfQjA0Qje8C3aruBxde0=' 'sha256-fi0oRiXqXJYOBpXKEDLTIkh6wbTw5ln03JSMjFb5z+g='; script-src-attr 'none'; worker-src 'self' blob:; form-action 'self'; frame-src 'none'">
 <script src="./ui-actions.js"></script>
 <script src="https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js"
  integrity="sha384-nqXb4pXuthitOSAZfBkS2RVetynRS+r23kCRQFPeBALqyjommh8YQuL9ELos6lvW"
@@ -27,7 +27,8 @@
 <link rel="stylesheet" href="../support.css?v=4">
 <script src="../vendor/qrcode-generator-2.0.4.js"></script>
 <script src="./packing.js?v=1"></script>
-<script src="./studio.js?v=2"></script>
+<script src="./alerts.js?v=1"></script>
+<script src="./studio.js?v=3"></script>
 <script src="./operations.js?v=3"></script>
 
 <style>
@@ -304,7 +305,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 </style>
 <style>.product-editor-section{min-inline-size:0;margin:0 0 16px;padding:14px;border:1px solid var(--line);border-radius:12px}.product-editor-section legend{padding-inline:6px;font-weight:800;color:var(--wine)}</style>
 <style id="customer-reviews-admin-style">.review-admin-summary{margin:0 0 14px;padding:10px 13px;background:var(--cream);border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:700;color:var(--wine)}.review-admin-card .pcard-body{display:flex;flex-direction:column;gap:8px}.review-admin-stars{color:var(--gold);letter-spacing:2px}.review-admin-card p{font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.review-active{color:var(--green);font-weight:700}.review-hidden{color:var(--muted);font-weight:700}#adminLanguageSelect{min-width:112px;background:#fff}</style>
-<link rel="stylesheet" href="./studio.css?v=2">
+<link rel="stylesheet" href="./studio.css?v=3">
 <link rel="stylesheet" href="./admin-design.css?v=5">
 <link rel="stylesheet" href="./operations.css?v=1">
 </head>
@@ -335,6 +336,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
     </div>
     <nav class="nav" id="navList" aria-label="أقسام لوحة التحكم">
       <button class="nav-btn active" type="button" data-page="dashboard" aria-current="page">نظرة عامة</button>
+      <button class="nav-btn" type="button" data-page="alerts">الأتمتة والتنبيهات</button>
       <button class="nav-btn" type="button" data-page="packing">تجهيز الطرود</button>
       <button class="nav-btn" type="button" data-page="inbox">المحادثات</button>
       <button class="nav-btn" type="button" data-page="studio">مركز العمليات</button>
@@ -410,6 +412,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
     <div class="content">
 
       <!-- DASHBOARD -->
+      <section id="page-alerts" class="hidden"></section>
       <section id="page-packing" class="hidden"></section>
       <section id="page-inbox" class="hidden"></section>
       <section id="page-studio" class="hidden" aria-label="مركز العمليات"></section>
@@ -1007,6 +1010,15 @@ const PLACEHOLDER = "https://placehold.co/400x500?text=Espoza";
 
 /* ===================== Admin interface languages ===================== */
 const ADMIN_I18N={
+ "الأتمتة والتنبيهات":["Automation and alerts","אוטומציה והתראות"],
+ "الأتمتة":["Automation","אוטומציה"],"قواعد وتنبيهات الإدارة":["Rules and admin alerts","כללים והתראות ניהול"],
+ "الأتمتة وتنبيهات الإدارة":["Automation and admin alerts","אוטומציה והתראות ניהול"],
+ "قاعدة لمرة واحدة":["One-time rule","כלל חד פעמי"],"عنوان داخلي":["Internal title","כותרת פנימית"],
+ "الشرط":["Condition","תנאי"],"الحد الأدنى":["Minimum","מינימום"],"الجمهور":["Audience","קהל"],
+ "أجهزتي المشتركة فقط":["My subscribed devices","המכשירים שלי"],"أجهزة الإدارة بعد اعتماد المالك":["Staff devices after owner approval","מכשירי הצוות לאחר אישור הבעלים"],
+ "اختبار الشرط الآن":["Test condition","בדיקת תנאי"],"حفظ الجدولة":["Save schedule","שמירת תזמון"],
+ "سجل آخر 100 قاعدة":["Last 100 rules","100 הכללים האחרונים"],"إلغاء الجدولة":["Cancel schedule","ביטול תזמון"],
+ "المحاولات":["Attempts","ניסיונות"],"النقرات":["Clicks","לחיצות"],"الفشل":["Failures","כשלים"],"القبول":["Accepted","התקבלו"],
  "تجهيز الطرود":["Packing","אריזת הזמנות"],"رموز المخزون ومطابقة القطع":["Stock codes and item checks","קודי מלאי ואימות פריטים"],
  "رموز المخزون وتجهيز الطرود":["Stock labels and packing","מדבקות מלאי ואריזה"],
  "إنشاء بطاقة QR":["Create QR label","יצירת תווית QR"],"إيقاف الكاميرا":["Stop camera","כיבוי מצלמה"],
@@ -2044,6 +2056,7 @@ let productCatFilter = "all";
 let currentPage = "dashboard";
 
 const PAGE_META = {
+  alerts:{title:"الأتمتة",sub:"قواعد وتنبيهات الإدارة"},
   packing:{title:"تجهيز الطرود",sub:"رموز المخزون ومطابقة القطع"},
   inbox:{title:"المحادثات",sub:"رسائل الدعم الخاصة"},
   studio:{title:"مركز العمليات",sub:"التحليل والتخطيط ومتابعة العمل"},
@@ -2194,6 +2207,7 @@ function goPage(page){
   if(page==="reports")loadCommerceReport();
   if(page==="seasons")loadSeasonSettings();
   if(page==="integrations")loadIntegrations();
+  if(page==="alerts")AlertCenter.open();
   if(page==="packing")Packing.open();else Packing.clear();
   if(page==="inbox")EspozaSupport.open();else EspozaSupport.close();
   if(page==="studio")Studio.open();
@@ -2237,7 +2251,7 @@ async function loadAll(){
   renderFeedback();
 }
 
-const ACTIVITY_SECTIONS={inventory_labels:"رموز المخزون",packing_checks:"تجهيز الطرود",admin_work:"مركز العمليات",products:"المنتجات",product_images:"صور المنتجات",product_sizes:"مقاسات المنتجات",
+const ACTIVITY_SECTIONS={workflow_jobs:"الأتمتة",inventory_labels:"رموز المخزون",packing_checks:"تجهيز الطرود",admin_work:"مركز العمليات",products:"المنتجات",product_images:"صور المنتجات",product_sizes:"مقاسات المنتجات",
   product_colors:"ألوان المنتجات",product_variant_inventory:"مخزون المنتجات",product_videos:"الفيديوهات",
   product_categories:"تصنيفات المنتجات",categories:"الأقسام والتصنيفات",media_library:"مكتبة الوسائط",
   sliders:"سلايدر الرئيسية",feedback:"آراء الزبائن",customer_reviews:"تقييمات المتجر",delivery_areas:"مناطق التوصيل",
@@ -2304,6 +2318,7 @@ async function loadAdminActivity(older=false){
 }
 function clearAdminActivity(){
   EspozaSupport.close();
+  AlertCenter.clear();
   Packing.clear();
   Studio.clear();
   ++activityRequest;
@@ -5215,6 +5230,7 @@ async function endIdleSession(){
   clearAdminCredentials();
   adminAuthSession = null;
   EspozaSupport.close();
+  AlertCenter.clear();
   Packing.clear();
   Studio.clear();
   stopOrderNotifications();

@@ -34,15 +34,24 @@ self.addEventListener("push", event => {
     body: payload.body || "وصلك طلب جديد إلى المتجر.",
     icon,
     badge: icon,
+    ...(/^images\/hero\/[0-9a-f-]{36}-960\.webp$/i.test(payload.image||"")
+      ?{image:new URL("../"+payload.image,self.registration.scope).href}:{}),
     tag: ["espoza", category, payload.eventId || payload.orderId || payload.page || "notice"].join("-"),
     renotify: true,
-    data: { orderId: payload.orderId || null, page: payload.page || null }
+    data: { receipt:payload.receipt||null, orderId: payload.orderId || null, page: payload.page || null }
   };
   event.waitUntil(self.registration.showNotification(title, options));
 });
 
 self.addEventListener("notificationclick", event=>{
   event.notification.close();
+  const receipt=event.notification.data?.receipt;
+  if(typeof receipt==="string"&&/^[0-9a-f-]{36}$/i.test(receipt)){
+    event.waitUntil(fetch("https://opqbcfxqtmyebxsafeea.supabase.co/functions/v1/espoza-admin-push",{
+      method:"POST",credentials:"omit",cache:"no-store",referrerPolicy:"no-referrer",
+      headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"click",receipt})
+    }).catch(()=>{}));
+  }
   event.waitUntil((async()=>{
     const adminUrl=new URL(self.registration.scope);
     const orderId=event.notification.data?.orderId;

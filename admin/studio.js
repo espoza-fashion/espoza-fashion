@@ -159,6 +159,7 @@ const Studio = (()=>{
   const memo=(name,title,required=false)=>'<label>'+title+'<textarea name="'+name+'" maxlength="2000" rows="3" dir="auto" '+(required?"required":"")+'></textarea></label>';
   const moneyLabels={cod:"المحصّل فعلياً",supplier:"تكلفة الوحدة المرجعية",purchase:"إجمالي التكلفة",campaign:"سقف الميزانية",idea:"التكلفة المقدّرة"};
   let fields=input("title",kind==="template"?"عنوان الإشعار":"العنوان","text",'maxlength="120"');
+  if(kind==="template")fields+='<label>صورة الاختبار<select name="picture">'+opt("","بدون صورة")+opt("images/hero/48305C0F-CD76-4B77-9D96-C6111E85F75E-960.webp","1 · Espoza")+opt("images/hero/79C51F28-701D-4767-B2A2-03ED51F5663B-960.webp","2 · Espoza")+opt("images/hero/A85B3134-5035-43F8-9F98-266188B138E1-960.webp","3 · Espoza")+ '</select></label><img hidden alt="" width="240" style="max-width:100%;border-radius:10px">';
   if(kind==="task")fields+=select("assignee","المسؤول",metrics.admins.map(a=>opt(a,a===adminAuthSession.user.id?"أنا":a)).join(""));
   if(["task","content","campaign"].includes(kind))fields+=input("due_at",tr("الموعد بتوقيت الجهاز")+" • "+Intl.DateTimeFormat().resolvedOptions().timeZone,"datetime-local");
   if(kind==="purchase")fields+=select("supplier_id","المورّد",records.filter(r=>r.kind==="supplier"&&r.state!=="cancelled").map(r=>opt(r.id,r.title)).join(""))+input("quantity","الكمية","number",'min="1" max="100000"');
@@ -181,6 +182,10 @@ const Studio = (()=>{
   const copy=()=>field(field("previewLang").value).value.trim();
   function preview(){
    let text="";
+   if(kind==="template"){
+    const picture=f.querySelector("img");picture.hidden=!field("picture").value;
+    if(!picture.hidden)picture.src="../"+field("picture").value;
+   }
    if(multilingual)text=field("title").value+"\n"+(copy()||"لا يوجد نص بهذه اللغة.");
    if(kind==="cod"){
     const order=orders.find(o=>o.id===field("order_id").value);
@@ -203,7 +208,7 @@ const Studio = (()=>{
     const session=await requireAdminSession();
     const device=await (await getAdminPushRegistration()).pushManager.getSubscription();
     if(!device)throw Error();
-    const result=await callAdminPush({action:"test",endpoint:device.endpoint,preview:{title,body}},session);
+    const result=await callAdminPush({action:"test",endpoint:device.endpoint,preview:{title,body,image:field("picture").value}},session);
     if(!result.sent)throw Error();
     status.textContent="قبلت خدمة الإشعارات الاختبار لهذا الجهاز.";
    }catch{status.textContent="تعذّر الاختبار. تحقق من تفعيل الإشعارات على هذا الجهاز."}
@@ -211,7 +216,7 @@ const Studio = (()=>{
   };
   f.onsubmit=async e=>{
    e.preventDefault();
-   const values=Object.fromEntries(new FormData(f));delete values.previewLang;
+   const values=Object.fromEntries(new FormData(f));delete values.previewLang;delete values.picture;
    if("amount" in values){values.agorot=cents(values.amount);delete values.amount}
    if(values.due_at)values.due_at=new Date(values.due_at).toISOString();
    if(values.quantity)values.quantity=Number(values.quantity);
