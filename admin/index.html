@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js 'sha256-xNYlkN5GTlrfqo09IrD1g4llGRmoyDdgMw5Fj10+Xe4=' 'sha256-fi0oRiXqXJYOBpXKEDLTIkh6wbTw5ln03JSMjFb5z+g='; script-src-attr 'none'; worker-src 'self' blob:; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js 'sha256-QFNTWuWaQjZG4i87KBziL51/xkAxqFZf1eYRaKNR4jY=' 'sha256-fi0oRiXqXJYOBpXKEDLTIkh6wbTw5ln03JSMjFb5z+g='; script-src-attr 'none'; worker-src 'self' blob:; form-action 'self'; frame-src 'none'">
 <script src="./ui-actions.js"></script>
 <script src="https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js"
  integrity="sha384-nqXb4pXuthitOSAZfBkS2RVetynRS+r23kCRQFPeBALqyjommh8YQuL9ELos6lvW"
@@ -477,6 +477,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
           <div class="panel-head">
             <div class="panel-title">أحدث الطلبات</div>
             <button id="adminOrderNotifications" type="button" class="btn sm">تفعيل إشعارات الإدارة</button>
+            <button id="testAdminPush" type="button" class="btn sm" hidden>اختبار هذا الجهاز</button>
             <button class="btn sm" data-click="goPageTarget" data-target="orders">عرض الكل</button>
           </div>
           <div class="table-wrap"><table>
@@ -1923,6 +1924,8 @@ const ACTIVITY_SECTIONS={products:"المنتجات",product_images:"صور ال
   product_categories:"تصنيفات المنتجات",categories:"الأقسام والتصنيفات",media_library:"مكتبة الوسائط",
   sliders:"سلايدر الرئيسية",feedback:"آراء الزبائن",customer_reviews:"تقييمات المتجر",delivery_areas:"مناطق التوصيل",
   coupons:"كوبونات الخصم",store_settings:"إعدادات المتجر",site_sections:"محتوى الموقع",orders:"جميع الطلبات",
+  order_adjustments:"المرتجعات والتبديلات",store_reels:"الريلز",reel_comments:"تعليقات الريلز",
+  admin_crm_profiles:"متابعة العميلات",admin_daily_costs:"التكاليف اليومية",stock_waitlist:"انتظار التوفر",
   order_checkout_details:"تفاصيل التوصيل"};
 const ACTIVITY_ACTIONS={insert:"تمت الإضافة",update:"تم التعديل",delete:"تم الحذف",archive:"تمت الأرشفة",restore:"تم الاسترجاع"};
 const ACTIVITY_PAGE_SIZE=25;
@@ -2127,6 +2130,9 @@ function renderOrderNotificationButton(){
   const button=$("adminOrderNotifications");
   if(!button)return;
   const enabled=orderNotificationsEnabled();
+  const testButton=$("testAdminPush");
+  testButton.hidden=!enabled;
+  testButton.textContent=adminLanguage==="en"?"Test this device":adminLanguage==="he"?"בדיקת מכשיר זה":"اختبار هذا الجهاز";
   button.textContent=adminLanguage==="en"
     ?(enabled?"Disable admin alerts":"Enable admin alerts")
     :adminLanguage==="he"
@@ -2240,6 +2246,32 @@ async function disableAdminPush(){
   localStorage.removeItem("espoza_admin_order_notifications");
   renderOrderNotificationButton();
 }
+
+$("testAdminPush").addEventListener("click",async event=>{
+  if(!adminAuthSession||!orderNotificationsEnabled())return;
+  const button=event.currentTarget;
+  button.disabled=true;
+  $("adminOrderNotifications").disabled=true;
+  try{
+    const session=await requireAdminSession();
+    const registration=await getAdminPushRegistration();
+    const subscription=await registration.pushManager?.getSubscription();
+    if(!subscription){
+      localStorage.removeItem("espoza_admin_order_notifications");
+      throw new Error("فعّل الإشعارات مجدداً على هذا الجهاز.");
+    }
+    const result=await callAdminPush({action:"test",endpoint:subscription.endpoint},session);
+    if(!result.sent)throw new Error("لم تقبل الخدمة رسالة الاختبار.");
+    toast(adminLanguage==="en"?"Push service accepted the test.":adminLanguage==="he"?"שירות ההתראות קיבל את הבדיקה.":"قبلت خدمة الإشعارات رسالة الاختبار.","ok");
+  }catch(error){
+    if(error.code==="subscription_expired")localStorage.removeItem("espoza_admin_order_notifications");
+    toast(error.message||"تعذّر اختبار الإشعارات.","err");
+  }finally{
+    button.disabled=false;
+    $("adminOrderNotifications").disabled=false;
+    renderOrderNotificationButton();
+  }
+});
 
 $("adminOrderNotifications").addEventListener("click",async()=>{
   const button=$("adminOrderNotifications");

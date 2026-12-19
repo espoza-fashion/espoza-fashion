@@ -34,7 +34,7 @@ self.addEventListener("push", event => {
     body: payload.body || "وصلك طلب جديد إلى المتجر.",
     icon,
     badge: icon,
-    tag: ["espoza", category, payload.orderId || payload.page || "notice"].join("-"),
+    tag: ["espoza", category, payload.eventId || payload.orderId || payload.page || "notice"].join("-"),
     renotify: true,
     data: { orderId: payload.orderId || null, page: payload.page || null }
   };

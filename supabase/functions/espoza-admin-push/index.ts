@@ -115,6 +115,9 @@ async function sameSecret(received: string, expected: string) {
 }
 
 const activityPages: Record<string, { label: string; page: string }> = {
+  admin_daily_costs: { label: "التكاليف اليومية", page: "reports" },
+  stock_waitlist: { label: "قائمة انتظار التوفر", page: "waitlist" },
+  admin_users: { label: "صلاحيات الإدارة", page: "settings" },
   orders: { label: "الطلبات", page: "orders" },
   order_checkout_details: { label: "تفاصيل التوصيل", page: "tracking" },
   order_adjustments: { label: "المرتجعات والتبديلات", page: "orders" },
@@ -214,7 +217,7 @@ Deno.serve(async (request: Request) => {
 
   const orderId = typeof body.order_id === "string" && orderIdPattern.test(body.order_id)
     ? body.order_id : undefined;
-  let payload: { title: string; body: string; orderId?: string; page?: string; kind: string };
+  let payload: { title: string; body: string; orderId?: string; page?: string; eventId?: string; kind: string };
   if (body.type === "new_order") {
     if (!orderId) return json({ error: "Invalid order" }, 400);
     const { data: order, error: orderError } = await db.from("orders")
@@ -237,6 +240,8 @@ Deno.serve(async (request: Request) => {
       body: "افتح لوحة الإدارة لعرض التفاصيل.",
       orderId,
       page,
+      eventId: typeof body.event_id === "string" && orderIdPattern.test(body.event_id)
+        ? body.event_id : crypto.randomUUID(),
       kind: "admin-activity",
     };
   }
