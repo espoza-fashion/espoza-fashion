@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' 'sha256-gX60U5pwlx0/wNtETV3IEd8xuB7GNBtzkpCoB1+zn50='; script-src-attr 'none'; worker-src 'self' blob:"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#641f34">
 <title>ESPOZA FASHION — Design Preview</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,7 +18,7 @@
 </head>
 <body>
 <div class="topline">أناقتك تبدأ من اختيارك · ESPOZA FASHION SINCE 2019</div>
-<header class="nav"><button class="navbtn" onclick="document.getElementById('collections').scrollIntoView({behavior:'smooth'})">تسوّقي الآن</button><a class="wordmark" href="#">ESPOZA<small>F A S H I O N</small></a><button class="navbtn" onclick="window.scrollTo({top:0,behavior:'smooth'})">القائمة　☰</button></header>
+<header class="nav"><button class="navbtn" id="jumpCollections">تسوّقي الآن</button><a class="wordmark" href="#">ESPOZA<small>F A S H I O N</small></a><button class="navbtn" id="jumpTop">القائمة　☰</button></header>
 <main class="wrap">
 <section class="hero reveal">
  <div class="hero-copy"><div class="eyebrow">ESPOZA FASHION · SINCE 2019</div><h1>أناقة تليق<br>بكل لحظة</h1><p>اكتشفي اختيارات تجمع بين الأناقة والتفاصيل التي تصنع الفرق. اختاري إطلالتك القادمة من Espoza.</p><a class="goldbtn" href="#collections">اكتشفي مجموعتنا <span>←</span></a></div>
@@ -49,6 +50,8 @@
 <footer class="footer"><b>ESPOZA</b><small>FASHION · SINCE 2019</small><p>Designed &amp; Created by Yousef Ajra</p></footer>
 <div class="preview-label">معاينة تصميم · منتجات تجريبية</div>
 <script>
+document.getElementById("jumpCollections").addEventListener("click",()=>document.getElementById("collections").scrollIntoView({behavior:"smooth"}));
+document.getElementById("jumpTop").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
 const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target)}}),{threshold:.08});
 document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 </script>

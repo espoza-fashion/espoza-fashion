@@ -66,6 +66,7 @@ function productPage(product, variants, language, env, requestUrl) {
 <html lang="${language}" dir="${dir}">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://connect.facebook.net; script-src-attr 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(summary)}">

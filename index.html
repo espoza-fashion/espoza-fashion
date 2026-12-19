@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js https://accounts.google.com/gsi/ https://challenges.cloudflare.com https://connect.facebook.net 'sha256-f4Yj3HClX9wrpANubqVDt77iBF8uebKqIjbZOTaYy5Y=' 'sha256-3jBldKyCQeYxmNvtRgTHNImyMec5t81WaCB0r+j2lMc=' 'sha256-GlyTB+cK/YGiqFh5LUNf7U7dZ6G3pZmeBabDT0omqkM=' 'sha256-DKjdc6pgQisYUchCXSYCkgIUUF/vR75DTcVmNZiqAIg=' 'sha256-llM82VxFCmeO9mB9UPtu/0KgarkhYhOloMdFiY+WGig=' 'sha256-mBASwKLixEAB/zZrSk1PdQ9sG9G7kws0JmKaeqDZbOQ=' 'sha256-aL/ofvaq8t6kYPvHAHEPqD01Et5i7QYZooh7zBFyKRw='; script-src-attr 'none'; worker-src 'self' blob:">
+<script src="./ui-actions.js"></script>
 <script src="https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js"
  integrity="sha384-nqXb4pXuthitOSAZfBkS2RVetynRS+r23kCRQFPeBALqyjommh8YQuL9ELos6lvW"
  crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -53,7 +55,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" media="print" data-load="stylesheet"><noscript><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"></noscript>
 
 
 <style>
@@ -3717,7 +3719,7 @@ body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNa
  <symbol id="store-icon-support" viewBox="0 0 24 24"><path d="M3 13v-2a9 9 0 0 1 18 0v2m0 4v1a3 3 0 0 1-3 3h-5"/><rect x="3" y="11" width="4" height="7" rx="2"/><rect x="17" y="11" width="4" height="7" rx="2"/></symbol>
 </svg>
 <a class="store-skip" id="storeSkip" href="#shopCatalogue">انتقلي إلى التشكيلة</a>
-<div id="espozaSplash" class="hide" data-opening="base" aria-label="Espoza"><div class="splash-door left" aria-hidden="true"></div><div class="splash-door right" aria-hidden="true"></div><div class="splash-inner"><div class="splash-monogram" aria-hidden="true"><svg viewBox="0 0 220 220" role="presentation" focusable="false"><text x="110" y="174" text-anchor="middle" font-family="'Bodoni 72', Didot, 'Times New Roman', Georgia, serif" font-size="190" font-style="italic" font-weight="400" fill="#d7bd83">E</text></svg></div><div class="splash-logo" id="splashBrand">Espoza</div><div class="splash-tag" id="splashTag">خيارك للتألق</div><div class="splash-since" id="splashSince">منذ 2019</div></div><button id="espozaSplashSkip" type="button" onclick="window.EspozaSeasons?.closeOpening()">تخطّي الافتتاحية</button></div>
+<div id="espozaSplash" class="hide" data-opening="base" aria-label="Espoza"><div class="splash-door left" aria-hidden="true"></div><div class="splash-door right" aria-hidden="true"></div><div class="splash-inner"><div class="splash-monogram" aria-hidden="true"><svg viewBox="0 0 220 220" role="presentation" focusable="false"><text x="110" y="174" text-anchor="middle" font-family="'Bodoni 72', Didot, 'Times New Roman', Georgia, serif" font-size="190" font-style="italic" font-weight="400" fill="#d7bd83">E</text></svg></div><div class="splash-logo" id="splashBrand">Espoza</div><div class="splash-tag" id="splashTag">خيارك للتألق</div><div class="splash-since" id="splashSince">منذ 2019</div></div><button id="espozaSplashSkip" type="button" data-click="closeSeasonOpening">تخطّي الافتتاحية</button></div>
 <script>
 (() => {
  const opening=document.getElementById("espozaSplash");
@@ -3763,7 +3765,7 @@ class="icon-btn wish-header-btn"
 id="wishlistBtn"
 hidden
 type="button"
-onclick="scrollToWishlist()"
+data-click="scrollToWishlist"
 aria-label="المفضلة">
 ♡
 <span class="wish-btn-label" id="wishlistBtnLabel">المفضلة</span>
@@ -3774,14 +3776,14 @@ aria-label="المفضلة">
 class="icon-btn cart-btn"
 id="cartBtn"
 type="button"
-onclick="openCartModal()"
+data-click="openCartModal"
 aria-label="حقيبة التسوّق">
 <span class="store-bag-icon" aria-hidden="true"></span>
 <span class="cart-btn-label" id="cartBtnLabel">حقيبة التسوّق</span>
 <span class="cart-badge" id="cartCount">0</span>
 </button>
 
-<button class="icon-btn" id="menuBtn" type="button" onclick="openCustomerMenu(this)" aria-label="القائمة وحسابي" title="القائمة"><span class="store-menu-mark" aria-hidden="true"></span></button>
+<button class="icon-btn" id="menuBtn" type="button" data-click="openCustomerMenu" aria-label="القائمة وحسابي" title="القائمة"><span class="store-menu-mark" aria-hidden="true"></span></button>
 
 <a
 class="pill wa"
@@ -3842,7 +3844,7 @@ rel="noopener">
       </nav>
       <h2 id="collectionTitle" tabindex="-1">تسوّقي حسب اختيارك</h2>
       <span id="productCount" aria-live="polite" hidden></span>
-      <button class="catalog-size-link" id="catalogSizeQuiz" type="button" onclick="openWeightGuide()"></button>
+      <button class="catalog-size-link" id="catalogSizeQuiz" type="button" data-click="openWeightGuide"></button>
     </div>
     <figure class="shop-category-cover" id="shopCategoryCover" hidden></figure>
   </div>
@@ -4002,10 +4004,10 @@ function fabricButton(product,color,selected,detail=false){
  }else if(!hex){
   sample=image?`<img loading="lazy" src="${esc(catalogPreviewUrl(image))}" alt="">`:product.colors.indexOf(color)+1;
  }
- const action=detail?"selectColor(this.value)":"previewFabric(this)";
+ const action=detail?"selectColor":"previewFabric";
  return `<button type="button" class="fabric-choice" value="${esc(color)}"
   aria-label="${label}" aria-pressed="${selected}" ${available?"":"disabled"}
-  onclick="${action}"><span style="--swatch:${hex||"#f1e5d9"}">${sample}</span></button>`;
+  data-click="${action}"><span style="--swatch:${hex||"#f1e5d9"}">${sample}</span></button>`;
 }
 
 function previewFabric(button,scroll=true){
@@ -4058,7 +4060,7 @@ function productCardDetails(product){
   ${colors.length?`<div class="luxury-card-colors" role="group" aria-label="${colorLabel}">
    ${colors.map(color=>fabricButton(product,color,false)).join("")}</div>`:""}
   <div class="card-stock">${productSizeChips(product)}</div>
-  <button class="luxury-card-details" type="button" onclick="openCardProduct(this)">${details}</button>`;
+  <button class="luxury-card-details" type="button" data-click="openCardProduct">${details}</button>`;
 }
 
 function roundedProductCard(product,{tag="",newArrival=false}={}){
@@ -4072,16 +4074,16 @@ function roundedProductCard(product,{tag="",newArrival=false}={}){
   :tag||product.oldPrice>product.price?`<span class="offer-badge">${esc(tag||t().offer)}</span>`:"";
  return `<article class="product-card espoza-luxe-card luxury-product" data-product-id="${esc(product.id)}">
   <div class="product-img luxury-card-media">
-   <div class="luxury-card-photos" onscrollend="syncCardPhoto(this)">
-    ${images.map(url=>`<button type="button" aria-label="${name}" onclick="openCardProduct(this)">
-     <img src="${esc(catalogPreviewUrl(url))}" data-original="${esc(url)}" alt="" loading="lazy" decoding="async" fetchpriority="low" onerror="restoreCatalogOriginal(this)">
+   <div class="luxury-card-photos" data-scrollend="syncCardPhoto">
+    ${images.map(url=>`<button type="button" aria-label="${name}" data-click="openCardProduct">
+     <img src="${esc(catalogPreviewUrl(url))}" data-original="${esc(url)}" alt="" loading="lazy" decoding="async" fetchpriority="low" data-image-fallback="original">
     </button>`).join("")}
    </div>
    ${badge}
    ${productRestockBadge(product)}
    ${newArrival?`<span class="luxury-new-badge">${{ar:"جديد",en:"NEW",he:"חדש"}[lang]}</span>`:""}
   </div>
-  <button class="heart-btn${saved?" active":""}" type="button" aria-label="${favorite}" aria-pressed="${saved}" onclick="toggleWishlistByProduct(${id})">${storeIcon("heart")}</button>
+  <button class="heart-btn${saved?" active":""}" type="button" aria-label="${favorite}" aria-pressed="${saved}" data-click="toggleWishlistByProduct" data-wish-id="${id}">${storeIcon("heart")}</button>
   <div class="product-info">${productCardDetails(product)}</div>
  </article>`;
 }
@@ -4178,9 +4180,9 @@ function renderHomeProductSections(){
 <div class="section-head">
 <h2 id="favoritesTitle">المفضلة</h2>
 <span id="favoritesSubtitle">القطع التي حفظتها</span>
-<button class="chip clickable" type="button" id="shareFavoritesBtn" onclick="shareFavorites()" hidden>مشاركة المفضلة</button>
+<button class="chip clickable" type="button" id="shareFavoritesBtn" data-click="shareFavorites" hidden>مشاركة المفضلة</button>
 </div>
-<label id="wishlistNotify" hidden><input id="wishlistNotifyInput" type="checkbox" onchange="togglePriceNotifications(this)"> <span id="wishlistNotifyText"></span></label>
+<label id="wishlistNotify" hidden><input id="wishlistNotifyInput" type="checkbox" data-change="togglePriceNotifications"> <span id="wishlistNotifyText"></span></label>
 <div id="wishlistDrops" aria-live="polite"></div>
 <div class="wishlist-grid" id="wishlistGrid"></div>
 </section>
@@ -4197,11 +4199,11 @@ function renderHomeProductSections(){
 <div class="customer-reviews-summary" id="customerReviewsSummary" hidden>
 <span id="customerReviewsCount"></span>
 </div>
-<form class="customer-review-form" id="customerReviewForm" onsubmit="submitCustomerReview(event)" novalidate>
+<form class="customer-review-form" id="customerReviewForm" data-submit="submitCustomerReview" novalidate>
 <div class="customer-review-form-heading"><h3 id="customerReviewFormTitle">أخبرينا برأيك في Espoza</h3><p id="customerReviewPending">سجّلي الدخول لإرسال تقييم واحد للمراجعة لكل طلب مكتمل.</p></div>
 <label id="customerReviewRatingLabel">تقييمك</label>
 <div class="customer-review-rating" id="customerReviewStars" role="group" aria-label="اختاري عدد النجوم">
-<button type="button" data-rating="1" aria-label="1 نجوم" aria-pressed="false" onclick="setCustomerReviewRating(1)">★</button><button type="button" data-rating="2" aria-label="2 نجوم" aria-pressed="false" onclick="setCustomerReviewRating(2)">★</button><button type="button" data-rating="3" aria-label="3 نجوم" aria-pressed="false" onclick="setCustomerReviewRating(3)">★</button><button type="button" data-rating="4" aria-label="4 نجوم" aria-pressed="false" onclick="setCustomerReviewRating(4)">★</button><button type="button" data-rating="5" aria-label="5 نجوم" aria-pressed="true" onclick="setCustomerReviewRating(5)">★</button>
+<button type="button" data-rating="1" aria-label="1 نجوم" aria-pressed="false" data-click="setCustomerReviewRating" data-rating="1">★</button><button type="button" data-rating="2" aria-label="2 نجوم" aria-pressed="false" data-click="setCustomerReviewRating" data-rating="2">★</button><button type="button" data-rating="3" aria-label="3 نجوم" aria-pressed="false" data-click="setCustomerReviewRating" data-rating="3">★</button><button type="button" data-rating="4" aria-label="4 نجوم" aria-pressed="false" data-click="setCustomerReviewRating" data-rating="4">★</button><button type="button" data-rating="5" aria-label="5 نجوم" aria-pressed="true" data-click="setCustomerReviewRating" data-rating="5">★</button>
 </div>
 
 <textarea id="customerReviewText" name="review_text" rows="3" maxlength="1200" required placeholder="أخبرينا برأيك في Espoza"></textarea>
@@ -4210,7 +4212,7 @@ function renderHomeProductSections(){
 <div class="customer-reviews-grid" id="customerReviewsGrid">
 <div class="customer-reviews-empty" id="customerReviewsEmpty">جارٍ تحميل التقييمات…</div>
 </div>
-<button class="customer-reviews-more" id="customerReviewsMore" type="button" onclick="toggleCustomerReviews()" hidden>عرض جميع التقييمات</button>
+<button class="customer-reviews-more" id="customerReviewsMore" type="button" data-click="toggleCustomerReviews" hidden>عرض جميع التقييمات</button>
 <div class="feedback" id="feedback" hidden>
 
 <div class="feedback-gallery-nav" id="feedbackGalleryNav" hidden>
@@ -4247,11 +4249,11 @@ id="feedbackShowcaseTrack">
 
 <section class="quick-links" id="quickLinks" aria-label="روابط سريعة">
 <div class="quick-links-inner">
-<button class="quick-link primary" type="button" onclick="scrollToWishlist()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 5.8a4.8 4.8 0 0 0-6.8 0l-2 2-2-2a4.8 4.8 0 1 0-6.8 6.8L12 21l8.8-8.4a4.8 4.8 0 0 0 0-6.8Z"/></svg> <span id="quickFavoritesLabel">قائمة الأمنيات</span> <span id="quickWishlistCount">0</span></button>
-<button class="quick-link" type="button" onclick="scrollToPublicWishes()"><span id="quickFeedbackLabel">آراء عميلاتنا</span></button>
+<button class="quick-link primary" type="button" data-click="scrollToWishlist"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 5.8a4.8 4.8 0 0 0-6.8 0l-2 2-2-2a4.8 4.8 0 1 0-6.8 6.8L12 21l8.8-8.4a4.8 4.8 0 0 0 0-6.8Z"/></svg> <span id="quickFavoritesLabel">قائمة الأمنيات</span> <span id="quickWishlistCount">0</span></button>
+<button class="quick-link" type="button" data-click="scrollToPublicWishes"><span id="quickFeedbackLabel">آراء عميلاتنا</span></button>
 <a class="quick-link" id="quickPoliciesLink" href="?policy=all"><span id="quickPoliciesLabel">سياسات المتجر</span></a>
-<button class="quick-link" type="button" id="quickTrackOrderBtn" onclick="openTrackingPage()">تتبع طلبي</button>
-<button class="quick-link" type="button" onclick="openCartModal()"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#store-icon-bag"></use></svg> <span id="quickCartLabel">حقيبة التسوّق والطلب</span> <span id="quickCartCount">0</span></button>
+<button class="quick-link" type="button" id="quickTrackOrderBtn" data-click="openTrackingPage">تتبع طلبي</button>
+<button class="quick-link" type="button" data-click="openCartModal"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#store-icon-bag"></use></svg> <span id="quickCartLabel">حقيبة التسوّق والطلب</span> <span id="quickCartCount">0</span></button>
 </div>
 </section>
 
@@ -4348,7 +4350,7 @@ ESPOZA
 
 </footer>
 
-<button class="floating-cart" id="floatingCartBtn" type="button" onclick="openCartModal()" aria-label="حقيبة التسوّق">
+<button class="floating-cart" id="floatingCartBtn" type="button" data-click="openCartModal" aria-label="حقيبة التسوّق">
 <svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#store-icon-bag"></use></svg>
 <span class="floating-cart-label" id="floatingCartLabel">حقيبة التسوّق</span>
 <span class="floating-cart-count" id="floatingCartCount">0</span>
@@ -4365,7 +4367,7 @@ id="productModal">
 <button
 class="close-btn"
 type="button"
-onclick="closeModal('productModal')">
+data-click="closeModalTarget" data-target="productModal">
 ×
 </button>
 
@@ -4380,7 +4382,7 @@ onclick="closeModal('productModal')">
 id="detailImage"
 src=""
 alt=""
-onclick="openProductImageViewer()"
+data-click="openProductImageViewer"
 role="button"
 tabindex="0"
 aria-label="تكبير صورة المنتج">
@@ -4447,8 +4449,8 @@ id="detailSizes">
 
 </div>
 
-<button class="chip clickable" type="button" id="productSizeQuiz" onclick="openWeightGuide()"></button>
-<button type="button" id="sizeGuideBtn" class="chip clickable" style="margin:10px 0;display:none" onclick="openSizeGuide()">دليل المقاسات</button>
+<button class="chip clickable" type="button" id="productSizeQuiz" data-click="openWeightGuide"></button>
+<button type="button" id="sizeGuideBtn" class="chip clickable" style="margin:10px 0;display:none" data-click="openSizeGuide">دليل المقاسات</button>
 
 <div id="qtySection">
 
@@ -4462,7 +4464,7 @@ id="qtyTitle">
 
 <button
 type="button"
-onclick="changeQty(-1)">
+data-click="changeQty">
 −
 </button>
 
@@ -4470,7 +4472,7 @@ onclick="changeQty(-1)">
 
 <button
 type="button"
-onclick="changeQty(1)">
+data-click="changeQtyAdd">
 +
 </button>
 
@@ -4480,8 +4482,8 @@ onclick="changeQty(1)">
 
 
 <div class="product-purchase-actions">
- <button class="order-btn" id="openOrderBtn" type="button" onclick="addCurrentToCart()">أضيفي إلى السلة</button>
- <button id="buyNowBtn" class="order-btn" type="button" onclick="buyCurrentProduct()">اشتري الآن</button>
+ <button class="order-btn" id="openOrderBtn" type="button" data-click="addCurrentToCart">أضيفي إلى السلة</button>
+ <button id="buyNowBtn" class="order-btn" type="button" data-click="buyCurrentProduct">اشتري الآن</button>
 </div>
 <div id="productEditorialDetails"></div>
 <section id="relatedProductSection" aria-labelledby="relatedProductTitle" hidden>
@@ -4490,9 +4492,9 @@ onclick="changeQty(1)">
 </section>
 <div class="detail-actions">
  <a id="productWhatsApp" class="chip clickable product-whatsapp" target="_blank" rel="noopener noreferrer" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.28-.1-.48-.15-.68.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.68-1.64-.93-2.24-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.21 5.09 4.5.71.31 1.26.49 1.7.63.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.42.25-.69.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35ZM12.05 2a9.93 9.93 0 0 0-8.56 14.98L2.1 22l5.15-1.35A9.94 9.94 0 1 0 12.05 2Zm0 18.2c-1.49 0-2.95-.4-4.23-1.16l-.3-.18-3.05.8.82-2.98-.2-.31a8.27 8.27 0 1 1 6.96 3.83Z"/></svg><span>واتساب</span></a>
- <button id="shareProductBtn" class="chip clickable" type="button" onclick="shareCurrentProduct()">مشاركة المنتج</button>
- <button id="openWaitlistBtn" class="chip clickable" type="button" onclick="openStockWaitlist()" hidden>أخبروني عند التوفر</button>
- <button id="viewProductVideo" class="chip clickable" type="button" onclick="setProductImage(currentProduct.images.length);playProductGalleryVideo()" hidden>تشغيل الفيديو</button>
+ <button id="shareProductBtn" class="chip clickable" type="button" data-click="shareCurrentProduct">مشاركة المنتج</button>
+ <button id="openWaitlistBtn" class="chip clickable" type="button" data-click="openStockWaitlist" hidden>أخبروني عند التوفر</button>
+ <button id="viewProductVideo" class="chip clickable" type="button" data-click="playGalleryVideo" hidden>تشغيل الفيديو</button>
 </div>
 
 </div>
@@ -4510,14 +4512,14 @@ onclick="changeQty(1)">
   <label for="waitlistOption" id="waitlistOptionLabel"></label><select id="waitlistOption" class="field"></select>
   <label for="waitlistPhone" id="waitlistPhoneLabel"></label><input required id="waitlistPhone" class="field" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="+970 / +972">
   <label><input required id="waitlistConsent" type="checkbox"><span id="waitlistConsentLabel"></span></label>
-  <div class="receipt-actions"><button id="waitlistSubmit" type="submit"></button><button id="waitlistClose" class="secondary" type="button" onclick="$('stockWaitlistDialog').close()"></button></div>
+  <div class="receipt-actions"><button id="waitlistSubmit" type="submit"></button><button id="waitlistClose" class="secondary" type="button" data-click="closeDialog" data-dialog="stockWaitlistDialog"></button></div>
  </form>
  <p id="waitlistStatus" role="status"></p>
 </dialog>
 <dialog class="receipt-card" id="storeVideoDialog" aria-labelledby="storeVideoTitle">
  <h2 id="storeVideoTitle"></h2>
  <video id="storeProductVideo" controls playsinline preload="none"></video>
- <div class="receipt-actions"><button id="storeVideoClose" type="button" onclick="$('storeVideoDialog').close()"></button></div>
+ <div class="receipt-actions"><button id="storeVideoClose" type="button" data-click="closeDialog" data-dialog="storeVideoDialog"></button></div>
 </dialog>
 <dialog id="reelViewer" aria-labelledby="reelViewerTitle">
  <div class="reel-head"><h2 id="reelViewerTitle">الريلز</h2><button id="reelClose" type="button" aria-label="إغلاق" autofocus>×</button></div>
@@ -4556,7 +4558,7 @@ onclick="changeQty(1)">
 </dialog>
 <div class="modal" id="sizeGuideModal">
   <div class="modal-box" style="width:min(680px,100%);padding:22px">
-    <button class="close-btn" type="button" onclick="closeModal('sizeGuideModal')" aria-label="Close">×</button>
+    <button class="close-btn" type="button" data-click="closeModalTarget" data-target="sizeGuideModal" aria-label="Close">×</button>
     <h2 id="sizeGuideTitle" style="margin:8px 48px 18px;text-align:center;line-height:1.35">دليل المقاسات</h2>
     <p id="sizeGuideNote" class="muted" style="margin:0 0 14px">القياسات بالسنتيمتر ما لم يُذكر غير ذلك.</p>
     <div id="sizeGuideTable" style="overflow:auto"></div>
@@ -4565,13 +4567,13 @@ onclick="changeQty(1)">
 
 <div class="modal" id="customerMenuModal">
   <div class="modal-box" style="width:min(390px,100%);padding:24px">
-    <button class="close-btn" type="button" onclick="closeModal('customerMenuModal')" aria-label="إغلاق">×</button>
+    <button class="close-btn" type="button" data-click="closeModalTarget" data-target="customerMenuModal" aria-label="إغلاق">×</button>
     <div class="menu-brand-lockup"><span class="menu-brand-mark">E</span><div><strong id="menuBrandName">Espoza</strong></div></div><h2 id="customerMenuTitle" style="margin:8px 0 18px">القائمة</h2>
-    <button class="order-btn" type="button" style="width:100%;margin:8px 0" onclick="openCustomerAccount()" id="customerMenuAccount">حسابي · دخول أو إنشاء حساب</button>
-    <button class="chip clickable" type="button" style="width:100%;margin:6px 0" onclick="closeModal('customerMenuModal');scrollToWishlist()" id="customerMenuFavorites">المفضلة</button>
-    <button class="chip clickable" type="button" style="width:100%;margin:6px 0" onclick="closeModal('customerMenuModal');openCartModal()" id="customerMenuCart">حقيبة التسوّق</button>
-    <button class="chip clickable" type="button" id="weightGuideMenuBtn" onclick="openWeightGuide()">اختيار المقاس حسب الوزن</button>
-    <button class="chip clickable" type="button" style="width:100%;margin:6px 0" onclick="openOrderTracking()" id="customerMenuTracking">تتبع طلبي</button>
+    <button class="order-btn" type="button" style="width:100%;margin:8px 0" data-click="openCustomerAccount" id="customerMenuAccount">حسابي · دخول أو إنشاء حساب</button>
+    <button class="chip clickable" type="button" style="width:100%;margin:6px 0" data-click="closeModalTargetscrollToWishlist" data-target="customerMenuModal" id="customerMenuFavorites">المفضلة</button>
+    <button class="chip clickable" type="button" style="width:100%;margin:6px 0" data-click="closeModalTargetopenCartModal" data-target="customerMenuModal" id="customerMenuCart">حقيبة التسوّق</button>
+    <button class="chip clickable" type="button" id="weightGuideMenuBtn" data-click="openWeightGuide">اختيار المقاس حسب الوزن</button>
+    <button class="chip clickable" type="button" style="width:100%;margin:6px 0" data-click="openOrderTracking" id="customerMenuTracking">تتبع طلبي</button>
     <button type="button" class="chip clickable" id="privacySettingsBtn">إعدادات الخصوصية</button>
     <p id="customerMenuNote" class="muted" style="font-size:13px;line-height:1.8;margin-bottom:0">سجّلي الدخول ببريدك الإلكتروني لمتابعة طلباتك وحفظ بياناتك للمرات القادمة.</p>
   </div>
@@ -4586,11 +4588,11 @@ onclick="changeQty(1)">
       <div id="customerSignupNameField" class="field hidden"><label id="customerSignupNameLabel" for="customerSignupName">الاسم الكامل</label><input id="customerSignupName" type="text" autocomplete="name" maxlength="150" required></div>
       <div class="field"><label id="customerEmailLabel" for="customerEmail">البريد الإلكتروني</label><input id="customerEmail" type="email" autocomplete="email" placeholder="name@example.com" required></div>
       <div class="field"><label id="customerPasswordLabel" for="customerPassword">كلمة السر</label><input id="customerPassword" type="password" autocomplete="current-password" minlength="8" placeholder="8 أحرف على الأقل" required></div>
-      <div id="customerGoogleAuthArea" style="margin:0 0 4px"><button id="customerGoogleSignIn" class="google-auth-btn" type="button" onclick="signInWithGoogle()"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6C44.42 37.95 46.98 31.87 46.98 24.55Z"/><path fill="#FBBC05" d="M10.54 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.56 10.78l7.98-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.44-4.88 2.3-8.18 2.3-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg><span id="customerGoogleSignInLabel">المتابعة باستخدام Google</span></button><div id="customerGoogleDivider" class="auth-divider">أو باستخدام البريد الإلكتروني</div></div>
-      <button id="customerAuthSwitch" class="auth-mode-switch" type="button" onclick="setCustomerAuthMode(customerAuthMode==='signup'?'login':'signup')">ليس لديك حساب؟ أنشئي حساباً</button>
-      <button id="customerAuthSubmit" class="order-btn" type="button" style="width:100%" onclick="submitCustomerAuth()">تسجيل الدخول</button>
-      <button id="customerResetPassword" class="btn ghost" type="button" style="width:100%;margin-top:8px" onclick="resetCustomerPassword()">نسيت كلمة السر؟</button>
-      <button id="customerResendConfirmation" class="btn ghost" type="button" style="width:100%;margin-top:8px" onclick="resendCustomerConfirmation()">إعادة إرسال رسالة تأكيد البريد</button>
+      <div id="customerGoogleAuthArea" style="margin:0 0 4px"><button id="customerGoogleSignIn" class="google-auth-btn" type="button" data-click="signInWithGoogle"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6C44.42 37.95 46.98 31.87 46.98 24.55Z"/><path fill="#FBBC05" d="M10.54 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.56 10.78l7.98-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.44-4.88 2.3-8.18 2.3-6.26 0-11.57-4.22-13.46-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg><span id="customerGoogleSignInLabel">المتابعة باستخدام Google</span></button><div id="customerGoogleDivider" class="auth-divider">أو باستخدام البريد الإلكتروني</div></div>
+      <button id="customerAuthSwitch" class="auth-mode-switch" type="button" data-click="setCustomerAuthMode">ليس لديك حساب؟ أنشئي حساباً</button>
+      <button id="customerAuthSubmit" class="order-btn" type="button" style="width:100%" data-click="submitCustomerAuth">تسجيل الدخول</button>
+      <button id="customerResetPassword" class="btn ghost" type="button" style="width:100%;margin-top:8px" data-click="resetCustomerPassword">نسيت كلمة السر؟</button>
+      <button id="customerResendConfirmation" class="btn ghost" type="button" style="width:100%;margin-top:8px" data-click="resendCustomerConfirmation">إعادة إرسال رسالة تأكيد البريد</button>
       <details id="customerPhoneOtp" hidden>
        <summary id="customerPhoneOtpTitle">الدخول برقم الجوال</summary>
        <form id="customerPhoneOtpForm">
@@ -4612,20 +4614,20 @@ onclick="changeQty(1)">
       <div class="field"><label id="customerPreferredSizeLabel" for="customerPreferredSize">المقاس المفضل</label><input id="customerPreferredSize" maxlength="32"></div>
       <div class="field"><label id="customerProfileAddressLabel" for="customerProfileAddress">العنوان المفضّل</label><input id="customerProfileAddress" autocomplete="street-address" maxlength="500"></div>
       <div class="field" id="customerProfileAreaField" hidden><label id="customerProfileAreaLabel" for="customerProfileArea">منطقة التوصيل الافتراضية</label><select id="customerProfileArea" class="field"></select></div>
-      <button id="customerProfileSave" class="btn gold" type="button" onclick="saveCustomerProfile()">حفظ بياناتي</button>
+      <button id="customerProfileSave" class="btn gold" type="button" data-click="saveCustomerProfile">حفظ بياناتي</button>
       <h3 id="customerOrdersTitle" style="margin:22px 0 10px">طلباتي السابقة</h3>
-      <button class="chip clickable" type="button" id="customerAccountTracking" onclick="openOrderTracking()">تتبع طلبي</button>
+      <button class="chip clickable" type="button" id="customerAccountTracking" data-click="openOrderTracking">تتبع طلبي</button>
       <button class="chip clickable" id="refreshCustomerOrders" type="button"></button>
       <p role="status" id="customerOrderStatus"></p>
       <div id="customerOrders"><p class="muted" id="customerOrdersLoading">جارٍ تحميل الطلبات…</p></div>
-      <button id="customerLogout" class="btn ghost" type="button" style="margin-top:14px" onclick="customerLogout()">تسجيل الخروج</button>
+      <button id="customerLogout" class="btn ghost" type="button" style="margin-top:14px" data-click="customerLogout">تسجيل الخروج</button>
     </div>
   </div>
 </main>
 
 <!-- FULL PRODUCT IMAGE VIEW -->
 <div class="modal product-image-viewer" id="productImageViewer">
-  <button class="close-btn product-image-close" type="button" onclick="closeProductImageViewer()" aria-label="Close">×</button>
+  <button class="close-btn product-image-close" type="button" data-click="closeProductImageViewer" aria-label="Close">×</button>
   <div class="product-image-stage" id="productImageStage">
     <img id="productImageViewerImg" src="" alt="">
     <div class="product-image-watermark" aria-hidden="true">Espoza • © ALL RIGHTS RESERVED</div>
@@ -4646,7 +4648,7 @@ id="feedbackImageModal">
 class="close-btn"
 type="button"
 id="feedbackImageClose"
-onclick="closeModal('feedbackImageModal')">
+data-click="closeModalTarget" data-target="feedbackImageModal">
 ×
 </button>
 
@@ -4678,7 +4680,7 @@ id="cartModal">
 <button
 class="close-btn"
 type="button"
-onclick="closeModal('cartModal')">
+data-click="closeModalTarget" data-target="cartModal">
 ×
 </button>
 
@@ -4694,7 +4696,7 @@ style="color:var(--wine);margin:4px 0 18px">
 
 <div id="cartCouponBox" style="margin:12px 0;padding:13px;border:1px solid var(--line);border-radius:14px;background:#fff">
  <label id="cartCouponLabel" for="cartCouponCode" style="display:block;font-size:13px;font-weight:700;margin-bottom:8px">كود الخصم (اختياري)</label>
- <div style="display:flex;gap:7px;align-items:center"><input id="cartCouponCode" type="text" autocomplete="off" placeholder="أدخلي كود الخصم" style="min-width:0;flex:1"><button type="button" class="chip clickable" onclick="applyCartCoupon()" id="cartCouponApply">تطبيق</button><button type="button" class="chip clickable" onclick="clearCartCoupon()" aria-label="إزالة الكود" id="cartCouponRemove">×</button></div>
+ <div style="display:flex;gap:7px;align-items:center"><input id="cartCouponCode" type="text" autocomplete="off" placeholder="أدخلي كود الخصم" style="min-width:0;flex:1"><button type="button" class="chip clickable" data-click="applyCartCoupon" id="cartCouponApply">تطبيق</button><button type="button" class="chip clickable" data-click="clearCartCoupon" aria-label="إزالة الكود" id="cartCouponRemove">×</button></div>
  <p id="cartCouponMessage" class="muted" role="status" style="font-size:12px;line-height:1.6;margin:7px 0 0"></p>
 </div>
 
@@ -4729,7 +4731,7 @@ style="color:var(--wine);margin:4px 0 18px">
 class="send-btn"
 id="checkoutBtn"
 type="button"
-onclick="proceedToCheckout()">
+data-click="proceedToCheckout">
 إتمام الطلب
 </button>
 
@@ -4749,7 +4751,7 @@ id="orderModal">
 <button
 class="close-btn"
 type="button"
-onclick="closeModal('orderModal')">
+data-click="closeModalTarget" data-target="orderModal">
 ×
 </button>
 
@@ -4901,7 +4903,7 @@ id="codNote">
    </div>
   </details>
   <div class="receipt-actions"><button type="submit" id="weightGuideCalculate"></button>
-   <button type="button" id="weightGuideClose" class="secondary" onclick="$('weightGuideDialog').close()"></button></div>
+   <button type="button" id="weightGuideClose" class="secondary" data-click="closeDialog" data-dialog="weightGuideDialog"></button></div>
  </form>
  <p id="weightGuideResult" role="status"></p>
  <div id="weightSizeActions" class="receipt-actions"></div>
@@ -4923,7 +4925,7 @@ id="codNote">
  <div class="order-service-content">
   <div class="order-service-heading">
    <h2 id="trackOrderTitle">تتبّع طلبي</h2>
-   <button class="order-service-close" id="trackOrderClose" type="button" onclick="$('trackOrderDialog').close()">×</button>
+   <button class="order-service-close" id="trackOrderClose" type="button" data-click="closeDialog" data-dialog="trackOrderDialog">×</button>
   </div>
   <p class="order-service-intro" id="trackOrderHint"></p>
   <form id="trackOrderForm">
@@ -4949,8 +4951,8 @@ id="codNote">
   <div class="order-receipt-bar">
    <span class="receipt-wordmark" id="receiptBrandName">Espoza</span>
    <div class="receipt-bar-actions">
-    <button class="receipt-print-control" type="button" id="printReceiptBtn" onclick="printOrderReceipt()"></button>
-    <button class="order-service-close receipt-close" id="closeReceiptBtn" type="button" onclick="closeOrderReceipt()" autofocus>×</button>
+    <button class="receipt-print-control" type="button" id="printReceiptBtn" data-click="printOrderReceipt"></button>
+    <button class="order-service-close receipt-close" id="closeReceiptBtn" type="button" data-click="closeOrderReceipt" autofocus>×</button>
    </div>
   </div>
   <div class="receipt-actions">
@@ -4969,7 +4971,7 @@ id="codNote">
    </div>
    <p id="receiptCopyStatus" role="status" hidden></p>
   </section>
-  <button class="receipt-share" type="button" id="sendReceiptWhatsAppBtn" onclick="sendReceiptWhatsApp()"></button>
+  <button class="receipt-share" type="button" id="sendReceiptWhatsAppBtn" data-click="sendReceiptWhatsApp"></button>
  </div>
 </dialog>
 
@@ -4989,7 +4991,7 @@ id="toast">
 
 
 <script id="espoza-supabase-script" async src="./vendor/supabase-2.119.2.js" integrity="sha384-7i/4BYWz4Mn+lJfg2HWfEPfZQ7tmFKF3CTSKlXBpxWjNlLjcg+T6smpHG4gLmU1u" crossorigin="anonymous"></script>
-<script id="google-identity-services" defer src="https://accounts.google.com/gsi/client" onload="setupGoogleOneTap()"></script>
+<script id="google-identity-services" defer src="https://accounts.google.com/gsi/client" data-load="setupGoogleOneTap"></script>
 
 
 <script>
@@ -9911,9 +9913,9 @@ function renderProductGallery(){
  const focused=thumbs.contains(document.activeElement);
  const photos=product.images.map((image,index)=>`<button type="button" class="thumb photo-thumb ${index===currentImageIndex?"active":""}"
   aria-label="${galleryLabels()[0]} ${index+1} / ${product.images.length}" aria-pressed="${index===currentImageIndex}"
-  onclick="setProductImage(${index})"><img src="${esc(image.url)}" alt="" onerror="this.hidden=true;this.parentElement.textContent='${index+1}'"></button>`);
+  data-click="setProductImage" data-index="${index}"><img src="${esc(image.url)}" alt="" data-image-number="${index+1}"></button>`);
  if(product.video)photos.push(`<button type="button" class="thumb video-thumb ${isVideo?"active":""}"
-  aria-pressed="${isVideo}" aria-label="${esc(PRODUCT_DETAIL_LABELS[lang].video)}" onclick="setProductImage(${videoIndex})">▶</button>`);
+  aria-pressed="${isVideo}" aria-label="${esc(PRODUCT_DETAIL_LABELS[lang].video)}" data-click="setProductImage" data-index="${videoIndex}">▶</button>`);
  thumbs.innerHTML=photos.length>1?photos.join(""):"";
  if(focused)thumbs.querySelector(".active")?.focus({preventScroll:true});
 }
@@ -9998,7 +10000,7 @@ currentProduct.sizes.map(size=>{
  const state=purchaseState(currentProduct,size,currentColor);
  const available=state.remaining>0;
  return `
-<button class="chip clickable ${size===currentSize?"active":""} ${available?"":"size-sold-out"}" type="button" ${available?"":"disabled"} onclick="selectSize(${esc(JSON.stringify(size))})">
+<button class="chip clickable ${size===currentSize?"active":""} ${available?"":"size-sold-out"}" type="button" ${available?"":"disabled"} data-click="selectSize" data-size="${esc(size)}">
 ${esc(size)} <small>${state.label}</small></button>`;
 }).join("");
 
@@ -10508,7 +10510,7 @@ cart
 <img
 src="${esc(item.image)}"
 alt="${esc(productDisplayName(item))}"
-onerror="this.src='${PLACEHOLDER}'">
+data-image-fallback="placeholder">
 
 <div class="cart-line-info">
 
@@ -10530,7 +10532,7 @@ esc(productColorDisplayName(item.color))+(item.size?" • ":"")
 
 <button
 type="button"
-onclick="changeCartQty(${idx},-1)">
+data-click="changeCartQty" data-index="${idx}">
 −
 </button>
 
@@ -10538,14 +10540,14 @@ onclick="changeCartQty(${idx},-1)">
 
 <button
 type="button"
-${canIncreaseItem(item)?"":"disabled"} onclick="changeCartQty(${idx},1)">
+${canIncreaseItem(item)?"":"disabled"} data-click="changeCartQtyAdd" data-index="${idx}">
 +
 </button>
 
 <button
 type="button"
 class="cart-remove"
-onclick="removeCartItem(${idx})">
+data-click="removeCartItem" data-index="${idx}">
 ×
 </button>
 
@@ -12773,19 +12775,19 @@ init();
 <div id="espozaTurnstile" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:300px;min-height:65px;z-index:99999;background:transparent;padding:4px;visibility:hidden"></div>
 
 <div id="espozaAssistantWidget" dir="rtl" lang="ar">
-  <button id="espozaAssistantLauncher" type="button" onclick="toggleEspozaAssistant()" aria-controls="espozaAssistantPanel" aria-expanded="false" aria-label="تحدثي مع مساعدة Espoza الذكية"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h18v12H10l-5 4v-4H3zM8 11h.01m4 0h.01m4 0h.01"/></svg></button>
+  <button id="espozaAssistantLauncher" type="button" data-click="toggleEspozaAssistant" aria-controls="espozaAssistantPanel" aria-expanded="false" aria-label="تحدثي مع مساعدة Espoza الذكية"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h18v12H10l-5 4v-4H3zM8 11h.01m4 0h.01m4 0h.01"/></svg></button>
   <section id="espozaAssistantPanel" class="hidden" role="dialog" aria-label="مساعدة Espoza الذكية" aria-modal="false">
     <div class="espoza-assistant-head">
       <div class="elyra-avatar" aria-hidden="true">E</div>
       <div class="elyra-head-copy"><b id="espozaAssistantName">مساعدة Espoza الذكية</b><small id="espozaAssistantSubtitle">مساعدتك الذكية</small><span class="elyra-online"><i></i><span id="elyraOnlineText">متاحة الآن</span></span></div>
-      <button class="elyra-close" type="button" onclick="toggleEspozaAssistant(false)" aria-label="إغلاق">×</button>
+      <button class="elyra-close" type="button" data-click="toggleEspozaAssistantOff" aria-label="إغلاق">×</button>
     </div>
     <div id="espozaAssistantMessages" aria-live="polite" aria-relevant="additions text">
       <div id="espozaAssistantWelcome" class="espoza-assistant-bubble assistant" dir="auto">مرحبًا! أنا مساعدة Espoza الذكية، أساعدك في التسوق واختيار المنتجات والإجابة عن أسئلتك.</div>
       <div id="espozaAssistantQuickQuestions" class="espoza-assistant-quick-wrap" aria-label="أسئلة سريعة"><button id="elyraQuickSets" type="button"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#store-icon-bag"></use></svg> <span id="elyraQuickSetsLabel">شو عندكم أطقم؟</span></button><button id="elyraQuickDresses" type="button"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#store-icon-dress"></use></svg> <span id="elyraQuickDressesLabel">الفساتين المتوفرة</span></button><button id="elyraQuickSizes" type="button">📏 المقاسات المتوفرة</button><button id="elyraQuickDelivery" type="button">🚚 تكلفة التوصيل</button></div>
       <details id="espozaAssistantFaq" hidden><summary>الأسئلة الشائعة</summary><div class="espoza-assistant-quick-wrap"></div></details>
     </div>
-    <form id="espozaAssistantForm" onsubmit="submitElaraMessage(event)">
+    <form id="espozaAssistantForm" data-submit="submitElaraMessage">
       <input id="espozaAssistantInput" type="text" maxlength="500" autocomplete="off" placeholder="اكتبي سؤالك..." aria-label="سؤالك" dir="auto">
       <button id="espozaAssistantSend" type="submit">إرسال</button>
     </form>

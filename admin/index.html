@@ -2,6 +2,8 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js 'sha256-xNYlkN5GTlrfqo09IrD1g4llGRmoyDdgMw5Fj10+Xe4=' 'sha256-fi0oRiXqXJYOBpXKEDLTIkh6wbTw5ln03JSMjFb5z+g='; script-src-attr 'none'; worker-src 'self' blob:; form-action 'self'; frame-src 'none'">
+<script src="./ui-actions.js"></script>
 <script src="https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js"
  integrity="sha384-nqXb4pXuthitOSAZfBkS2RVetynRS+r23kCRQFPeBALqyjommh8YQuL9ELos6lvW"
  crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -19,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2" integrity="sha384-7i/4BYWz4Mn+lJfg2HWfEPfZQ7tmFKF3CTSKlXBpxWjNlLjcg+T6smpHG4gLmU1u" crossorigin="anonymous"></script>
+<script src="../vendor/supabase-2.119.2.js" integrity="sha384-7i/4BYWz4Mn+lJfg2HWfEPfZQ7tmFKF3CTSKlXBpxWjNlLjcg+T6smpHG4gLmU1u" crossorigin="anonymous"></script>
 <script src="../slider-destination.js?v=1"></script>
 <script src="../seasons.js?v=1"></script>
 <script src="./operations.js?v=3"></script>
@@ -298,13 +300,13 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 </style>
 <style>.product-editor-section{min-inline-size:0;margin:0 0 16px;padding:14px;border:1px solid var(--line);border-radius:12px}.product-editor-section legend{padding-inline:6px;font-weight:800;color:var(--wine)}</style>
 <style id="customer-reviews-admin-style">.review-admin-summary{margin:0 0 14px;padding:10px 13px;background:var(--cream);border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:700;color:var(--wine)}.review-admin-card .pcard-body{display:flex;flex-direction:column;gap:8px}.review-admin-stars{color:var(--gold);letter-spacing:2px}.review-admin-card p{font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.review-active{color:var(--green);font-weight:700}.review-hidden{color:var(--muted);font-weight:700}#adminLanguageSelect{min-width:112px;background:#fff}</style>
-<link rel="stylesheet" href="./admin-design.css?v=4">
+<link rel="stylesheet" href="./admin-design.css?v=5">
 <link rel="stylesheet" href="./operations.css?v=1">
 </head>
 <body class="admin-editorial">
 
 <div id="authGate"><div class="auth-card">
-<select id="loginLanguageSelect" class="btn" style="margin-bottom:12px" aria-label="لغة لوحة الإدارة"><option value="ar">العربية</option><option value="en">English</option><option value="he">עברית</option></select><div style="font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:800">ESPOZA FASHION</div><h1>لوحة التحكم</h1><p>الدخول محمي بحساب Supabase المصرّح له فقط. لا يمكن فتح بيانات المتجر أو تعديلها بدون جلسة موثّقة وصلاحية مدير.</p><form id="adminLoginForm" autocomplete="on"><label for="adminEmail">البريد الإلكتروني</label><input id="adminEmail" type="email" value="ywsfjrt84@gmail.com" autocomplete="username" readonly required><label for="adminPassword">كلمة المرور</label><input id="adminPassword" type="password" autocomplete="current-password" required><button class="btn primary" id="adminLoginBtn" type="submit">دخول آمن</button><div class="auth-error" id="adminLoginError"></div><div class="auth-lock" id="adminLoginLock"></div></form><button type="button" class="btn" id="adminForgotPasswordBtn" onclick="resetAdminPassword()">نسيت كلمة المرور؟</button><section id="adminRecoveryPanel" hidden><h2 style="margin:18px 0 8px;font-size:20px">تعيين كلمة مرور جديدة</h2><p style="font-size:13px;color:var(--muted)">أدخل كلمة مرور جديدة لحساب مدير Espoza Fashion.</p><form id="adminRecoveryForm"><label for="adminNewPassword">كلمة المرور الجديدة</label><input id="adminNewPassword" type="password" minlength="8" autocomplete="new-password" required><label for="adminConfirmPassword">تأكيد كلمة المرور</label><input id="adminConfirmPassword" type="password" minlength="8" autocomplete="new-password" required><button class="btn primary" id="adminRecoveryBtn" type="submit">حفظ كلمة المرور</button><div class="auth-error" id="adminRecoveryError"></div></form></section><form id="adminMfaForm" hidden><label for="adminMfaFactor">جهاز المصادقة</label><select id="adminMfaFactor"></select><label for="adminMfaCode">رمز المصادقة</label><input id="adminMfaCode" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" dir="ltr" required><button id="adminMfaVerify" type="submit">تحقق</button><button id="adminMfaCancel" type="button">العودة إلى الدخول</button><p id="adminMfaError" role="status"></p></form>
+<select id="loginLanguageSelect" class="btn" style="margin-bottom:12px" aria-label="لغة لوحة الإدارة"><option value="ar">العربية</option><option value="en">English</option><option value="he">עברית</option></select><div style="font-size:11px;letter-spacing:2px;color:var(--gold);font-weight:800">ESPOZA FASHION</div><h1>لوحة التحكم</h1><p>الدخول محمي بحساب Supabase المصرّح له فقط. لا يمكن فتح بيانات المتجر أو تعديلها بدون جلسة موثّقة وصلاحية مدير.</p><form id="adminLoginForm" autocomplete="on"><label for="adminEmail">البريد الإلكتروني</label><input id="adminEmail" type="email" value="ywsfjrt84@gmail.com" autocomplete="username" readonly required><label for="adminPassword">كلمة المرور</label><input id="adminPassword" type="password" autocomplete="current-password" required><button class="btn primary" id="adminLoginBtn" type="submit">دخول آمن</button><div class="auth-error" id="adminLoginError"></div><div class="auth-lock" id="adminLoginLock"></div></form><button type="button" class="btn" id="adminForgotPasswordBtn" data-click="resetAdminPassword">نسيت كلمة المرور؟</button><section id="adminRecoveryPanel" hidden><h2 style="margin:18px 0 8px;font-size:20px">تعيين كلمة مرور جديدة</h2><p style="font-size:13px;color:var(--muted)">أدخل كلمة مرور جديدة لحساب مدير Espoza Fashion.</p><form id="adminRecoveryForm"><label for="adminNewPassword">كلمة المرور الجديدة</label><input id="adminNewPassword" type="password" minlength="8" autocomplete="new-password" required><label for="adminConfirmPassword">تأكيد كلمة المرور</label><input id="adminConfirmPassword" type="password" minlength="8" autocomplete="new-password" required><button class="btn primary" id="adminRecoveryBtn" type="submit">حفظ كلمة المرور</button><div class="auth-error" id="adminRecoveryError"></div></form></section><form id="adminMfaForm" hidden><label for="adminMfaFactor">جهاز المصادقة</label><select id="adminMfaFactor"></select><label for="adminMfaCode">رمز المصادقة</label><input id="adminMfaCode" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" dir="ltr" required><button id="adminMfaVerify" type="submit">تحقق</button><button id="adminMfaCancel" type="button">العودة إلى الدخول</button><p id="adminMfaError" role="status"></p></form>
 <section id="adminMfaEnrollPanel" hidden aria-labelledby="adminMfaEnrollTitle">
   <h2 id="adminMfaEnrollTitle">تفعيل التحقق بخطوتين</h2>
   <p>التحقق بخطوتين إلزامي للوحة الإدارة. امسحي رمز QR بتطبيق Google Authenticator أو Microsoft Authenticator أو أي تطبيق TOTP، ثم أدخلي الرمز المكوّن من 6 أرقام.</p>
@@ -401,11 +403,15 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 
       <!-- DASHBOARD -->
       <section id="page-dashboard">
-        <section class="operations-intro"><div><p>ESPOZA FASHION</p><h2>لوحة الأداء المالي</h2><span id="operationsPeriod" role="status">جارٍ تحميل بيانات الفترة…</span></div><button class="btn" type="button" onclick="goPage('reports')">التقارير والمقارنة</button></section>
+        <section class="operations-intro"><div><p>ESPOZA FASHION</p><h2>لوحة الأداء المالي</h2><span id="operationsPeriod" role="status">جارٍ تحميل بيانات الفترة…</span></div><button class="btn" type="button" data-click="goPageTarget" data-target="reports">التقارير والمقارنة</button></section>
         <div class="stats operations-stats" id="operationsCards"></div>
         <section class="admin-hub" aria-labelledby="adminHubTitle">
           <div class="admin-hub-head">
-            <div><h2 id="adminHubTitle">إدارة المتجر</h2><p>كل وظائف Espoza Fashion من لوحة إدارة واحدة.</p></div>
+            <div><h2 id="adminHubTitle">إدارة المتجر</h2></div>
+            <label class="tool-search">بحث في أدوات الإدارة
+              <input class="search-input" id="adminToolSearch" type="search" autocomplete="off">
+            </label>
+            <p id="noAdminTools" role="status" hidden>لا توجد أدوات مطابقة</p>
           </div>
           <div class="admin-hub-group">
             <h3>المنتجات والكتالوج</h3>
@@ -471,7 +477,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
           <div class="panel-head">
             <div class="panel-title">أحدث الطلبات</div>
             <button id="adminOrderNotifications" type="button" class="btn sm">تفعيل إشعارات الإدارة</button>
-            <button class="btn sm" onclick="goPage('orders')">عرض الكل</button>
+            <button class="btn sm" data-click="goPageTarget" data-target="orders">عرض الكل</button>
           </div>
           <div class="table-wrap"><table>
             <thead><tr><th>العميل</th><th>المنتج</th><th>المجموع</th><th>الحالة</th><th>التاريخ</th></tr></thead>
@@ -729,9 +735,9 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
       </section>
 
       <section id="page-feedback" class="hidden">
-        <div class="panel"><div class="panel-head"><div class="panel-title">صور آراء الزبائن</div><button class="btn primary" onclick="openFeedbackModal(null)">+ إضافة صورة</button></div><div class="card-grid" id="feedbackGrid"></div></div>
+        <div class="panel"><div class="panel-head"><div class="panel-title">صور آراء الزبائن</div><button class="btn primary" data-click="openFeedbackModal">+ إضافة صورة</button></div><div class="card-grid" id="feedbackGrid"></div></div>
         <div class="panel">
-          <div class="panel-head"><div><div class="panel-title">التقييمات النصية — آراء عميلاتنا</div><div class="hint">هذه التقييمات تظهر في القسم المختصر بالموقع للزائرات.</div></div><button class="btn primary" onclick="openCustomerReviewModal(null)">+ إضافة تقييم نصي</button></div>
+          <div class="panel-head"><div><div class="panel-title">التقييمات النصية — آراء عميلاتنا</div><div class="hint">هذه التقييمات تظهر في القسم المختصر بالموقع للزائرات.</div></div><button class="btn primary" data-click="openCustomerReviewModal">+ إضافة تقييم نصي</button></div>
           <div class="review-admin-summary" id="customerReviewsAdminSummary">جارٍ تحميل التقييمات…</div>
           <div class="card-grid" id="customerReviewsAdminGrid"></div>
         </div>
@@ -820,12 +826,12 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
         <section class="operations-intro"><div><p>ESPOZA CONTENT</p><h2>مركز المحتوى</h2></div></section>
         <div class="panel operations-panel">
           <div class="season-choices">
-            <button class="btn" type="button" onclick="goPage('slider')">السلايدر</button>
-            <button class="btn" type="button" onclick="goPage('videos')">فيديوهات المنتجات والريلز</button>
-            <button class="btn" type="button" onclick="goPage('media')">مكتبة الصور والوسائط</button>
-            <button class="btn" type="button" onclick="goPage('feedback')">التقييمات وآراء العميلات</button>
-            <button class="btn" type="button" onclick="goPage('seasons')">المواسم</button>
-            <button class="btn" type="button" onclick="goPage('integrations')">حالة الخدمات</button>
+            <button class="btn" type="button" data-click="goPageTarget" data-target="slider">السلايدر</button>
+            <button class="btn" type="button" data-click="goPageTarget" data-target="videos">فيديوهات المنتجات والريلز</button>
+            <button class="btn" type="button" data-click="goPageTarget" data-target="media">مكتبة الصور والوسائط</button>
+            <button class="btn" type="button" data-click="goPageTarget" data-target="feedback">التقييمات وآراء العميلات</button>
+            <button class="btn" type="button" data-click="goPageTarget" data-target="seasons">المواسم</button>
+            <button class="btn" type="button" data-click="goPageTarget" data-target="integrations">حالة الخدمات</button>
           </div>
         </div>
         <div class="panel">
@@ -962,10 +968,25 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 /* ===================== Supabase ===================== */
 const SUPABASE_URL = "https://opqbcfxqtmyebxsafeea.supabase.co";
 const SUPABASE_KEY = "sb_publishable_ur00aFQQv5SvMdGbv2G9Zg_fBpXEUlX";
-const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// Keep an already verified tab on its current session until logout.
+// New sign-ins use tab storage separate from the storefront.
+const ADMIN_MFA_TAB_KEY = "espoza_admin_mfa_verified_tab";
+const ADMIN_SESSION_KEY = "espoza-admin-session-v1";
+const ADMIN_IDLE_KEY = "espoza-admin-last-active";
+const ADMIN_IDLE_MS = 15 * 60 * 1000;
+const legacyAdminTab = sessionStorage.getItem(ADMIN_MFA_TAB_KEY)
+  && !sessionStorage.getItem(ADMIN_SESSION_KEY)
+  && !location.hash.includes("type=recovery");
+const adminStorage = legacyAdminTab ? localStorage : sessionStorage;
+const adminStorageKey = legacyAdminTab
+  ? "sb-" + new URL(SUPABASE_URL).hostname.split(".")[0] + "-auth-token"
+  : ADMIN_SESSION_KEY;
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: { storage: adminStorage, storageKey: adminStorageKey }
+});
 const STORAGE_BUCKET = "product-images";
 let adminAuthSession = null;
-let loginAttempts = 0;
+let loginAttempts = Number(sessionStorage.getItem("espoza-login-attempts")) || 0;
 let loginLockedUntil = 0;
 const PLACEHOLDER = "https://placehold.co/400x500?text=Espoza";
 
@@ -1402,7 +1423,11 @@ Object.assign(ADMIN_I18N,{
  "محاولات النموذج":["Model attempts","ניסיונות למודל"],"ردود عامة":["Generic replies","תשובות כלליות"],
  "موضوع آخر":["Other","אחר"],"تعذر تحميل الإحصائيات.":["Statistics unavailable.","הנתונים אינם זמינים."]
 });
-Object.assign(ADMIN_I18N,{"تكاليف الفترة والربح": ["Period costs and profit", "עלויות ורווח לתקופה"],
+Object.assign(ADMIN_I18N,{
+  "بحث في أدوات الإدارة":["Search admin tools","חיפוש בכלי הניהול"],
+  "لا توجد أدوات مطابقة":["No matching tools","לא נמצאו כלים מתאימים"],
+  "انتهت الجلسة بعد ١٥ دقيقة من عدم النشاط.":["Signed out after 15 minutes of inactivity.","התנתקת לאחר 15 דקות ללא פעילות."],
+  "تكاليف الفترة والربح": ["Period costs and profit", "עלויות ורווח לתקופה"],
 "الربح يساوي صافي المبيعات بعد خصم التكاليف المسجلة. سجّلي صفرًا للأيام دون تكاليف.": ["Profit equals net sales less recorded costs. Enter zero on days without costs.", "הרווח הוא המכירות נטו בניכוי ההוצאות שנרשמו. הזיני אפס בימים ללא הוצאות."],
 "اليوم": ["Day", "יום"],
 "تكلفة البضاعة المباعة ₪": ["Cost of goods sold ₪", "עלות המכר ₪"],
@@ -1803,6 +1828,22 @@ document.addEventListener("keydown",event=>{
   }
 });
 setAdminMenu(false);
+
+$("adminToolSearch").addEventListener("input", event => {
+  const normalize = text => text.toLowerCase().normalize("NFKD").replace(/[\u064b-\u065f]/g,"").trim();
+  const query = normalize(event.target.value);
+  let matches = 0;
+  for(const group of document.querySelectorAll(".admin-hub-group")){
+    let visible = false;
+    const title = normalize(group.querySelector("h3").textContent);
+    for(const card of group.querySelectorAll(".admin-hub-card")){
+      card.hidden = !title.includes(query) && !normalize(card.textContent).includes(query);
+      if(!card.hidden){ visible = true; matches++; }
+    }
+    group.hidden = !visible;
+  }
+  $("noAdminTools").hidden = matches > 0;
+});
 
 document.querySelectorAll(".nav-btn").forEach(btn=>{
   btn.addEventListener("click",()=>goPage(btn.dataset.page));
@@ -2458,7 +2499,7 @@ function renderOrders(){
       <td>${esc(o.region||"—")}</td>
       <td class="tname">₪${money(o.total_price)}</td>
       <td>
-        <select class="status-select" onchange="updateOrderStatus('${o.id}',this.value)">
+        <select class="status-select" data-order-status="${esc(o.id)}">
           ${Object.keys(STATUS_LABEL).map(s=>`<option value="${s}" ${((o.status==="processing"?"preparing":o.status||"new")===s)?"selected":""}>${STATUS_LABEL[s]}</option>`).join("")}
         </select>
       </td>
@@ -2748,11 +2789,11 @@ function renderProducts(){
         <div class="pcard-meta">${esc((p.category_ids||[]).map(id=>categoryRows.find(c=>c.id===id)?.name_ar).filter(Boolean).join("، ")||p.category||"—")} ${p.sku?" · "+esc(p.sku):""}</div>
         <div><span class="pcard-price">₪${money(p.price)}</span>${p.old_price?`<span class="pcard-old">₪${money(p.old_price)}</span>`:""}</div>
         <div class="pcard-actions">
-          ${p.archived_at?`<button class="btn sm" onclick="setProductArchived('${p.id}',false)">استرجاع</button>`:`
-          <button class="btn sm" style="flex:1" onclick="openProductModal('${p.id}')">تعديل</button>
-          <button class="btn sm" onclick="openVariantInventory('${p.id}')">المخزون</button>
-          <button class="btn sm" onclick="openProductVideo('${p.id}')">الفيديو</button>
-          <button class="btn sm danger" onclick="setProductArchived('${p.id}',true)">نقل للمحذوفات</button>`}
+          ${p.archived_at?`<button class="btn sm" data-click="setProductArchivedOff" data-id="${esc(p.id)}">استرجاع</button>`:`
+          <button class="btn sm" style="flex:1" data-click="openProductModal" data-id="${esc(p.id)}">تعديل</button>
+          <button class="btn sm" data-click="openVariantInventory" data-id="${esc(p.id)}">المخزون</button>
+          <button class="btn sm" data-click="openProductVideo" data-id="${esc(p.id)}">الفيديو</button>
+          <button class="btn sm danger" data-click="setProductArchivedAdd" data-id="${esc(p.id)}">نقل للمحذوفات</button>`}
         </div>
       </div>
     </div>`).join("") : `<div class="empty" style="grid-column:1/-1"><span class="big">👗</span>لا توجد منتجات مطابقة</div>`;
@@ -2826,7 +2867,7 @@ function openProductModal(id){
     <div class="modal">
       <div class="modal-head">
         <div class="modal-title">${p?"تعديل المنتج":"منتج جديد"}</div>
-        <button class="modal-close" onclick="closeModal()">×</button>
+        <button class="modal-close" data-click="closeModal">×</button>
       </div>
       <div class="modal-body">
         <fieldset class="product-editor-section"><legend>بيانات المنتج</legend>
@@ -2859,7 +2900,7 @@ function openProductModal(id){
           <label>المقاسات</label>
           <div style="display:flex;gap:8px">
             <input class="text-input" id="pf_size_input" placeholder="اكتب مقاسًا واضغط إضافة">
-            <button class="btn sm" type="button" onclick="modalAddChip('sizes')">إضافة</button>
+            <button class="btn sm" type="button" data-click="modalAddChip" data-chip="sizes">إضافة</button>
           </div>
           <div class="chip-input-list" id="pf_sizes_list"></div>
         </div>
@@ -2871,7 +2912,7 @@ function openProductModal(id){
             <label>English<input class="text-input" id="pf_color_en_input" dir="ltr"></label>
             <label>עברית<input class="text-input" id="pf_color_he_input" dir="rtl"></label>
           </div>
-          <button class="btn sm" type="button" onclick="modalAddChip('colors')">إضافة اللون</button>
+          <button class="btn sm" type="button" data-click="modalAddChip" data-chip="colors">إضافة اللون</button>
           <div class="chip-input-list" id="pf_colors_list"></div>
           <div class="hint">مثال: خمري / Burgundy / בורדו. لتحديث ترجمة لون محفوظ، أدخل اسمه العربي نفسه مع الترجمات الجديدة.</div>
         </div>
@@ -2882,7 +2923,7 @@ function openProductModal(id){
           <label>صور المنتج (روابط)</label>
           <div style="display:flex;gap:8px">
             <input class="text-input" id="pf_image_input" placeholder="الصق رابط صورة">
-            <button class="btn sm" type="button" onclick="modalAddImage()">إضافة</button>
+            <button class="btn sm" type="button" data-click="modalAddImage">إضافة</button>
           </div>
           <input type="file" id="pf_image_file" accept="image/*" style="margin-top:8px" multiple>
           <div class="hint">يمكنك لصق رابط صورة مباشرة، أو رفع صورة من جهازك (يتطلب صلاحية رفع في مخزن Supabase).</div>
@@ -2919,7 +2960,7 @@ function openProductModal(id){
         </fieldset>
       </div>
       <div class="modal-foot">
-        <button class="btn" onclick="closeModal()">إلغاء</button>
+        <button class="btn" data-click="closeModal">إلغاء</button>
         <button class="btn primary" id="pf_save">حفظ المنتج</button>
       </div>
     </div>
@@ -2966,8 +3007,8 @@ function closeModal(){
 
 function renderModalChips(){
   const st = window._pfState;
-  $("pf_sizes_list").innerHTML = st.sizes.map((s,i)=>`<span class="chip">${esc(s)}<button onclick="modalRemoveChip('sizes',${i})">×</button></span>`).join("") || `<span class="hint">لا توجد مقاسات بعد</span>`;
-  $("pf_colors_list").innerHTML = st.colors.map((c,i)=>`<span class="chip">${esc(c.name)} ${c.name_en?`<small dir="ltr">/${esc(c.name_en)}</small>`:""}${c.name_he?`<small dir="rtl">/${esc(c.name_he)}</small>`:""}<button onclick="modalRemoveChip('colors',${i})">×</button></span>`).join("") || `<span class="hint">لا توجد ألوان بعد</span>`;
+  $("pf_sizes_list").innerHTML = st.sizes.map((s,i)=>`<span class="chip">${esc(s)}<button data-click="modalRemoveChip" data-chip="sizes" data-index="${i}">×</button></span>`).join("") || `<span class="hint">لا توجد مقاسات بعد</span>`;
+  $("pf_colors_list").innerHTML = st.colors.map((c,i)=>`<span class="chip">${esc(c.name)} ${c.name_en?`<small dir="ltr">/${esc(c.name_en)}</small>`:""}${c.name_he?`<small dir="rtl">/${esc(c.name_he)}</small>`:""}<button data-click="modalRemoveChip" data-chip="colors" data-index="${i}">×</button></span>`).join("") || `<span class="hint">لا توجد ألوان بعد</span>`;
 }
 function modalAddChip(kind){
   if(kind==="colors"){
@@ -2998,9 +3039,9 @@ function renderModalImages(){
   const st = window._pfState;
   $("pf_images_list").innerHTML = st.images.map((url,i)=>`
     <div class="img-row">
-      <img src="${esc(normalizeImage(url))}" onerror="this.src='${PLACEHOLDER}'">
+      <img src="${esc(normalizeImage(url))}" data-image-fallback="placeholder">
       <div class="url">${esc(url)}</div>
-      <button class="del" onclick="modalRemoveImage(${i})">×</button>
+      <button class="del" data-click="modalRemoveImage" data-index="${i}">×</button>
     </div>`).join("") || `<div class="hint" style="margin-top:6px">لم تتم إضافة صور بعد</div>`;
 }
 function modalAddImage(){
@@ -3029,7 +3070,7 @@ async function requireAdminSession(){
   const {data:adminRow,error:adminError}=await sb.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
   if(adminError) throw adminError;
   if(!adminRow){
-    await sb.auth.signOut();
+    await sb.auth.signOut({scope:"local"});
     throw new Error("الحساب الحالي غير مصرح له كمدير.");
   }
   adminAuthSession=session;
@@ -3741,8 +3782,8 @@ function renderSlider(){
         <div class="pcard-name">${esc(s["title_"+adminLanguage]||s.title||s.title_ar||"بدون عنوان")}</div>
         <div class="pcard-meta">${esc(s["subtitle_"+adminLanguage]||s.subtitle||s.subtitle_ar||"")}</div>
         <div class="pcard-actions">
-          <button class="btn sm" style="flex:1" onclick="openSlideModal('${s.id}')">تعديل</button>
-          <button class="btn sm danger" onclick="deleteSlide('${s.id}')">حذف</button>
+          <button class="btn sm" style="flex:1" data-click="openSlideModal" data-id="${esc(s.id)}">تعديل</button>
+          <button class="btn sm danger" data-click="deleteSlide" data-id="${esc(s.id)}">حذف</button>
         </div>
       </div>
     </div>`).join("") : `<div class="empty" style="grid-column:1/-1"><span class="big">🖼️</span>لا توجد شرائح بعد</div>`;
@@ -3760,7 +3801,7 @@ function openSlideModal(id){
       return `<label class="field"><span>${label}</span><input class="text-input" id="sf_${key}_${locale}" maxlength="${limit}" value="${esc(current||"")}" dir="auto"></label>`;
     }).join("")}</fieldset>`).join("");
   const html=`<div class="overlay"><div class="modal">
-    <div class="modal-head"><div class="modal-title">${slide?"تعديل الشريحة":"شريحة جديدة"}</div><button class="modal-close" onclick="closeModal()">×</button></div>
+    <div class="modal-head"><div class="modal-title">${slide?"تعديل الشريحة":"شريحة جديدة"}</div><button class="modal-close" data-click="closeModal">×</button></div>
     <div class="modal-body">
       <label class="field"><span>رابط الصورة</span><input class="text-input" id="sf_image" value="${esc(slide?.image_url||"")}" placeholder="https://..."></label>
       <input type="file" id="sf_image_file" aria-label="رفع صورة الشريحة" accept="image/jpeg,image/png,image/webp,image/avif">
@@ -3776,7 +3817,7 @@ function openSlideModal(id){
       </figure>
       ${fields}
     </div>
-    <div class="modal-foot"><button class="btn" onclick="closeModal()">إلغاء</button><button class="btn primary" id="sf_save">حفظ</button></div>
+    <div class="modal-foot"><button class="btn" data-click="closeModal">إلغاء</button><button class="btn primary" id="sf_save">حفظ</button></div>
   </div></div>`;
   $("modalRoot").innerHTML=html;
   const save=$("sf_save"), fileInput=$("sf_image_file"), imageInput=$("sf_image");
@@ -3875,8 +3916,8 @@ function renderAreas(){
       <td>₪${money(a.price)}</td>
       <td><span class="badge ${a.is_active!==false?"active":"inactive"}">${a.is_active!==false?"مفعّلة":"غير مفعّلة"}</span></td>
       <td style="display:flex;gap:6px">
-        <button class="btn sm" onclick="openAreaModal('${a.id}')">تعديل</button>
-        <button class="btn sm danger" onclick="deleteArea('${a.id}')">حذف</button>
+        <button class="btn sm" data-click="openAreaModal" data-id="${esc(a.id)}">تعديل</button>
+        <button class="btn sm danger" data-click="deleteArea" data-id="${esc(a.id)}">حذف</button>
       </td>
     </tr>`).join("") : `<tr><td colspan="4"><div class="empty"><span class="big">🚚</span>لا توجد مناطق توصيل بعد</div></td></tr>`;
 }
@@ -3886,13 +3927,13 @@ function openAreaModal(id){
   $("modalRoot").innerHTML = `
   <div class="overlay">
     <div class="modal" style="max-width:420px">
-      <div class="modal-head"><div class="modal-title">${a?"تعديل المنطقة":"منطقة جديدة"}</div><button class="modal-close" onclick="closeModal()">×</button></div>
+      <div class="modal-head"><div class="modal-title">${a?"تعديل المنطقة":"منطقة جديدة"}</div><button class="modal-close" data-click="closeModal">×</button></div>
       <div class="modal-body">
         <div class="field"><label>اسم المنطقة</label><input class="text-input" id="af_name" value="${esc(a?.area_name||"")}"></div>
         <div class="field"><label>سعر التوصيل (₪)</label><input class="text-input" type="number" id="af_price" value="${a?.price??""}"></div>
         <div class="toggle-row"><div class="t-label">مفعّلة</div><label class="switch"><input type="checkbox" id="af_active" ${a?.is_active!==false?"checked":""}><span class="slider-tgl"></span></label></div>
       </div>
-      <div class="modal-foot"><button class="btn" onclick="closeModal()">إلغاء</button><button class="btn primary" id="af_save">حفظ</button></div>
+      <div class="modal-foot"><button class="btn" data-click="closeModal">إلغاء</button><button class="btn primary" id="af_save">حفظ</button></div>
     </div>
   </div>`;
   $("af_save").addEventListener("click",()=>saveArea(id));
@@ -4035,7 +4076,7 @@ function translatedFeedbackDeletePrompt(){
 }
 function openFeedbackModal(id){
  const row=feedbackRows.find(x=>x.id===id);
- $("modalRoot").innerHTML=`<div class="overlay"><div class="modal"><div class="modal-head"><div class="modal-title">${row?"تعديل تقييم":"إضافة تقييم"}</div><button class="modal-close" onclick="closeModal()">×</button></div><div class="modal-body">
+ $("modalRoot").innerHTML=`<div class="overlay"><div class="modal"><div class="modal-head"><div class="modal-title">${row?"تعديل تقييم":"إضافة تقييم"}</div><button class="modal-close" data-click="closeModal">×</button></div><div class="modal-body">
  <div class="field"><label for="ff_image">رابط الصورة</label><input class="text-input" id="ff_image" value="${esc(row?.image_url||"")}"></div>
  <label><input type="checkbox" id="ff_privacy" ${row?.privacy_reviewed?"checked":""} ${feedbackPrivacyAvailable?"":"disabled"}>
   راجعت هذه النسخة وأزلت الأسماء والصور الشخصية وأرقام الهواتف والعناوين وأرقام الطلبات وأي معرّفات منها قبل الرفع.
@@ -4489,7 +4530,7 @@ $("customersBody").addEventListener("click",event=>{
  renderOrders();
 });
 async function loadCategories(){const r=await sb.from("categories").select("*").order("sort_order",{ascending:true});if(r.error)throw r.error;categoryRows=r.data||[];renderCategories();}
-function renderCategories(){$("categoriesBody").innerHTML=categoryRows.length?categoryRows.map(x=>"<tr><td>"+esc(x.name_ar)+"</td><td dir=\"ltr\">"+esc(x.name_en||"—")+"</td><td dir=\"ltr\">"+esc(x.slug)+"</td><td>"+Number(x.sort_order||0)+"</td><td>"+(x.active?"فعال":"مخفي")+"</td><td><div class=\"table-actions\"><button class=\"btn sm\" onclick=\"editCategory('"+x.id+"')\">تعديل</button><button class=\"btn sm danger\" onclick=\"removeCategory('"+x.id+"')\">حذف</button></div></td></tr>").join(""):"<tr><td colspan=\"6\" class=\"empty\">لا توجد أقسام</td></tr>";}
+function renderCategories(){$("categoriesBody").innerHTML=categoryRows.length?categoryRows.map(x=>"<tr><td>"+esc(x.name_ar)+"</td><td dir=\"ltr\">"+esc(x.name_en||"—")+"</td><td dir=\"ltr\">"+esc(x.slug)+"</td><td>"+Number(x.sort_order||0)+"</td><td>"+(x.active?"فعال":"مخفي")+"</td><td><div class=\"table-actions\"><button class=\"btn sm\" data-click=\"editCategory\" data-id=\""+esc(x.id)+"\">تعديل</button><button class=\"btn sm danger\" data-click=\"removeCategory\" data-id=\""+esc(x.id)+"\">حذف</button></div></td></tr>").join(""):"<tr><td colspan=\"6\" class=\"empty\">لا توجد أقسام</td></tr>";}
 function editCategory(id){
  const x=id?categoryRows.find(a=>a.id===id):{slug:"",name_ar:"",name_en:"",sort_order:categoryRows.length,active:true};
  openSimpleModal(id?"تعديل قسم":"إضافة قسم","<div class=\"settings-grid\"><div class=\"field\"><label>اسم القسم بالعربية</label><input class=\"text-input\" id=\"catAr\" value=\""+esc(x.name_ar)+"\"></div><div class=\"field\"><label>اسم القسم بالإنجليزية</label><input class=\"text-input\" id=\"catEn\" dir=\"ltr\" value=\""+esc(x.name_en||"")+"\"></div><div class=\"field\"><label>المعرّف اللاتيني</label><input class=\"text-input\" id=\"catSlug\" dir=\"ltr\" value=\""+esc(x.slug)+"\"></div><div class=\"field\"><label>الترتيب</label><input class=\"text-input\" id=\"catSort\" type=\"number\" value=\""+Number(x.sort_order||0)+"\"></div></div><label><input id=\"catActive\" type=\"checkbox\" "+(x.active?"checked":"")+"> ظاهر في المتجر</label><button class=\"btn primary\" id=\"catSave\" style=\"margin-top:15px\">حفظ القسم</button>");
@@ -4497,7 +4538,7 @@ function editCategory(id){
 }
 async function removeCategory(id){if(!confirm("حذف هذا القسم؟ لن يتم حذف المنتجات المرتبطة به."))return;const r=await sb.from("categories").delete().eq("id",id);if(r.error){toast(friendlyError(r.error),"err");return;}await loadCategories();toast("تم حذف القسم");}
 async function loadCoupons(){const r=await sb.from("coupons").select("*").order("created_at",{ascending:false});if(r.error)throw r.error;couponRows=r.data||[];renderCoupons();}
-function renderCoupons(){$("couponsBody").innerHTML=couponRows.length?couponRows.map(x=>"<tr><td dir=\"ltr\"><b>"+esc(x.code)+"</b></td><td>"+(x.discount_type==="percent"?"نسبة مئوية":"مبلغ ثابت")+"</td><td>"+Number(x.discount_value)+(x.discount_type==="percent"?"%":" ₪")+"</td><td>₪"+money(x.min_order)+"</td><td>"+Number(x.used_count||0)+" / "+(x.usage_limit??"∞")+"</td><td>"+(x.active?"فعال":"متوقف")+"</td><td><div class=\"table-actions\"><button class=\"btn sm\" onclick=\"editCoupon('"+x.id+"')\">تعديل</button><button class=\"btn sm danger\" onclick=\"removeCoupon('"+x.id+"')\">حذف</button></div></td></tr>").join(""):"<tr><td colspan=\"7\" class=\"empty\">لا توجد كوبونات</td></tr>";}
+function renderCoupons(){$("couponsBody").innerHTML=couponRows.length?couponRows.map(x=>"<tr><td dir=\"ltr\"><b>"+esc(x.code)+"</b></td><td>"+(x.discount_type==="percent"?"نسبة مئوية":"مبلغ ثابت")+"</td><td>"+Number(x.discount_value)+(x.discount_type==="percent"?"%":" ₪")+"</td><td>₪"+money(x.min_order)+"</td><td>"+Number(x.used_count||0)+" / "+(x.usage_limit??"∞")+"</td><td>"+(x.active?"فعال":"متوقف")+"</td><td><div class=\"table-actions\"><button class=\"btn sm\" data-click=\"editCoupon\" data-id=\""+esc(x.id)+"\">تعديل</button><button class=\"btn sm danger\" data-click=\"removeCoupon\" data-id=\""+esc(x.id)+"\">حذف</button></div></td></tr>").join(""):"<tr><td colspan=\"7\" class=\"empty\">لا توجد كوبونات</td></tr>";}
 function editCoupon(id){
  const x=id?couponRows.find(a=>a.id===id):{code:"",discount_type:"percent",discount_value:0,min_order:0,usage_limit:null,active:true,auto_apply:false,min_quantity:1};
  openSimpleModal(id?"تعديل كوبون":"إنشاء كوبون","<div class=\"settings-grid\"><div class=\"field\"><label>كود الخصم</label><input class=\"text-input\" id=\"cpCode\" dir=\"ltr\" value=\""+esc(x.code)+"\"></div><div class=\"field\"><label>نوع الخصم</label><select class=\"text-input\" id=\"cpType\"><option value=\"percent\">نسبة مئوية</option><option value=\"fixed\">مبلغ ثابت</option></select></div><div class=\"field\"><label>قيمة الخصم</label><input class=\"text-input\" id=\"cpValue\" type=\"number\" min=\"0\" value=\""+Number(x.discount_value)+"\"></div><div class=\"field\"><label>الحد الأدنى للطلب</label><input class=\"text-input\" id=\"cpMin\" type=\"number\" min=\"0\" value=\""+Number(x.min_order||0)+"\"></div><div class=\"field\"><label>حد الاستخدام (فارغ = بلا حد)</label><input class=\"text-input\" id=\"cpLimit\" type=\"number\" min=\"1\" value=\""+(x.usage_limit??"")+"\"></div><div class=\"field\"><label>أقل كمية</label><input class=\"text-input\" id=\"cpQty\" type=\"number\" min=\"1\" value=\""+Number(x.min_quantity||1)+"\"></div></div><label><input id=\"cpActive\" type=\"checkbox\" "+(x.active?"checked":"")+"> فعال</label>　<label><input id=\"cpAuto\" type=\"checkbox\" "+(x.auto_apply?"checked":"")+"> تطبيق تلقائي</label><button class=\"btn primary\" id=\"cpSave\" style=\"margin-top:15px\">حفظ الكوبون</button>");
@@ -4549,7 +4590,7 @@ $("toggleArchivedMedia").addEventListener("click",()=>{
 function openMediaUpload(){openSimpleModal("رفع صورة إلى المكتبة","<div class=\"field\"><label>الصورة</label><input class=\"text-input\" id=\"mediaFile\" type=\"file\" accept=\"image/*\"></div><div class=\"field\"><label>اسم/وصف بديل</label><input class=\"text-input\" id=\"mediaAlt\"></div><div class=\"field\"><label>المجلد</label><select class=\"text-input\" id=\"mediaFolder\"><option value=\"general\">عام</option><option value=\"products\">المنتجات</option><option value=\"sliders\">السلايدر</option><option value=\"feedback\">آراء الزبائن</option></select></div><button class=\"btn primary\" id=\"mediaUploadSave\">رفع وحفظ</button>");$("mediaUploadSave").onclick=uploadMedia;}
 async function uploadMedia(){const file=$("mediaFile")?.files?.[0];if(!file)return toast("اختر صورة أولًا","err");if(!file.type.startsWith("image/"))return toast("الملف يجب أن يكون صورة","err");if(file.size>12*1024*1024)return toast("حجم الصورة أكبر من 12MB","err");const path="media/"+Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"-");const up=await sb.storage.from(STORAGE_BUCKET).upload(path,file,{upsert:false});if(up.error)return toast(friendlyError(up.error),"err");const url=sb.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl;const row=await sb.from("media_library").insert({kind:"image",url,storage_path:path,name:file.name,alt_text:$("mediaAlt").value.trim(),folder:$("mediaFolder").value||"general",active:true});if(row.error){toast(friendlyError(row.error),"err");return;}closeModal();await loadMedia();toast("تم رفع الصورة وإضافتها للمكتبة");}
 async function loadSiteSections(){const r=await sb.from("site_sections").select("*").order("sort_order",{ascending:true});if(r.error)throw r.error;siteSectionRows=r.data||[];renderSiteSections();}
-function renderSiteSections(){$("sectionsBody").innerHTML=siteSectionRows.length?siteSectionRows.map(x=>"<tr><td dir=\"ltr\">"+esc(x.section_key)+"</td><td>"+esc(x.title_ar||"—")+"</td><td dir=\"ltr\">"+esc(x.title_en||"—")+"</td><td>"+Number(x.sort_order||0)+"</td><td>"+(x.visible?"ظاهر":"مخفي")+"</td><td><button class=\"btn sm\" onclick=\"editSiteSection('"+x.id+"')\">تعديل</button></td></tr>").join(""):"<tr><td colspan=\"6\" class=\"empty\">لا توجد أقسام مهيأة في قاعدة البيانات بعد؛ بعض أقسام الصفحة مبرمجة مباشرة.</td></tr>";}
+function renderSiteSections(){$("sectionsBody").innerHTML=siteSectionRows.length?siteSectionRows.map(x=>"<tr><td dir=\"ltr\">"+esc(x.section_key)+"</td><td>"+esc(x.title_ar||"—")+"</td><td dir=\"ltr\">"+esc(x.title_en||"—")+"</td><td>"+Number(x.sort_order||0)+"</td><td>"+(x.visible?"ظاهر":"مخفي")+"</td><td><button class=\"btn sm\" data-click=\"editSiteSection\" data-id=\""+esc(x.id)+"\">تعديل</button></td></tr>").join(""):"<tr><td colspan=\"6\" class=\"empty\">لا توجد أقسام مهيأة في قاعدة البيانات بعد؛ بعض أقسام الصفحة مبرمجة مباشرة.</td></tr>";}
 const sectionTargetOptions=[{id:"intro",label:"المقدمة",target:"#introTitle"},{id:"feedback",label:"آراء الزبائن",target:"#feedbackTitle"},{id:"catalog",label:"تشكيلة المنتجات",target:"#collectionTitle"},{id:"trust",label:"قسم الثقة والمميزات",target:"#featuresTagline"},{id:"story",label:"قصة المتجر",target:"#storyTitle"},{id:"wishlistSection",label:"المفضلة",target:"#favoritesTitle"},{id:"publicWishesSection",label:"أمنيات الزبائن",target:"#customerReviewsTitle"}];
 function editSiteSection(id){
  const x=id?siteSectionRows.find(a=>a.id===id):{section_key:"",title_ar:"",title_en:"",sort_order:siteSectionRows.length,visible:true,config:{}};
@@ -4560,7 +4601,7 @@ function editSiteSection(id){
  $("secVisible").value=String(x.visible);
  $("secSave").onclick=async()=>{try{const target=sectionTargetOptions.find(o=>o.id===$("secElement").value);const ar=$("secAr").value.trim(),en=$("secEn").value.trim();if(!target||!ar||!en)throw Error("أدخل العنوانين واختر القسم");const config={...cfg,element_id:target.id,text_target:target.target,text_ar:ar,text_en:en};const d={section_key:"site_"+target.id,title_ar:ar,title_en:en,sort_order:Number($("secSort").value||0),visible:$("secVisible").value==="true",config,updated_at:new Date().toISOString()};const r=id?await sb.from("site_sections").update(d).eq("id",id):await sb.from("site_sections").upsert(d,{onConflict:"section_key"});if(r.error)throw r.error;closeModal();await loadSiteSections();toast("تم حفظ إعداد القسم. ستظهر النتيجة عند تحديث واجهة المتجر.");}catch(e){toast("تعذر الحفظ: "+e.message,"err");}};
 }
-function openSimpleModal(title,html){$("modalRoot").innerHTML="<div class=\"modal-backdrop\" id=\"simpleModalBackdrop\"><div class=\"modal\"><div class=\"modal-head\"><strong>"+esc(title)+"</strong><button class=\"btn sm\" onclick=\"closeModal()\">إغلاق</button></div><div class=\"modal-body\">"+html+"</div></div></div>";}
+function openSimpleModal(title,html){$("modalRoot").innerHTML="<div class=\"modal-backdrop\" id=\"simpleModalBackdrop\"><div class=\"modal\"><div class=\"modal-head\"><strong>"+esc(title)+"</strong><button class=\"btn sm\" data-click=\"closeModal\">إغلاق</button></div><div class=\"modal-body\">"+html+"</div></div></div>";}
 $("addCategoryBtn").addEventListener("click",()=>editCategory());
 $("addCouponBtn").addEventListener("click",()=>editCoupon());
 $("uploadMediaBtn").addEventListener("click",openMediaUpload);
@@ -4571,7 +4612,7 @@ $("mediaFolderFilter").addEventListener("change",renderMedia);
 
 /* ===================== Authentication / Security Gate ===================== */
 const ADMIN_EMAIL="ywsfjrt84@gmail.com";
-const ADMIN_MFA_TAB_KEY="espoza_admin_mfa_verified_tab";
+
 let adminMfaPending=null;
 function adminTabMfaVerified(userId){
   try{return sessionStorage.getItem(ADMIN_MFA_TAB_KEY)===String(userId||"");}catch(_){return false;}
@@ -4629,7 +4670,7 @@ async function adminMfaRequired(session){
   const {data,error}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
   if(error)throw error;
   const factors=await verifiedAdminTotp();
-  if(data?.currentLevel==="aal2"&&adminTabMfaVerified(userId)){
+  if(data?.currentLevel==="aal2"&&factors.length&&adminTabMfaVerified(userId)){
     $("adminMfaEnrollPanel").hidden=true;
     return false;
   }
@@ -4678,7 +4719,7 @@ $("adminMfaForm").addEventListener("submit",async event=>{
   finally{button.disabled=false;}
 });
 $("adminMfaCancel").addEventListener("click",async()=>{
-  await sb.auth.signOut();
+  await sb.auth.signOut({scope:"local"});
   showAdminLogin();
 });
 
@@ -4713,7 +4754,7 @@ $("adminMfaEnrollCancel").addEventListener("click",async()=>{
   const factorId=adminLoginEnrollmentFactor;
   adminLoginEnrollmentFactor=null;
   if(factorId){try{await sb.auth.mfa.unenroll({factorId});}catch(_){}}
-  await sb.auth.signOut();
+  await sb.auth.signOut({scope:"local"});
   showAdminLogin();
 });
 
@@ -4788,38 +4829,110 @@ $("adminMfaSetupForm").addEventListener("submit",async event=>{
 async function verifyAdminSession(){
   const {data,error}=await sb.auth.getSession(); if(error) throw error;
   const session=data?.session||null; if(!session) return false;
-  if(String(session.user?.email||"").trim().toLowerCase()!==ADMIN_EMAIL){await sb.auth.signOut();return false;}
+  if(String(session.user?.email||"").trim().toLowerCase()!==ADMIN_EMAIL){await sb.auth.signOut({scope:"local"});return false;}
   if(await adminMfaRequired(session))return false;
   const {data:adminRow,error:adminError}=await sb.from("admin_users").select("user_id").eq("user_id",session.user.id).maybeSingle();
-  if(adminError) throw adminError; if(!adminRow){await sb.auth.signOut();return false;}
+  if(adminError) throw adminError; if(!adminRow){await sb.auth.signOut({scope:"local"});return false;}
   adminAuthSession=session; return true;
 }
-function showAuthGate(message=""){setAdminMenu(false);document.querySelector(".shell").inert=true; $("authGate").classList.remove("hidden"); $("adminLoginError").textContent=message; }
-function hideAuthGate(){ document.querySelector(".shell").inert=false; $("authGate").classList.add("hidden"); $("adminLoginError").textContent=""; }
+function showAuthGate(message=""){clearTimeout(adminIdleTimer);setAdminMenu(false);document.querySelector(".shell").inert=true; $("authGate").classList.remove("hidden"); $("adminLoginError").textContent=message; }
+function hideAuthGate(){
+  if(endingAdminSession) return;
+  document.querySelector(".shell").inert=false;
+  $("authGate").classList.add("hidden");
+  $("adminLoginError").textContent="";
+  startAdminIdleTimer();
+}
+let adminIdleTimer;
+let lastAdminActivity = 0;
+let endingAdminSession = false;
+
+function startAdminIdleTimer(){
+  lastAdminActivity = Date.now();
+  sessionStorage.setItem(ADMIN_IDLE_KEY, String(lastAdminActivity));
+  checkAdminIdle();
+}
+
+async function endIdleSession(){
+  if(endingAdminSession) return;
+  endingAdminSession = true;
+  $("adminLoginBtn").disabled = true;
+  clearTimeout(adminIdleTimer);
+  clearAdminTabMfaVerified();
+  clearAdminCredentials();
+  adminAuthSession = null;
+  stopOrderNotifications();
+  document.querySelectorAll("dialog[open]").forEach(dialog => dialog.close());
+  $("modalRoot").replaceChildren();
+  showAdminLogin();
+  showAuthGate("انتهت الجلسة بعد ١٥ دقيقة من عدم النشاط.");
+  document.querySelector(".shell").classList.add("hidden");
+  try {
+    await sb.auth.signOut({scope:"local"});
+  } finally {
+    adminStorage.removeItem(adminStorageKey);
+    sessionStorage.removeItem(ADMIN_IDLE_KEY);
+    location.replace(location.pathname + "?expired=1");
+  }
+}
+
+function checkAdminIdle(){
+  clearTimeout(adminIdleTimer);
+  if(!adminAuthSession || endingAdminSession || !$("authGate").classList.contains("hidden")) return;
+  const remaining = lastAdminActivity + ADMIN_IDLE_MS - Date.now();
+  if(remaining <= 0) return endIdleSession();
+  adminIdleTimer = setTimeout(checkAdminIdle, remaining);
+}
+
+function recordAdminActivity(event){
+  if(!event.isTrusted || document.hidden || !adminAuthSession || endingAdminSession || !$("authGate").classList.contains("hidden")) return;
+  const now = Date.now();
+  if(now - lastAdminActivity >= ADMIN_IDLE_MS){
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    endIdleSession();
+    return;
+  }
+  if(now - lastAdminActivity < 500) return;
+  lastAdminActivity = now;
+  sessionStorage.setItem(ADMIN_IDLE_KEY, String(now));
+}
+for(const type of ["pointerdown","pointermove","keydown","wheel","touchstart","click"]){
+  window.addEventListener(type, recordAdminActivity, {capture:true, passive:false});
+}
+window.addEventListener("pageshow", checkAdminIdle);
+document.addEventListener("visibilitychange", checkAdminIdle);
+
 function setLoginLocked(seconds){
   loginLockedUntil=Date.now()+seconds*1000;
+  sessionStorage.setItem("espoza-login-until",String(loginLockedUntil));
   const tick=()=>{const left=Math.max(0,Math.ceil((loginLockedUntil-Date.now())/1000)); $("adminLoginLock").textContent=left ? "محاولات الدخول متوقفة مؤقتًا: "+left+" ثانية" : ""; $("adminLoginBtn").disabled=left>0; if(left) setTimeout(tick,250);}; tick();
 }
+const remainingLock = Number(sessionStorage.getItem("espoza-login-until")) - Date.now();
+if(remainingLock > 0) setLoginLocked(Math.min(30,remainingLock / 1000));
 $("adminLoginForm").addEventListener("submit",async e=>{
-  e.preventDefault(); if(Date.now()<loginLockedUntil)return;
+  e.preventDefault(); if(endingAdminSession || $("adminLoginBtn").disabled || Date.now()<loginLockedUntil)return;
   const email=$("adminEmail").value.trim().toLowerCase(), password=$("adminPassword").value, btn=$("adminLoginBtn"); btn.disabled=true; $("adminLoginError").textContent="";
   try{
     if(email!==ADMIN_EMAIL) throw new Error("not_admin_email");
     const {data,error}=await sb.auth.signInWithPassword({email:ADMIN_EMAIL,password}); if(error) throw error;
+    loginAttempts=0;
+    sessionStorage.removeItem("espoza-login-attempts");
     if(await adminMfaRequired(data.session))return;
     const {data:adminRow,error:adminError}=await sb.from("admin_users").select("user_id").eq("user_id",data.user.id).maybeSingle();
-    if(adminError) throw adminError; if(!adminRow){await sb.auth.signOut();throw new Error("not_admin");}
+    if(adminError) throw adminError; if(!adminRow){await sb.auth.signOut({scope:"local"});throw new Error("not_admin");}
     adminAuthSession=data.session; loginAttempts=0; hideAuthGate(); await loadAll();
-  }catch(error){ loginAttempts++; $("adminLoginError").textContent="بيانات الدخول غير صحيحة أو الحساب غير مصرح له."; if(loginAttempts>=5){loginAttempts=0;setLoginLocked(30);}else{btn.disabled=false;} }
+  }catch(error){ loginAttempts++; sessionStorage.setItem("espoza-login-attempts",String(loginAttempts % 5)); $("adminLoginError").textContent="بيانات الدخول غير صحيحة أو الحساب غير مصرح له."; if(loginAttempts>=5){loginAttempts=0;setLoginLocked(30);}else{btn.disabled=false;} }
   finally{$("adminPassword").value="";if(Date.now()>=loginLockedUntil)btn.disabled=false;}
 });
 $("logoutBtn").addEventListener("click",async()=>{
  clearAdminTabMfaVerified();
- const {error}=await sb.auth.signOut();
+ const {error}=await sb.auth.signOut({scope:"local"});
  if(error){toast("تعذر تسجيل الخروج. حاولي مرة أخرى.","err");return;}
  adminAuthSession=null;showAuthGate("تم تسجيل الخروج.");$("adminPassword").value="";
  orders=[];products=[];productImages=[];productSizes=[];productColors=[];
  closeModal();renderOrders();renderProducts();renderDashboard();
+ if(legacyAdminTab)location.reload();
 });
 function showAdminRecovery(message=""){
  $("adminMfaForm").hidden=true;
@@ -4873,23 +4986,33 @@ $("adminRecoveryForm").addEventListener("submit",async e=>{
   }
   const {data:adminRow,error:adminError}=await sb.from("admin_users").select("user_id").eq("user_id",recoveryUser.id).maybeSingle();
   if(adminError)throw adminError;
-  if(!adminRow){await sb.auth.signOut();throw new Error("هذا الحساب غير مصرح له كمدير.");}
+  if(!adminRow){await sb.auth.signOut({scope:"local"});throw new Error("هذا الحساب غير مصرح له كمدير.");}
   const {error}=await sb.auth.updateUser({password});
   if(error)throw error;
-  await sb.auth.signOut();
+  await sb.auth.signOut({scope:"local"});
   $("adminNewPassword").value="";$("adminConfirmPassword").value="";
   showAdminLogin();showAuthGate("تم تحديث كلمة المرور بنجاح. سجّل الدخول بكلمة المرور الجديدة.");
  }catch(error){msg.textContent="تعذّر تحديث كلمة المرور: "+error.message;}
  finally{btn.disabled=false;}
 });
 async function initAdminAuth(){
+  const previousActivity = Number(sessionStorage.getItem(ADMIN_IDLE_KEY));
+  if(!location.hash.includes("type=recovery") && previousActivity && Date.now() - previousActivity >= ADMIN_IDLE_MS && sessionStorage.getItem(ADMIN_MFA_TAB_KEY)){
+    return endIdleSession();
+  }
+  if(new URLSearchParams(location.search).get("expired") === "1"){
+    history.replaceState(null, "", location.pathname);
+    showAdminLogin();
+    showAuthGate("انتهت الجلسة بعد ١٥ دقيقة من عدم النشاط.");
+    return;
+  }
   if(window.location.hash.includes("type=recovery")){showAdminRecovery("جارٍ التحقق من رابط الاستعادة…");return;}
   try{const ok=await verifyAdminSession(); if(ok){hideAuthGate();await loadAll();}else if(!adminMfaPending){showAdminLogin();showAuthGate("");}}
   catch(error){console.error(error);showAdminLogin();showAuthGate("تعذر التحقق من جلسة المدير. حاول مرة أخرى.");}
 }
 sb.auth.onAuthStateChange(async(event,session)=>{
  if(event==="PASSWORD_RECOVERY"){showAdminRecovery("");return;}
- if(!session){clearAdminCredentials();clearAdminTabMfaVerified();adminAuthSession=null;knownOrderIds=null;stopOrderNotifications();clearAdminActivity();clearCommerceReport();if(!$("adminRecoveryPanel").hidden)return;showAdminLogin();showAuthGate("");}
+ if(!session){sessionStorage.removeItem(ADMIN_IDLE_KEY);clearAdminCredentials();clearAdminTabMfaVerified();adminAuthSession=null;knownOrderIds=null;stopOrderNotifications();clearAdminActivity();clearCommerceReport();if(!$("adminRecoveryPanel").hidden)return;showAdminLogin();showAuthGate("");}
 });
 async function openRequestedAdminOrder(){
   const route=new URLSearchParams(location.hash.slice(1));
