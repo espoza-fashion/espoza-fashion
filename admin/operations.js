@@ -33,6 +33,7 @@ function renderOperationsFinancials(data){
     </article>`;
   }).join("");
   $("operationsCards").innerHTML=cards;
+  animateFinancialCards(data);
   $("commerceReportCards").innerHTML=cards;
   $("operationsPeriod").textContent=$("commerceFrom").value+" ← "+$("commerceTo").value+" · بتوقيت فلسطين";
   const channels={instagram:"Instagram",facebook:"Facebook",whatsapp:"WhatsApp",tiktok:"TikTok",snapchat:"Snapchat",google:"Google",direct:"مباشر",other:"أخرى",unattributed:"غير مسجّل"};
@@ -639,3 +640,73 @@ if(typeof document!=="undefined")document.addEventListener("DOMContentLoaded",()
  new MutationObserver(labels).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
  labels();
 });
+
+function animateFinancialCards(data) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const entries = Array.from($("operationsCards").querySelectorAll(".stat-value"), (element, index) => {
+    const key = financialLabels[index][0];
+    const options = financialAmounts.has(key)
+      ? {style:"currency", currency:"ILS"}
+      : {maximumFractionDigits:0};
+    return {element, value:Number(data[key]), final:element.textContent, format:new Intl.NumberFormat(adminLanguage, options)};
+  }).filter(entry => Number.isFinite(entry.value) && entry.value !== 0);
+  if (!entries.length) return;
+  const start = performance.now();
+  function tick(now) {
+    if (!entries[0].element.isConnected) return;
+    const progress = Math.max(0, Math.min(1, (now - start) / 760));
+    const fraction = 1 - (1 - progress) ** 3;
+    for (const entry of entries) {
+      entry.element.textContent = progress === 1 ? entry.final : entry.format.format(entry.value * fraction);
+    }
+    if (progress < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+function mountWorldClock() {
+  const cities = [
+    ["Asia/Hebron", 59.75, 36.58, "فلسطين", "Palestine", "פלסטין"],
+    ["America/New_York", 29.44, 30.54, "نيويورك", "New York", "ניו יורק"],
+    ["Europe/Paris", 50.65, 24.92, "باريس", "Paris", "פריז"],
+    ["Asia/Dubai", 65.35, 41.22, "دبي", "Dubai", "דובאי"],
+    ["Asia/Tokyo", 88.81, 34, "طوكيو", "Tokyo", "טוקיו"]
+  ];
+  const panel = document.createElement("section");
+  panel.className = "market-map";
+  panel.translate = false;
+  panel.innerHTML = '<div><h3></h3><output></output></div><div class="continents"></div>';
+  const map = panel.querySelector(".continents");
+  let selected = 0;
+  function update() {
+    const language = document.documentElement.lang;
+    const column = language === "en" ? 4 : language === "he" ? 5 : 3;
+    panel.querySelector("h3").textContent = ["توقيت المدن حول العالم", "World clock", "שעון עולמי"][column - 3];
+    const city = cities[selected];
+    const time = new Intl.DateTimeFormat(language, {
+      timeZone:city[0], hour:"2-digit", minute:"2-digit", weekday:"long"
+    }).format(new Date());
+    panel.querySelector("output").textContent = city[column] + " · " + time;
+    Array.from(map.children).forEach((pin, index) => {
+      pin.title = cities[index][column];
+      pin.setAttribute("aria-label", pin.title);
+      pin.setAttribute("aria-pressed", String(index === selected));
+    });
+  }
+  cities.forEach(([, x, y], index) => {
+    const pin = document.createElement("button");
+    pin.type = "button";
+    pin.style.setProperty("--x", x + "%");
+    pin.style.setProperty("--y", y + "%");
+    pin.addEventListener("click", () => {
+      selected = index;
+      update();
+    });
+    map.append(pin);
+  });
+  $("operationsCards").after(panel);
+  update();
+  new MutationObserver(update).observe(document.documentElement, {attributes:true, attributeFilter:["lang"]});
+  setInterval(update, 30000);
+}
+if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", mountWorldClock);
