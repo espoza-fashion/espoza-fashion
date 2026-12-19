@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js 'sha256-QFNTWuWaQjZG4i87KBziL51/xkAxqFZf1eYRaKNR4jY=' 'sha256-fi0oRiXqXJYOBpXKEDLTIkh6wbTw5ln03JSMjFb5z+g='; script-src-attr 'none'; worker-src 'self' blob:; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js 'sha256-pEP9m3nI4vNJJz633+usAHXeC0Km3jgCP7oRjAfEaYU=' 'sha256-fi0oRiXqXJYOBpXKEDLTIkh6wbTw5ln03JSMjFb5z+g='; script-src-attr 'none'; worker-src 'self' blob:; form-action 'self'; frame-src 'none'">
 <script src="./ui-actions.js"></script>
 <script src="https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js"
  integrity="sha384-nqXb4pXuthitOSAZfBkS2RVetynRS+r23kCRQFPeBALqyjommh8YQuL9ELos6lvW"
@@ -24,6 +24,7 @@
 <script src="../vendor/supabase-2.119.2.js" integrity="sha384-7i/4BYWz4Mn+lJfg2HWfEPfZQ7tmFKF3CTSKlXBpxWjNlLjcg+T6smpHG4gLmU1u" crossorigin="anonymous"></script>
 <script src="../slider-destination.js?v=1"></script>
 <script src="../seasons.js?v=1"></script>
+<script src="./studio.js?v=1"></script>
 <script src="./operations.js?v=3"></script>
 
 <style>
@@ -300,6 +301,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 </style>
 <style>.product-editor-section{min-inline-size:0;margin:0 0 16px;padding:14px;border:1px solid var(--line);border-radius:12px}.product-editor-section legend{padding-inline:6px;font-weight:800;color:var(--wine)}</style>
 <style id="customer-reviews-admin-style">.review-admin-summary{margin:0 0 14px;padding:10px 13px;background:var(--cream);border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:700;color:var(--wine)}.review-admin-card .pcard-body{display:flex;flex-direction:column;gap:8px}.review-admin-stars{color:var(--gold);letter-spacing:2px}.review-admin-card p{font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.review-active{color:var(--green);font-weight:700}.review-hidden{color:var(--muted);font-weight:700}#adminLanguageSelect{min-width:112px;background:#fff}</style>
+<link rel="stylesheet" href="./studio.css?v=1">
 <link rel="stylesheet" href="./admin-design.css?v=5">
 <link rel="stylesheet" href="./operations.css?v=1">
 </head>
@@ -330,6 +332,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
     </div>
     <nav class="nav" id="navList" aria-label="أقسام لوحة التحكم">
       <button class="nav-btn active" type="button" data-page="dashboard" aria-current="page">نظرة عامة</button>
+      <button class="nav-btn" type="button" data-page="studio">مركز العمليات</button>
       <div class="admin-nav-group" role="group" aria-labelledby="nav-group-fulfillment">
         <p id="nav-group-fulfillment">الطلبات والزبائن</p>
         <button class="nav-btn" type="button" data-page="newOrders">الطلبات الجديدة</button>
@@ -402,6 +405,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
     <div class="content">
 
       <!-- DASHBOARD -->
+      <section id="page-studio" class="hidden" aria-label="مركز العمليات"></section>
       <section id="page-dashboard">
         <section class="operations-intro"><div><p>ESPOZA FASHION</p><h2>لوحة الأداء المالي</h2><span id="operationsPeriod" role="status">جارٍ تحميل بيانات الفترة…</span></div><button class="btn" type="button" data-click="goPageTarget" data-target="reports">التقارير والمقارنة</button></section>
         <div class="stats operations-stats" id="operationsCards"></div>
@@ -416,6 +420,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
           <div class="admin-hub-group">
             <h3>المنتجات والكتالوج</h3>
             <div class="admin-hub-grid">
+              <button class="nav-btn admin-hub-card" type="button" data-page="studio"><span class="admin-hub-icon">◎</span><strong>مركز العمليات</strong><small>المهام والمخزون والتحصيل والحملات</small></button>
               <button class="nav-btn admin-hub-card" type="button" data-page="products"><span class="admin-hub-icon">＋</span><strong>المنتجات</strong><small>إضافة وتعديل المنتجات والمخزون والصور</small></button>
               <button class="nav-btn admin-hub-card" type="button" data-page="categories"><span class="admin-hub-icon">▦</span><strong>الأقسام والتصنيفات</strong><small>تنظيم أقسام المتجر وربط المنتجات</small></button>
               <button class="nav-btn admin-hub-card" type="button" data-page="videos"><span class="admin-hub-icon">▶</span><strong>الفيديوهات</strong><small>رفع فيديو وربطه بالمنتج ونشره</small></button>
@@ -1659,6 +1664,288 @@ Object.assign(ADMIN_I18N,{
  "نقل للمحذوفات":["Move to trash", "העברה לאשפה"],
  "استرجاع":["Restore", "שחזור"]
 });
+Object.assign(ADMIN_I18N,{
+ "مركز العمليات": [
+  "Operations center",
+  "מרכז תפעול"
+ ],
+ "التحليل والتخطيط ومتابعة العمل": [
+  "Analysis, planning and follow-up",
+  "ניתוח, תכנון ומעקב"
+ ],
+ "المهام والمخزون والتحصيل والحملات": [
+  "Tasks, stock, collections and campaigns",
+  "משימות, מלאי, גבייה וקמפיינים"
+ ],
+ "الموجز اليومي": [
+  "Daily briefing",
+  "סיכום יומי"
+ ],
+ "المخزون والطلب": [
+  "Stock and demand",
+  "מלאי וביקוש"
+ ],
+ "تحصيل التوصيل": [
+  "Cash on delivery",
+  "גבייה במסירה"
+ ],
+ "المهام": [
+  "Tasks",
+  "משימות"
+ ],
+ "المورّدون": [
+  "Suppliers",
+  "ספקים"
+ ],
+ "مسودات الشراء": [
+  "Purchase drafts",
+  "טיוטות רכש"
+ ],
+ "تقويم المحتوى": [
+  "Content calendar",
+  "לוח תוכן"
+ ],
+ "الحملات": [
+  "Campaigns",
+  "קמפיינים"
+ ],
+ "قوالب الإشعارات": [
+  "Notification templates",
+  "תבניות התראה"
+ ],
+ "الردود السريعة": [
+  "Quick replies",
+  "תשובות מהירות"
+ ],
+ "مختبر الأفكار": [
+  "Idea lab",
+  "מעבדת רעיונות"
+ ],
+ "محاكاة الربح": [
+  "Profit simulation",
+  "הדמיית רווח"
+ ],
+ "آخر أيام": [
+  "Lookback in days",
+  "ימים אחורה"
+ ],
+ "مفتوح": [
+  "Open",
+  "פתוח"
+ ],
+ "مكتمل": [
+  "Complete",
+  "הושלם"
+ ],
+ "ملغى": [
+  "Cancelled",
+  "בוטל"
+ ],
+ "المسلّمة": [
+  "Delivered",
+  "נמסרו"
+ ],
+ "قيمة المسلّم شاملة التوصيل": [
+  "Delivered value including shipping",
+  "שווי הזמנות שנמסרו כולל משלוח"
+ ],
+ "مهام متأخرة الآن": [
+  "Overdue tasks now",
+  "משימות באיחור כעת"
+ ],
+ "أداء التوصيل • سجل الحالات حسب أول شحن في الفترة": [
+  "Delivery performance by first shipment in period",
+  "ביצועי מסירה לפי משלוח ראשון בתקופה"
+ ],
+ "شُحن": [
+  "Shipped",
+  "נשלח"
+ ],
+ "تم التسليم حتى الآن": [
+  "Delivered to date",
+  "נמסרו עד כה"
+ ],
+ "نسبة التسليم": [
+  "Delivery rate",
+  "שיעור מסירה"
+ ],
+ "متوسط الساعات": [
+  "Average hours",
+  "ממוצע שעות"
+ ],
+ "الأكثر طلباً من القطع المسلّمة": [
+  "Top products by delivered units",
+  "מוצרים מובילים לפי מספר יחידות שנמסרו"
+ ],
+ "القطع": [
+  "Units",
+  "יחידות"
+ ],
+ "طلبات انتظار التوفر حسب المقاس واللون": [
+  "Waitlist by size and color",
+  "רשימת המתנה לפי מידה וצבע"
+ ],
+ "بانتظار التواصل": [
+  "Pending contact",
+  "ממתין ליצירת קשר"
+ ],
+ "مخزون بلا مبيعات مسلّمة في الفترة": [
+  "Stock without delivered sales in period",
+  "מלאי ללא מכירות שנמסרו בתקופה"
+ ],
+ "يشمل المنتجات الموجودة طوال الفترة ذات رصيد مقاسات موجب في آخر تحميل للكتالوج.": [
+  "Only items listed throughout the period with positive size stock at last catalog load.",
+  "רק מוצרים מכל התקופה עם מלאי מידות חיובי בטעינת הקטלוג האחרונה."
+ ],
+ "تقدير الطلب للأيام السبعة المقبلة": [
+  "Seven-day demand estimate",
+  "אומדן ביקוש לשבעה ימים"
+ ],
+ "نطاق تقريبي بافتراض معدل ثابت وتوزيع بواسون. الحد الأدنى 30 يوماً و10 قطع مسلّمة للمنتج. لا يأخذ المواسم أو فترات النفاد بالحسبان.": [
+  "Approximate Poisson range at a constant rate. Requires 30 days and 10 delivered units. Excludes seasonality and stockouts.",
+  "טווח פואסון משוער בקצב קבוע. נדרשים 30 יום ו־10 יחידות שנמסרו. ללא עונתיות וחוסרים."
+ ],
+ "قطع مسلّمة": [
+  "Units delivered",
+  "יחידות שנמסרו"
+ ],
+ "النطاق التقديري": [
+  "Estimated range",
+  "טווח משוער"
+ ],
+ "محاكاة الربح قبل الضرائب": [
+  "Pre-tax profit simulation",
+  "הדמיית רווח לפני מס"
+ ],
+ "افتراضات محلية بالشيكل، دون تغيير الأسعار أو التكاليف المسجلة.": [
+  "Local assumptions in shekels. Saved costs and prices stay unchanged.",
+  "הנחות מקומיות בשקלים. המחירים והעלויות שנשמרו לא ישתנו."
+ ],
+ "سعر البيع": [
+  "Sale price",
+  "מחיר מכירה"
+ ],
+ "تكلفة الوحدة": [
+  "Unit cost",
+  "עלות יחידה"
+ ],
+ "عدد القطع": [
+  "Units",
+  "יחידות"
+ ],
+ "المصاريف الثابتة": [
+  "Fixed costs",
+  "עלויות קבועות"
+ ],
+ "لا توجد سجلات مطابقة.": [
+  "No matching records.",
+  "אין רשומות מתאימות."
+ ],
+ "المسؤول": [
+  "Assigned to",
+  "אחראי"
+ ],
+ "المورّد": [
+  "Supplier",
+  "ספק"
+ ],
+ "لغة المعاينة": [
+  "Preview language",
+  "שפת תצוגה מקדימה"
+ ],
+ "عنوان الإشعار": [
+  "Notification title",
+  "כותרת התראה"
+ ],
+ "النص العربي": [
+  "Arabic text",
+  "טקסט בערבית"
+ ],
+ "المشكلة والدليل والحل المقترح": [
+  "Problem, evidence and proposed solution",
+  "בעיה, ראיות ופתרון מוצע"
+ ],
+ "حفظ داخلي فقط. لا نشر أو إرسال أو صرف تلقائي. لا تضع بيانات حساسة.": [
+  "Internal records only. No automatic posting, sending or spending. Omit sensitive data.",
+  "לשימוש פנימי בלבד. אין פרסום, שליחה או הוצאה אוטומטית. אין להזין מידע רגיש."
+ ],
+ "إرسال اختبار لهذا الجهاز": [
+  "Send test to this device",
+  "שליחת בדיקה למכשיר זה"
+ ],
+ "نسخ النص": [
+  "Copy text",
+  "העתקת טקסט"
+ ],
+ "طلب مسلّم • المبلغ المتوقع قبل التسويات": [
+  "Delivered order • expected before adjustments",
+  "הזמנה שנמסרה • סכום צפוי לפני התאמות"
+ ],
+ "المحصّل فعلياً ₪": [
+  "Collected ₪",
+  "נגבה בפועל ₪"
+ ],
+ "تكلفة الوحدة المرجعية ₪": [
+  "Reference unit cost ₪",
+  "עלות יחידה משוערת ₪"
+ ],
+ "إجمالي التكلفة ₪": [
+  "Total cost ₪",
+  "עלות כוללת ₪"
+ ],
+ "سقف الميزانية ₪": [
+  "Budget cap ₪",
+  "תקרת תקציב ₪"
+ ],
+ "التكلفة المقدّرة ₪": [
+  "Estimated cost ₪",
+  "עלות משוערת ₪"
+ ],
+ "الموعد بتوقيت الجهاز": [
+  "Due in device time",
+  "מועד לפי זמן המכשיר"
+ ],
+ "آخر تحديث": [
+  "Last update",
+  "עדכון אחרון"
+ ],
+ "حسب تاريخ إنشاء الطلب وحالته عند التحديث": [
+  "By creation date and status at refresh",
+  "לפי תאריך יצירה וסטטוס ברענון"
+ ],
+ "الفرق عن قيمة الطلب": [
+  "Difference from order total",
+  "הפרש מסכום ההזמנה"
+ ],
+ "بحث بالعنوان": [
+  "Search titles",
+  "חיפוש בכותרת"
+ ],
+ "أنا": [
+  "Me",
+  "אני"
+ ],
+ "كل الحالات": [
+  "All states",
+  "כל המצבים"
+ ],
+ "اختر…": [
+  "Choose…",
+  "בחירה…"
+ ],
+ "تجاهل التعديلات غير المحفوظة؟": [
+  "Discard unsaved changes?",
+  "להתעלם מהשינויים שלא נשמרו?"
+ ],
+ "تم النسخ.": [
+  "Copied.",
+  "הועתק."
+ ],
+ "لا توجد بيانات لهذه الفترة.": [
+  "No data for this period.",
+  "אין נתונים לתקופה זו."
+ ]
+});
 function translateAdminTree(root){
  if(root.closest?.("script,style,textarea,[contenteditable=true],[translate=no]"))return;
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
@@ -1732,6 +2019,7 @@ let productCatFilter = "all";
 let currentPage = "dashboard";
 
 const PAGE_META = {
+  studio:{title:"مركز العمليات",sub:"التحليل والتخطيط ومتابعة العمل"},
   seasons:{title:"المواسم والتصاميم",sub:"تحكم يدوي في قالب واجهة المتجر"},
   integrations:{title:"التكاملات",sub:"حالة الاتصال والخدمات"},
   waitlist:{title:"انتظار التوفر",sub:"طلبات التواصل عند توفر الخيارات"},
@@ -1879,6 +2167,7 @@ function goPage(page){
   if(page==="reports")loadCommerceReport();
   if(page==="seasons")loadSeasonSettings();
   if(page==="integrations")loadIntegrations();
+  if(page==="studio")Studio.open();
   if(page==="waitlist")loadStockWaitlist();
   if(page==="videos")loadAdminVideos();
   if(page==="settings"&&adminAuthSession)loadPresentationVideoOptions();
@@ -1919,7 +2208,7 @@ async function loadAll(){
   renderFeedback();
 }
 
-const ACTIVITY_SECTIONS={products:"المنتجات",product_images:"صور المنتجات",product_sizes:"مقاسات المنتجات",
+const ACTIVITY_SECTIONS={admin_work:"مركز العمليات",products:"المنتجات",product_images:"صور المنتجات",product_sizes:"مقاسات المنتجات",
   product_colors:"ألوان المنتجات",product_variant_inventory:"مخزون المنتجات",product_videos:"الفيديوهات",
   product_categories:"تصنيفات المنتجات",categories:"الأقسام والتصنيفات",media_library:"مكتبة الوسائط",
   sliders:"سلايدر الرئيسية",feedback:"آراء الزبائن",customer_reviews:"تقييمات المتجر",delivery_areas:"مناطق التوصيل",
@@ -1985,6 +2274,7 @@ async function loadAdminActivity(older=false){
   }
 }
 function clearAdminActivity(){
+  Studio.clear();
   ++activityRequest;
   ++recentActivityRequest;
   activityBefore=null;

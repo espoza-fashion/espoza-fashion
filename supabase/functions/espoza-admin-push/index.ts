@@ -115,6 +115,7 @@ async function sameSecret(received: string, expected: string) {
 }
 
 const activityPages: Record<string, { label: string; page: string }> = {
+  admin_work: { label: "مركز العمليات", page: "studio" },
   admin_daily_costs: { label: "التكاليف اليومية", page: "reports" },
   stock_waitlist: { label: "قائمة انتظار التوفر", page: "waitlist" },
   admin_users: { label: "صلاحيات الإدارة", page: "settings" },
@@ -191,6 +192,16 @@ Deno.serve(async (request: Request) => {
       title: "Espoza Fashion · اختبار الإشعارات",
       body: "إشعارات لوحة الإدارة مفعّلة على هذا الجهاز.",
     };
+    if (body.preview !== undefined) {
+      const preview = body.preview as { title?: unknown; body?: unknown } | null;
+      if (typeof body.endpoint !== "string" || !body.endpoint ||
+          typeof preview?.title !== "string" || !preview.title.trim() || preview.title.length > 120 ||
+          typeof preview.body !== "string" || !preview.body.trim() || preview.body.length > 240) {
+        return json({ error: "Invalid device preview" }, 400);
+      }
+      payload.title = "اختبار · " + preview.title.trim();
+      payload.body = preview.body.trim();
+    }
     // Older dashboard versions call the test without a device endpoint.
     const devices = (subscriptions || []).filter((subscription: Subscription) =>
       body.endpoint === undefined || subscription.endpoint === body.endpoint
