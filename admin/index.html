@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js 'sha256-pEP9m3nI4vNJJz633+usAHXeC0Km3jgCP7oRjAfEaYU=' 'sha256-fi0oRiXqXJYOBpXKEDLTIkh6wbTw5ln03JSMjFb5z+g='; script-src-attr 'none'; worker-src 'self' blob:; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js 'sha256-VCJ0wu7V6ogKH1XuN0PUcQ11Rtbzi4zAa/U272ECbtQ=' 'sha256-fi0oRiXqXJYOBpXKEDLTIkh6wbTw5ln03JSMjFb5z+g='; script-src-attr 'none'; worker-src 'self' blob:; form-action 'self'; frame-src 'none'">
 <script src="./ui-actions.js"></script>
 <script src="https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js"
  integrity="sha384-nqXb4pXuthitOSAZfBkS2RVetynRS+r23kCRQFPeBALqyjommh8YQuL9ELos6lvW"
@@ -24,6 +24,7 @@
 <script src="../vendor/supabase-2.119.2.js" integrity="sha384-7i/4BYWz4Mn+lJfg2HWfEPfZQ7tmFKF3CTSKlXBpxWjNlLjcg+T6smpHG4gLmU1u" crossorigin="anonymous"></script>
 <script src="../slider-destination.js?v=1"></script>
 <script src="../seasons.js?v=1"></script>
+<link rel="stylesheet" href="../support.css?v=1">
 <script src="./studio.js?v=1"></script>
 <script src="./operations.js?v=3"></script>
 
@@ -332,6 +333,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
     </div>
     <nav class="nav" id="navList" aria-label="أقسام لوحة التحكم">
       <button class="nav-btn active" type="button" data-page="dashboard" aria-current="page">نظرة عامة</button>
+      <button class="nav-btn" type="button" data-page="inbox">المحادثات</button>
       <button class="nav-btn" type="button" data-page="studio">مركز العمليات</button>
       <div class="admin-nav-group" role="group" aria-labelledby="nav-group-fulfillment">
         <p id="nav-group-fulfillment">الطلبات والزبائن</p>
@@ -405,6 +407,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
     <div class="content">
 
       <!-- DASHBOARD -->
+      <section id="page-inbox" class="hidden"></section>
       <section id="page-studio" class="hidden" aria-label="مركز العمليات"></section>
       <section id="page-dashboard">
         <section class="operations-intro"><div><p>ESPOZA FASHION</p><h2>لوحة الأداء المالي</h2><span id="operationsPeriod" role="status">جارٍ تحميل بيانات الفترة…</span></div><button class="btn" type="button" data-click="goPageTarget" data-target="reports">التقارير والمقارنة</button></section>
@@ -970,6 +973,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 <div id="modalRoot"></div>
 <div class="toast-wrap" id="toastWrap"></div>
 
+<script src="../support.js?v=1"></script>
 <script>
 /* ===================== Supabase ===================== */
 const SUPABASE_URL = "https://opqbcfxqtmyebxsafeea.supabase.co";
@@ -999,6 +1003,7 @@ const PLACEHOLDER = "https://placehold.co/400x500?text=Espoza";
 
 /* ===================== Admin interface languages ===================== */
 const ADMIN_I18N={
+ "المحادثات":["Conversations","שיחות"],"رسائل الدعم الخاصة":["Private support messages","הודעות תמיכה פרטיות"],
 "عرض الطلبات":["View orders","הצגת הזמנות"],
 "عرض طلبات كل الزبائن":["Show orders for all customers","הצגת הזמנות של כל הלקוחות"],
 "الطلبات الجديدة":["New orders", "הזמנות חדשות"],
@@ -2019,6 +2024,7 @@ let productCatFilter = "all";
 let currentPage = "dashboard";
 
 const PAGE_META = {
+  inbox:{title:"المحادثات",sub:"رسائل الدعم الخاصة"},
   studio:{title:"مركز العمليات",sub:"التحليل والتخطيط ومتابعة العمل"},
   seasons:{title:"المواسم والتصاميم",sub:"تحكم يدوي في قالب واجهة المتجر"},
   integrations:{title:"التكاملات",sub:"حالة الاتصال والخدمات"},
@@ -2167,6 +2173,7 @@ function goPage(page){
   if(page==="reports")loadCommerceReport();
   if(page==="seasons")loadSeasonSettings();
   if(page==="integrations")loadIntegrations();
+  if(page==="inbox")EspozaSupport.open();else EspozaSupport.close();
   if(page==="studio")Studio.open();
   if(page==="waitlist")loadStockWaitlist();
   if(page==="videos")loadAdminVideos();
@@ -2274,6 +2281,7 @@ async function loadAdminActivity(older=false){
   }
 }
 function clearAdminActivity(){
+  EspozaSupport.close();
   Studio.clear();
   ++activityRequest;
   ++recentActivityRequest;
@@ -5183,6 +5191,8 @@ async function endIdleSession(){
   clearAdminTabMfaVerified();
   clearAdminCredentials();
   adminAuthSession = null;
+  EspozaSupport.close();
+  Studio.clear();
   stopOrderNotifications();
   document.querySelectorAll("dialog[open]").forEach(dialog => dialog.close());
   $("modalRoot").replaceChildren();
