@@ -11,6 +11,7 @@ const EspozaSupport=(()=>{
   const c=active;
   if(!c)return;
   active=null;
+  c.resetMedia?.();
   clearInterval(c.timer);
   if(c.channel)c.api.removeChannel(c.channel).catch(()=>{});
   c.subscription?.unsubscribe();
@@ -25,11 +26,117 @@ const EspozaSupport=(()=>{
   if(result.error||active!==c)throw Error();
   return result.data;
  }
+ async function download(c,id,trigger){
+  trigger.disabled=true;
+  try{
+   const target=c.target;
+   const {data,error}=await c.api.functions.invoke("espoza-support-media",{headers:{"X-Thread":target,"X-Message":String(id)},body:{}});
+   if(error||!data.url||!data.type)throw Error();
+   if(active!==c||c.target!==target||!trigger.isConnected)return;
+   const url=new URL(data.url);
+   if(url.origin!==new URL(c.api.supabaseUrl).origin||!url.pathname.includes("/storage/v1/object/sign/espoza-private-support/"))throw Error();
+   const el=node(data.type.startsWith("image/")?"img":data.type.startsWith("audio/")?"audio":"video");
+   if(el.tagName==="IMG"){el.alt=txt("صورة مرفقة","Attached image","תמונה מצורפת");el.referrerPolicy="no-referrer"}
+   else{el.controls=true;el.preload="metadata";el.playsInline=true}
+   el.onerror=()=>{el.replaceWith(trigger);trigger.disabled=false};
+   el.src=url.href;
+   trigger.replaceWith(el);
+  }catch{trigger.disabled=false;fail(c)}
+ }
+ async function photo(file){
+  const bitmap=await createImageBitmap(file);
+  try{
+   const scale=Math.min(1,1600/Math.max(bitmap.width,bitmap.height));
+   const canvas=node("canvas");
+   canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+   const ctx=canvas.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+   return await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error()),"image/jpeg",0.84));
+  }finally{bitmap.close()}
+ }
+ function stopMic(c){
+  clearTimeout(c.stopTimer);
+  if(c.recorder?.state==="recording")c.recorder.stop();
+  c.stream?.getTracks().forEach(track=>track.stop());
+ }
+ function attachments(c){
+  const box=node("details"),summary=node("summary",txt("صورة أو فيديو أو صوت","Photo, video or audio","תמונה, סרטון או שמע"));
+  const file=node("input");
+  file.type="file";file.accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,audio/mp4,audio/ogg,audio/webm";
+  file.setAttribute("aria-label",summary.textContent);
+  const note=node("small",txt("الفيديو حتى 5 م.ب والصوت والصور 2 م.ب. أزل أي معلومات خاصة قبل الإرسال.","Video up to 5 MB. Audio and images up to 2 MB. Remove private details before sending.","וידאו עד 5 מ״ב, תמונה ושמע עד 2 מ״ב. הסירו מידע פרטי לפני שליחה."));
+  const info=node("p");info.setAttribute("role","status");
+  const preview=node("div");
+  const ready=txt("تسجيل صوتي","Record voice","הקלטת קול");
+  const record=button(ready,async()=>{
+   if(c.recorder?.state==="recording"){stopMic(c);return}
+   record.disabled=true;
+   const target=c.target;
+   try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    if(active!==c||target!==c.target){stream.getTracks().forEach(t=>t.stop());return}
+    c.stream=stream;
+    const chunks=[];
+    const type=["audio/webm","audio/mp4","audio/ogg"].find(t=>MediaRecorder.isTypeSupported(t));
+    if(!type)throw Error();
+    const recorder=c.recorder=new MediaRecorder(stream,{mimeType:type});
+    recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    recorder.onstop=()=>{
+     stream.getTracks().forEach(t=>t.stop());record.textContent=ready;
+     if(active===c&&target===c.target&&c.recorder===recorder)prepare(new Blob(chunks,{type}));
+    };
+    recorder.start();record.textContent=txt("إيقاف التسجيل","Stop recording","עצירת הקלטה");
+    c.stopTimer=setTimeout(()=>stopMic(c),60000);
+   }catch{stopMic(c);info.textContent=txt("تعذر التسجيل. تحقق من إذن الميكروفون.","Recording unavailable. Check microphone permission.","יש לבדוק את הרשאת המיקרופון.")}
+   finally{record.disabled=false}
+  });
+  record.hidden=!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder;
+  const upload=button(txt("إرسال المرفق","Send attachment","שליחת קובץ"),async()=>{
+   if(!c.file||!c.target||c.uploading)return;
+   c.uploading=true;upload.disabled=file.disabled=record.disabled=cancel.disabled=c.people.disabled=true;
+   info.textContent="…";
+   try{
+    const {error,data}=await c.api.functions.invoke("espoza-support-media",{body:c.file,headers:{"Content-Type":c.file.type,"X-Ticket":c.ticket,"X-Thread":c.target}});
+    if(error||!data?.ok)throw Error();
+    c.resetMedia();box.open=false;await refresh(c);
+   }catch{info.textContent=txt("لم يُرسل المرفق. تحقق من النوع والاتصال ثم أعد المحاولة.","Attachment failed. Check format and connection, then retry.","השליחה נכשלה. בדקו פורמט וחיבור ונסו שוב.")}
+   finally{c.uploading=false;upload.disabled=file.disabled=record.disabled=cancel.disabled=c.people.disabled=false}
+  });
+  const cancel=button(txt("إلغاء","Cancel","ביטול"),()=>c.resetMedia());
+  c.resetMedia=()=>{
+   stopMic(c);c.recorder=null;
+   if(c.preview)URL.revokeObjectURL(c.preview);
+   c.file=null;c.ticket=null;file.value="";preview.replaceChildren();upload.hidden=cancel.hidden=true;info.textContent="";
+  };
+  async function prepare(blob){
+   c.resetMedia();
+   const ticket=c.ticket=crypto.randomUUID();
+   try{
+    if(!blob||!file.accept.split(",").includes(blob.type)||blob.size>5242880)throw Error();
+    const img=blob.type.startsWith("image/");
+    const data=img?await photo(blob):blob;
+    if(data.size<16||data.size>(data.type.startsWith("video/")?5242880:2097152))throw Error();
+    if(c.ticket!==ticket||active!==c)return;
+    const media=node(img?"img":data.type.startsWith("video/")?"video":"audio");
+    media.src=c.preview=URL.createObjectURL(data);
+    media.controls=true;media.alt=summary.textContent;
+    preview.replaceChildren(media);c.file=data;upload.hidden=cancel.hidden=false;
+   }catch{info.textContent=txt("الملف غير مدعوم أو كبير جداً.","Unsupported or oversized file.","קובץ לא נתמך או גדול מדי.")}
+  }
+  file.onchange=()=>prepare(file.files[0]);
+  box.ontoggle=()=>{if(!box.open)stopMic(c)};
+  box.append(summary,note,file,record,preview,upload,cancel,info);
+  c.resetMedia();
+  return box;
+ }
  function bubble(c,row){
   const el=node("article");
   el.className=row.staff===staff?"support-own":"";
   const message=node("p",row.message);message.dir="auto";
-  el.append(message);
+  if(row.message==="📎"){
+   const load=button(txt("عرض المرفق","View attachment","הצגת קובץ"),()=>download(c,row.id,load));
+   el.append(load);
+  }else el.append(message);
   const p=row.product_card;
   if(p){
    const card=node("strong",p.name+" · ₪"+p.price);
@@ -141,7 +248,7 @@ const EspozaSupport=(()=>{
    view.append(c.people);
    c.people.onchange=()=>{
     if(c.input.value&&!confirm(txt("تجاهل المسودة؟","Discard draft?","למחוק טיוטה?"))){c.people.value=c.target||"";return}
-    c.input.value="";c.product.value="";c.target=c.people.value;c.rows=[];c.thread=null;c.canPage=false;
+    c.resetMedia();c.input.value="";c.product.value="";c.target=c.people.value;c.rows=[];c.thread=null;c.canPage=false;
     c.feed.replaceChildren();c.form.hidden=true;c.more.hidden=true;refresh(c);
    };
   }else view.append(node("small",txt("هذه المحادثة مع موظف ولا تُرسل إلى Elara. تجنبي معلومات الدفع وكلمات المرور.","This chat goes to staff only. Do not share passwords or payment information.","השיחה מיועדת לצוות בלבד. אין לשלוח סיסמאות או פרטי תשלום.")));
@@ -166,11 +273,11 @@ const EspozaSupport=(()=>{
    c.product.setAttribute("aria-label",txt("بطاقة منتج","Product card","כרטיס מוצר"));
    c.form.append(c.replies,c.product);
   }
-  c.form.append(c.input,send);
+  c.form.append(c.input,send,attachments(c));
   c.form.onsubmit=async e=>{
    e.preventDefault();
    const message=c.input.value.trim(),product=c.product.value||null;
-   if(!message||message.length>1200||!c.target||send.disabled)return;
+   if(c.uploading||message==="📎"||!message||message.length>1200||!c.target||send.disabled)return;
    const signature=JSON.stringify([c.target,message,product]);
    if(c.last!==signature){c.key=crypto.randomUUID();c.last=signature}
    send.disabled=c.input.disabled=c.people.disabled=c.product.disabled=true;

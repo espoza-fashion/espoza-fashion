@@ -68,7 +68,18 @@ with sync_playwright() as pw:
         assert p.evaluate('sent.length===2 && sent[0]===sent[1]')
         p.evaluate('reconnect()')
         assert p.locator('.support-feed article').count()==2
+        p.evaluate("""()=>{
+          navigator.mediaDevices.getUserMedia=async()=>({getTracks:()=>[{stop:()=>window.stopped=true}]});
+          window.MediaRecorder=class{
+            static isTypeSupported(){return true}
+            start(){this.state='recording'}
+            stop(){this.state='inactive';this.onstop()}
+          }
+        }""")
+        p.click('.support-view details summary')
+        p.click('.support-view details button:first-of-type')
         p.evaluate('end()')
+        assert p.evaluate('window.stopped')
         assert not p.locator('.support-view article').count()
         assert not errors,errors
         p.close()
