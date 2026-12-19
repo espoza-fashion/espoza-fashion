@@ -247,13 +247,25 @@ Deno.serve(async (request: Request) => {
     return json({ ok: true, sent });
   }
 
-  if (body.type !== "new_order" && body.type !== "admin_activity" && body.type !== "scheduled") return json({ error: "Unsupported action" }, 400);
+  if (body.type !== "new_order" && body.type !== "admin_activity" && body.type !== "chat_cleanup" && body.type !== "scheduled") return json({ error: "Unsupported action" }, 400);
   const received = request.headers.get("X-Espoza-Push-Token") || "";
   const { data: expected, error: tokenError } = await db.rpc("espoza_admin_push_get_dispatch_token");
   if (tokenError || typeof expected !== "string" || !await sameSecret(received, expected)) {
     return json({ error: "Unauthorized" }, 401);
   }
 
+  if(body.type==="chat_cleanup"){
+    const batch=await db.rpc("espoza_chat_disposals");
+    if(batch.error||!Array.isArray(batch.data)||batch.data.some(k=>typeof k!=="string"||!orderIdPattern.test(k)))
+      return json({error:"Queue unavailable"},503);
+    if(batch.data.length){
+      const result=await db.storage.from("espoza-private-support").remove(batch.data);
+      if(result.error)return json({error:"Cleanup pending"},503);
+      const ack=await db.rpc("espoza_chat_disposals",{done:batch.data});
+      if(ack.error)return json({error:"Cleanup pending"},503);
+    }
+    return json({ok:true});
+  }
   const orderId = typeof body.order_id === "string" && orderIdPattern.test(body.order_id)
     ? body.order_id : undefined;
   let payload: { title: string; body: string; orderId?: string; page?: string; eventId?: string; kind: string };

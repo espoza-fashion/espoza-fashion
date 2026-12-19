@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js 'sha256-1TP7lFL8Npz3VF9zVQd/PstZfQjA0Qje8C3aruBxde0=' 'sha256-fi0oRiXqXJYOBpXKEDLTIkh6wbTw5ln03JSMjFb5z+g='; script-src-attr 'none'; worker-src 'self' blob:; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js 'sha256-HpdTwKtTCXSfJvdICRR1IxfBtVL0AalQHNa07h8mzXo=' 'sha256-fi0oRiXqXJYOBpXKEDLTIkh6wbTw5ln03JSMjFb5z+g='; script-src-attr 'none'; worker-src 'self' blob:; form-action 'self'; frame-src 'none'">
 <script src="./ui-actions.js"></script>
 <script src="https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js"
  integrity="sha384-nqXb4pXuthitOSAZfBkS2RVetynRS+r23kCRQFPeBALqyjommh8YQuL9ELos6lvW"
@@ -306,7 +306,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 <style>.product-editor-section{min-inline-size:0;margin:0 0 16px;padding:14px;border:1px solid var(--line);border-radius:12px}.product-editor-section legend{padding-inline:6px;font-weight:800;color:var(--wine)}</style>
 <style id="customer-reviews-admin-style">.review-admin-summary{margin:0 0 14px;padding:10px 13px;background:var(--cream);border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:700;color:var(--wine)}.review-admin-card .pcard-body{display:flex;flex-direction:column;gap:8px}.review-admin-stars{color:var(--gold);letter-spacing:2px}.review-admin-card p{font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.review-active{color:var(--green);font-weight:700}.review-hidden{color:var(--muted);font-weight:700}#adminLanguageSelect{min-width:112px;background:#fff}</style>
 <link rel="stylesheet" href="./studio.css?v=3">
-<link rel="stylesheet" href="./admin-design.css?v=5">
+<link rel="stylesheet" href="./admin-design.css?v=6">
 <link rel="stylesheet" href="./operations.css?v=1">
 </head>
 <body class="admin-editorial">
@@ -336,45 +336,41 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
     </div>
     <nav class="nav" id="navList" aria-label="أقسام لوحة التحكم">
       <button class="nav-btn active" type="button" data-page="dashboard" aria-current="page">نظرة عامة</button>
-      <button class="nav-btn" type="button" data-page="alerts">الأتمتة والتنبيهات</button>
-      <button class="nav-btn" type="button" data-page="packing">تجهيز الطرود</button>
+      <button class="nav-btn" type="button" data-page="newOrders">الطلبات الجديدة</button>
       <button class="nav-btn" type="button" data-page="inbox">المحادثات</button>
-      <button class="nav-btn" type="button" data-page="studio">مركز العمليات</button>
-      <div class="admin-nav-group" role="group" aria-labelledby="nav-group-fulfillment">
-        <p id="nav-group-fulfillment">الطلبات والزبائن</p>
-        <button class="nav-btn" type="button" data-page="newOrders">الطلبات الجديدة</button>
+      <details class="admin-nav-group" name="admin-nav"><summary id="nav-group-fulfillment">الطلبات والزبائن</summary>
         <button class="nav-btn" type="button" data-page="orders">جميع الطلبات</button>
         <button class="nav-btn" type="button" data-page="invoices">الفواتير</button>
+        <button class="nav-btn" type="button" data-page="packing">تجهيز الطرود</button>
         <button class="nav-btn" type="button" data-page="tracking">تتبّع الطلبات</button>
         <button class="nav-btn" type="button" data-page="carts">السلات المتروكة</button>
         <button class="nav-btn" type="button" data-page="accounts">إدارة العميلات · CRM</button>
-      </div>
-      <div class="admin-nav-group" role="group" aria-labelledby="nav-group-catalog">
-        <p id="nav-group-catalog">الكتالوج</p>
+      </details>
+      <details class="admin-nav-group" name="admin-nav"><summary id="nav-group-catalog">الكتالوج</summary>
         <button class="nav-btn" type="button" data-page="products">المنتجات</button>
         <button class="nav-btn" type="button" data-page="categories">الأقسام والتصنيفات</button>
         <button class="nav-btn" type="button" data-page="waitlist">انتظار التوفر</button>
         <button class="nav-btn" type="button" data-page="coupons">كوبونات الخصم</button>
         <button class="nav-btn" type="button" data-page="videos">الفيديوهات</button>
         <button class="nav-btn" type="button" data-page="media">مكتبة الوسائط</button>
-      </div>
-      <div class="admin-nav-group" role="group" aria-labelledby="nav-group-content">
-        <p id="nav-group-content">واجهة المتجر</p>
+      </details>
+      <details class="admin-nav-group" name="admin-nav"><summary id="nav-group-content">واجهة المتجر</summary>
         <button class="nav-btn" type="button" data-page="content">محتوى الموقع</button>
         <button class="nav-btn" type="button" data-page="slider">سلايدر الرئيسية</button>
         <button class="nav-btn" type="button" data-page="feedback">آراء الزبائن</button>
         <button class="nav-btn" type="button" data-page="sizeGuide">دليل المقاسات</button>
         <button class="nav-btn" type="button" data-page="delivery">مناطق التوصيل</button>
-      </div>
-      <div class="admin-nav-group" role="group" aria-labelledby="nav-group-reports">
-        <p id="nav-group-reports">التقارير والإعدادات</p>
+      </details>
+      <details class="admin-nav-group" name="admin-nav"><summary id="nav-group-reports">التقارير والإعدادات</summary>
+        <button class="nav-btn" type="button" data-page="alerts">الأتمتة والتنبيهات</button>
+        <button class="nav-btn" type="button" data-page="studio">مركز العمليات</button>
         <button class="nav-btn" type="button" data-page="reports">التقارير</button>
         <button class="nav-btn" type="button" data-page="sources">مصادر الزبائن</button>
         <button class="nav-btn" type="button" data-page="activity">سجل عمليات الإدارة</button>
         <button class="nav-btn" type="button" data-page="settings">إعدادات المتجر</button>
         <button class="nav-btn" type="button" data-page="seasons">المواسم</button>
         <button class="nav-btn" type="button" data-page="integrations">التكاملات</button>
-      </div>
+      </details>
     </nav>
     <div class="sidebar-foot">
       <div><span class="dot" id="connDot"></span><span id="connText">جاري الاتصال…</span></div>
@@ -393,20 +389,21 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
         </div>
       </div>
       <div class="topbar-actions">
+        <button class="btn" id="refreshBtn">↻ تحديث</button>
+        <details id="accountTools"><summary class="btn" aria-label="خيارات الحساب">•••</summary>
+          <div>
         <select class="btn" id="adminLanguageSelect" aria-label="لغة لوحة الإدارة" title="لغة لوحة الإدارة"><option value="ar">العربية</option><option value="en">English</option><option value="he">עברית</option></select>
-        <button class="btn" id="refreshBtn">↻ تحديث</button><button class="btn" id="logoutBtn" type="button">تسجيل الخروج</button>
+        <button class="btn" id="logoutBtn" type="button">تسجيل الخروج</button>
+          </div>
+        </details>
       </div>
     </div>
 
     <nav class="mobile-admin-nav" id="mobileAdminNav" aria-label="اختصارات لوحة الإدارة">
       <button class="nav-btn active" type="button" data-page="dashboard" aria-current="page">الرئيسية</button>
       <button class="nav-btn" type="button" data-page="products">المنتجات</button>
-      <button class="nav-btn" type="button" data-page="newOrders">طلبات جديدة</button>
       <button class="nav-btn" type="button" data-page="orders">الطلبات</button>
-      <button class="nav-btn" type="button" data-page="videos">الفيديوهات</button>
-      <button class="nav-btn" type="button" data-page="feedback">Feedback</button>
-      <button class="nav-btn" type="button" data-page="sizeGuide">دليل المقاسات</button>
-      <button class="nav-btn" type="button" data-page="settings">الإعدادات</button>
+      <button class="nav-btn" type="button" data-page="inbox">المحادثات</button>
     </nav>
 
     <div class="content">
@@ -417,8 +414,6 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
       <section id="page-inbox" class="hidden"></section>
       <section id="page-studio" class="hidden" aria-label="مركز العمليات"></section>
       <section id="page-dashboard">
-        <section class="operations-intro"><div><p>ESPOZA FASHION</p><h2>لوحة الأداء المالي</h2><span id="operationsPeriod" role="status">جارٍ تحميل بيانات الفترة…</span></div><button class="btn" type="button" data-click="goPageTarget" data-target="reports">التقارير والمقارنة</button></section>
-        <div class="stats operations-stats" id="operationsCards"></div>
         <section class="admin-hub" aria-labelledby="adminHubTitle">
           <div class="admin-hub-head">
             <div><h2 id="adminHubTitle">إدارة المتجر</h2></div>
@@ -427,10 +422,9 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
             </label>
             <p id="noAdminTools" role="status" hidden>لا توجد أدوات مطابقة</p>
           </div>
-          <div class="admin-hub-group">
-            <h3>المنتجات والكتالوج</h3>
+          <details class="admin-hub-group">
+            <summary><h3>المنتجات والكتالوج</h3></summary>
             <div class="admin-hub-grid">
-              <button class="nav-btn admin-hub-card" type="button" data-page="studio"><span class="admin-hub-icon">◎</span><strong>مركز العمليات</strong><small>المهام والمخزون والتحصيل والحملات</small></button>
               <button class="nav-btn admin-hub-card" type="button" data-page="products"><span class="admin-hub-icon">＋</span><strong>المنتجات</strong><small>إضافة وتعديل المنتجات والمخزون والصور</small></button>
               <button class="nav-btn admin-hub-card" type="button" data-page="categories"><span class="admin-hub-icon">▦</span><strong>الأقسام والتصنيفات</strong><small>تنظيم أقسام المتجر وربط المنتجات</small></button>
               <button class="nav-btn admin-hub-card" type="button" data-page="videos"><span class="admin-hub-icon">▶</span><strong>الفيديوهات</strong><small>رفع فيديو وربطه بالمنتج ونشره</small></button>
@@ -438,10 +432,12 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
               <button class="nav-btn admin-hub-card" type="button" data-page="waitlist"><span class="admin-hub-icon">◷</span><strong>انتظار التوفر</strong><small>طلبات الزبائن للخيارات غير المتوفرة</small></button>
               <button class="nav-btn admin-hub-card" type="button" data-page="coupons"><span class="admin-hub-icon">%</span><strong>العروض والكوبونات</strong><small>إدارة الخصومات وشروطها</small></button>
             </div>
-          </div>
-          <div class="admin-hub-group">
-            <h3>الطلبات والزبائن</h3>
+          </details>
+          <details class="admin-hub-group">
+            <summary><h3>الطلبات والزبائن</h3></summary>
             <div class="admin-hub-grid">
+              <button class="nav-btn admin-hub-card" type="button" data-page="inbox"><span class="admin-hub-icon" aria-hidden="true">✉</span><strong>المحادثات</strong></button>
+              <button class="nav-btn admin-hub-card" type="button" data-page="packing"><span class="admin-hub-icon" aria-hidden="true">▣</span><strong>تجهيز الطرود</strong></button>
               <button class="nav-btn admin-hub-card" type="button" data-page="newOrders"><span class="admin-hub-icon">●</span><strong>الطلبات الجديدة</strong><small>مراجعة الطلبات التي وصلت حديثاً</small></button>
               <button class="nav-btn admin-hub-card" type="button" data-page="orders"><span class="admin-hub-icon">≡</span><strong>جميع الطلبات</strong><small>بحث وتصفية وتحديث الحالات</small></button>
               <button class="nav-btn admin-hub-card" type="button" data-page="invoices"><span class="admin-hub-icon">▤</span><strong>الفواتير</strong><small>عرض وطباعة فواتير الطلبات</small></button>
@@ -449,9 +445,9 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
               <button class="nav-btn admin-hub-card" type="button" data-page="accounts"><span class="admin-hub-icon">♙</span><strong>الزبائن</strong><small>الحسابات والطلبات السابقة</small></button>
               <button class="nav-btn admin-hub-card" type="button" data-page="carts"><span class="admin-hub-icon">◇</span><strong>السلات المتروكة</strong><small>متابعة السلات المحفوظة</small></button>
             </div>
-          </div>
-          <div class="admin-hub-group">
-            <h3>واجهة المتجر والمحتوى</h3>
+          </details>
+          <details class="admin-hub-group">
+            <summary><h3>واجهة المتجر والمحتوى</h3></summary>
             <div class="admin-hub-grid">
               <button class="nav-btn admin-hub-card" type="button" data-page="slider"><span class="admin-hub-icon">▣</span><strong>السلايدر</strong><small>صور وروابط الواجهة الرئيسية</small></button>
               <button class="nav-btn admin-hub-card" type="button" data-page="feedback"><span class="admin-hub-icon">★</span><strong>آراء الزبائن</strong><small>إضافة صور Feedback والتقييمات</small></button>
@@ -459,17 +455,23 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
               <button class="nav-btn admin-hub-card" type="button" data-page="delivery"><span class="admin-hub-icon">⌂</span><strong>التوصيل</strong><small>المناطق ورسوم التوصيل</small></button>
               <button class="nav-btn admin-hub-card" type="button" data-page="sizeGuide"><span class="admin-hub-icon">📏</span><strong>دليل المقاسات</strong><small>إدارة نطاقات الوزن والمقاسات</small></button>
             </div>
-          </div>
-          <div class="admin-hub-group">
-            <h3>التقارير والأمان والإعدادات</h3>
+          </details>
+          <details class="admin-hub-group">
+            <summary><h3>التقارير والأمان والإعدادات</h3></summary>
             <div class="admin-hub-grid">
+              <button class="nav-btn admin-hub-card" type="button" data-page="studio"><span class="admin-hub-icon">◎</span><strong>مركز العمليات</strong><small>المهام والمخزون والتحصيل والحملات</small></button>
+              <button class="nav-btn admin-hub-card" type="button" data-page="alerts"><span class="admin-hub-icon" aria-hidden="true">◷</span><strong>الأتمتة والتنبيهات</strong></button>
+              <button class="nav-btn admin-hub-card" type="button" data-page="integrations"><span class="admin-hub-icon" aria-hidden="true">⊕</span><strong>التكاملات</strong></button>
+              <button class="nav-btn admin-hub-card" type="button" data-page="seasons"><span class="admin-hub-icon" aria-hidden="true">◈</span><strong>المواسم</strong></button>
               <button class="nav-btn admin-hub-card" type="button" data-page="reports"><span class="admin-hub-icon">↗</span><strong>التقارير</strong><small>المبيعات والطلبات والمخزون</small></button>
               <button class="nav-btn admin-hub-card" type="button" data-page="sources"><span class="admin-hub-icon">◎</span><strong>مصادر الزبائن</strong><small>مصادر الزيارات والطلبات</small></button>
               <button class="nav-btn admin-hub-card" type="button" data-page="activity"><span class="admin-hub-icon">✓</span><strong>سجل الإدارة</strong><small>العمليات والتغييرات المهمة</small></button>
               <button class="nav-btn admin-hub-card" type="button" data-page="settings"><span class="admin-hub-icon">⚙</span><strong>إعدادات المتجر</strong><small>بيانات المتجر والسياسات والعرض</small></button>
             </div>
-          </div>
+          </details>
         </section>
+        <section class="operations-intro"><div><p>ESPOZA FASHION</p><h2>لوحة الأداء المالي</h2><span id="operationsPeriod" role="status">جارٍ تحميل بيانات الفترة…</span></div><button class="btn" type="button" data-click="goPageTarget" data-target="reports">التقارير والمقارنة</button></section>
+        <div class="stats operations-stats" id="operationsCards"></div>
         <div class="panel">
           <div class="panel-head"><h3>المخزون المنخفض</h3>
             <form id="lowStockSettings"><label>حد التنبيه <input id="lowStockThreshold" type="number" min="0" max="999" step="1" required inputmode="numeric"></label>
@@ -980,7 +982,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 <div id="modalRoot"></div>
 <div class="toast-wrap" id="toastWrap"></div>
 
-<script src="../support.js?v=4"></script>
+<script src="../support.js?v=5"></script>
 <script>
 /* ===================== Supabase ===================== */
 const SUPABASE_URL = "https://opqbcfxqtmyebxsafeea.supabase.co";
@@ -1010,6 +1012,7 @@ const PLACEHOLDER = "https://placehold.co/400x500?text=Espoza";
 
 /* ===================== Admin interface languages ===================== */
 const ADMIN_I18N={
+ "خيارات الحساب":["Account options","אפשרויות חשבון"],
  "الأتمتة والتنبيهات":["Automation and alerts","אוטומציה והתראות"],
  "الأتمتة":["Automation","אוטומציה"],"قواعد وتنبيهات الإدارة":["Rules and admin alerts","כללים והתראות ניהול"],
  "الأتمتة وتنبيهات الإدارة":["Automation and admin alerts","אוטומציה והתראות ניהול"],
@@ -2157,6 +2160,14 @@ document.addEventListener("keydown",event=>{
   }
 });
 setAdminMenu(false);
+document.addEventListener("click",e=>{
+  if(!$("accountTools").contains(e.target))$("accountTools").open=false;
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&$("accountTools").open){
+    $("accountTools").open=false;$("accountTools").querySelector("summary").focus();
+  }
+});
 
 $("adminToolSearch").addEventListener("input", event => {
   const normalize = text => text.toLowerCase().normalize("NFKD").replace(/[\u064b-\u065f]/g,"").trim();
@@ -2170,6 +2181,7 @@ $("adminToolSearch").addEventListener("input", event => {
       if(!card.hidden){ visible = true; matches++; }
     }
     group.hidden = !visible;
+    group.open = visible && !!query;
   }
   $("noAdminTools").hidden = matches > 0;
 });
@@ -2184,6 +2196,7 @@ function goPage(page){
   document.querySelectorAll(".nav-btn").forEach(button=>{
     const selected=button.dataset.page===page;
     button.classList.toggle("active",selected);
+    if(selected && button.closest(".admin-nav-group"))button.closest(".admin-nav-group").open=true;
     if(selected)button.setAttribute("aria-current","page");
     else button.removeAttribute("aria-current");
   });

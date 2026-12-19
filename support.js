@@ -72,7 +72,7 @@ const EspozaSupport=(()=>{
   c.stream?.getTracks().forEach(track=>track.stop());
  }
  function attachments(c){
-  const box=node("details"),summary=node("summary",txt("صورة أو فيديو أو صوت","Photo, video or audio","תמונה, סרטון או שמע"));
+  const box=node("details"),summary=node("summary",staff?txt("مرفقات","Attach","צירוף"):txt("صورة أو فيديو أو صوت","Photo, video or audio","תמונה, סרטון או שמע"));
   const file=node("input");
   file.type="file";file.accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,audio/mp4,audio/ogg,audio/webm";
   file.setAttribute("aria-label",summary.textContent);
@@ -237,12 +237,67 @@ const EspozaSupport=(()=>{
   }
   c.feed.scrollTop=scroll==="older"?top+c.feed.scrollHeight-before:bottom||scroll==="end"?c.feed.scrollHeight:top;
  }
+ function removal(c,head){
+  const dialog=node("dialog"),title=node("strong"),note=node("p"),actions=node("div");
+  dialog.className="erase-dialog";
+  dialog.setAttribute("aria-labelledby","erase-title");
+  title.id="erase-title";
+  c.trash=false;
+  c.toggleTrash=button("",()=>{
+   if(c.target||c.removing)return;
+   c.trash=!c.trash;refresh(c);
+  });
+  c.toggleTrash.hidden=true;c.toggleTrash.className="erase-chat";
+  let snapshot;
+  c.erase=button(txt("حذف المحادثة","Delete chat","מחיקת שיחה"),()=>{
+   if(!c.target||!c.thread?.last_id||c.uploading||c.removing)return;
+   snapshot={thread_id:c.target,is_guest:!!c.guest,expected_last:c.thread.last_id,restore:c.trash};
+   note.textContent=c.trash?txt("إرجاع المحادثة إلى الوارد؟","Return this chat to the inbox?","להחזיר את השיחה לתיבה?"):
+    txt("ستُنقل إلى المحذوفات في لوحة الإدارة فقط. يبقى السجل والمرفقات عند الزبون، وتعود المحادثة عند وصول رسالة جديدة.",
+    "Move to admin trash. The customer keeps the history and files. A new message returns it to the inbox.",
+    "העברה לסל בממשק הניהול בלבד. ההיסטוריה והקבצים יישארו ללקוח. הודעה חדשה תחזיר את השיחה.");
+   confirmDelete.textContent=c.trash?txt("استرجاع","Restore","שחזור"):txt("نقل للمحذوفات","Move to trash","העברה לסל");
+   title.textContent=c.erase.textContent+" #"+c.target.slice(0,8)+"؟";
+   dialog.showModal();cancel.focus();
+  });
+  c.erase.hidden=true;c.erase.className="erase-chat";
+  const cancel=button(txt("إلغاء","Cancel","ביטול"),()=>dialog.close());
+  const confirmDelete=button("",async()=>{
+   dialog.close();
+   if(active!==c||c.removing||c.target!==snapshot.thread_id)return;
+   c.removing=true;c.people.disabled=c.erase.disabled=c.form.inert=true;
+   try{
+    const result=await c.api.rpc("espoza_chat_trash",snapshot);
+    if(active!==c)return;
+    if(result.error)throw Error();
+    if(result.data!==true){
+     toast(txt("تغيّرت المحادثة. راجع الرسائل قبل الحذف.","Chat changed. Review before deleting.","השיחה השתנתה. בדקו לפני מחיקה."),"error");
+     return;
+    }
+    clearThread(c);
+    toast(c.trash?txt("تم الاسترجاع","Restored","שוחזר"):txt("نُقلت للمحذوفات","Moved to trash","הועבר לסל"));
+    c.trash=false;
+   }catch{
+    if(active===c)toast(txt("تعذّر تأكيد الحذف. حدّث القائمة.","Deletion unconfirmed. Refresh the list.","המחיקה לא אושרה. רעננו."),"error");
+   }finally{
+    c.removing=false;c.people.disabled=c.erase.disabled=c.form.inert=false;
+    refresh(c);
+   }
+  });
+  actions.append(cancel,confirmDelete);dialog.append(title,note,actions);head.append(c.toggleTrash,c.erase,dialog);
+ }
+ function clearThread(c){
+  c.erase.hidden=true;c.typing.hidden=true;c.lastPulse=0;
+  c.resetMedia();c.input.value="";c.product.value="";c.target="";c.people.value="";
+  c.rows=[];c.thread=null;c.canPage=false;c.last=null;
+  c.feed.replaceChildren();c.form.hidden=true;c.more.hidden=true;
+ }
  async function refresh(c){
   if(c!==active||document.hidden)return;
   if(c.pending){c.again=true;return}
   c.pending=true;
   try{
-   const data=[];
+   let data=[];
    if(!staff&&c.guest){
     if(!c.target)return;
     data.push(await rpc(c,"state"));
@@ -251,24 +306,36 @@ const EspozaSupport=(()=>{
    if(!staff)query=query.eq("customer",c.actor);
    const {data:members,error}=await query;
    if(error||active!==c)throw Error();
-   data.push(...members);
+   data.push(...members.filter(m=>!staff||m.last_id>0));
    }
    if(staff){
-    const guests=await c.api.rpc("espoza_guest_desk",{action:"inbox",target:null});
+    const [guests,removed]=await Promise.all([
+     c.api.rpc("espoza_guest_desk",{action:"inbox",target:null}),c.api.rpc("espoza_chat_trash",{})
+    ]);
     if(active!==c)return;
-    if(guests.error)throw Error();
+    if(guests.error||removed.error)throw Error();
     data.push(...guests.data);
+    const trash=new Map((removed.data||[]).filter(Array.isArray).map(([id,guest,last])=>[id+guest,last]));
+    const inTrash=row=>trash.get(row.customer+!!row.guest)===row.last_id;
+    const hasTrash=data.some(inTrash);
+    c.view.querySelector(".support-head strong").textContent=c.trash?txt("المحذوفات","Trash","סל"):txt("صندوق الرسائل","Inbox","תיבת הודעות");
+    c.toggleTrash.textContent=c.trash?txt("الوارد","Inbox","דואר נכנס"):txt("المحذوفات","Trash","סל");
+    c.toggleTrash.hidden=!!c.target||(!hasTrash&&!c.trash);
+    c.erase.textContent=c.trash?txt("استرجاع","Restore","שחזור"):txt("حذف المحادثة","Delete chat","מחיקת שיחה");
+    data=data.filter(row=>inTrash(row)===c.trash);
     data.sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at));
     c.guestIds=new Set(guests.data.map(r=>r.customer));
-    c.people.replaceChildren(option(txt("اختر محادثة","Select conversation","בחירת שיחה"),""),...data.map(r=>option((r.guest?txt("زائر ","Guest ","אורח "):"")+"#"+r.customer.slice(0,8)+" · "+new Date(r.updated_at).toLocaleString(document.documentElement.lang),r.customer)));
+    c.people.replaceChildren(option(txt("اختر محادثة","Select conversation","בחירת שיחה"),""),...data.map(r=>option((r.guest?txt("زائر ","Guest ","אורח "):"")+"\u2066#"+r.customer.slice(0,8)+"\u2069 · "+new Date(r.updated_at).toLocaleString(document.documentElement.lang,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}),r.customer)));
     c.people.value=c.target||"";
    }
    const target=c.target,thread=data.find(r=>r.customer===target);
    if(!target){c.status.textContent=data.length?"":txt("لا توجد محادثات.","No conversations.","אין שיחות.");return}
-   if(staff&&!thread){c.feed.replaceChildren();c.form.hidden=true;return}
+   if(staff&&!thread){clearThread(c);c.again=true;return}
    if(!c.thread||thread?.last_id!==c.thread.last_id){
     const rows=await rpc(c,"history");
     if(c.target!==target)return;
+    // An empty or disjoint latest page may follow a deletion in another session.
+    if(!rows.length||!rows.some(row=>row.id===c.rows.at(-1)?.id)){c.rows=[];c.canPage=false}
     const merged=new Map(c.rows.map(r=>[r.id,r]));
     rows.forEach(r=>merged.set(r.id,r));
     c.rows=[...merged.values()].sort((a,b)=>a.id-b.id);
@@ -277,7 +344,8 @@ const EspozaSupport=(()=>{
    if(!c.thread||JSON.stringify(thread)!==JSON.stringify(c.thread)){
     c.thread=thread||{last_id:0};paint(c);
    }
-   c.form.hidden=false;
+   if(staff)c.erase.hidden=!thread?.last_id;
+   c.form.hidden=staff&&c.trash;
    if(!c.input.value)c.status.textContent="";
   }catch(err){console.warn("Support request failed",err.name);fail(c)}
   finally{c.pending=false;if(c.again){c.again=false;refresh(c)}}
@@ -348,24 +416,26 @@ const EspozaSupport=(()=>{
   const head=node("div");head.className="support-head";
   const title=txt("محادثة مع موظف","Talk to staff","שיחה עם נציג");
   view.setAttribute("aria-label",title);
-  head.append(node("strong",title));
+  head.append(node("strong",staff?txt("صندوق الرسائل","Inbox","תיבת הודעות"):title));
   view.append(head);
   if(staff){
    c.people.setAttribute("aria-label",title);
-   view.append(c.people);
+   view.append(c.people);removal(c,head);
    c.people.onchange=()=>{
     if(c.input.value&&!confirm(txt("تجاهل المسودة؟","Discard draft?","למחוק טיוטה?"))){c.people.value=c.target||"";return}
-    c.typing.hidden=true;c.lastPulse=0;
-    c.resetMedia();c.input.value="";c.product.value="";c.target=c.people.value;c.guest=c.guestIds?.has(c.target);c.rows=[];c.thread=null;c.canPage=false;
-    c.feed.replaceChildren();c.form.hidden=true;c.more.hidden=true;refresh(c);
+    const selected=c.people.value;
+    clearThread(c);c.toggleTrash.hidden=true;
+    c.people.value=c.target=selected;c.guest=c.guestIds?.has(selected);
+    refresh(c);
    };
   }else view.append(node("small",txt("هذه المحادثة مع موظف ولا تُرسل إلى Elara. تجنبي معلومات الدفع وكلمات المرور.","This chat goes to staff only. Do not share passwords or payment information.","השיחה מיועדת לצוות בלבד. אין לשלוח סיסמאות או פרטי תשלום.")));
   c.more=button(txt("رسائل أقدم","Earlier messages","הודעות קודמות"),async()=>{
    c.more.disabled=true;
    try{
     const target=c.target;
+    const first=c.rows[0].id;
     const older=await rpc(c,"history",{cursor_id:c.rows[0].id});
-    if(c.target!==target)return;
+    if(c.target!==target||first!==c.rows[0]?.id)return;
     c.rows.unshift(...older);c.canPage=older.length===50;paint(c,"older");
    }catch(err){console.warn("Support request failed",err.name);fail(c)}finally{c.more.disabled=false}
   });
@@ -411,7 +481,7 @@ const EspozaSupport=(()=>{
   c.observer=new IntersectionObserver(entries=>{
    if(c!==active||document.hidden||!c.thread)return;
    const id=Math.max(0,...entries.filter(e=>e.isIntersecting&&e.target.isConnected).map(e=>Number(e.target.dataset.incoming)));
-   if(id>(staff?c.thread.team_seen:c.thread.customer_seen))rpc(c,"seen",{cursor_id:id}).catch(()=>fail(c));
+   if(!c.trash&&id>(staff?c.thread.team_seen:c.thread.customer_seen))rpc(c,"seen",{cursor_id:id}).catch(()=>fail(c));
   },{root:c.feed,threshold:0.1});
   connect(c);
  }

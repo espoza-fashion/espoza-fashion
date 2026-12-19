@@ -522,3 +522,81 @@ body.admin-editorial {
   .admin-editorial .modal-foot .btn { flex: 1 1 auto; justify-content: center; }
   .admin-editorial #costForm { grid-template-columns: minmax(0,1fr); }
 }
+
+/* Keep common destinations visible and disclose secondary tools on demand. */
+#navList {display:flex;flex-direction:column;gap:5px;min-height:0}
+#navList>* {flex:none}
+#navList .nav-btn {width:100%;justify-content:flex-start;min-height:46px;font-size:14px}
+#navList .admin-nav-group {margin:0;padding:4px 0;border-block-start:1px solid #ffffff21}
+#navList .admin-nav-group .nav-btn {padding-inline-start:26px;font-size:13px}
+#navList summary,.admin-hub-group summary {
+ display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;
+ list-style:none;font-size:14px;font-weight:600;min-height:48px;padding:8px 14px;border-radius:10px
+}
+#navList summary {color:#f1d5aa}
+#navList summary:hover,#navList details[open] summary {background:#ffffff0e}
+#navList summary::-webkit-details-marker,.admin-hub-group summary::-webkit-details-marker {display:none}
+#navList summary::after,.admin-hub-group summary::after {
+ content:"";display:block;width:8px;height:8px;border-inline-end:1.5px solid;
+ border-bottom:1.5px solid;transform:rotate(45deg);flex:none;margin:0 4px 4px
+}
+[dir=rtl] :is(#navList,.admin-hub) summary::after {transform:rotate(-45deg)}
+:is(#navList,.admin-hub) details[open] summary::after {rotate:180deg;margin-block:4px 0}
+#page-dashboard .admin-hub {gap:10px;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+#page-dashboard .admin-hub-head,#page-dashboard .admin-hub-group[open] {grid-column:1/-1}
+#page-dashboard .admin-hub-group {min-width:0;padding:0;box-shadow:none;border-radius:14px}
+#page-dashboard .admin-hub-group summary {color:var(--wine);min-height:58px;padding-inline:18px}
+#page-dashboard .admin-hub-group h3 {margin:0;font-size:15px}
+#page-dashboard .admin-hub-grid {padding:0 12px 12px;gap:8px}
+#page-dashboard .admin-hub-card {padding:12px;min-height:74px;box-shadow:none}
+#page-dashboard .admin-hub-card small {display:none}
+#page-dashboard .admin-hub-card strong {font-size:14px;line-height:1.55}
+#page-dashboard .admin-hub-icon {font:20px/1 system-ui}
+#page-inbox {background:#fffcf9;max-width:940px;margin-inline:auto;box-shadow:0 10px 35px #4d193308;padding:clamp(12px,2vw,24px)}
+#page-inbox .support-head {color:#622239}
+#page-inbox .erase-chat {background:transparent;color:#9c2a38;font-size:13px;border:1px solid #ead6da;padding:6px 12px}
+#page-inbox .erase-chat:hover {background:#fff1f1}
+#page-inbox select,#page-inbox textarea {border-color:#ddd0cb;padding:10px;margin:0;min-width:0}
+#page-inbox form {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:center}
+#page-inbox textarea {grid-column:1/-1;resize:vertical}
+#page-inbox form details {margin:0;grid-column:1;grid-row:3;min-width:0}
+#page-inbox form details[open] {grid-column:1/-1}
+#page-inbox form button[type=submit] {grid-column:2;grid-row:3}
+#page-inbox form:has(details[open]) button[type=submit] {grid-row:4}
+#page-inbox .support-feed {border-block:1px solid #efe5df;padding-block:10px}
+#page-inbox .support-feed:empty {height:0;padding:0;border:0;margin:0}
+#page-inbox .erase-dialog {
+ width:min(400px,92vw);border:0;border-radius:20px;padding:24px;background:#fffdfb;
+ color:#4c1d2b;box-shadow:0 24px 80px #25071733;margin:auto;text-align:start
+}
+#page-inbox .erase-dialog::backdrop {background:#28151f88;backdrop-filter:blur(4px)}
+#page-inbox .erase-dialog p {line-height:1.8;font-size:15px;color:#674f58;margin:14px 0 22px}
+#page-inbox .erase-dialog div {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#page-inbox .erase-dialog button:first-child {background:#f2ece7;color:#512237}
+#page-inbox .erase-dialog button:last-child {background:#a12d41}
+@media(max-width:650px){
+ #page-dashboard .admin-hub {grid-template-columns:1fr;gap:8px}
+ #page-dashboard .admin-hub-group summary {min-height:50px}
+ #page-dashboard .admin-hub-card {padding:9px;gap:6px}
+ #page-dashboard .admin-hub-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+ #page-dashboard .admin-hub-card strong {font-size:13px}
+ #mobileAdminNav .nav-btn {font-size:12px;line-height:1.45}
+ #page-inbox select {font-size:14px}
+ #page-inbox .support-feed:not(:empty) {height:clamp(155px,32dvh,360px)}
+}
+#adminMain .topbar-actions {width:auto;display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+#adminMain .topbar-actions .btn {min-height:44px;padding:8px 12px}
+#accountTools {position:relative}
+#accountTools summary {display:flex;align-items:center;list-style:none;cursor:pointer;min-width:44px;letter-spacing:2px}
+#accountTools summary::-webkit-details-marker {display:none}
+#accountTools>div {position:absolute;z-index:55;inset-inline-end:0;top:calc(100% + 7px);display:grid;gap:10px;width:190px;padding:12px;background:white;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+#accountTools .btn {width:100%}
+#accountTools #logoutBtn {color:#992939}
+@media(max-width:650px){
+ #adminMain .topbar {display:flex;align-items:center;justify-content:space-between;gap:6px}
+ #adminMain .admin-topbar-heading {flex:1}
+ #adminMain .page-sub {display:none}
+ #adminMain .page-title {font-size:16px;line-height:1.45}
+ #adminMain .topbar-actions .btn {padding-inline:8px}
+ #adminMain .topbar-actions {gap:5px}
+}

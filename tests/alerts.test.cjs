@@ -49,3 +49,27 @@ test('Service worker restricts images and opens admin alerts on click',async()=>
  assert.deepEqual(posts,[{action:'click',receipt}])
  assert.deepEqual(links,[scope+'#page=alerts'])
 })
+test('Chat disposal only uses queued paths and acknowledges successful storage cleanup',async()=>{
+ let handler,fail=true,acks=0,calls=0
+ const path=crypto.randomUUID()
+ const db={async rpc(name,args){
+  if(name.endsWith('dispatch_token'))return {data:'mock'}
+  assert.equal(name,'espoza_chat_disposals')
+  if(!args)return {data:[path]}
+  assert.deepEqual(args.done,[path])
+  acks++
+  return {data:true}
+ },storage:{from(bucket){
+  assert.equal(bucket,'espoza-private-support')
+  return {async remove(paths){calls++;assert.deepEqual(paths,[path]);return {error:fail}}}
+ }}}
+ vm.runInNewContext(code,{Deno:{env:{get:()=>''},serve:h=>handler=h},createClient:()=>db,URL,Request,Response,Headers,crypto,TextEncoder})
+ const call=token=>handler(new Request(origin,{method:'POST',headers:{'X-Espoza-Push-Token':token},body:JSON.stringify({type:'chat_cleanup',done:[crypto.randomUUID()]})}))
+ assert.equal((await call('bad')).status,401)
+ assert.equal(calls,0)
+ assert.equal((await call('mock')).status,503)
+ assert.equal(acks,0)
+ fail=false
+ assert.equal((await call('mock')).status,200)
+ assert.equal(acks,1)
+})
