@@ -116,7 +116,12 @@
         ?text("تم تسجيل الدخول","Signed in","מחוברת")
         :text("دخول أو إنشاء حساب","Sign in or create an account","כניסה או יצירת חשבון"),
       });
-    panel.querySelector(".esp-side-primary").replaceChildren(account);
+    panel.querySelector(".esp-side-primary").replaceChildren(account,
+      actionButton(text("إيلارا · مساعدتك الشخصية","Elara · Personal assistant","אלארה · העוזרת האישית"),"sparkle",()=>{
+        if(location.hash==="#account")window.goStoreHome({scroll:false});
+        window.toggleEspozaAssistant(true);
+      },{description:text("اقتراحات للقطع والمقاسات","Find styles and sizes","המלצות על דגמים ומידות")})
+    );
 
     const categoryIcons={"dresses":"dress","sets":"quality","winter-sets":"coat","winter-dresses":"dress","offers":"tag"};
     const category=(label,icon,slug)=>actionButton(label,icon,()=>window.goCategory(slug),{current:page==="collection"&&active===slug});

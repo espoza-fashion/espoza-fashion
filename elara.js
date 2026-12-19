@@ -59,7 +59,13 @@ function applyAssistantLanguage(){
  const widget=document.getElementById("espozaAssistantWidget");
  if(widget){widget.dir=x.dir;widget.lang=lang;}
  const set=(id,value)=>{const el=document.getElementById(id);if(el&&value!=null)el.textContent=value;};
- document.getElementById("espozaAssistantLauncher")?.setAttribute("aria-label",x.assistantLauncher);
+ const link=document.getElementById("supportLaunch");
+ if(link){
+  const caption=lang==="en"?"Talk to staff":lang==="he"?"שיחה עם נציג":"محادثة مع موظف";
+  link.setAttribute("aria-label",caption);
+  link.querySelector("span").textContent=caption;
+  link.href="/support/?lang="+lang;
+ }
  set("espozaAssistantName",x.assistantName);
  set("espozaAssistantSubtitle",x.assistantSubtitle);
  set("espozaAssistantWelcome",x.assistantWelcome);
@@ -200,10 +206,10 @@ function submitElaraMessage(event){
 }
 function toggleEspozaAssistant(force){
  const panel=document.getElementById("espozaAssistantPanel");
- const launcher=document.getElementById("espozaAssistantLauncher");
+
  const open=typeof force==="boolean"?force:panel.classList.contains("hidden");
  panel.classList.toggle("hidden",!open);
- launcher.setAttribute("aria-expanded",String(open));
+
  if(open)loadElaraFaq();
  if(open)setTimeout(()=>document.getElementById("espozaAssistantInput")?.focus(),40);
 }

@@ -16,13 +16,25 @@ const EspozaSupport=(()=>{
   if(c.channel)c.api.removeChannel(c.channel).catch(()=>{});
   c.subscription?.unsubscribe();
   c.observer?.disconnect();
-  if(staff)c.view.replaceChildren();else c.view.remove();
+  c.view.replaceChildren();
  }
  function fail(c){
   if(c===active)c.status.textContent=txt("تعذّر الاتصال. تحقق من الشبكة أو تسجيل الدخول ثم أعد المحاولة.","Check your connection and sign-in, then retry.","בדקו את החיבור ואת הכניסה ונסו שוב.");
  }
+ async function ensureThread(c){
+  if(!staff&&c.guest&&!c.target){
+   c.starting??=startGuest(c).finally(()=>c.starting=null);
+   await c.starting;
+   c.resetChat.hidden=false;
+   if(active!==c)throw Error();
+  }
+ }
+ function guestHeaders(c){
+  return c.guest?{"X-Guest-Thread":"1",...(c.secret?{"X-Guest-Key":c.secret}:{})}:{};
+ }
  async function rpc(c,action,extra={}){
-  const result=await c.api.rpc("espoza_support",{action,target:c.target,...extra});
+  if(!staff&&c.guest&&!c.target)await ensureThread(c);
+  const result=await c.api.rpc(c.guest?"espoza_guest_desk":"espoza_support",{action,target:c.target,...(c.secret?{secret:c.secret}:{}),...extra});
   if(result.error||active!==c)throw Error();
   return result.data;
  }
@@ -30,7 +42,7 @@ const EspozaSupport=(()=>{
   trigger.disabled=true;
   try{
    const target=c.target;
-   const {data,error}=await c.api.functions.invoke("espoza-support-media",{headers:{"X-Thread":target,"X-Message":String(id)},body:{}});
+   const {data,error}=await c.api.functions.invoke("espoza-support-media",{headers:{...guestHeaders(c),"X-Thread":target,"X-Message":String(id)},body:{}});
    if(error||!data.url||!data.type)throw Error();
    if(active!==c||c.target!==target||!trigger.isConnected)return;
    const url=new URL(data.url);
@@ -92,11 +104,12 @@ const EspozaSupport=(()=>{
   });
   record.hidden=!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder;
   const upload=button(txt("إرسال المرفق","Send attachment","שליחת קובץ"),async()=>{
-   if(!c.file||!c.target||c.uploading)return;
+   if(!c.file||(!c.target&&staff)||c.uploading)return;
    c.uploading=true;upload.disabled=file.disabled=record.disabled=cancel.disabled=c.people.disabled=true;
    info.textContent="…";
    try{
-    const {error,data}=await c.api.functions.invoke("espoza-support-media",{body:c.file,headers:{"Content-Type":c.file.type,"X-Ticket":c.ticket,"X-Thread":c.target}});
+    await ensureThread(c);
+    const {error,data}=await c.api.functions.invoke("espoza-support-media",{body:c.file,headers:{...guestHeaders(c),"Content-Type":c.file.type,"X-Ticket":c.ticket,"X-Thread":c.target}});
     if(error||!data?.ok)throw Error();
     c.resetMedia();box.open=false;await refresh(c);
    }catch{info.textContent=txt("لم يُرسل المرفق. تحقق من النوع والاتصال ثم أعد المحاولة.","Attachment failed. Check format and connection, then retry.","השליחה נכשלה. בדקו פורמט וחיבור ונסו שוב.")}
@@ -157,7 +170,20 @@ const EspozaSupport=(()=>{
   const bottom=before-top-c.feed.clientHeight<50;
   c.feed.replaceChildren(...c.rows.map(r=>bubble(c,r)));
   c.more.hidden=!c.canPage;
-  if(!c.rows.length)c.feed.append(node("p",txt("ابدئي بإرسال رسالة للفريق.","Send a message to start.","שלחי הודעה כדי להתחיל.")));
+  if(!c.rows.length&&!staff){
+   const empty=node("div");empty.className="support-welcome";
+   empty.append(node("strong",txt("كيف نقدر نساعدكِ؟","How can we help?","איך נוכל לעזור?")));
+   const topics=node("div");
+   for(const [label,draft] of [
+    [txt("اختيار المقاس","Sizing","בחירת מידה"),txt("مرحباً، أحتاج مساعدة في اختيار المقاس المناسب.","Hello, I need help choosing a size.","שלום, אשמח לעזרה בבחירת מידה.")],
+    [txt("متابعة طلبي","My order","ההזמנה שלי"),txt("مرحباً، أرغب في متابعة طلبي.","Hello, I’d like to check on my order.","שלום, אשמח לבדוק את מצב ההזמנה.")],
+    [txt("التبديل والإرجاع","Returns","החלפות והחזרות"),txt("مرحباً، كيف يمكنني تبديل قطعة أو إرجاعها؟","Hello, how do I exchange or return an item?","שלום, איך אפשר להחליף או להחזיר פריט?")]
+   ])topics.append(button(label,()=>{
+    if(!c.input.value.trim())c.input.value=draft;
+    c.input.focus();
+   }));
+   empty.append(topics);c.feed.append(empty);
+  }
   c.feed.scrollTop=scroll==="older"?top+c.feed.scrollHeight-before:bottom||scroll==="end"?c.feed.scrollHeight:top;
  }
  async function refresh(c){
@@ -165,12 +191,25 @@ const EspozaSupport=(()=>{
   if(c.pending){c.again=true;return}
   c.pending=true;
   try{
+   const data=[];
+   if(!staff&&c.guest){
+    if(!c.target)return;
+    data.push(await rpc(c,"state"));
+   }else{
    let query=c.api.from("support_threads").select("customer,updated_at,last_id,team_seen,customer_seen").order("updated_at",{ascending:false});
    if(!staff)query=query.eq("customer",c.actor);
-   const {data,error}=await query;
+   const {data:members,error}=await query;
    if(error||active!==c)throw Error();
+   data.push(...members);
+   }
    if(staff){
-    c.people.replaceChildren(option(txt("اختر محادثة","Select conversation","בחירת שיחה"),""),...data.map(r=>option("#"+r.customer.slice(0,8)+" · "+new Date(r.updated_at).toLocaleString(document.documentElement.lang),r.customer)));
+    const guests=await c.api.rpc("espoza_guest_desk",{action:"inbox",target:null});
+    if(active!==c)return;
+    if(guests.error)throw Error();
+    data.push(...guests.data);
+    data.sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at));
+    c.guestIds=new Set(guests.data.map(r=>r.customer));
+    c.people.replaceChildren(option(txt("اختر محادثة","Select conversation","בחירת שיחה"),""),...data.map(r=>option((r.guest?txt("زائر ","Guest ","אורח "):"")+"#"+r.customer.slice(0,8)+" · "+new Date(r.updated_at).toLocaleString(document.documentElement.lang),r.customer)));
     c.people.value=c.target||"";
    }
    const target=c.target,thread=data.find(r=>r.customer===target);
@@ -189,7 +228,7 @@ const EspozaSupport=(()=>{
    }
    c.form.hidden=false;
    c.status.textContent="";
-  }catch{fail(c)}
+  }catch(err){console.warn("Support request failed",err.name);fail(c)}
   finally{c.pending=false;if(c.again){c.again=false;refresh(c)}}
  }
  async function connect(c){
@@ -198,8 +237,23 @@ const EspozaSupport=(()=>{
    if(active!==c)return;
    if(!session?.user||session.user.is_anonymous){
     if(staff)throw Error();
-    c.status.textContent=txt("سجّلي الدخول لفتح محادثة خاصة.","Sign in for private support.","יש להתחבר לשיחה פרטית.");
-    c.view.append(button(txt("تسجيل الدخول","Sign in","כניסה"),()=>{close();openCustomerAccount()}));
+    c.guest=true;
+    try{
+     const [id,key]=JSON.parse(sessionStorage.getItem("esp_guest_support")||"[]");
+     if(/^[0-9a-f-]{36}$/.test(id)&&/^[0-9a-f]{64}$/.test(key)){c.target=id;c.secret=key}
+    }catch{}
+    c.secret??=Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,"0")).join("");
+    c.form.hidden=false;
+    c.view.querySelector("small").textContent=txt("تواصلي كزائرة بلا حساب. احتفظي بهذا التبويب للعودة للرسائل، وتجنّبي مشاركة بيانات الدفع.","No account needed. Keep this tab to return to your messages. Do not share payment details.","אין צורך בחשבון. שמרו על הכרטיסייה כדי לחזור לשיחה. אין לשלוח פרטי תשלום.");
+    const reset=button(txt("محادثة جديدة","New chat","שיחה חדשה"),()=>{
+     if(!confirm(txt("لن تتمكني من العودة لهذه المحادثة. متابعة؟","You won’t be able to reopen this chat. Continue?","לא ניתן יהיה לחזור לשיחה. להמשיך?")))return;
+     try{sessionStorage.removeItem("esp_guest_support")}catch{}
+     close();open();
+    });
+    reset.hidden=!c.target;c.resetChat=reset;
+    c.view.querySelector(".support-head").append(reset);
+    if(!c.target)paint(c);else await refresh(c);
+    if(c===active)c.timer=setInterval(()=>refresh(c),8000);
     return;
    }
    c.actor=session.user.id;
@@ -223,32 +277,26 @@ const EspozaSupport=(()=>{
    }
    await refresh(c);
    if(active!==c)return;
-   c.timer=setInterval(()=>refresh(c),20000);
+   c.timer=setInterval(()=>refresh(c),staff?8000:20000);
    c.channel=c.api.channel("support-"+crypto.randomUUID()).on("postgres_changes",{event:"*",schema:"public",table:"support_threads",...(staff?{}:{filter:"customer=eq."+c.actor})},()=>refresh(c)).subscribe(state=>{if(state==="SUBSCRIBED")refresh(c)});
-  }catch{fail(c)}
+  }catch(err){console.warn("Support request failed",err.name);fail(c)}
  }
  function open(){
   if(active){refresh(active);return}
-  const view=staff?byId("page-inbox"):node("dialog");
+  const view=staff?byId("page-inbox"):byId("desk");
   view.classList.add("support-view");view.setAttribute("translate","no");
   const c=active={view,api:staff?sb:getCustomerSupabase(),rows:[],feed:node("div"),status:node("p"),form:node("form"),input:node("textarea"),people:node("select"),replies:node("select"),product:node("select")};
   const head=node("div");head.className="support-head";
-  const title=txt("محادثة مع الفريق","Team chat","שיחה עם הצוות");
+  const title=txt("محادثة مع موظف","Talk to staff","שיחה עם נציג");
   view.setAttribute("aria-label",title);
   head.append(node("strong",title));
-  if(!staff){
-   document.body.append(view);
-   view.onclose=()=>{if(c===active)close()};
-   head.append(button(txt("إغلاق","Close","סגירה"),()=>view.close()));
-   view.showModal();
-  }
   view.append(head);
   if(staff){
    c.people.setAttribute("aria-label",title);
    view.append(c.people);
    c.people.onchange=()=>{
     if(c.input.value&&!confirm(txt("تجاهل المسودة؟","Discard draft?","למחוק טיוטה?"))){c.people.value=c.target||"";return}
-    c.resetMedia();c.input.value="";c.product.value="";c.target=c.people.value;c.rows=[];c.thread=null;c.canPage=false;
+    c.resetMedia();c.input.value="";c.product.value="";c.target=c.people.value;c.guest=c.guestIds?.has(c.target);c.rows=[];c.thread=null;c.canPage=false;
     c.feed.replaceChildren();c.form.hidden=true;c.more.hidden=true;refresh(c);
    };
   }else view.append(node("small",txt("هذه المحادثة مع موظف ولا تُرسل إلى Elara. تجنبي معلومات الدفع وكلمات المرور.","This chat goes to staff only. Do not share passwords or payment information.","השיחה מיועדת לצוות בלבד. אין לשלוח סיסמאות או פרטי תשלום.")));
@@ -259,7 +307,7 @@ const EspozaSupport=(()=>{
     const older=await rpc(c,"history",{cursor_id:c.rows[0].id});
     if(c.target!==target)return;
     c.rows.unshift(...older);c.canPage=older.length===50;paint(c,"older");
-   }catch{fail(c)}finally{c.more.disabled=false}
+   }catch(err){console.warn("Support request failed",err.name);fail(c)}finally{c.more.disabled=false}
   });
   c.more.hidden=true;
   c.feed.className="support-feed";c.feed.setAttribute("role","log");c.feed.tabIndex=0;
@@ -277,15 +325,15 @@ const EspozaSupport=(()=>{
   c.form.onsubmit=async e=>{
    e.preventDefault();
    const message=c.input.value.trim(),product=c.product.value||null;
-   if(c.uploading||message==="📎"||!message||message.length>1200||!c.target||send.disabled)return;
-   const signature=JSON.stringify([c.target,message,product]);
+   if(c.uploading||message==="📎"||!message||message.length>1200||(staff&&!c.target)||send.disabled)return;
+   const signature=JSON.stringify([staff?c.target:"self",message,product]);
    if(c.last!==signature){c.key=crypto.randomUUID();c.last=signature}
    send.disabled=c.input.disabled=c.people.disabled=c.product.disabled=true;
    try{
     await rpc(c,"send",{message,request_id:c.key,product});
     c.input.value="";c.product.value="";c.last=null;c.feed.scrollTop=c.feed.scrollHeight;
     await refresh(c);
-   }catch{fail(c)}
+   }catch(err){console.warn("Support request failed",err.name);fail(c)}
    finally{send.disabled=c.input.disabled=c.people.disabled=c.product.disabled=false;c.input.focus()}
   };
   view.append(c.more,c.feed,c.form,c.status);
@@ -299,11 +347,9 @@ const EspozaSupport=(()=>{
  window.addEventListener("online",()=>{if(active)refresh(active)});
  document.addEventListener("visibilitychange",()=>{if(active&&!document.hidden)refresh(active)});
  window.addEventListener("pagehide",close);
- if(!staff){
-  const launch=byId("supportLaunch");
-  const label=()=>launch.textContent=txt("محادثة مع موظف","Talk to staff","שיחה עם נציג");
-  label();new MutationObserver(label).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
-  launch.onclick=()=>{toggleEspozaAssistant(false);open()};
+ if(!staff&&byId("desk")){
+  open();
+  window.addEventListener("pageshow",()=>{if(!active)open()});
  }
  return {open,close};
 })();

@@ -12,10 +12,10 @@ const api={
   upload:async()=>{uploads++;return {}},
   createSignedUrl:async(key,ttl)=>({data:{signedUrl:'mock-'+ttl}})
  }),getBucket:async()=>({data:{public:false}})},
- rpc:async(_,v)=>!allow?{error:true}:{data:v.action==='attach'?{sent:1}:{key:crypto.randomUUID(),type:'image/jpeg'}}
+ rpc:async(_,v)=>_==='espoza_begin_guest'?{data:crypto.randomUUID()}:!allow?{error:true}:{data:v.action==='attach'?{sent:1}:{key:crypto.randomUUID(),type:'image/jpeg'}}
 };
 const source=readFileSync("supabase/functions/espoza-support-media/index.ts","utf8").replace(/^import .*$/gm,'');
-vm.runInNewContext(stripTypeScriptTypes(source),{Deno:{serve:fn=>run=fn,env:{get:()=>''}},Response,Uint8Array,fileTypeFromBuffer,createClient:()=>api});
+vm.runInNewContext(stripTypeScriptTypes(source),{Deno:{serve:fn=>run=fn,env:{get:()=>'mock'}},Response,Uint8Array,URL,URLSearchParams,AbortSignal,fetch:async(_,args)=>Response.json({success:args.body.get('response')==='accepted',action:'guest_support',hostname:'espoza-fashion.pages.dev'}),fileTypeFromBuffer,createClient:()=>api});
 const call=(type,data,headers={})=>run(new Request("https://fixture.test",{method:'POST',headers:{
  Origin:'https://espoza-fashion.pages.dev',Authorization:'Bearer test','X-Ticket':crypto.randomUUID(),
  'X-Thread':crypto.randomUUID(),'Content-Length':String(data.length),'Content-Type':type,...headers},body:data}));
@@ -36,3 +36,9 @@ assert.equal((await download()).status,403);
 assert.equal((await call("image/jpeg",pic)).status,403);
 assert.equal(uploads,3);
 console.log('Media validation, limits, origin, access and URL lifetime passed');
+
+for(const [token,status] of [['wrong',403],['accepted',200]]){
+ const response=await call('application/json',Buffer.from(JSON.stringify({token,proof:'1'.repeat(64)})),{'X-Guest-Start':'1'});
+ assert.equal(response.status,status);
+}
+console.log('Guest admission challenge checks passed');

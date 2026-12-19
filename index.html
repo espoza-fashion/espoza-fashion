@@ -3692,7 +3692,7 @@ body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNa
   <link rel="stylesheet" href="./seasons.css?v=1">
   <script src="./seasons.js?v=5"></script>
   <link rel="stylesheet" href="./storefront-luxe.css?v=2">
-  <link rel="stylesheet" href="./elara.css?v=3">
+  <link rel="stylesheet" href="./elara.css?v=4">
   <link rel="stylesheet" href="./luxury-motion.css?v=5">
 </head>
 
@@ -12790,7 +12790,7 @@ init();
 <div id="espozaTurnstile" style="position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:300px;min-height:65px;z-index:99999;background:transparent;padding:4px;visibility:hidden"></div>
 
 <div id="espozaAssistantWidget" dir="rtl" lang="ar">
-  <button id="espozaAssistantLauncher" type="button" data-click="toggleEspozaAssistant" aria-controls="espozaAssistantPanel" aria-expanded="false" aria-label="تحدثي مع مساعدة Espoza الذكية"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 5h18v12H10l-5 4v-4H3zM8 11h.01m4 0h.01m4 0h.01"/></svg></button>
+  <a id="supportLaunch" href="/support/" aria-label="محادثة مع موظف"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13v-2a9 9 0 0 1 18 0v4q0 5-6 5"/><rect x="2" y="10" width="5" height="7" rx="2"/><rect x="17" y="10" width="5" height="7" rx="2"/><path d="M11 20h3"/></svg><span>محادثة مع موظف</span></a>
   <section id="espozaAssistantPanel" class="hidden" role="dialog" aria-label="مساعدة Espoza الذكية" aria-modal="false">
     <div class="espoza-assistant-head">
       <div class="elyra-avatar" aria-hidden="true">E</div>
@@ -12799,7 +12799,6 @@ init();
     </div>
     <div id="espozaAssistantMessages" aria-live="polite" aria-relevant="additions text">
       <div id="espozaAssistantWelcome" class="espoza-assistant-bubble assistant" dir="auto">مرحبًا! أنا مساعدة Espoza الذكية، أساعدك في التسوق واختيار المنتجات والإجابة عن أسئلتك.</div>
-      <button type="button" id="supportLaunch">محادثة مع موظف</button>
       <div id="espozaAssistantQuickQuestions" class="espoza-assistant-quick-wrap" aria-label="أسئلة سريعة"><button id="elyraQuickSets" type="button"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#store-icon-bag"></use></svg> <span id="elyraQuickSetsLabel">شو عندكم أطقم؟</span></button><button id="elyraQuickDresses" type="button"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#store-icon-dress"></use></svg> <span id="elyraQuickDressesLabel">الفساتين المتوفرة</span></button><button id="elyraQuickSizes" type="button">📏 المقاسات المتوفرة</button><button id="elyraQuickDelivery" type="button">🚚 تكلفة التوصيل</button></div>
       <details id="espozaAssistantFaq" hidden><summary>الأسئلة الشائعة</summary><div class="espoza-assistant-quick-wrap"></div></details>
     </div>
@@ -12880,7 +12879,7 @@ init();
 })();
 </script>
 <script src="./espoza-app.js" defer></script>
-<script src="./customer-sidebar.js?v=19" defer></script>
+<script src="./customer-sidebar.js?v=20" defer></script>
 <script src="./storefront-reels.js?v=6" defer></script>
 <script src="./storefront-motion.js?v=12" defer></script>
 <script src="./luxury-search.js?v=2" defer></script>
@@ -12937,8 +12936,7 @@ init();
 
   <script src="./clothing-runway.js?v=4" defer></script>
 
-  <script src="./elara.js?v=8" defer></script>
-  <link rel="stylesheet" href="./support.css?v=2">
-  <script src="./support.js?v=2" defer></script>
+  <script src="./elara.js?v=9" defer></script>
+
 </body>
 </html>

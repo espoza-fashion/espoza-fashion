@@ -20,7 +20,7 @@ with sync_playwright() as pw:
         p.route("**/*",route)
         errors=[]
         p.on("pageerror",lambda e:errors.append(str(e)))
-        p.goto('https://fixture.test/'+('admin/' if staff else '')+'index.html',wait_until='domcontentloaded')
+        p.goto('https://fixture.test/'+('admin/' if staff else 'support/')+'index.html',wait_until='domcontentloaded')
         p.wait_for_timeout(500)
         print('admin',staff,errors,flush=True)
         p.evaluate("""staff=>{
@@ -32,6 +32,7 @@ with sync_playwright() as pw:
            channel:()=>({on:()=>({subscribe:fn=>{window.reconnect=()=>fn('SUBSCRIBED')}})}),removeChannel:async()=>{},
            from:()=>({select:()=>({order:()=>{const data=[{customer:'client',updated_at:'2026-01-01',last_id:rows.length,customer_seen:0,team_seen:0}];return {data,eq:()=>({data})}},eq:()=>({neq:()=>({data:[{title:"Greeting",body:"Hi"}]})})})}),
            rpc:async(name,v)=>{
+            if(v.action==="inbox")return {data:[]};
             if(v.action==='send'){
              sent.push(v.request_id);
              if(sent.length===1)return {error:true};
@@ -46,16 +47,14 @@ with sync_playwright() as pw:
             document.getElementById("authGate").classList.add('hidden');document.querySelector('.shell').inert=false;
             Object.assign(sb,api);goPage("inbox");
           }else{
-            getCustomerSupabase=()=>api;
-            toggleEspozaAssistant(true);
+            EspozaSupport.close();getCustomerSupabase=()=>api;EspozaSupport.open();
           }
         }""",staff)
         if staff:
             p.select_option('#page-inbox > select','client')
             p.select_option('#page-inbox form select:first-child','0')
             assert p.input_value('.support-view textarea')=='Hi'
-        else:
-            p.click('#supportLaunch')
+
         p.wait_for_selector('.support-feed article')
         assert not p.locator('.support-feed img').count()
         assert '<img src=x>' in p.inner_text('.support-feed')

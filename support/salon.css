@@ -1,0 +1,74 @@
+*{box-sizing:border-box}
+:root{--wine:#641f34;--ink:#361825;--line:#e6dccf;--gold:#bd9352;color:var(--ink);font:16px Cairo,Tahoma,Arial,sans-serif;background:#f6f1e9}
+body{margin:0;min-height:100dvh;display:flex;flex-direction:column}
+header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px clamp(16px,5vw,84px);background:#fffdf9;border-bottom:1px solid var(--line)}
+header a{color:var(--wine);text-decoration:none}
+#back{justify-self:start;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;min-height:44px}
+[dir=ltr] #back svg{transform:rotate(180deg)}
+.wordmark{font:30px/1 Georgia,serif;text-align:center;letter-spacing:.18em;padding-left:.18em}
+.wordmark small{display:block;font:9px/1.3 Arial,sans-serif;letter-spacing:.55em;margin-top:6px}
+#language{justify-self:end;color:var(--wine);background:none;border:0;font:inherit;font-size:14px;min-height:44px;cursor:pointer}
+main{margin:auto;display:grid;grid-template-columns:minmax(290px,36%) 1fr;width:min(1120px,93vw);height:clamp(590px,calc(100dvh - 140px),880px);border-radius:24px;overflow:hidden;box-shadow:0 24px 78px #51233a14,0 1px 3px #51233a0f;background:#fffdfa;border:1px solid #eadfce}
+aside{position:relative;isolation:isolate;color:#fff5de;background:radial-gradient(100% 95% at 96% 0%,#a3506480,transparent 75%),linear-gradient(141deg,#461125,#6c2137 45%,#360d1d);overflow:hidden}
+aside:before{content:"";position:absolute;inset:15px;border:1px solid #dbbd833f;border-radius:12px;z-index:-1}
+.motif{width:100%;height:100%;position:absolute;inset:0;z-index:-1}
+.intro{position:absolute;top:54%;width:100%;padding:0 10%;text-align:center}
+.intro div{font:11px Georgia,serif;letter-spacing:.16em;color:#ecd199}
+h1{font:normal clamp(30px,3vw,45px)/1.45 Amiri,Georgia,serif;margin:15px 0}
+#welcome{font-size:15px;line-height:2;color:#f5e3dd;margin:0 auto;max-width:260px}
+#desk{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:auto;border:0;padding:0;background:#fffdfa;border-radius:0}
+#desk .support-head{border-bottom:1px solid var(--line);margin:0;padding:22px 6%;display:flex;justify-content:flex-start;gap:14px;font-size:18px;color:var(--wine)}
+.support-head:before{content:"E";font:italic 32px Georgia,serif;display:grid;place-items:center;width:48px;height:48px;border:1px solid #d8b773;border-radius:50%;color:#f4daa9;background:var(--wine);box-shadow:0 0 0 4px #f6efe4}
+#desk>small{display:block;font-size:12px;color:#70555d;padding:12px 6% 0;line-height:1.7}
+#desk .support-feed{min-height:150px;flex:1 1 300px;padding:5px 6%;margin:8px 0;scrollbar-width:thin}
+#desk .support-feed>p:only-child{min-height:95%;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:18px;font:normal 26px/1.6 Amiri,Georgia,serif;color:var(--wine);margin:0}
+#desk .support-feed>p:only-child:before{content:"✧";font:40px Georgia;color:#ac8143}
+#desk article{max-width:82%;padding:12px 19px;line-height:1.7;margin-block:12px;border-radius:19px 19px 4px 19px;background:#f7f1e9;border:0}
+#desk article.support-own{background:var(--wine);border-radius:19px 19px 19px 4px}
+#desk article small{opacity:.82;font-size:11px}
+#desk form{border-top:1px solid var(--line);padding:18px 5% 6px;background:white;display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}
+#desk textarea{resize:vertical;margin:0;line-height:1.55;background:#fbf8f4;padding:13px;border-radius:16px;border:1px solid var(--line);font:inherit;height:56px;max-height:25vh}
+#desk form button{font-size:14px;min-height:48px;border-radius:14px;padding:0 19px}
+#desk button:hover{background:#411021}
+#desk form details{grid-column:1/-1;margin:0}
+#desk summary{color:var(--wine);font:600 13px Cairo,Arial,sans-serif;padding:4px 8px;min-height:40px;display:flex;align-items:center;gap:8px}
+#desk summary:before{content:"+";font:24px Georgia;color:#9b7034}
+#desk details[open] summary:before{content:"−"}
+#desk details[open]{max-height:38dvh;overflow:auto}
+#desk [role=status]{margin:0;padding:0 5%;background:#fff;font-size:13px;color:var(--wine)}
+#desk>[role=status]{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+#desk>button{align-self:center;font-size:13px;margin-top:8px}
+#challenge{position:fixed;inset-inline-start:50%;transform:translateX(-50%);bottom:12px;z-index:5}
+[dir=rtl] #challenge{transform:translateX(50%)}
+#challenge:empty{display:none}
+:focus-visible{outline:3px solid #b9985a;outline-offset:3px}
+@media(max-width:760px){
+ header{padding:6px 14px;padding-top:max(6px,env(safe-area-inset-top))}
+ .wordmark{font-size:22px}.wordmark small{font-size:7px}#back,#language{font-size:13px}
+ body{height:100dvh;min-height:0}
+ main{width:100%;flex:1;min-height:0;border:0;border-radius:0;display:flex;flex-direction:column;margin:0;height:auto}
+ aside{height:119px;flex:none;display:flex;align-items:center}
+ aside:before{inset:6px}
+ .motif{width:100px;height:165px;top:4px;inset-inline-start:12px}
+ .intro{position:static;padding:0 12px;padding-inline-start:110px;text-align:start}
+ .intro div{font-size:9px}
+ h1{font-size:26px;margin:4px 0}
+ #welcome{display:none}
+ #desk{flex:1}
+ #desk .support-head{padding:12px 6%;font-size:16px}
+ .support-head:before{width:36px;height:36px;font-size:23px}
+ #desk .support-feed>p:only-child{font-size:22px}
+ #desk form{padding-top:12px}
+ #desk textarea{font-size:16px}
+}
+@media(max-width:760px) and (max-height:650px){aside{display:none}#desk>small{font-size:11px}#desk .support-feed{min-height:85px}}
+@media(max-width:760px){body:has(textarea:focus) aside,body:has(details[open]) aside{display:none}}
+#desk .support-head button{margin-inline-start:auto;background:transparent;color:#641f34;border:1px solid #dfd4c5;font-size:12px;border-radius:30px;padding:5px 12px}
+.support-welcome{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px 0}
+.support-welcome:before{content:"";width:58px;height:58px;background:url(./conversation.svg) center/contain no-repeat}
+.support-welcome strong{font:normal clamp(26px,2.5vw,35px)/1.5 Amiri,Georgia,serif;margin:12px 0 18px;color:var(--wine)}
+.support-welcome div{display:flex;justify-content:center;flex-wrap:wrap;gap:7px}
+#desk .support-welcome button{background:#faf5ed;border:1px solid #e4d7c4;border-radius:24px;min-height:44px;padding:6px 14px;color:var(--wine);font-size:13px;line-height:1.5}
+#desk .support-welcome button:hover,#desk .support-head button:hover{background:var(--wine);color:white}
+@media(max-width:760px){.intro div{text-align:center}.intro{text-align:center}.support-welcome:before{width:46px;height:46px}#desk .support-head{gap:8px;font-size:15px}#desk .support-head button{font-size:11px;padding:4px 8px}}
+@media(max-height:670px){.support-welcome:before{display:none}.support-welcome strong{font-size:22px;margin:0 0 8px}}

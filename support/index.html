@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#481329">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; form-action 'none'">
+<title>محادثة مع موظف | Espoza</title>
+<link rel="icon" href="../icons/espoza-luxe-emblem.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Amiri&display=swap">
+<link rel="stylesheet" href="../support.css?v=3">
+<link rel="stylesheet" href="./salon.css?v=1">
+<script defer src="../vendor/supabase-2.119.2.js"></script>
+<script defer src="../store-config.js"></script>
+<script defer src="./salon.js?v=1"></script>
+<script defer src="../support.js?v=3"></script>
+</head>
+<body>
+<header>
+ <a id="back" href="/"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><span>المتجر</span></a>
+ <a href="/" class="wordmark" dir="ltr">ESPOZA<small>FASHION</small></a>
+ <select id="language" aria-label="Language"><option value="ar">العربية</option><option value="en">English</option><option value="he">עברית</option></select>
+</header>
+<main>
+ <aside>
+  <svg class="motif" viewBox="0 0 440 720" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+   <defs><path id="sweep" d="M-110 186Q176 166 228 41T542 -52"/><path id="hem" d="M-80 837Q320 893 334 658T513 468"/></defs>
+   <g fill="none" stroke="#e6c487" stroke-width=".7">
+    <use href="#sweep"/><use href="#sweep" y="6"/><use href="#sweep" transform="rotate(-9 120 150)"/>
+    <use href="#hem"/><use href="#hem" x="6"/><use href="#hem" transform="rotate(13 334 658)"/>
+    <ellipse cx="220" cy="237" rx="65" ry="87"/><ellipse cx="220" cy="237" rx="72" ry="95"/>
+   </g>
+   <g fill="#efd19b"><path d="M220 125q1 17 12 17-11 0-12 17-1-17-12-17 11 0 12-17M220 315q1 17 12 17-11 0-12 17-1-17-12-17 11 0 12-17"/>
+   <text x="220" y="274" font-size="112" text-anchor="middle" font-family="Georgia,serif" font-style="italic" direction="ltr">E</text></g>
+  </svg>
+  <div class="intro"><div dir="ltr">ESPOZA &nbsp; / &nbsp; CLIENT CARE</div><h1>أهلاً بكِ في إسبوزا</h1><p id="welcome"></p></div>
+ </aside>
+ <section id="desk" aria-live="off"></section>
+</main>
+<div id="challenge"></div>
+</body>
+</html>

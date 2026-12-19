@@ -28,3 +28,7 @@
 
 /icons/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/support/*
+  Cache-Control: no-store
+  Referrer-Policy: no-referrer
