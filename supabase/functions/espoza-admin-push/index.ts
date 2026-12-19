@@ -117,6 +117,8 @@ async function sameSecret(received: string, expected: string) {
 const activityPages: Record<string, { label: string; page: string }> = {
   guest_messages: { label: "رسائل الزوّار", page: "inbox" },
   support_messages: { label: "محادثات الدعم", page: "inbox" },
+  packing_checks: { label: "تجهيز الطرود", page: "packing" },
+  inventory_labels: { label: "رموز المخزون", page: "packing" },
   admin_work: { label: "مركز العمليات", page: "studio" },
   admin_daily_costs: { label: "التكاليف اليومية", page: "reports" },
   stock_waitlist: { label: "قائمة انتظار التوفر", page: "waitlist" },

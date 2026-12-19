@@ -17,3 +17,10 @@
 .studio-scroll{overflow:auto;max-height:440px}
 #page-studio .btn{background:#fff;color:var(--wine);border:1px solid var(--wine);min-height:44px}
 #page-studio .primary{background:var(--wine);color:white}
+#page-packing .panel{padding:clamp(12px,3vw,32px);line-height:1.8;overflow-wrap:anywhere}
+.pack-grid{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin:16px 0}
+#page-packing label{display:grid;min-width:0;flex:1 1 150px;gap:6px}
+#page-packing :is(select,input){width:100%;min-width:0;min-height:44px;font:inherit;color:#29181e;border:1px solid #baaaa0;border-radius:10px;padding:8px;background:white}
+#packCamera{max-width:100%;max-height:320px}
+#packLabel{display:grid;gap:8px;justify-items:center;max-width:100%}
+#packLabel img{max-width:100%}

@@ -55,6 +55,28 @@ with sync_playwright() as pw:
     assert '<test>' in p.inner_text('#studioList')
     p.evaluate('Studio.clear()')
     assert not p.inner_text('#page-studio')
+    p.evaluate("""()=>{
+      const id="a1111111-2222-4444-8888-111111111111";
+      products=[{id,name:"Example"}];productSizes=[{product_id:id,size:"M"}];productColors=[{product_id:id,name:"Black"}];
+      orders=[{id,status:"confirmed",items:[{product_id:id,name:"Example",qty:1,size:"M",color:"Black"}]}];
+      sb.rpc=async()=>({data:{id,product_id:id,size:"M",color:"Black",stock:4,scope:"variant"}});
+      window.BarcodeDetector=undefined;
+      goPage("packing")
+    }""")
+    p.set_viewport_size({'width':360,'height':780})
+    p.click('#packGenerate')
+    p.wait_for_selector('#packLabel img')
+    assert p.evaluate('document.querySelector("#packLabel img").naturalWidth>0')
+    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+    p.click('#packScan')
+    assert 'يدوياً' in p.inner_text('#packFeedback')
+    p.select_option('#packOrder',index=1)
+    p.fill('#packCode',p.inner_text('#packLabel code'))
+    p.click('#packLookup button.primary')
+    assert p.is_enabled('#packVerify')
+    p.click('#packUndo')
+    assert not p.is_enabled('#packVerify')
     assert not errors,errors
+    print('QR, manual fallback and item count passed')
     print('13 sections × 4 widths × 3 locales, simulation, draft edit and logout passed')
     browser.close()

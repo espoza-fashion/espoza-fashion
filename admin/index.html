@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js 'sha256-iuoopLOlcozMRof3MLY2qciWdQHuXFlNNsod66jAL10=' 'sha256-fi0oRiXqXJYOBpXKEDLTIkh6wbTw5ln03JSMjFb5z+g='; script-src-attr 'none'; worker-src 'self' blob:; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js 'sha256-+mO3kDedDQkEFTwSbx9JmKm4rnvoV3c9EyPjiDSbPwI=' 'sha256-fi0oRiXqXJYOBpXKEDLTIkh6wbTw5ln03JSMjFb5z+g='; script-src-attr 'none'; worker-src 'self' blob:; form-action 'self'; frame-src 'none'">
 <script src="./ui-actions.js"></script>
 <script src="https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js"
  integrity="sha384-nqXb4pXuthitOSAZfBkS2RVetynRS+r23kCRQFPeBALqyjommh8YQuL9ELos6lvW"
@@ -25,6 +25,8 @@
 <script src="../slider-destination.js?v=1"></script>
 <script src="../seasons.js?v=1"></script>
 <link rel="stylesheet" href="../support.css?v=3">
+<script src="../vendor/qrcode-generator-2.0.4.js"></script>
+<script src="./packing.js?v=1"></script>
 <script src="./studio.js?v=2"></script>
 <script src="./operations.js?v=3"></script>
 
@@ -302,7 +304,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 </style>
 <style>.product-editor-section{min-inline-size:0;margin:0 0 16px;padding:14px;border:1px solid var(--line);border-radius:12px}.product-editor-section legend{padding-inline:6px;font-weight:800;color:var(--wine)}</style>
 <style id="customer-reviews-admin-style">.review-admin-summary{margin:0 0 14px;padding:10px 13px;background:var(--cream);border:1px solid var(--line);border-radius:10px;font-size:12px;font-weight:700;color:var(--wine)}.review-admin-card .pcard-body{display:flex;flex-direction:column;gap:8px}.review-admin-stars{color:var(--gold);letter-spacing:2px}.review-admin-card p{font-size:12px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}.review-active{color:var(--green);font-weight:700}.review-hidden{color:var(--muted);font-weight:700}#adminLanguageSelect{min-width:112px;background:#fff}</style>
-<link rel="stylesheet" href="./studio.css?v=1">
+<link rel="stylesheet" href="./studio.css?v=2">
 <link rel="stylesheet" href="./admin-design.css?v=5">
 <link rel="stylesheet" href="./operations.css?v=1">
 </head>
@@ -333,6 +335,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
     </div>
     <nav class="nav" id="navList" aria-label="أقسام لوحة التحكم">
       <button class="nav-btn active" type="button" data-page="dashboard" aria-current="page">نظرة عامة</button>
+      <button class="nav-btn" type="button" data-page="packing">تجهيز الطرود</button>
       <button class="nav-btn" type="button" data-page="inbox">المحادثات</button>
       <button class="nav-btn" type="button" data-page="studio">مركز العمليات</button>
       <div class="admin-nav-group" role="group" aria-labelledby="nav-group-fulfillment">
@@ -407,6 +410,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
     <div class="content">
 
       <!-- DASHBOARD -->
+      <section id="page-packing" class="hidden"></section>
       <section id="page-inbox" class="hidden"></section>
       <section id="page-studio" class="hidden" aria-label="مركز العمليات"></section>
       <section id="page-dashboard">
@@ -1003,6 +1007,11 @@ const PLACEHOLDER = "https://placehold.co/400x500?text=Espoza";
 
 /* ===================== Admin interface languages ===================== */
 const ADMIN_I18N={
+ "تجهيز الطرود":["Packing","אריזת הזמנות"],"رموز المخزون ومطابقة القطع":["Stock codes and item checks","קודי מלאי ואימות פריטים"],
+ "رموز المخزون وتجهيز الطرود":["Stock labels and packing","מדבקות מלאי ואריזה"],
+ "إنشاء بطاقة QR":["Create QR label","יצירת תווית QR"],"إيقاف الكاميرا":["Stop camera","כיבוי מצלמה"],
+ "تشغيل الكاميرا":["Start camera","הפעלת מצלמה"],"تحقق من القطعة":["Check item","אימות פריט"],
+ "تأكيد مطابقة الطرد":["Verify parcel","אימות חבילה"],"تراجع عن آخر قطعة":["Undo last item","ביטול פריט אחרון"],
  "تحليلات المتجر":["Shop analytics","ניתוח החנות"],
  "جلسات موافقة فقط. أول تفاعل لكل فئة في الجلسة. لا تُستخدم هذه الأرقام للمحاسبة.":["Opted-in sessions only. First interaction per category. Not for accounting.","רק ביקורים בהסכמה. פעולה ראשונה בכל קטגוריה. לא להנהלת חשבונות."],
  "مسار الشراء بالترتيب":["Sequential funnel","משפך רכישה לפי סדר"],
@@ -2035,6 +2044,7 @@ let productCatFilter = "all";
 let currentPage = "dashboard";
 
 const PAGE_META = {
+  packing:{title:"تجهيز الطرود",sub:"رموز المخزون ومطابقة القطع"},
   inbox:{title:"المحادثات",sub:"رسائل الدعم الخاصة"},
   studio:{title:"مركز العمليات",sub:"التحليل والتخطيط ومتابعة العمل"},
   seasons:{title:"المواسم والتصاميم",sub:"تحكم يدوي في قالب واجهة المتجر"},
@@ -2184,6 +2194,7 @@ function goPage(page){
   if(page==="reports")loadCommerceReport();
   if(page==="seasons")loadSeasonSettings();
   if(page==="integrations")loadIntegrations();
+  if(page==="packing")Packing.open();else Packing.clear();
   if(page==="inbox")EspozaSupport.open();else EspozaSupport.close();
   if(page==="studio")Studio.open();
   if(page==="waitlist")loadStockWaitlist();
@@ -2226,7 +2237,7 @@ async function loadAll(){
   renderFeedback();
 }
 
-const ACTIVITY_SECTIONS={admin_work:"مركز العمليات",products:"المنتجات",product_images:"صور المنتجات",product_sizes:"مقاسات المنتجات",
+const ACTIVITY_SECTIONS={inventory_labels:"رموز المخزون",packing_checks:"تجهيز الطرود",admin_work:"مركز العمليات",products:"المنتجات",product_images:"صور المنتجات",product_sizes:"مقاسات المنتجات",
   product_colors:"ألوان المنتجات",product_variant_inventory:"مخزون المنتجات",product_videos:"الفيديوهات",
   product_categories:"تصنيفات المنتجات",categories:"الأقسام والتصنيفات",media_library:"مكتبة الوسائط",
   sliders:"سلايدر الرئيسية",feedback:"آراء الزبائن",customer_reviews:"تقييمات المتجر",delivery_areas:"مناطق التوصيل",
@@ -2293,6 +2304,7 @@ async function loadAdminActivity(older=false){
 }
 function clearAdminActivity(){
   EspozaSupport.close();
+  Packing.clear();
   Studio.clear();
   ++activityRequest;
   ++recentActivityRequest;
@@ -5203,6 +5215,7 @@ async function endIdleSession(){
   clearAdminCredentials();
   adminAuthSession = null;
   EspozaSupport.close();
+  Packing.clear();
   Studio.clear();
   stopOrderNotifications();
   document.querySelectorAll("dialog[open]").forEach(dialog => dialog.close());
@@ -5360,6 +5373,12 @@ sb.auth.onAuthStateChange(async(event,session)=>{
 async function openRequestedAdminOrder(){
   const route=new URLSearchParams(location.hash.slice(1));
   const id=route.get("order");
+  const unit=route.get("unit");
+  if(adminAuthSession&&unit){
+    goPage("packing");
+    Packing.open(unit);
+    const url=new URL(location.href);url.hash="";history.replaceState(history.state,"",url);return;
+  }
   const page=route.get("page");
   if(adminAuthSession&&!id&&page&&Object.hasOwn(PAGE_META,page)){
     goPage(page);
