@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js 'sha256-HpdTwKtTCXSfJvdICRR1IxfBtVL0AalQHNa07h8mzXo=' 'sha256-fi0oRiXqXJYOBpXKEDLTIkh6wbTw5ln03JSMjFb5z+g='; script-src-attr 'none'; worker-src 'self' blob:; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js 'sha256-nPiGbqbq7MLPWkK4C+D7vhcZLwyGKTBPxovzKUs3m6A=' 'sha256-fi0oRiXqXJYOBpXKEDLTIkh6wbTw5ln03JSMjFb5z+g='; script-src-attr 'none'; worker-src 'self' blob:; form-action 'self'; frame-src 'none'">
 <script src="./ui-actions.js"></script>
 <script src="https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js"
  integrity="sha384-nqXb4pXuthitOSAZfBkS2RVetynRS+r23kCRQFPeBALqyjommh8YQuL9ELos6lvW"
@@ -775,6 +775,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
       </section>
 
       <section id="page-accounts" class="hidden"><div class="panel">
+        <details><summary class="btn" id="reportsTitle">البلاغات</summary><div id="memberReports" aria-live="polite"></div></details>
         <div class="panel-head"><label>بحث العميلات <input id="crmSearch" class="search-input" type="search" placeholder="الاسم أو الهاتف أو البريد"></label><label>المرحلة <select id="crmStageFilter" class="text-input"><option value="">الكل</option><option value="new">جديدة</option><option value="active">نشطة</option><option value="vip">VIP</option><option value="follow_up">للمتابعة</option></select></label></div>
         <p id="crmStatus" role="status"></p>
         <div class="panel-head"><div><div class="panel-title">حسابات الزبائن المسجلة</div><div class="hint">البريد الإلكتروني وتاريخ إنشاء الحساب وآخر تسجيل دخول عند توفره. لا تُعرض كلمات المرور أو رموز الدخول.</div></div><button class="btn" id="refreshCustomersBtn">↻ تحديث</button></div>
@@ -4177,6 +4178,7 @@ function openSlideModal(id){
   const slide=id?sliderRows.find(row=>String(row.id)===String(id)):null;
   const fields=Object.entries(SLIDE_TEXT_LOCALES).map(([locale,language])=>`<fieldset class="panel" lang="${locale}">
     <legend>${language}</legend>
+    ${locale==="ar"?"":`<label class="field"><span>${locale==="en"?"English image URL":"כתובת תמונה בעברית"}</span><input class="text-input" dir="ltr" type="url" id="sf_image_${locale}" value="${esc(slide?.["image_url_"+locale]||"")}" placeholder="https://…"></label>`}
     ${Object.entries(SLIDE_TEXT_FIELDS).map(([key,[label,limit]])=>{
       const current=slide?.[key+"_"+locale]??(locale==="ar"?slide?.[key]:"");
       return `<label class="field"><span>${label}</span><input class="text-input" id="sf_${key}_${locale}" maxlength="${limit}" value="${esc(current||"")}" dir="auto"></label>`;
@@ -4264,6 +4266,11 @@ async function saveSlide(id){
     const payload={image_url,link_url:link_url||null,sort_order:Number($("sf_sort_order").value||0),active:$("sf_active").checked};
     for(const locale of Object.keys(SLIDE_TEXT_LOCALES)){
       for(const key of Object.keys(SLIDE_TEXT_FIELDS))payload[key+"_"+locale]=$("sf_"+key+"_"+locale).value.trim()||null;
+    }
+    for(const locale of ["en","he"]){
+      const value=$("sf_image_"+locale).value.trim();
+      if(value&&!/^https:\/\//i.test(value))throw new Error("HTTPS · "+locale);
+      payload["image_url_"+locale]=slideImageUrl(value)||null;
     }
     payload.title=payload.title_ar;
     payload.subtitle=payload.subtitle_ar;
@@ -4875,6 +4882,33 @@ $("sizeWeightForm").addEventListener("submit",async event=>{
 // ===== Extended store management =====
 let customerProfiles=[], authAccounts=[], authAccountsLoaded=false, categoryRows=[], couponRows=[], mediaRows=[], siteSectionRows=[];
 function fmtSafeDate(v){return v?new Date(v).toLocaleString("ar-PS",{dateStyle:"medium",timeStyle:"short"}):"—";}
+async function loadReports(){
+ const tr=(a,e,h)=>({ar:a,en:e,he:h}[adminLanguage]||a);
+ const box=$("memberReports");
+ const result=await sb.from("member_reports").select("*").order("resolved").order("created_at",{ascending:false});
+ if(result.error){box.textContent=friendlyError(result.error);return;}
+ const reports=result.data;
+ $("reportsTitle").textContent=tr("البلاغات","Reports","דיווחים")+" · "+reports.filter(r=>!r.resolved).length;
+ const people=new Map(customerProfiles.map(p=>[p.user_id,p]));
+ box.replaceChildren(...reports.map(r=>{
+  const profile=people.get(r.member);
+  const card=document.createElement("article"),header=document.createElement("strong"),p=document.createElement("p"),btn=document.createElement("button");
+  card.className="panel";card.style.overflowWrap="anywhere";
+  header.textContent=[profile?.name,profile?.email||profile?.phone||r.member,fmtSafeDate(r.created_at)].filter(Boolean).join(" · ");
+  p.dir="auto";p.textContent=r.body;
+  btn.className="btn sm";btn.type="button";
+  btn.textContent=r.resolved?tr("إعادة فتح","Reopen","פתיחה מחדש"):tr("تحديد كمحلول","Mark resolved","סימון כטופל");
+  btn.onclick=async()=>{
+   btn.disabled=true;
+   const {error}=await sb.from("member_reports").update({resolved:!r.resolved}).eq("id",r.id).select("id").single();
+   if(error){btn.disabled=false;return toast(friendlyError(error),"err")}
+   await loadReports();
+  };
+  card.append(header,p,btn);return card;
+ }));
+ if(!reports.length)box.textContent=tr("لا توجد بلاغات","No reports","אין דיווחים");
+}
+$("reportsTitle").parentElement.addEventListener("toggle",e=>{if(e.target.open)loadReports()});
 async function loadCustomers(){
  const [profiles,authResult,crmResult]=await Promise.all([
   readAllRows("admin_customer_overview","id,user_id,name,email,phone,total_orders,total_spend,created_at","id"),
@@ -4884,6 +4918,10 @@ async function loadCustomers(){
  customerProfiles=profiles.sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
  authAccountsLoaded=!authResult.error&&Array.isArray(authResult.data?.users);
  authAccounts=authAccountsLoaded?authResult.data.users:[];
+ const extra=await readAllRows("customers","id,username,portrait","id");
+ const profilesById=new Map(extra.map(p=>[p.id,p]));
+ for(const p of customerProfiles)Object.assign(p,profilesById.get(p.id));
+ loadReports();
  setCrmProfiles(crmResult);
  renderCustomers();
  if(authResult.error)$("accountsNote").textContent="قائمة Auth الكاملة غير متاحة بعد؛ تظهر ملفات الزبائن فقط. "+(authResult.error.message||"");
@@ -4894,7 +4932,7 @@ function renderCustomers(){
  if(authAccountsLoaded){const known=new Set(authAccounts.map(u=>u.id));customerProfiles.filter(p=>!p.user_id||!known.has(p.user_id)).forEach(p=>rows.push({u:null,p}));}
  rows=rows.filter(matchesCrmFilter);
  $("customersBody").innerHTML=rows.length?rows.map(({u,p})=>`<tr>
-  <td>${esc(p?.name||u?.email?.split("@")[0]||"—")}</td><td dir="ltr">${esc(u?.email||p?.email||"—")}</td><td dir="ltr">${esc(p?.phone||"—")}</td>
+  <td>${p?.portrait?`<img src="${esc(p.portrait)}" width="36" height="36" loading="lazy" style="border-radius:50%" alt="">`:""} ${esc(p?.name||u?.email?.split("@")[0]||"—")} ${p?.username?"@"+esc(p.username):""}</td><td dir="ltr">${esc(u?.email||p?.email||"—")}</td><td dir="ltr">${esc(p?.phone||"—")}</td>
   <td>${fmtSafeDate(u?.created_at||p?.created_at)}</td><td>${fmtSafeDate(u?.last_sign_in_at)}</td>
   <td>${Number(p?.total_orders||0)} ${p?.id?`<button class="btn sm" type="button" data-customer-order-filter="${esc(p.id)}">عرض الطلبات</button>`:""}</td>
   <td>₪${money(p?.total_spend||0)}</td><td>${crmCustomerCell(p)}</td></tr>`).join(""):'<tr><td colspan="8" class="empty">لا توجد عميلات مطابقات.</td></tr>';

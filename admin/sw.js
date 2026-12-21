@@ -1,4 +1,4 @@
-const CACHE_NAME = "espoza-admin-shell-v5";
+const CACHE_NAME = "espoza-admin-shell-v6";
 
 self.addEventListener("install", event => {
   self.skipWaiting();

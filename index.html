@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js https://accounts.google.com/gsi/ https://challenges.cloudflare.com https://connect.facebook.net 'sha256-f4Yj3HClX9wrpANubqVDt77iBF8uebKqIjbZOTaYy5Y=' 'sha256-3jBldKyCQeYxmNvtRgTHNImyMec5t81WaCB0r+j2lMc=' 'sha256-GlyTB+cK/YGiqFh5LUNf7U7dZ6G3pZmeBabDT0omqkM=' 'sha256-WTR6rZg7Vq7miPDyYaE8S/SHu1DKPTZk4fggeCP3bkQ=' 'sha256-llM82VxFCmeO9mB9UPtu/0KgarkhYhOloMdFiY+WGig=' 'sha256-mBASwKLixEAB/zZrSk1PdQ9sG9G7kws0JmKaeqDZbOQ=' 'sha256-aL/ofvaq8t6kYPvHAHEPqD01Et5i7QYZooh7zBFyKRw='; script-src-attr 'none'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js https://accounts.google.com/gsi/ https://challenges.cloudflare.com https://connect.facebook.net 'sha256-f4Yj3HClX9wrpANubqVDt77iBF8uebKqIjbZOTaYy5Y=' 'sha256-3jBldKyCQeYxmNvtRgTHNImyMec5t81WaCB0r+j2lMc=' 'sha256-GlyTB+cK/YGiqFh5LUNf7U7dZ6G3pZmeBabDT0omqkM=' 'sha256-Kpb0zfdy5/zTjqAP+uH3Cs6yOsMQ40jazQ8ks5F06YU=' 'sha256-llM82VxFCmeO9mB9UPtu/0KgarkhYhOloMdFiY+WGig=' 'sha256-mBASwKLixEAB/zZrSk1PdQ9sG9G7kws0JmKaeqDZbOQ=' 'sha256-aL/ofvaq8t6kYPvHAHEPqD01Et5i7QYZooh7zBFyKRw='; script-src-attr 'none'; worker-src 'self' blob:">
 <script src="./ui-actions.js?v=2"></script>
 <script src="https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js"
  integrity="sha384-nqXb4pXuthitOSAZfBkS2RVetynRS+r23kCRQFPeBALqyjommh8YQuL9ELos6lvW"
@@ -3694,10 +3694,13 @@ body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNa
   <link rel="stylesheet" href="./storefront-luxe.css?v=2">
   <link rel="stylesheet" href="./elara.css?v=4">
   <link rel="stylesheet" href="./luxury-motion.css?v=5">
+<link rel="stylesheet" href="./membership.css"><script defer src="./membership.js"></script>
 </head>
 
 <body class="espoza-editorial" id="storeTop">
 <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+ <symbol id="store-icon-gear" viewBox="0 0 24 24"><path d="M10 2h4l.6 2.6 2.2 1.3 2.6-.8 2 3.5-2 1.9v3l2 1.9-2 3.5-2.6-.8-2.2 1.3L14 22h-4l-.6-2.6-2.2-1.3-2.6.8-2-3.5 2-1.9v-3l-2-1.9 2-3.5 2.6.8 2.2-1.3Z"/><circle cx="12" cy="12" r="3.5"/></symbol>
+ <symbol id="store-icon-bill" viewBox="0 0 24 24"><path d="M5 2h14v20l-3-2-4 2-4-2-3 2zM9 7h6M9 11h6M9 15h3"/></symbol>
  <symbol id="store-icon-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 21v-7h6v7"/></symbol>
  <symbol id="store-icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2"/></symbol>
  <symbol id="store-icon-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
@@ -4609,19 +4612,28 @@ data-click="changeQtyAdd">
       <p id="customerAuthMsg" class="muted" role="status" style="line-height:1.7"></p>
     </div>
     <div id="customerAccountLoggedIn" class="hidden">
-      <p id="customerAccountEmail" class="muted"></p>
+      <div class="member-head"><span id="portrait"></span><div><small>ESPOZA</small><strong id="memberName" dir="auto"></strong><p id="customerAccountEmail" class="muted"></p></div></div>
+      <nav id="memberNav"></nav>
+      <section id="memberEdit" hidden>
+      <label class="field"><span id="photoLabel"></span><input type="file" id="photoFile" accept="image/jpeg,image/png,image/webp"></label>
+      <button type="button" class="chip" id="removePhoto"></button>
+      <label class="field"><span id="handleLabel"></span><input id="handle" dir="ltr" maxlength="30" placeholder="your_name"></label>
       <div class="field"><label id="customerProfileNameLabel" for="customerProfileName">الاسم</label><input id="customerProfileName" autocomplete="name" maxlength="150"></div>
       <div class="field"><label id="customerProfilePhoneLabel" for="customerProfilePhone">رقم الهاتف / واتساب</label><input id="customerProfilePhone" type="tel" autocomplete="tel" maxlength="25" dir="ltr"></div>
       <div class="field"><label id="customerPreferredSizeLabel" for="customerPreferredSize">المقاس المفضل</label><input id="customerPreferredSize" maxlength="32"></div>
       <div class="field"><label id="customerProfileAddressLabel" for="customerProfileAddress">العنوان المفضّل</label><input id="customerProfileAddress" autocomplete="street-address" maxlength="500"></div>
       <div class="field" id="customerProfileAreaField" hidden><label id="customerProfileAreaLabel" for="customerProfileArea">منطقة التوصيل الافتراضية</label><select id="customerProfileArea" class="field"></select></div>
       <button id="customerProfileSave" class="btn gold" type="button" data-click="saveCustomerProfile">حفظ بياناتي</button>
-      <h3 id="customerOrdersTitle" style="margin:22px 0 10px">طلباتي السابقة</h3>
+      </section>
+      <section id="memberOrders" hidden><h3 id="customerOrdersTitle" style="margin:22px 0 10px">طلباتي السابقة</h3>
       <button class="chip clickable" type="button" id="customerAccountTracking" data-click="openOrderTracking">تتبع طلبي</button>
       <button class="chip clickable" id="refreshCustomerOrders" type="button"></button>
       <p role="status" id="customerOrderStatus"></p>
       <div id="customerOrders"><p class="muted" id="customerOrdersLoading">جارٍ تحميل الطلبات…</p></div>
-      <button id="customerLogout" class="btn ghost" type="button" style="margin-top:14px" data-click="customerLogout">تسجيل الخروج</button>
+      </section>
+      <section id="memberHelp" hidden><label class="field"><span id="reportLabel"></span><textarea id="reportBody" rows="5" maxlength="2000"></textarea></label>
+      <button type="button" id="reportSend" class="btn gold"></button><div id="reportHistory"></div></section>
+      <button id="customerLogout" class="btn ghost" type="button" style="margin-top:14px" data-click="customerLogout">تسجيل الخروج</button><button type="button" id="deleteMember"></button>
     </div>
   </div>
 </main>
@@ -7203,6 +7215,7 @@ selectCartOwner(session.user.id);
 const profile=await ensureCustomerProfile();
 if(refresh!==accountRefresh||customerAuthMode==="recovery"||profile?.user_id!==session.user.id)return;
 customerProfile=profile;
+window.memberSync?.(profile);
 if(loggedOut)loggedOut.classList.add("hidden");
 if(loggedIn)loggedIn.classList.remove("hidden");
 $("customerAccountEmail").textContent=session.user.email||session.user.phone||"";
@@ -7515,14 +7528,17 @@ if(!name){toast(t().profileNameRequired);return;}
 const db=getCustomerSupabase();
 const normalized=phone&&normalizedCheckoutPhone(phone,"");
 if(phone&&!normalized){toast(commerceText().internationalPhone);return;}
-const profile={name,phone:normalized?.phone||null,address:address||null,preferred_size,updated_at:new Date().toISOString()};
+const username=$("handle").value.trim()||null;
+if(username&&!/^[a-zA-Z0-9_.]{3,30}$/.test(username)){toast($("handleLabel").textContent);return;}
+const profile={username,portrait:$("portrait").dataset?.photo||null,name,phone:normalized?.phone||null,address:address||null,preferred_size,updated_at:new Date().toISOString()};
 if(Object.hasOwn(customerProfile,"default_delivery_area_id")&&deliveryList().length){
  profile.default_delivery_area_id=$("customerProfileArea").value||null;
 }
 const result=await db.from("customers").update(profile).eq("id",customerProfile.id).select("*").single();
 if(epoch!==accountEpoch||!customerProfile)return;
-if(result.error){toast(t().profileSaveError);return;}
+if(result.error){toast(result.error.code==="23505"?window.handleTaken():t().profileSaveError);return;}
 customerProfile=result.data;
+window.memberSync?.(customerProfile);
 toast(t().profileSaved);
 }
 
@@ -7540,7 +7556,14 @@ async function loadCustomerOrders(){
  const customerId=customerProfile.id;
  box.innerHTML='<p class="muted">'+esc(t().loadingOrders)+'</p>';
  const db=getCustomerSupabase();
- const result=await db.from("orders").select("id,created_at,status,items,subtotal,delivery_fee,total,notes").eq("customer_id",customerId).order("created_at",{ascending:false}).limit(20);
+ const result={data:[]};
+ for(let start=0;;start+=100){
+  const page=await db.from("orders").select("id,created_at,status,items,subtotal,delivery_fee,total,notes").eq("customer_id",customerId).order("created_at",{ascending:false}).order("id").range(start,start+99);
+  if(epoch!==accountEpoch)return;
+  if(page.error)throw page.error;
+  result.data.push(...page.data);
+  if(page.data.length<100)break;
+ }
  if(epoch!==accountEpoch||customerProfile?.id!==customerId)return;
  if(result.error)throw result.error;
  const orders=result.data||[];customerHasPreviousOrders=orders.some(order=>order.status!=="cancelled");
@@ -7559,6 +7582,7 @@ async function loadCustomerOrders(){
     <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>${esc(t().orderPrefix)} #${esc(String(order.id).slice(0,8))}</b><span class="muted">${esc(date)}</span></div>
     <p style="margin:8px 0">${esc(labels[order.status]||order.status||"")}</p>
     <p style="margin:0 0 8px;font-size:13px;line-height:1.7">${items}</p><b>${esc(t().orderTotal)}: ₪${money(order.total)}</b>
+    <button class="chip clickable" type="button" data-track-member="${esc(order.id)}">${storeIcon("truck")} ${esc(trackingText().code)}</button>
     <button class="chip clickable" type="button" data-customer-receipt="${esc(order.id)}">${esc(customerOrderLabels().view)}</button></article>`;
  }).join("");
 }
@@ -7632,7 +7656,7 @@ db.from("store_settings").select("value").eq("key","espoza_seasons").maybeSingle
 const deliveryTask=loadDeliveryAreas(db);
 const [settingsResult,sliderResult,feedbackResult,reviewResult,categoryResult,sectionResult,hiddenSectionResult]=await Promise.all([
 db.from("store_settings").select("key,value").in("key",["store_name","whatsapp","welcome","welcome_he","delivery_time","delivery_time_en","delivery_time_he","return_policy","return_policy_en","return_policy_he","exchange_policy","exchange_policy_en","exchange_policy_he","store_address","store_hours","site_credit","facebook","instagram","tiktok","snapchat","facebook_followers","instagram_followers","tiktok_followers","snapchat_followers","site_content_ar","site_content_en","site_content_he","theme_wine","theme_gold","theme_cream","theme_dark","theme_columns","theme_radius","weight_size_guide","store_presentation","store_policies"]),
-db.from("sliders").select("id,image_url,title,title_ar,title_en,title_he,subtitle,subtitle_ar,subtitle_en,subtitle_he,button_text_ar,button_text_en,button_text_he,link_url,active,sort_order,created_at").eq("active",true).order("sort_order",{ascending:true}).order("created_at",{ascending:false}),
+db.from("sliders").select("id,image_url,image_url_en,image_url_he,title,title_ar,title_en,title_he,subtitle,subtitle_ar,subtitle_en,subtitle_he,button_text_ar,button_text_en,button_text_he,link_url,active,sort_order,created_at").eq("active",true).order("sort_order",{ascending:true}).order("created_at",{ascending:false}),
 db.from("feedback").select("image_url,sort_order,created_at,platform").eq("active",true).eq("privacy_reviewed",true).order("sort_order",{ascending:true}).order("created_at",{ascending:true}),
 db.from("customer_reviews").select("id,reviewer_name,rating,review_text,created_at,language").eq("active",true).order("sort_order",{ascending:true}).order("created_at",{ascending:false}).limit(100),
 db.from("categories").select("id,slug,name_ar,name_en,name_he,active,sort_order").eq("active",true).order("sort_order",{ascending:true}),
@@ -8390,7 +8414,7 @@ button_link:
 function activeSlides(){
  if(!Array.isArray(adminSliders))return fallbackSlides();
  return adminSliders.map(row=>({
-  image_url:row.image_url,
+  image_url:row["image_url_"+lang]||row.image_url,
   title:row["title_"+lang]||row.title||row.title_ar||row.title_en,
   subtitle:row["subtitle_"+lang]||row.subtitle||row.subtitle_ar||row.subtitle_en,
   button_text:row["button_text_"+lang]||t().explore,
@@ -8412,6 +8436,16 @@ function createSliderSlide(slide){
    }else if(image.getAttribute("src")!==PLACEHOLDER)image.src=PLACEHOLDER;
   });
   frame.append(image);
+  const campaign=["79C51F28","48305C0F","A85B3134"].findIndex(key=>slide.image_url.includes(key));
+  if(campaign>=0 && (campaign===0?lang!=="en":lang!=="ar")){
+   const label=document.createElement("span");
+   label.className="campaign-label campaign-"+campaign;
+   label.textContent={ar:["تشكيلة جديدة"],en:["New Collection","Sets","Dresses"],he:["קולקציה חדשה","חליפות","שמלות"]}[lang][campaign];
+   label.setAttribute("aria-hidden","true");
+   const art=document.createElement("div"); art.className="campaign-art";
+   const caption=document.createElement("div"); caption.className="campaign-fit";
+   caption.append(label);art.append(image,caption);frame.append(art);
+  }
  }
  const overlay=document.createElement("div");
  overlay.className="hero-overlay";
@@ -11982,6 +12016,7 @@ function renderEditorialLanguage(){
 }
 
 function applyLanguage(){
+ window.memberLabels?.();
  renderHomeProductSections();
  renderMobileNavigation();
  renderStorePresentation();
@@ -12882,7 +12917,7 @@ init();
 })();
 </script>
 <script src="./espoza-app.js" defer></script>
-<script src="./customer-sidebar.js?v=21" defer></script>
+<script src="./customer-sidebar.js?v=22" defer></script>
 <script src="./storefront-reels.js?v=6" defer></script>
 <script src="./storefront-motion.js?v=12" defer></script>
 <script src="./luxury-search.js?v=2" defer></script>

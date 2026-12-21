@@ -109,7 +109,7 @@
     for(const button of panel.querySelectorAll("[data-language]")){
       button.setAttribute("aria-pressed",String(button.dataset.language===document.documentElement.lang));
     }
-    const account=actionButton(text("حسابي","My account","החשבון שלי"),"user",
+    const account=actionButton(text("الإعدادات","Settings","הגדרות"),"gear",
       ()=>window.openCustomerAccount(opener),{
        primary:true,
        description:customerProfile
