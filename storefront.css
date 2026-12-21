@@ -626,3 +626,23 @@ body[data-policy-view] { padding-bottom: 0; }
 #customerPhoneOtp { margin-block: 12px; }
 #customerPhoneOtp summary { cursor: pointer; }
 #customerPhoneOtp form { margin-top: 8px; }
+
+/* Keep checkout controls clear of floating store notices and dismiss buttons. */
+body:has(.modal.open,dialog[open]) #analyticsNotice{visibility:hidden}
+.espoza-editorial :is(#cartModal,#orderModal,#sizeGuideModal) .modal-box>.close-btn{
+  inset-inline-start:auto!important;inset-inline-end:12px!important;top:12px;
+}
+.espoza-editorial :is(#cartHeading,#orderHeading,#sizeGuideModal h2){
+  min-height:44px;display:flex;align-items:center;padding-inline-end:48px;overflow-wrap:anywhere;
+}
+#trackOrderForm .track-order-fields{margin-bottom:16px}
+#trackOrderForm .track-phone-fields{grid-template-columns:minmax(0,auto) minmax(100px,1fr)}
+#trackOrderForm :is(input,select){font-size:16px;min-height:46px;min-width:0;max-width:100%}
+#trackOrderForm #trackOrderSubmit{width:100%;border-radius:24px}
+#trackOrderDialog #trackOrderForm input.field{border-radius:12px!important}
+#trackOrderDialog .order-service-close{border-radius:50%}
+#trackOrderDialog .order-service-content,#trackOrderForm{container-type:inline-size}
+#trackOrderTitle{line-height:1.55}
+@container (max-width: 302px){
+  #trackOrderForm .track-phone-fields{grid-template-columns:minmax(0,1fr)}
+}

@@ -1,21 +1,115 @@
-.member-head{display:flex;align-items:center;gap:18px;padding:24px 18px;margin:16px 0;border-radius:20px;background:radial-gradient(ellipse at 80% 0%,#804154,transparent 72%),#390e1d;color:#fff;box-shadow:0 10px 24px #43132120;overflow-wrap:anywhere}
-.member-head small{font:12px Georgia;letter-spacing:.38em;color:#edce9e}
-#memberName{display:block;font-size:20px}
-#customerAccountLoggedIn #customerAccountEmail{font-size:12px;color:#f4e7df;margin:0}
+/* Account header and photo shortcut */
+#customerAccountPage{
+  --member-ink:#501b2b;
+  --member-line:#e8ddd6;
+  --member-wine:#641f34;
+}
+#customerAccountPage button{font-family:inherit;cursor:pointer;touch-action:manipulation}
+#customerAccountPage button:disabled{cursor:wait;opacity:.6}
+#customerAccountPage #customerAccountTitle:focus{outline:none}
 #customerAccountPage:has(#customerAccountLoggedIn:not(.hidden)) #customerAccountIntro{display:none}
-#portrait{width:72px;height:72px;flex:none;border:1px solid #edce9e;padding:3px;border-radius:50%;display:grid;place-items:center;color:#edce9e}
-#portrait img{width:100%;height:100%;border-radius:50%}
-#memberNav>button,#deleteMember{display:flex;align-items:center;gap:16px;padding:16px 8px;font:inherit;font-weight:600;background:none;border:0;border-bottom:1px solid #bb926838;color:#4e1c29;cursor:pointer;width:100%}
-#memberNav>button::after{content:"›";margin-inline-start:auto;color:#987248;font:24px Georgia}
-#memberNav>button:dir(rtl)::after{transform:rotate(180deg)}
-#memberNav>button[aria-expanded=true]::after{transform:rotate(90deg)}
-#memberNav>button:is(:hover,[aria-expanded=true]){background:#f7eee780;border-radius:12px}
-#memberNav .store-inline-icon,#portrait svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linejoin:round;stroke-linecap:round}
-#memberNav section{padding-block:12px;overflow-wrap:anywhere}
-#memberNav [hidden],#customerOrdersTitle,#customerAccountLoggedIn:not([data-mode=track]) #customerAccountTracking,#customerAccountLoggedIn[data-mode=bills] :is([data-track-member],.member-code,.member-copy),#customerAccountLoggedIn[data-mode=track] [data-customer-receipt]{display:none!important}
-#memberNav .chip{margin:6px;cursor:pointer}
-#memberNav textarea{width:100%;font:inherit;border:1px solid #dacbc2;border-radius:12px;padding:10px}
-#deleteMember{color:#a03338;font-size:13px;justify-content:center;border:0;margin-top:16px}
+.member-head{
+  display:flex;align-items:center;gap:clamp(12px,4vw,20px);
+  padding:22px clamp(12px,4vw,20px);margin:16px 0;border-radius:20px;
+  background:radial-gradient(ellipse at 80% 0%,#804154,transparent 72%),#390e1d;
+  color:#fff;box-shadow:0 10px 24px #43132120;
+}
+.member-head>div{min-width:0;overflow-wrap:anywhere;flex:1}
+.member-head small{font:12px Georgia;letter-spacing:.38em;color:#edce9e}
+#memberName{display:block;font-size:19px;line-height:1.6;text-align:match-parent}
+#customerAccountLoggedIn #customerAccountEmail{font-size:13px;color:#f4e7df;margin:0;text-align:match-parent;word-break:normal;text-wrap:balance}
+#editPortrait{
+  position:relative;flex:none;background:none;border:0;padding:0;
+  border-radius:50%;width:clamp(70px,20vw,86px);aspect-ratio:1;display:grid;
+}
+#portrait{
+  display:grid;place-items:center;width:100%;height:100%;min-height:0;
+  border:1px solid #edce9e;padding:3px;border-radius:50%;color:#edce9e;
+}
+#portrait img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+#editPortrait>svg{
+  box-sizing:border-box;position:absolute;bottom:-2px;inset-inline-end:-3px;
+  padding:6px;background:#ffefd7;border-radius:50%;width:30px;height:30px;
+  stroke:#4e1c29;stroke-width:1.7;stroke-linejoin:round;fill:none;box-shadow:0 2px 8px #2c0b1880;
+}
+#customerAccountPage #photoFile,#customerAccountPage [hidden],#customerOrdersTitle,
+#customerAccountLoggedIn:not([data-mode=track]) #customerAccountTracking,
+#customerAccountLoggedIn[data-mode=bills] :is([data-track-member],.member-code,.member-copy),
+#customerAccountLoggedIn[data-mode=track] [data-customer-receipt]{display:none!important}
+
+/* Photo preview and crop */
+body:has(#photoEditor[open]){overflow:hidden}
+#photoEditor{
+  border:0;border-radius:24px;background:#fffcf8;color:var(--member-ink);
+  padding:22px;width:min(360px,calc(100vw - 28px));margin:auto;
+  max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);
+  overflow:auto;overscroll-behavior:contain;text-align:center;box-shadow:0 20px 80px #29091552;
+}
+#photoEditor::backdrop{background:#22091199;backdrop-filter:blur(6px)}
+#photoTitle{margin:0 0 16px;font-size:21px}
+#photoStage{width:min(100%,230px,42vh);aspect-ratio:1;margin:0 auto 16px;border-radius:50%;box-shadow:0 0 0 4px #fffcf8,0 0 0 5px #cfb288}
+#photoStage :is(img,canvas){display:block;width:100%;height:100%;border-radius:50%;object-fit:cover}
+#photoCrop{touch-action:none;cursor:grab}
+#photoCrop:active{cursor:grabbing}
+#photoTools{display:grid;justify-items:center;font-size:14px;color:#684f52}
+#photoZoom{accent-color:var(--member-wine);width:92%;min-height:40px;margin:0}
+#photoEditor #photoSave,#memberNav :is(#customerProfileSave,#reportSend){
+  display:block;width:100%;min-height:48px;border:0;border-radius:24px;padding:10px 16px;
+  background:linear-gradient(110deg,#74283f,#461225);color:white;font-size:16px;font-weight:700;
+}
+#photoStatus{font-size:14px;line-height:1.6}
+#photoStatus:empty{display:none}
+#photoEditor button,#memberNav #photoLabel,#customerAccountPage #customerLogout,#deleteMember{
+  width:100%;background:none;color:var(--member-wine);border:0;padding:10px 8px;min-height:44px;
+  font-size:15px;font-weight:600;
+}
+#photoEditor #photoCancel{border-top:1px solid var(--member-line);color:#5e4d50}
+#photoEditor #removePhoto,#deleteMember{color:#a03338;font-size:14px}
+#memberNav #photoLabel,#customerAccountPage #customerLogout{border:1px solid #ceb5af;border-radius:24px}
+#deleteMember{margin-top:12px}
+
+/* Account rows and fields */
+#memberNav>button{
+  display:flex;align-items:center;gap:14px;padding:15px 8px;font:inherit;font-weight:600;
+  text-align:start;background:none;border:0;border-bottom:1px solid var(--member-line);
+  color:var(--member-ink);width:100%;
+}
+#memberNav>button::after{
+  content:"";width:7px;height:7px;border-block-start:1.5px solid #987248;border-inline-end:1.5px solid #987248;
+  margin-inline-start:auto;flex:none;transform:rotate(45deg);
+}
+[dir=rtl] #memberNav>button::after{transform:rotate(-45deg)}
+#memberNav>button[aria-expanded=true]::after{transform:rotate(135deg)}
+[dir=rtl] #memberNav>button[aria-expanded=true]::after{transform:rotate(-135deg)}
+#memberNav>button:is(:hover,[aria-expanded=true]),#customerAccountPage #customerLogout:hover{background:#f7eee780;border-radius:12px}
+#memberNav .store-inline-icon,#portrait svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linejoin:round;stroke-linecap:round}
+#memberNav section{padding-block:16px;overflow-wrap:anywhere;min-width:0}
+#memberNav :is(#memberEdit,#memberHelp){display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#customerAccountPage #memberNav .field{display:block;min-width:0;margin:0;padding:12px 14px}
+#customerAccountPage .field :is(input,select,textarea){
+  display:block;max-width:100%;min-width:0;width:100%;border:0;outline:0;background:none;
+  font:inherit;font-size:16px;line-height:1.55;color:#311920;padding:2px 0;min-height:32px;
+}
+#memberNav textarea{resize:vertical}
+#handleHint{display:block;margin-top:5px;color:#766469;font-size:12px;line-height:1.6}
+#reportHistory p{white-space:pre-wrap;padding:12px 14px;background:#fff;border:1px solid var(--member-line);border-radius:14px;margin:0 0 10px}
+#reportHistory:empty{display:none}
+#customerAccountPage #memberNav button.chip{
+  border-radius:22px;padding:9px 14px;background:#faf4ee;color:#531c2b;
+  border:1px solid #d5bbad;min-height:44px;max-width:100%;white-space:normal;
+  overflow-wrap:anywhere;margin:6px 0;vertical-align:middle;
+}
+#memberNav [data-track-member] svg{vertical-align:middle;margin-inline-end:5px}
+#memberNav .customer-order-card button{width:100%}
+#memberNav .customer-order-card b{display:block}
+#memberNav #refreshCustomerOrders,#memberNav #customerAccountTracking{width:100%}
+#customerAccountPage #customerAuthSwitch{min-height:44px;margin:4px auto}
+#customerAccountPage :is(#customerResetPassword,#customerResendConfirmation){border:1px solid #d5bbad;min-height:46px;padding:9px}
+@media(max-width:380px){
+  #customerAccountPage{padding-inline:12px}
+  #customerAccountPage .account-card{padding:14px}
+  #memberNav>button{gap:10px}
+}
 .campaign-art{position:relative;container-type:size;min-height:0;width:100%;height:100%}
 .campaign-fit{position:absolute;pointer-events:none;inset:0;margin:auto;width:min(100cqw,177.65cqh);height:min(100cqh,56.29cqw);container-type:inline-size}
 #storeHeroGallery .campaign-art img{object-fit:contain!important;object-position:center!important}
@@ -23,8 +117,3 @@
 .campaign-label:before{content:"ESPOZA";font:1.45cqw/2 Georgia;letter-spacing:.32em}
 .campaign-0{left:52%;top:34%;width:21%;height:39%;border-radius:3%;font-size:3.25cqw}
 .campaign-2{left:63%;top:42%;width:27%}
-#memberNav>button::after{direction:ltr}
-#customerAccountPage #customerLogout,#customerAccountPage #removePhoto{cursor:pointer;border:1px solid #ceb5af;background:transparent;color:#531c2b;border-radius:24px;font:inherit;padding:9px 18px;width:100%}
-#customerAccountPage #customerLogout:hover{background:#f6ede9}
-#customerAccountPage #customerAccountTitle:focus:not(:focus-visible){outline:none}
-#customerAccountPage #memberNav button.chip{border-radius:18px;padding:9px 14px;background:#faf4ee;color:#531c2b;border:1px solid #d5bbad}
