@@ -79,7 +79,7 @@ document.onclick=e=>{
  }
  save();render();cart()
 }
-choosePhotos()
+render()
 let touch
 document.addEventListener('touchstart',e=>{
  touch=e.target.closest('figure')?e.touches[0]:null

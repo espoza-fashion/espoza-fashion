@@ -50,12 +50,8 @@ input{width:96%}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 figure img{object-position:50% 6%}dialog{overscroll-behavior:contain}
 figure,dialog img,.card div{background:#fff}
-figure img,.card img{object-fit:contain;object-position:center}
+figure img,.card img{object-fit:contain;object-position:center;padding:5%}
 figure{margin:3% 10%;border-radius:50% 50% 0 0 / 26% 26% 0 0}
 article{background:linear-gradient(115deg,#dfcabc,#f7efe6 48%,#ede1d8)}
-.setup{margin:7vh auto;padding:20px;max-width:680px;text-align:center}
-.setup label{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ded3cc;padding:10px 0}
-.setup input{width:64%;font-size:13px}
-.setup img{width:45px;height:60px;object-fit:contain}
 @media(max-width:700px){figure{margin:20px 8% 0}.copy{padding-top:14px}}
-.setup button:disabled{opacity:.45;cursor:default}
+figure img{padding:3%;mix-blend-mode:multiply}figure{background:#fbf8f3}figure:hover img,.card:hover img{transform:scale(1.03)}.grid{grid-template-columns:repeat(5,1fr)}@media(max-width:920px){.grid{grid-template-columns:repeat(2,1fr)}}
