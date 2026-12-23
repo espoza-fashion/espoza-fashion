@@ -1,34 +1,3 @@
 /*
-  Strict-Transport-Security: max-age=31536000
-  Content-Security-Policy-Report-Only: script-src 'self' https://accounts.google.com https://browser.sentry-cdn.com https://cdn.jsdelivr.net https://challenges.cloudflare.com https://connect.facebook.net
-  X-Content-Type-Options: nosniff
-  X-Frame-Options: SAMEORIGIN
-  Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'
-
-/
-  Cache-Control: no-cache
-
-/index.html
-  Cache-Control: no-cache
-
-/sw.js
-  Cache-Control: no-cache
-
-/app-release.js
-  Cache-Control: no-cache
-
-/track/
-  Cache-Control: no-cache
-
-/admin/
-  Cache-Control: no-store
-
-/images/*
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
-
-/icons/*
-  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
-
-/support/*
-  Cache-Control: no-store
-  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex, nofollow
+  Content-Security-Policy: default-src 'self'; img-src 'self' blob:; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'

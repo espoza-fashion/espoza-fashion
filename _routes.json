@@ -1,9 +1,0 @@
-{
-  "version": 1,
-  "include": [
-    "/", "/index.html", "/product/*", "/sitemap.xml", "/robots.txt",
-    "/backups", "/backups/*", "/docs", "/docs/*",
-    "/supabase", "/supabase/*", "/tests", "/tests/*"
-  ],
-  "exclude": []
-}

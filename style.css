@@ -1,0 +1,61 @@
+*{box-sizing:border-box}
+body{margin:0;color:#30241e;background:#fcfaf7;font:16px/1.6 Arial,sans-serif;--wine:#5a1c2b}
+button,select,input{cursor:pointer;font:inherit;color:inherit;border:0;background:transparent;padding:9px}
+button:hover,button.active{color:var(--wine);text-decoration:underline;text-underline-offset:6px}
+aside{text-align:center;background:var(--wine);color:white;font-size:12px;padding:5px}
+nav,section,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+nav{height:85px;padding:0 4%;display:grid;grid-template-columns:1fr auto 1fr}
+nav>div:last-child{text-align:end}
+.logo{font:32px Georgia;letter-spacing:6px;text-align:center;line-height:1}
+.logo small{display:block;font:9px Arial;letter-spacing:5px;margin-top:6px}
+svg{width:23px;height:23px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.45}
+article{display:grid;direction:ltr;grid-template-columns:46% 54%;height:clamp(500px,45vw,740px);background:linear-gradient(115deg,#e1d1c1,#f7efe6 48%,#dbccbd);overflow:hidden}
+figure{margin:0;overflow:hidden;cursor:pointer;position:relative}
+img{width:100%;display:block;object-fit:cover;transition:transform .8s}
+figure img{height:100%;object-position:50% 15%;animation:fade .7s}
+figure:hover img,.card:hover img{transform:scale(1.045)}
+@keyframes fade{from{opacity:.45;transform:scale(1.04)}}
+.copy{position:relative;text-align:center;align-self:center;padding:0 12px;color:#43262a}
+em{font:12px Arial;letter-spacing:4px}
+h1,h2,h3{font:normal 38px/1.25 Georgia,serif;margin:15px 0}
+h1{font-size:clamp(52px,5.7vw,100px);letter-spacing:-2px}
+:lang(ar) h1{letter-spacing:0;font-size:clamp(46px,5vw,86px)}
+i{color:var(--wine)}
+.primary{background:var(--wine);color:white!important;padding:14px 30px;margin:15px 0}
+.controls{margin-top:30px;direction:ltr;font:14px Georgia;letter-spacing:2px}
+.controls button{font-size:25px;padding:5px 18px}
+section,footer{padding:40px 5% 22px;flex-wrap:wrap}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:30px 16px;padding:0 5% 50px}
+.card{padding:0;text-align:start;position:relative}
+.card div{overflow:hidden;background:#efeae4;margin-bottom:10px}
+.card img{aspect-ratio:4/5;object-position:top}
+.card span{display:block;font:15px Georgia;margin-top:6px}
+footer{border-top:1px solid #ddd}
+dialog{background:#fcfaf7;color:inherit;border:none;margin:0;margin-inline-start:auto;width:min(465px,100%);max-width:100%;height:100dvh;max-height:100dvh;padding:18px 26px 50px}
+dialog[open]{animation:enter .3s}
+@keyframes enter{from{opacity:0;translate:0 15px}}
+dialog::backdrop{background:#190e0966}
+body:has(dialog[open]){overflow:hidden}
+dialog img{height:40dvh;object-fit:contain;background:#f2ede7;animation:fade .4s}
+dialog h2{font-size:27px}
+dialog .primary{width:100%}
+.choice button,section select,input{border:1px solid #cfc3ba;min-width:44px;margin:3px}
+.choice .active{background:#eaded6;border-color:var(--wine)}
+.row img{width:82px;height:115px;object-fit:cover}
+.row{margin-bottom:14px}
+.line{border-bottom:1px solid #ddd;padding-bottom:12px}
+input{width:96%}
+@media(max-width:920px){nav{padding:0 2%}nav button{padding:6px}.links button:not(:first-child){display:none}.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){nav{height:68px}.logo{font-size:22px;letter-spacing:3px}.logo small{font-size:8px;letter-spacing:3px}nav select{padding:3px;font-size:14px}nav button{padding:4px}article{display:flex;flex-direction:column-reverse;height:auto}figure{height:49svh}.copy{padding:24px 10px 12px}h1,:lang(ar) h1{font-size:39px;margin:8px 0}h1 br{display:none}.controls{margin:0}.primary{margin:9px 0;padding:11px 24px}section{padding-top:18px}h2{font-size:29px;margin:6px 0}.grid{gap:20px 10px}.card{font-size:14px}em{font-size:10px}section select{font-size:14px}svg{width:20px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+figure img{object-position:50% 6%}dialog{overscroll-behavior:contain}
+figure,dialog img,.card div{background:#fff}
+figure img,.card img{object-fit:contain;object-position:center}
+figure{margin:3% 10%;border-radius:50% 50% 0 0 / 26% 26% 0 0}
+article{background:linear-gradient(115deg,#dfcabc,#f7efe6 48%,#ede1d8)}
+.setup{margin:7vh auto;padding:20px;max-width:680px;text-align:center}
+.setup label{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ded3cc;padding:10px 0}
+.setup input{width:64%;font-size:13px}
+.setup img{width:45px;height:60px;object-fit:contain}
+@media(max-width:700px){figure{margin:20px 8% 0}.copy{padding-top:14px}}
+.setup button:disabled{opacity:.45;cursor:default}
