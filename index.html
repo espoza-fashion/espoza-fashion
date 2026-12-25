@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js https://accounts.google.com/gsi/ https://challenges.cloudflare.com https://connect.facebook.net 'sha256-f4Yj3HClX9wrpANubqVDt77iBF8uebKqIjbZOTaYy5Y=' 'sha256-3jBldKyCQeYxmNvtRgTHNImyMec5t81WaCB0r+j2lMc=' 'sha256-GlyTB+cK/YGiqFh5LUNf7U7dZ6G3pZmeBabDT0omqkM=' 'sha256-gKI6e1TqG9IvYOLBR6TtXhg2T5Dcp3iGg1twlG4tV8E=' 'sha256-llM82VxFCmeO9mB9UPtu/0KgarkhYhOloMdFiY+WGig=' 'sha256-mBASwKLixEAB/zZrSk1PdQ9sG9G7kws0JmKaeqDZbOQ=' 'sha256-aL/ofvaq8t6kYPvHAHEPqD01Et5i7QYZooh7zBFyKRw='; script-src-attr 'none'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js https://accounts.google.com/gsi/ https://challenges.cloudflare.com https://connect.facebook.net 'sha256-f4Yj3HClX9wrpANubqVDt77iBF8uebKqIjbZOTaYy5Y=' 'sha256-3jBldKyCQeYxmNvtRgTHNImyMec5t81WaCB0r+j2lMc=' 'sha256-GlyTB+cK/YGiqFh5LUNf7U7dZ6G3pZmeBabDT0omqkM=' 'sha256-kuM/vtlGqrVQ6EzPMB9RoFMmbCvibq6kiG3Q2WvFcfk=' 'sha256-llM82VxFCmeO9mB9UPtu/0KgarkhYhOloMdFiY+WGig=' 'sha256-mBASwKLixEAB/zZrSk1PdQ9sG9G7kws0JmKaeqDZbOQ=' 'sha256-aL/ofvaq8t6kYPvHAHEPqD01Et5i7QYZooh7zBFyKRw='; script-src-attr 'none'; worker-src 'self' blob:">
 <script src="./ui-actions.js?v=2"></script>
 <script src="https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js"
  integrity="sha384-nqXb4pXuthitOSAZfBkS2RVetynRS+r23kCRQFPeBALqyjommh8YQuL9ELos6lvW"
@@ -3694,8 +3694,11 @@ body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNa
   <link rel="stylesheet" href="./elara.css?v=4">
   <link rel="stylesheet" href="./christmas-theme.css?v=2">
   <link rel="stylesheet" href="./luxury-motion.css?v=5">
+  <link rel="stylesheet" href="./policies.css?v=1">
+  <script src="./policies.js?v=1"></script>
 <link rel="stylesheet" href="./membership.css?v=2"><script defer src="./membership.js?v=2"></script>
-<script src="./invoice/open.js"></script>
+<link rel="stylesheet" href="./invoice/customer.css?v=1">
+<script src="./invoice/customer.js?v=1"></script>
 </head>
 
 <body class="espoza-editorial" id="storeTop">
@@ -4268,12 +4271,7 @@ id="feedbackShowcaseTrack">
 
 </main>
 
-<main id="storePolicyPage" aria-labelledby="policiesHeading" hidden>
- <a class="account-home" id="policyBack" href="./"></a>
- <nav id="policyPageNav" aria-label="سياسات المتجر"><ul class="footer-policy-list" id="policyPageList"></ul></nav>
- <div class="luxury-policy-hero"><span id="policyHeadingIcon"></span><h1 id="policiesHeading"></h1></div>
- <div class="policy-content" id="policyContent"></div>
-</main>
+<main id="storePolicyPage" aria-labelledby="policiesHeading" hidden></main>
 
 <nav id="mobileStoreNav" class="mobile-store-nav" aria-label="تنقل المتجر">
  <button type="button" data-store-tab="home" aria-current="true"><svg class="store-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#store-icon-home"/></svg><span id="mobileHomeLabel">الرئيسية</span></button>
@@ -6273,6 +6271,9 @@ const t=
 ()=>
 TEXT[lang];
 
+// Published site_content may include the original checkout-only privacy paragraph.
+const originalPrivacy=Object.fromEntries(["ar","en","he"].map(locale=>
+ [locale,TEXT[locale].policyItems.find(row=>row[0]==="07")[2]]));
 
 /* ==========================================
    رسائل صغيرة
@@ -7562,9 +7563,9 @@ toast(t().profileSaved);
 
 function customerOrderLabels(){
  return {
-  ar:{view:"عرض الإيصال",refresh:"تحديث طلباتي",loadError:"تعذّر تحميل الطلبات.",receiptError:"تعذّر فتح الإيصال.",title:"إيصال الطلب"},
-  en:{view:"View receipt",refresh:"Refresh my orders",loadError:"Could not load orders.",receiptError:"Could not open the receipt.",title:"Order receipt"},
-  he:{view:"הצגת אישור",refresh:"רענון ההזמנות שלי",loadError:"לא ניתן לטעון את ההזמנות.",receiptError:"לא ניתן לפתוח את האישור.",title:"אישור ההזמנה"}
+  ar:{view:"عرض الفاتورة",refresh:"تحديث طلباتي",loadError:"تعذّر تحميل الطلبات.",receiptError:"تعذّر فتح الإيصال.",title:"إيصال الطلب"},
+  en:{view:"View invoice",refresh:"Refresh my orders",loadError:"Could not load orders.",receiptError:"Could not open the receipt.",title:"Order receipt"},
+  he:{view:"הצגת חשבונית",refresh:"רענון ההזמנות שלי",loadError:"לא ניתן לטעון את ההזמנות.",receiptError:"לא ניתן לפתוח את האישור.",title:"אישור ההזמנה"}
  }[lang];
 }
 
@@ -7614,7 +7615,12 @@ async function openCustomerOrderReceipt(button){
  status.textContent="";
  button.disabled=true;
  try{
-  if(await window.openEspozaInvoice?.(getCustomerSupabase(),id,lang,()=>epoch===accountEpoch&&customerProfile?.id===customerId))return;
+  const invoice=await getCustomerSupabase().rpc("espoza_invoice",{p_order_id:id});
+  if(epoch!==accountEpoch||customerProfile?.id!==customerId||$("customerAccountPage").hidden)return;
+  if(!invoice.error&&invoice.data?.number){
+   showOrderReceipt(id,{...invoice.data,status:"confirmed"},"",invoice.data.tracking_code,null,{fromHistory:true,approved:invoice.data});
+   return;
+  }
   const response=await getCustomerSupabase().rpc("espoza_customer_order_receipt",{p_order_id:id});
   if(epoch!==accountEpoch||customerProfile?.id!==customerId||$("customerAccountPage").hidden)return;
   if(response.error||!response.data?.order)throw response.error||new Error("Receipt is unavailable");
@@ -8607,7 +8613,7 @@ function policyUrl(topic="all"){
 
 function renderPolicies(){
  const view=$("storePolicyPage");
- const content=$("policyContent");
+
  const selected=new URLSearchParams(location.search).get("policy");
  const x=t();
  const edited=storePolicyOverrides?.[lang];
@@ -8615,45 +8621,19 @@ function renderPolicies(){
   ?(x.policyItems.find(item=>item[0]==="08")||entry):entry);
  const topics=groupPolicies(clauses,x.policyTopicTitles);
  const active=topics.find(topic=>topic.id===selected);
- const icons={delivery:"truck",payment:"bag",exchange:"tag",returns:"parcel",cancellation:"close",privacy:"shield",other:"chat"};
- const policyIcon=topic=>storeIcon(icons[topic]||"shield");
- const rates=deliveryList();
  const whatsapp=String(store.whatsapp||"").replace(/\D/g,"");
- const heading=active?.title||x.policies;
- const signature=JSON.stringify([lang,selected,topics,rates,deliveryDuration(),whatsapp,x.policyWhatsApp]);
- if(content.dataset.renderedPolicies===signature)return;
- const links=topics.map(({id,title})=>`
+ const rates=deliveryList(),duration=deliveryDuration();
+ const signature=JSON.stringify([lang,selected,topics,active?.id==="delivery"&&[rates,duration,deliveryState],whatsapp]);
+ if(view.dataset.renderedPolicies===signature)return;
+ $("footerPolicyList").innerHTML=topics.map(({id,title})=>`
   <li><a href="${policyUrl(id)}"${active?.id===id?' aria-current="page"':""}>
    ${esc(title)}<span class="footer-policy-arrow" aria-hidden="true"></span></a></li>`).join("");
- $("footerPolicyList").innerHTML=links;
  $("quickPoliciesLink").href=policyUrl();
+ $("footerTermsLink").href=policyUrl();
  view.hidden=!selected;
  document.body.toggleAttribute("data-policy-view",!!selected);
- if(selected){
-  $("policyPageList").innerHTML=links;
-  $("policyPageNav").hidden=!active;
-  $("policyPageNav").setAttribute("aria-label",x.policies);
-  $("policyHeadingIcon").innerHTML=policyIcon(selected);
-  content.classList.toggle("luxury-policy-index",!active);
-  $("policyBack").textContent=lang==="en"?"Back to the shop":lang==="he"?"חזרה לחנות":"العودة إلى المتجر";
-  $("policyBack").href="?lang="+encodeURIComponent(lang);
-  $("policiesHeading").textContent=heading;
-  document.title=heading+" · Espoza";
-  const feeTable=`<dl class="policy-rates">${rates.map(({name,price})=>
-   `<div><dt>${esc(name)}</dt><dd><bdi>₪${money(price)}</bdi></dd></div>`).join("")}</dl>`;
-  content.innerHTML=active?active.entries.map(entry=>`
-   <section class="policy-clause">
-    ${active.entries.length>1||entry.title!==active.title?`<h2>${esc(entry.title)}</h2>`:""}
-    ${entry.text.split(/\n\s*\n/).map(paragraph=>`<p>${esc(paragraph)}</p>`).join("")}
-    ${entry.code==="03"?feeTable:""}
-    ${entry.code==="04"&&deliveryDuration()?`<p>${esc(deliveryDuration())}</p>`:""}
-   </section>`).join(""):topics.map(topic=>`
-   <a class="luxury-policy-topic" href="${policyUrl(topic.id)}">${policyIcon(topic.id)}<span>${esc(topic.title)}</span></a>`
-  ).join("");
-  if(whatsapp&&x.policyWhatsApp)content.insertAdjacentHTML("beforeend",
-   `<a class="policy-wa" href="https://wa.me/${whatsapp}" target="_blank" rel="noopener noreferrer">${esc(x.policyWhatsApp)}</a>`);
- }
- content.dataset.renderedPolicies=signature;
+ if(selected)EspozaPolicies.render({root:view,lang,topics,active,rates,duration,whatsapp,defaultPrivacy:originalPrivacy[lang]});
+ view.dataset.renderedPolicies=signature;
 }
 
 function storeIcon(name){
@@ -10905,7 +10885,7 @@ function orderDocumentTotals(payload,copy){
   orderDocumentField(copy.total,orderMoney(payload.total));
 }
 
-function showOrderReceipt(orderId,payload,whatsappUrl,trackingCode,createdAt,{fromHistory=false}={}){
+function showOrderReceipt(orderId,payload,whatsappUrl,trackingCode,createdAt,{fromHistory=false,approved=null}={}){
  const copy=orderDocumentText();
  const tracking=trackingText();
  $("orderReceiptContent").innerHTML=`
@@ -10916,7 +10896,7 @@ function showOrderReceipt(orderId,payload,whatsappUrl,trackingCode,createdAt,{fr
   </div>
   <dl class="receipt-meta">
    ${orderDocumentField(copy.number,orderId,"ltr")}
-   ${orderDocumentField(copy.date,formatOrderDate(createdAt||Date.now()))}
+   ${orderDocumentField(copy.date,approved?.date||formatOrderDate(createdAt||Date.now()))}
    ${orderDocumentField(copy.customer,payload.customer_name)}
    ${orderDocumentField(copy.phone,payload.phone,"ltr")}
    ${orderDocumentField(copy.address,[payload.city,payload.address].filter(Boolean).join(" · "))}
@@ -10957,6 +10937,32 @@ function showOrderReceipt(orderId,payload,whatsappUrl,trackingCode,createdAt,{fr
  window.EspozaReceiptPDF?.setup(dialog,lang);
  if(!dialog.open)dialog.showModal();
  dialog.scrollTop=0;
+ if(!trackingCode||!window.showCustomerInvoice)return;
+ const locales=["ar","en","he"];
+ const area=deliveryList().find(row=>row.region===payload.region);
+ const created=new Date(createdAt||Date.now());
+ const issued=approved||{
+  // A provisional document uses the saved order reference. Only the
+  // database can issue a numbered invoice when the shop accepts an order.
+  guest:!fromHistory&&!payload.customer_id,
+  kind:["new","reviewing"].includes(payload.status)?"pending":"receipt",
+  number:String(orderId).slice(0,8).toUpperCase(),
+  date:Number.isFinite(created.getTime())?created.toLocaleDateString("en-GB",{timeZone:"Asia/Hebron"}):"—",
+  statusLabels:locales.map(locale=>{
+   const labels=window.EspozaTracking.text(locale);
+   return labels.statuses[payload.status]||labels.unknown;
+  }),
+  customer_name:payload.customer_name,phone:payload.phone,
+  region:area?locales.map(locale=>area["name_"+locale]):payload.region,
+  city:payload.city,address:payload.address,tracking_code:trackingCode,
+  subtotal:payload.subtotal,delivery_fee:payload.delivery_fee,discount:payload.discount||0,
+  total:payload.total,payment_status:payload.payment_status,
+  items:payload.items.map(item=>{
+   const product=products.find(p=>p.dbId&&String(p.dbId)===String(item.product_id));
+   return {...item,sku:item.sku||product?.sku,image:item.image||product?.image};
+  })
+ };
+ window.showCustomerInvoice(dialog,issued,lang,whatsappUrl?sendReceiptWhatsApp:null);
 }
 
 function closeOrderReceipt(){
@@ -12071,7 +12077,6 @@ document.documentElement.lang=lang;
 document.body.dir=x.dir;
 document.body.lang=lang;
 document.body.dataset.language=lang;
-$("policyPageNav").setAttribute("aria-label",x.policies);
 $("storeLanguageClose").setAttribute("aria-label",x.close);
 renderPhoneOtp();
 window.EspozaTracking.setPhoneLabels(trackingText());
@@ -12354,7 +12359,7 @@ function setStoreLanguage(language){
  if(!["ar","en","he"].includes(language)||lang===language)return;
  lang=language;
  const url=new URL(location.href);
- if(url.searchParams.has("lang")){url.searchParams.set("lang",lang);history.replaceState(history.state,"",url);}
+ if(url.searchParams.has("lang")||url.searchParams.has("policy")){url.searchParams.set("lang",lang);history.replaceState(history.state,"",url);}
  try{localStorage.setItem("espoza_lang",lang);}catch(_){}
  applyLanguage();
  refreshAllCounters();
