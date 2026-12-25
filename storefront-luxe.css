@@ -7,10 +7,10 @@ body #espozaSplash[data-opening] {
   isolation: isolate;
   background: radial-gradient(ellipse at 50% 42%, var(--opening-tint), #130d11 85%) !important;
 }
-body #espozaSplash[data-opening="christmas"] { --opening-tint: #123b31; }
+body #espozaSplash[data-opening="christmas"] { --opening-tint: #400c18; }
 body #espozaSplash[data-opening="fitr"] { --opening-tint: #352341; }
 body #espozaSplash[data-opening="adha"] { --opening-tint: #173933; }
-body #espozaSplash[data-opening="christmas"][data-opening-ornaments] { --opening-art: url("./images/season-christmas-opening.webp"); }
+body #espozaSplash[data-opening="christmas"][data-opening-ornaments] { --opening-art: url("./images/noel/velvet.webp"); }
 body #espozaSplash[data-opening="fitr"][data-opening-ornaments] { --opening-art: url("./images/season-fitr-opening.webp"); }
 body #espozaSplash[data-opening="adha"][data-opening-ornaments] { --opening-art: url("./images/eid-adha-banner.webp"); }
 body #espozaSplash[data-opening][data-opening-background] { --opening-art: var(--season-image); }
@@ -231,7 +231,7 @@ body #espozaSplash[data-opening] .splash-inner .splash-tag {
 }
 
 body:has(#espozaSplash:not(.hide)) #analyticsNotice { visibility:hidden; }
-body[data-espoza-season="christmas"] { --luxe-season-ink:#174638;--luxe-season-paper:#f5f0e7; }
+body[data-espoza-season="christmas"] { --luxe-season-ink:#641d32;--luxe-season-paper:#f8f3ec; }
 body[data-espoza-season="fitr"] { --luxe-season-ink:#4b2d60;--luxe-season-paper:#f4eef6; }
 body[data-espoza-season="adha"] { --luxe-season-ink:#1d4a42;--luxe-season-paper:#edf4ef; }
 body[data-espoza-season]:not([data-espoza-season="base"]) .home-editorial-head h2,

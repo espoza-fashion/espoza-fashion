@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js https://accounts.google.com/gsi/ https://challenges.cloudflare.com https://connect.facebook.net 'sha256-f4Yj3HClX9wrpANubqVDt77iBF8uebKqIjbZOTaYy5Y=' 'sha256-3jBldKyCQeYxmNvtRgTHNImyMec5t81WaCB0r+j2lMc=' 'sha256-GlyTB+cK/YGiqFh5LUNf7U7dZ6G3pZmeBabDT0omqkM=' 'sha256-pQQKtvRMwmmKglOkpDuKBEjW7hUoG8V2QZI/CXeo/6s=' 'sha256-llM82VxFCmeO9mB9UPtu/0KgarkhYhOloMdFiY+WGig=' 'sha256-mBASwKLixEAB/zZrSk1PdQ9sG9G7kws0JmKaeqDZbOQ=' 'sha256-aL/ofvaq8t6kYPvHAHEPqD01Et5i7QYZooh7zBFyKRw='; script-src-attr 'none'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js https://accounts.google.com/gsi/ https://challenges.cloudflare.com https://connect.facebook.net 'sha256-f4Yj3HClX9wrpANubqVDt77iBF8uebKqIjbZOTaYy5Y=' 'sha256-3jBldKyCQeYxmNvtRgTHNImyMec5t81WaCB0r+j2lMc=' 'sha256-GlyTB+cK/YGiqFh5LUNf7U7dZ6G3pZmeBabDT0omqkM=' 'sha256-gKI6e1TqG9IvYOLBR6TtXhg2T5Dcp3iGg1twlG4tV8E=' 'sha256-llM82VxFCmeO9mB9UPtu/0KgarkhYhOloMdFiY+WGig=' 'sha256-mBASwKLixEAB/zZrSk1PdQ9sG9G7kws0JmKaeqDZbOQ=' 'sha256-aL/ofvaq8t6kYPvHAHEPqD01Et5i7QYZooh7zBFyKRw='; script-src-attr 'none'; worker-src 'self' blob:">
 <script src="./ui-actions.js?v=2"></script>
 <script src="https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js"
  integrity="sha384-nqXb4pXuthitOSAZfBkS2RVetynRS+r23kCRQFPeBALqyjommh8YQuL9ELos6lvW"
@@ -3688,13 +3688,14 @@ body[data-account-view] > :is(header,footer,#storeMain,#storeSkip,#mobileStoreNa
 <script src="./slider-destination.js?v=1"></script>
 <script src="./catalog-previews.js?v=3"></script>
   <link rel="stylesheet" href="./clothing-runway.css?v=3">
-  <link rel="stylesheet" href="./christmas-theme.css?v=1">
   <link rel="stylesheet" href="./seasons.css?v=1">
-  <script src="./seasons.js?v=5"></script>
-  <link rel="stylesheet" href="./storefront-luxe.css?v=2">
+  <script data-season-page="home" src="./seasons.js?v=6"></script>
+  <link rel="stylesheet" href="./storefront-luxe.css?v=3">
   <link rel="stylesheet" href="./elara.css?v=4">
+  <link rel="stylesheet" href="./christmas-theme.css?v=2">
   <link rel="stylesheet" href="./luxury-motion.css?v=5">
 <link rel="stylesheet" href="./membership.css?v=2"><script defer src="./membership.js?v=2"></script>
+<script src="./invoice/open.js"></script>
 </head>
 
 <body class="espoza-editorial" id="storeTop">
@@ -7313,6 +7314,7 @@ function renderAccountRoute(){
  page.hidden=!active;
  document.body.toggleAttribute("data-account-view",active);
  if(active){
+  window.EspozaSeasons?.closeOpening();
   window.scrollTo({top:0,behavior:"instant"});
   $("customerAccountTitle").focus({preventScroll:true});
  }else if(accountReturnFocus?.isConnected){
@@ -7612,6 +7614,7 @@ async function openCustomerOrderReceipt(button){
  status.textContent="";
  button.disabled=true;
  try{
+  if(await window.openEspozaInvoice?.(getCustomerSupabase(),id,lang,()=>epoch===accountEpoch&&customerProfile?.id===customerId))return;
   const response=await getCustomerSupabase().rpc("espoza_customer_order_receipt",{p_order_id:id});
   if(epoch!==accountEpoch||customerProfile?.id!==customerId||$("customerAccountPage").hidden)return;
   if(response.error||!response.data?.order)throw response.error||new Error("Receipt is unavailable");

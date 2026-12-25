@@ -8,6 +8,11 @@
  const languageControl = $("trackPageLanguage");
  const form = $("trackOrderForm");
  const input = $("trackOrderCode");
+ const invoiceCode=new URLSearchParams(location.hash.slice(1)).get("code");
+ if(invoiceCode&&tracking.validCode(invoiceCode)){
+  input.value=invoiceCode;
+  history.replaceState(null,"",location.pathname+location.search);
+ }
  const submit = $("trackOrderSubmit");
  const result = $("trackOrderResult");
  const message = $("trackOrderMessage");

@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js 'sha256-nPiGbqbq7MLPWkK4C+D7vhcZLwyGKTBPxovzKUs3m6A=' 'sha256-fi0oRiXqXJYOBpXKEDLTIkh6wbTw5ln03JSMjFb5z+g='; script-src-attr 'none'; worker-src 'self' blob:; form-action 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; script-src 'self' https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js 'sha256-kHh4iMKn9D1nbCJDko5NgYfIXPO5a4Mg1/L1E8dhNgg=' 'sha256-fi0oRiXqXJYOBpXKEDLTIkh6wbTw5ln03JSMjFb5z+g='; script-src-attr 'none'; worker-src 'self' blob:; form-action 'self'; frame-src 'none'">
 <script src="./ui-actions.js"></script>
 <script src="https://browser.sentry-cdn.com/11.27.0/bundle.tracing.min.js"
  integrity="sha384-nqXb4pXuthitOSAZfBkS2RVetynRS+r23kCRQFPeBALqyjommh8YQuL9ELos6lvW"
@@ -22,8 +22,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <script src="../vendor/supabase-2.119.2.js" integrity="sha384-7i/4BYWz4Mn+lJfg2HWfEPfZQ7tmFKF3CTSKlXBpxWjNlLjcg+T6smpHG4gLmU1u" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="../christmas-theme.css?v=2">
+<script src="../store-config.js?v=3"></script>
+<script data-season-page="secondary" src="../seasons.js?v=6"></script>
 <script src="../slider-destination.js?v=1"></script>
-<script src="../seasons.js?v=1"></script>
+
 <link rel="stylesheet" href="../support.css?v=4">
 <script src="../vendor/qrcode-generator-2.0.4.js"></script>
 <script src="./packing.js?v=1"></script>
@@ -308,6 +311,7 @@ input:checked + .slider-tgl:before{transform:translateX(-18px)}
 <link rel="stylesheet" href="./studio.css?v=3">
 <link rel="stylesheet" href="./admin-design.css?v=6">
 <link rel="stylesheet" href="./operations.css?v=1">
+<script src="../invoice/open.js"></script>
 </head>
 <body class="admin-editorial">
 
@@ -2897,8 +2901,9 @@ $("clearCustomerOrderFilter").addEventListener("click",()=>{
   renderOrders();
 });
 for(const id of ["orderFrom","orderTo","orderRegion","orderSource","orderSort"])$(id).addEventListener("change",renderOrders);
-$("ordersBody").addEventListener("click",event=>{
+$("ordersBody").addEventListener("click",async event=>{
   const button=event.target?.closest?.("[data-order-id]");
+  if(button&&currentPage==="invoices"&&await window.openEspozaInvoice?.(sb,button.dataset.orderId,adminLanguage,()=>!!adminAuthSession))return;
   if(button)openAdminOrder(button.dataset.orderId);
 });
 $("closeAdminOrder").addEventListener("click",()=>$("adminOrderDialog").close());

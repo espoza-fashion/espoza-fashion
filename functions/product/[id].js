@@ -96,6 +96,9 @@ ${image ? "" : '<meta property="og:image:width" content="1200"><meta property="o
  h1{color:#641f34;margin:0;line-height:1.3}p{white-space:pre-line}
  .price{font-size:1.25rem;font-weight:700}.action{display:inline-block;background:#641f34;color:#fff;padding:10px 18px;border-radius:6px}
 </style>
+<link rel="stylesheet" href="/christmas-theme.css?v=2">
+<script defer src="/store-config.js?v=3"></script>
+<script defer data-season-page="secondary" src="/seasons.js?v=6"></script>
 </head>
 <body>
 <header><a href="/?lang=${language}" lang="en" dir="ltr">Espoza Fashion</a></header>
