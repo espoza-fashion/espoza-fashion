@@ -181,46 +181,6 @@ body.espoza-editorial.espoza-christmas #espozaClothingRunway .cr-controls{displa
 body.espoza-editorial.espoza-christmas #espozaClothingRunway .cr-viewport{
   touch-action:pan-x pan-y;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory
 }
-body.espoza-editorial.espoza-christmas #espozaSidePanel{
-  position:fixed!important;inset-block:0!important;inset-inline-start:0!important;margin:0!important;
-  width:min(420px,92vw)!important;height:100dvh!important;max-height:100dvh!important;
-  border:1px solid rgba(185,152,90,.38)!important;border-radius:0 22px 22px 0!important;
-  background:#fffdf8!important;box-shadow:0 25px 90px rgba(25,12,18,.34)!important
-}
-html[dir=rtl] body.espoza-editorial.espoza-christmas #espozaSidePanel{border-radius:22px 0 0 22px!important}
-body.espoza-editorial.espoza-christmas #espozaSidePanel::backdrop{background:rgba(8,25,20,.62)!important;backdrop-filter:blur(7px)}
-body.espoza-editorial.espoza-christmas .esp-side-head{
-  min-height:88px!important;padding-inline:24px!important;
-  background:radial-gradient(circle at 15% 0%,rgba(185,152,90,.24),transparent 40%),linear-gradient(120deg,#461124,#641d32 68%,#290917)!important
-}
-body.espoza-editorial.espoza-christmas .esp-side-brand{font-size:25px!important;letter-spacing:.13em!important}
-body.espoza-editorial.espoza-christmas .esp-side-body{padding:22px 20px 28px!important;background:linear-gradient(180deg,#fffdf8,#f8f4eb)!important}
-body.espoza-editorial.espoza-christmas .esp-side-body h2{color:#641d32!important;font-size:24px!important;margin-bottom:18px!important}
-body.espoza-editorial.espoza-christmas .esp-side-body h3{color:#641d32!important;font-size:14px!important;letter-spacing:.2px}
-body.espoza-editorial.espoza-christmas .esp-side-primary{gap:10px!important}
-body.espoza-editorial.espoza-christmas .esp-side-primary button{
-  min-height:82px!important;padding:13px!important;border:1px solid rgba(185,152,90,.35)!important;
-  border-radius:15px!important;background:linear-gradient(145deg,#fff,#f8f3e9)!important;
-  color:#641d32!important;box-shadow:0 5px 16px rgba(100,29,50,.055)!important;
-  transition:transform .2s ease,box-shadow .2s ease!important
-}
-body.espoza-editorial.espoza-christmas .esp-side-primary button:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(100,29,50,.10)!important}
-body.espoza-editorial.espoza-christmas .esp-side-primary button.esp-side-primary-track{
-  background:linear-gradient(120deg,#641d32,#461124)!important;border-color:#641d32!important;color:#fffdf8!important
-}
-body.espoza-editorial.espoza-christmas .esp-side-destination{
-  min-height:42px!important;border-radius:999px!important;border-color:rgba(185,152,90,.38)!important;
-  background:#fff!important;color:#641d32!important;padding-inline:13px!important
-}
-body.espoza-editorial.espoza-christmas .esp-side-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-body.espoza-editorial.espoza-christmas .esp-side-categories button,
-body.espoza-editorial.espoza-christmas .esp-side-services button{
-  min-height:45px;border:1px solid #e7ddc9;border-radius:12px;background:#fff;color:#641d32;font-weight:700
-}
-body.espoza-editorial.espoza-christmas .esp-side-footer{
-  padding:13px 20px max(14px,env(safe-area-inset-bottom))!important;
-  background:#fffdf8!important;border-top:1px solid rgba(185,152,90,.28)!important
-}
 @media(prefers-reduced-motion:reduce){
   body.espoza-editorial.espoza-christmas .feedback-showcase-track{animation:none!important}
 }
@@ -234,35 +194,6 @@ body.espoza-editorial.espoza-christmas .slides-track{
 body.espoza-editorial.espoza-christmas .hero-slide img{
   transition:transform 1.1s cubic-bezier(.22,.72,.18,1),opacity .65s ease
 }
-body.espoza-editorial.espoza-christmas .esp-side-destinations{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:18px
-}
-body.espoza-editorial.espoza-christmas .esp-side-destination{
-  justify-content:center;text-align:center;font-size:11px;font-weight:800
-}
-body.espoza-editorial.espoza-christmas .esp-side-primary{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:22px
-}
-body.espoza-editorial.espoza-christmas .esp-side-primary button{
-  display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:start;gap:5px
-}
-body.espoza-editorial.espoza-christmas .esp-side-primary button small{
-  color:inherit;opacity:.72;font-size:10px;font-weight:500
-}
-body.espoza-editorial.espoza-christmas .esp-side-catalog,
-body.espoza-editorial.espoza-christmas .esp-side-body section[aria-labelledby="sideServiceTitle"]{
-  padding-top:16px;margin-top:14px;border-top:1px solid rgba(185,152,90,.22)
-}
-body.espoza-editorial.espoza-christmas .esp-side-section-top{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px
-}
-body.espoza-editorial.espoza-christmas .esp-side-all{
-  min-height:34px;padding:5px 10px;border-radius:999px;background:#641d32;color:#fff;border:0;font-size:11px
-}
-body.espoza-editorial.espoza-christmas .esp-side-services{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px
-}
-
 /* All galleries use automatic motion and direct touch gestures, not navigation arrows. */
 body.espoza-editorial.espoza-christmas #storeCarouselControls,
 body.espoza-editorial.espoza-christmas #feedbackGalleryNav,

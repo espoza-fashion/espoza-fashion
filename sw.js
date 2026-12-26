@@ -10,7 +10,7 @@ try {
 
 const CACHE_PREFIX = "espoza-shell-";
 const RELEASE = String(self.espozaRelease || SHELL_RELEASE);
-const CACHE_NAME = CACHE_PREFIX + "v41-" + RELEASE;
+const CACHE_NAME = CACHE_PREFIX + "v42-" + RELEASE;
 const releaseParameter = "espoza-release";
 const scope = new URL(self.registration.scope);
 const home = scope.href;
@@ -25,12 +25,13 @@ function previousShellCaches() {
 
 self.addEventListener("install", event => {
   const shellFiles = [
+    "./icons/brands/instagram.svg", "./icons/brands/facebook.svg", "./icons/brands/whatsapp.svg",
     "./policies.css?v=1", "./policies.js?v=1", "./images/policy-gift.webp",
     "./invoice/customer.js?v=1", "./invoice/customer.css?v=1",
     "./invoice/ar500.woff2", "./invoice/ar700.woff2", "./invoice/he500.woff2", "./invoice/he700.woff2",
-    "./", "./ui-actions.js?v=2", "./espoza-app.js", "./storefront.css?v=22", "./customer-sidebar.js?v=22", "./membership.js?v=2", "./membership.css?v=2", "./customer-sidebar.css?v=9",
+    "./", "./ui-actions.js?v=2", "./espoza-app.js", "./storefront.css?v=22", "./customer-sidebar.js?v=23", "./membership.js?v=2", "./membership.css?v=2", "./customer-sidebar.css?v=10",
     "./storefront-reels.css?v=3", "./storefront-reels.js?v=6", "./storefront-motion.js?v=12", "./store-config.js?v=3", "./meta-pixel.js?v=1", "./tracking-shared.js?v=5", "./receipt-pdf.js?v=1", "./slider-destination.js?v=1", "./catalog-previews.js?v=3",
-    "./manifest.webmanifest", "./vendor/supabase-2.119.2.js", "./clothing-runway.css?v=3", "./clothing-runway.js?v=4", "./christmas-theme.css?v=2", "./seasons.js?v=6", "./seasons.css?v=1", "./storefront-luxe.css?v=3", "./luxury-motion.css?v=5", "./luxury-search.js?v=2", "./images/catalog-previews/d5b1682e-b1af-43bd-a07c-4b10ec765d54.webp", "./images/catalog-previews/52b190e5-e6e2-43c4-bc0b-29bd4fff703d.webp", "./images/noel/velvet.webp", "./images/noel/portrait.webp", "./images/noel/pine.webp", "./images/noel/star.svg", "./images/noel/e.svg", "./images/noel/crystal.svg", "./images/noel/roman.woff2", "./images/noel/amiri.woff2", "./images/season-fitr-opening.webp", "./images/eid-adha-banner.webp", "./elara.css?v=4", "./elara.js?v=10", "./icons/espoza-luxe-emblem.svg", "./icons/espoza-app-192.png", "./icons/espoza-app-512.png"
+    "./manifest.webmanifest", "./vendor/supabase-2.119.2.js", "./clothing-runway.css?v=3", "./clothing-runway.js?v=4", "./christmas-theme.css?v=3", "./seasons.js?v=6", "./seasons.css?v=1", "./storefront-luxe.css?v=3", "./luxury-motion.css?v=5", "./luxury-search.js?v=2", "./images/catalog-previews/d5b1682e-b1af-43bd-a07c-4b10ec765d54.webp", "./images/catalog-previews/52b190e5-e6e2-43c4-bc0b-29bd4fff703d.webp", "./images/noel/velvet.webp", "./images/noel/portrait.webp", "./images/noel/pine.webp", "./images/noel/star.svg", "./images/noel/e.svg", "./images/noel/crystal.svg", "./images/noel/roman.woff2", "./images/noel/amiri.woff2", "./images/season-fitr-opening.webp", "./images/eid-adha-banner.webp", "./elara.css?v=4", "./elara.js?v=10", "./icons/espoza-luxe-emblem.svg", "./icons/espoza-app-192.png", "./icons/espoza-app-512.png"
   ];
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(
     shellFiles.map(file => new Request(new URL(file, scope), { cache: "reload" }))
